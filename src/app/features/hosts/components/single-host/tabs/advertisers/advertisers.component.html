@@ -1,0 +1,26 @@
+<div class="advertisers" data-testid="host-advertisers">
+    <app-table-panel
+        [columns]="columns"
+        [data]="filteredAdvertisers()"
+        [totalDataLength]="filteredAdvertisers().length"
+        [loading]="isLoading()"
+        [placeholder]="searchPlaceholder"
+        [tableTitle]="tableTitle"
+        [tableTags]="tags"
+        [headerDividers]="true"
+        [showColumnSettings]="true"
+        rowAccentField="status"
+        [rowAccentColors]="accentColors"
+        [filterDropdownRef]="filterDropdown()"
+        tableHeight="auto"
+        [filterEnabled]="true"
+        (searchValueChange)="onSearch($event)">
+        <app-filter-dropdown
+            toolbar-actions
+            type="grouped"
+            [groupedOptions]="filterTree()"
+            [panelWidth]="280"
+            (groupedOptionsChanged)="onFilterChange($event)"
+            (treeExpandedChange)="onFilterExpandToggle($event)" />
+    </app-table-panel>
+</div>

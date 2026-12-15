@@ -1,0 +1,504 @@
+<div class="licenses layout-spacing" data-testid="licenses">
+    <ng-template #subNavBarContent>
+        @if (!isDealer()) {
+            <ntv-button variant="primary" size="xl" rounded="md" (click)="onAddLicense()">
+                <div class="main-btn text-white">
+                    <span>Generate License</span>
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['plus']"></use>
+                    </svg>
+                </div>
+            </ntv-button>
+        }
+    </ng-template>
+
+    <div class="licenses__stats" data-testid="licenses-stats">
+        @if (isStatsLoading()) {
+            @for (skeleton of [1, 2, 3]; track skeleton) {
+                <app-stats-card [isLoading]="true" [hasTotal]="true" width="100%" />
+            }
+        } @else {
+            @for (card of statsData(); track card.title + $index) {
+                <app-stats-card [statsData]="card" [hasTotal]="true" width="100%" />
+            }
+        }
+    </div>
+
+    <div class="licenses__content" data-testid="licenses-content">
+        <app-table-toolbar
+            class="toolbar-outlined"
+            [placeholder]="'Search by License Key/Alias, Host Location, or Dealer'"
+            [buttons]="toolbarButtons()"
+            [filterDropdownRef]="licenseFilterRef()?.filterDropdownRef()"
+            (actionClick)="onToolbarAction($event)"
+            (searchValueChange)="onSearch($event)">
+            <ng-container leftActions>
+                <app-license-filter (selectionChange)="onLicenseFiltersChanged($event)">
+                </app-license-filter>
+
+                @if (!isDealer()) {
+                    <ntv-button
+                        class="licenses__user-filter"
+                        variant="secondary"
+                        size="xl"
+                        rounded="md"
+                        [active]="showUserFilterModal()"
+                        data-testid="licenses-user-filter"
+                        (buttonClick)="onOpenUserFilterModal()">
+                        <div class="licenses__user-filter-content">
+                            <span>Filter by Network</span>
+                            <svg width="14" height="14">
+                                <use [attr.href]="spritePath + '#' + icons['networkWired']"></use>
+                            </svg>
+                            @if (selectedUserId()) {
+                                <button
+                                    type="button"
+                                    class="licenses__user-filter-clear"
+                                    data-testid="licenses-user-filter-clear"
+                                    (click)="$event.stopPropagation(); onClearUserFilter()">
+                                    <svg width="8" height="8">
+                                        <use [attr.href]="spritePath + '#close'"></use>
+                                    </svg>
+                                </button>
+                            }
+                        </div>
+                    </ntv-button>
+                }
+
+                <ntv-dropdown
+                    [config]="timezoneConfig()"
+                    [fullWidth]="true"
+                    (selectionChange)="onTimezoneChange($event)"></ntv-dropdown>
+
+                <div>
+                    @defer (on timer(0)) {
+                        <app-report-date-range-picker
+                            [start]="selectedDateRange()?.start ?? null"
+                            [end]="selectedDateRange()?.end ?? null"
+                            (dates)="onDatesChange($event)" />
+                    } @placeholder {
+                        <div
+                            class="h-10 w-32 bg-slate-100 animate-pulse rounded-md"
+                            data-testid="h-10"></div>
+                    }
+                </div>
+            </ng-container>
+        </app-table-toolbar>
+
+        <div
+            class="licenses__content-table main-table-container"
+            data-testid="licenses-content-table">
+            <app-table
+                [columns]="licenseColumns()"
+                [data]="filteredLicenseData()"
+                [totalDataLength]="totalCount()"
+                [loading]="isLoading()"
+                [loadingOverlay]="isShowMoreLoading()"
+                [filterEnabled]="true"
+                [sortArrows]="true"
+                [stickySortOrder]="true"
+                [tableTitle]="'Licenses'"
+                [tableTags]="licenseStatusTags"
+                rowAccentField="licenseKeyStatus"
+                [rowAccentColors]="licenseStatusColors"
+                [tableHeight]="'680px'"
+                [hasCheckBox]="true"
+                (actionClick)="onActionClick($event)"
+                (cellClick)="onCellClick($event)"
+                (selectionChange)="onSelectionChange($event)"
+                (showMoreRequested)="onShowMore()"
+                (tableStateChange)="onTableStateChange($event)">
+                <ng-template ntvTableCell="screenshot" let-row="row">
+                    <div class="screenshot-cell" data-testid="screenshot-cell">
+                        @if (hasScreenshot(row)) {
+                            <img [src]="row.screenshot" (error)="onScreenshotError(row.id)" />
+                        } @else {
+                            <span class="screenshot-cell__fallback" title="Screenshot unavailable">
+                                <svg width="20" height="20">
+                                    <use
+                                        [attr.href]="
+                                            spritePath + '#' + icons['imageUnavailable']
+                                        "></use>
+                                </svg>
+                            </span>
+                        }
+                    </div>
+                </ng-template>
+
+                <ng-template ntvTableCell="alias" let-row="row">
+                    <div class="alias-cell" data-testid="alias-cell">
+                        <span class="alias-cell__value">{{ row.alias || '--' }}</span>
+                        <button
+                            type="button"
+                            class="alias-cell__edit"
+                            title="Edit Alias"
+                            (click)="$event.stopPropagation(); onEditAliasClick(row)">
+                            <svg width="11" height="11">
+                                <use [attr.href]="spritePath + '#' + icons['editPencil']"></use>
+                            </svg>
+                        </button>
+                    </div>
+                </ng-template>
+
+                <ng-template ntvTableCell="anydesk" let-row="row">
+                    <div class="anydesk-cell">
+                        @if (row.anydesk?.length) {
+                            @for (item of row.anydesk; track item.label) {
+                                <div class="anydesk-item">
+                                    <span class="anydesk-item__label">{{ item.label }}:</span>
+                                    <span class="anydesk-item__value">{{
+                                        item.value ?? '--'
+                                    }}</span>
+                                    @if (item.value) {
+                                        <button
+                                            class="anydesk-item__copy"
+                                            [appCopy]="item.value"
+                                            title="Copy">
+                                            <svg width="12" height="12">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['copy']
+                                                    "></use>
+                                            </svg>
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        } @else {
+                            <span class="text-slate-400">--</span>
+                        }
+                    </div>
+                </ng-template>
+
+                <ng-template ntvTableCell="tags" let-row="row">
+                    <div class="tags-cell" data-testid="tags-cell">
+                        @if (row.tags?.length) {
+                            <div class="tags-cell__chips" data-testid="tags-cell-chips">
+                                @for (tag of visibleTags(row); track tag.label + $index) {
+                                    <span
+                                        class="tags-chip"
+                                        [style.color]="tag.color"
+                                        [style.background-color]="tag.background"
+                                        >{{ tag.label }}</span
+                                    >
+                                }
+                            </div>
+
+                            @if (hiddenTagCount(row)) {
+                                <div class="tags-overflow" data-testid="tags-overflow">
+                                    <button
+                                        type="button"
+                                        class="tags-overflow__trigger"
+                                        [class.tags-overflow__trigger--active]="
+                                            activeTagsRowId() === row.id
+                                        "
+                                        [attr.aria-expanded]="activeTagsRowId() === row.id"
+                                        aria-haspopup="true"
+                                        (click)="onToggleTags($event, row.id)"
+                                        data-testid="tags-overflow-trigger">
+                                        +{{ hiddenTagCount(row) }}
+                                    </button>
+
+                                    @if (activeTagsRowId() === row.id) {
+                                        <div
+                                            class="tags-popover"
+                                            [class.tags-popover--top]="
+                                                tagsPopoverAnchor()?.placement === 'top'
+                                            "
+                                            [style.left.px]="tagsPopoverAnchor()?.left"
+                                            [style.top.px]="tagsPopoverAnchor()?.top"
+                                            [style.bottom.px]="tagsPopoverAnchor()?.bottom"
+                                            (click)="$event.stopPropagation()"
+                                            role="dialog"
+                                            aria-label="Tags"
+                                            data-testid="tags-popover">
+                                            <div class="tags-popover__header">
+                                                <span class="tags-popover__title"
+                                                    >Tags ({{ row.tags.length }})</span
+                                                >
+                                            </div>
+                                            <div class="tags-popover__body">
+                                                @for (tag of row.tags; track tag.label + $index) {
+                                                    <span
+                                                        class="tags-chip"
+                                                        [style.color]="tag.color"
+                                                        [style.background-color]="tag.background"
+                                                        >{{ tag.label }}</span
+                                                    >
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        } @else {
+                            <span class="tags-cell__empty">—</span>
+                        }
+                    </div>
+                </ng-template>
+
+                <ng-template ntvTableCell="host" let-row="row">
+                    <div class="host-cell" data-testid="host-cell">
+                        @if (row.host) {
+                            <span class="host-cell__name" [title]="row.host">{{ row.host }}</span>
+                            <span
+                                #businessHoursTrigger
+                                class="host-cell__clock"
+                                (mouseenter)="businessHoursPopover.show(businessHoursTrigger)"
+                                (mouseleave)="businessHoursPopover.hide()"
+                                data-testid="host-cell-clock">
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons['clock']"></use>
+                                </svg>
+                            </span>
+                            <ntv-popover
+                                #businessHoursPopover
+                                [config]="businessHoursPopoverConfig">
+                                <div
+                                    class="business-hours-tooltip"
+                                    data-testid="business-hours-tooltip">
+                                    <span class="business-hours-tooltip__title"
+                                        >Business Hours Today</span
+                                    >
+                                    <span class="business-hours-tooltip__date">{{
+                                        businessHoursDate(row)
+                                    }}</span>
+                                    @if (row.hostAddress) {
+                                        <div class="business-hours-tooltip__row">
+                                            <svg width="14" height="14">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath +
+                                                        '#' +
+                                                        icons['locationPinOutline']
+                                                    "></use>
+                                            </svg>
+                                            <span>{{ row.hostAddress }}</span>
+                                        </div>
+                                    }
+                                    <div class="business-hours-tooltip__row">
+                                        <svg width="12" height="12">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['clock']
+                                                "></use>
+                                        </svg>
+                                        <span>{{ businessHoursToday(row) }}</span>
+                                    </div>
+                                </div>
+                            </ntv-popover>
+                        } @else {
+                            <span class="text-slate-400">—</span>
+                        }
+                    </div>
+                </ng-template>
+
+                <ng-template ntvTableCell="installationDate" let-row="row">
+                    <div class="alias-cell" data-testid="installation-date-cell">
+                        <span class="alias-cell__value">{{ row.installationDate || '—' }}</span>
+                        <button
+                            type="button"
+                            class="alias-cell__edit"
+                            title="Edit Installation Date"
+                            data-testid="installation-date-edit"
+                            (click)="$event.stopPropagation(); onEditDateClick(row)">
+                            <svg width="11" height="11">
+                                <use [attr.href]="spritePath + '#' + icons['editPencil']"></use>
+                            </svg>
+                        </button>
+                    </div>
+                </ng-template>
+
+                <ng-template ntvTableCell="installRequestDate" let-row="row">
+                    <span data-testid="installation-request-date-cell">{{
+                        row.installRequestDate || '—'
+                    }}</span>
+                </ng-template>
+            </app-table>
+        </div>
+    </div>
+</div>
+
+@if (!isDealer() && showGenerateModal()) {
+    <app-generate-license-modal
+        [isVisible]="showGenerateModal()"
+        (modalClose)="showGenerateModal.set(false)"
+        (generate)="onLicenseGenerated($event)" />
+}
+
+@if (showGenerateSuccessModal()) {
+    <app-confirmation-modal
+        [isVisible]="showGenerateSuccessModal()"
+        size="small"
+        type="success"
+        [primaryConfirm]="true"
+        title="License assignment successful!"
+        [message]="
+            'You have successfully assigned <strong>' +
+            generateLicenseData().licenseCount +
+            ' license' +
+            (generateLicenseData().licenseCount > 1 ? 's' : '') +
+            '</strong> to <strong>' +
+            generateLicenseData().dealerName +
+            '</strong>. The dealer\'s account has been updated, and these license(s) are now ready for activation.'
+        "
+        [confirmText]="'OK'"
+        (confirm)="onGenerateSuccessModalClose()"
+        (modalClose)="onGenerateSuccessModalClose()" />
+}
+
+@if (showNoHostModal()) {
+    <app-confirmation-modal
+        [isVisible]="showNoHostModal()"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        [gradientAction]="true"
+        [compact]="true"
+        size="small"
+        type="warning"
+        title="No Host Assigned"
+        message="This license isn't currently assigned to a host. Would you like to assign one now?"
+        confirmText="Assign Host"
+        cancelText="Cancel"
+        (confirm)="onConfirmAssignHost()"
+        (cancel)="closeNoHostModal()"
+        (modalClose)="closeNoHostModal()" />
+}
+
+@if (showAssignHostModal()) {
+    <app-assign-host-modal
+        [isVisible]="showAssignHostModal()"
+        [dealerName]="licenseWithoutHost()?.dealer"
+        [ownerId]="licenseWithoutHost()?.ownerId"
+        (assign)="onAssignHost($event)"
+        (modalClose)="closeAssignHostModal()" />
+}
+
+@if (editingAliasCell(); as editing) {
+    <app-edit-license-alias-modal
+        [isVisible]="true"
+        [currentAlias]="editing.alias ?? ''"
+        [isSaving]="isSavingAlias()"
+        [errorMessage]="aliasSaveError()"
+        (save)="onAliasSave($event)"
+        (cancel)="closeAliasModal()"
+        (modalClose)="closeAliasModal()" />
+}
+
+@if (showAliasSuccessModal()) {
+    <app-confirmation-modal
+        [isVisible]="showAliasSuccessModal()"
+        size="small"
+        type="success"
+        [primaryConfirm]="true"
+        title="License Alias Updated"
+        message="The license alias has been successfully updated."
+        [confirmText]="'OK'"
+        (confirm)="closeAliasSuccessModal()"
+        (modalClose)="closeAliasSuccessModal()" />
+}
+
+@if (editingDateRow()) {
+    <app-edit-install-date-modal
+        [isVisible]="true"
+        label="Installation Date"
+        [currentDate]="editingDateCurrent()"
+        [minDate]="editingDateMin()"
+        [boundsMessage]="editingDateBoundsMessage()"
+        [isSaving]="isSavingDate()"
+        [errorMessage]="dateSaveError()"
+        (save)="onDateSave($event)"
+        (cancel)="closeDateModal()"
+        (modalClose)="closeDateModal()" />
+}
+
+@if (showDateSuccessModal()) {
+    <app-confirmation-modal
+        [isVisible]="showDateSuccessModal()"
+        size="small"
+        type="success"
+        [primaryConfirm]="true"
+        title="Installation Date Updated"
+        message="The installation date has been successfully updated."
+        [confirmText]="'OK'"
+        (confirm)="closeDateSuccessModal()"
+        (modalClose)="closeDateSuccessModal()" />
+}
+
+@if (showSingleDeleteModal()) {
+    <app-confirmation-modal
+        size="small"
+        type="warning"
+        [title]="'Delete License'"
+        confirmText="Delete"
+        cancelText="Cancel"
+        [isVisible]="showSingleDeleteModal()"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isLoading]="isDeletingLicense()"
+        [message]="
+            'Are you sure you want to delete license ' +
+            (licenseToDelete()?.licenseKey ?? '') +
+            '? This action cannot be undone.'
+        "
+        (confirm)="onConfirmSingleDelete()"
+        (cancel)="closeSingleDeleteModal()"
+        (modalClose)="closeSingleDeleteModal()" />
+}
+
+@if (showDeleteModal()) {
+    <app-confirmation-modal
+        [isVisible]="showDeleteModal()"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isLoading]="isBulkDeleting()"
+        size="small"
+        [type]="'warning'"
+        [title]="'Confirm Bulk Deleting Licenses'"
+        [message]="
+            'Are you sure you want to delete ' +
+            selectedRows().length +
+            ' licenses? This action cannot be undone.'
+        "
+        [confirmText]="'Delete'"
+        cancelText="Cancel"
+        (confirm)="onConfirmBulkDelete()"
+        (cancel)="closeDeleteModal()"
+        (modalClose)="closeDeleteModal()" />
+}
+
+@if (showSingleDeleteSuccessModal()) {
+    <app-confirmation-modal
+        [isVisible]="showSingleDeleteSuccessModal()"
+        size="small"
+        type="success"
+        title="License Deleted"
+        message="The license has been successfully deleted."
+        confirmText="OK"
+        [primaryConfirm]="true"
+        (confirm)="onSingleDeleteSuccessModalClose()"
+        (modalClose)="onSingleDeleteSuccessModalClose()" />
+}
+
+@if (showSuccessModal()) {
+    <app-confirmation-modal
+        [isVisible]="showSuccessModal()"
+        size="small"
+        type="success"
+        title="Bulk Deletion Success"
+        message="Selected licenses have been successfully deleted"
+        confirmText="OK"
+        [primaryConfirm]="true"
+        (confirm)="onBulkDeleteSuccessModalClose()"
+        (modalClose)="onBulkDeleteSuccessModalClose()" />
+}
+
+@if (showUserFilterModal()) {
+    <app-filter-by-user-modal
+        [(isVisible)]="showUserFilterModal"
+        [(selectedDealer)]="userFilterSelection().selectedDealer"
+        [(selectedHost)]="userFilterSelection().selectedHost"
+        [(selectedAdvertiser)]="userFilterSelection().selectedAdvertiser"
+        [hideAdvertiser]="true"
+        (filter)="onUserFilter($event)" />
+}

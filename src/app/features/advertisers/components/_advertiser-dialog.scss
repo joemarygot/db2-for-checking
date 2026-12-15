@@ -1,0 +1,119 @@
+.advertiser-dialog {
+    @apply flex flex-col gap-5 p-5 text-primary-main;
+
+    &__header {
+        @apply flex items-start justify-between gap-5;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__close {
+        @apply flex shrink-0 items-center justify-center bg-transparent border-0 cursor-pointer text-primary-main transition-colors;
+
+        &:hover {
+            @apply text-accent-main;
+        }
+    }
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-6;
+    }
+
+    &__hint {
+        @apply m-0 text-primary-600 text-xs font-normal leading-4;
+    }
+
+    &__section {
+        @apply m-0 text-base font-bold leading-6;
+    }
+
+    &__grid {
+        @apply grid grid-cols-1 gap-3 sm:grid-cols-2;
+    }
+
+    &__wide {
+        @apply sm:col-span-2;
+    }
+
+    &__field {
+        @apply flex flex-col gap-1 text-sm font-semibold;
+    }
+
+    &__error {
+        @apply m-0 text-xs text-danger-550;
+    }
+
+    &__links {
+        @apply flex items-end gap-2;
+
+        ntv-input {
+            @apply flex-1;
+        }
+    }
+
+    &__note {
+        @apply m-0 px-3 py-2 text-xs rounded-md bg-information-50 text-information-600;
+    }
+
+    &__diff {
+        @apply grid grid-cols-[80px_1fr] gap-x-3 gap-y-1 px-3 py-2 text-sm rounded-md border border-solid border-primary-100;
+
+        span {
+            @apply text-primary-600;
+        }
+    }
+
+    &__actions {
+        @apply flex flex-wrap justify-end gap-3;
+    }
+
+    &__scroll {
+        @apply flex flex-col gap-4 max-h-[60vh] overflow-y-auto pr-1;
+    }
+}
+
+:host ::ng-deep .advertiser-dialog .ntv-checkbox-text {
+    @apply text-sm text-inherit;
+}
+
+:host-context(.dark) ::ng-deep .advertiser-dialog {
+    ntv-input input,
+    ntv-dropdown .dropdown__selection-label {
+        @apply text-theme-fg-primary;
+    }
+}
+
+:host-context(.dark) .advertiser-dialog {
+    @apply text-theme-fg-primary;
+
+    &__close {
+        @apply text-theme-fg-primary;
+
+        &:hover {
+            @apply text-theme-accent-action;
+        }
+    }
+
+    &__hint,
+    &__diff span {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__field {
+        @apply text-theme-fg-primary;
+    }
+
+    &__note {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    &__diff {
+        @apply border-theme-container-border;
+    }
+
+    &__error {
+        @apply text-danger-400;
+    }
+}

@@ -1,0 +1,114 @@
+@use '../../../_dark-shared' as dark;
+
+.single-playlist-not-found {
+    @apply fixed inset-0 z-[1000] flex items-center justify-center bg-white;
+}
+
+.single-playlist {
+    @apply flex flex-col gap-5;
+    &__breadcrumb {
+        @apply -mb-2 block;
+    }
+    &__header {
+        @apply flex items-start justify-between;
+        &--title-row {
+            @apply flex items-center gap-2;
+        }
+        &--title {
+            @apply text-xl font-bold text-primary-main;
+        }
+        &--edit {
+            @apply flex items-center justify-center p-0 text-primary-main transition-opacity hover:opacity-70;
+        }
+        &--description {
+            @apply text-xs text-custom-media-label;
+        }
+        &--right {
+            @apply flex flex-col items-end gap-3;
+        }
+        &--actions {
+            @apply flex items-center gap-3;
+        }
+    }
+    &__push-status {
+        @apply flex flex-wrap items-center justify-end gap-x-5 gap-y-1 text-xs text-primary-600;
+    }
+    &__push-status-time {
+        @apply font-semibold text-primary-main;
+    }
+    &__push-status-link {
+        @apply p-0 text-xs font-semibold text-accent-main underline-offset-2 transition-opacity hover:underline hover:opacity-80;
+    }
+    &__tabs {
+        @apply block;
+    }
+
+    &__tabs-bar {
+        @apply w-full max-w-full overflow-x-auto border-b border-[#e5e7eb];
+    }
+
+    .skeleton {
+        @apply bg-slate-200 animate-pulse rounded;
+
+        &--bar {
+            @apply rounded-md;
+        }
+
+        &--h-4 {
+            @apply h-4;
+        }
+        &--h-7 {
+            @apply h-7;
+        }
+
+        &--w-60 {
+            @apply w-60;
+        }
+        &--w-96 {
+            @apply w-96;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .single-playlist__header--title,
+    .single-playlist__header--edit,
+    .single-playlist__push-status-time {
+        @apply text-theme-fg-primary;
+    }
+
+    .single-playlist__header--description,
+    .single-playlist__push-status {
+        @apply text-theme-fg-secondary;
+    }
+
+    .single-playlist__tabs-bar {
+        @apply border-theme-container-border;
+    }
+
+    .single-playlist__breadcrumb ::ng-deep {
+        :is(
+            .ntv-breadcrumbs__link:not(.ntv-breadcrumbs__link--active),
+            .ntv-breadcrumbs__text:not(.ntv-breadcrumbs__text--active)
+        ),
+        .ntv-breadcrumbs__separator {
+            @apply text-theme-fg-secondary #{!important};
+        }
+
+        :is(.ntv-breadcrumbs__link--active, .ntv-breadcrumbs__text--active) {
+            @apply text-[#ff6a3d] #{!important};
+        }
+    }
+
+    .single-playlist__tabs ::ng-deep {
+        .ntv-tabs__tab {
+            @apply text-[#ff6a3d] #{!important};
+        }
+
+        .ntv-tabs__tab.ntv-tabs__tab--active {
+            @apply text-theme-fg-primary border-b-white #{!important};
+        }
+    }
+}
+
+@include dark.dark-shared;

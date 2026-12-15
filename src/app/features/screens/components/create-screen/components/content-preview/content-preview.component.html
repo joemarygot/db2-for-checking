@@ -1,0 +1,109 @@
+<section class="content-preview" data-testid="create-screen-preview-card">
+    <div class="content-preview__head" data-testid="create-screen-preview-head">
+        <div class="content-preview__heading">
+            @if (titlePlaylist(); as titlePlaylist) {
+                <h3 class="content-preview__title">
+                    <a
+                        class="content-preview__title-link"
+                        [href]="'/playlists/' + titlePlaylist.id"
+                        target="_blank"
+                        rel="noopener"
+                        data-testid="create-screen-preview-title-link">
+                        {{ titlePlaylist.name }}
+                    </a>
+                </h3>
+            } @else {
+                <h3 class="content-preview__title">{{ title() }}</h3>
+                @if (playlist(); as playlist) {
+                    <span class="content-preview__hint">
+                        (
+                        <a
+                            class="content-preview__link"
+                            [href]="'/playlists/' + playlist.id"
+                            target="_blank"
+                            rel="noopener"
+                            data-testid="create-screen-preview-playlist-link">
+                            {{ playlist.name }}
+                        </a>
+                        )
+                    </span>
+                } @else if (hint()) {
+                    <span class="content-preview__hint">{{ hint() }}</span>
+                }
+            }
+        </div>
+        <div class="content-preview__showing" data-testid="create-screen-preview-showing">
+            <span class="content-preview__showing-label">Showing</span>
+            <span class="content-preview__showing-value">{{ label() }}</span>
+        </div>
+    </div>
+
+    @if (shownContents().length) {
+        <div class="content-preview__strip" data-testid="create-screen-preview">
+            @for (item of shownContents(); track item.id) {
+                @if (item.isBlock) {
+                    <div
+                        class="preview-block"
+                        [style.grid-template-columns]="blockColumns(item)"
+                        data-testid="create-screen-preview-block">
+                        <app-block-card
+                            [items]="item.blockItems ?? []"
+                            [name]="item.title"
+                            color="orange"
+                            [height]="'136px'"
+                            [totalItems]="item.blockItemCount ?? 0"
+                            [totalDuration]="item.duration ?? 0"
+                            [showMenu]="false"
+                            [selectable]="false" />
+                    </div>
+                } @else {
+                    <div class="preview-card" data-testid="create-screen-preview-item">
+                        <div class="preview-card__media">
+                            @if (item.type === 'VIDEO' && item.src) {
+                                <video
+                                    class="preview-card__image"
+                                    [src]="item.src + '#t=0.5'"
+                                    preload="metadata"
+                                    muted
+                                    playsinline></video>
+                            } @else if (item.thumbnail) {
+                                <img
+                                    class="preview-card__image"
+                                    [src]="item.thumbnail"
+                                    [alt]="item.title"
+                                    loading="lazy" />
+                            }
+                            <span class="preview-card__tag" [attr.data-type]="typeLabel(item)">
+                                {{ typeLabel(item) }}
+                            </span>
+                        </div>
+                        <div class="preview-card__details">
+                            <span class="preview-card__title">{{ item.title || '—' }}</span>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    } @else {
+        <div class="content-preview__empty" data-testid="create-screen-preview">
+            <svg width="32" height="32">
+                <use [attr.href]="spritePath + '#' + icons['rectangleHistory']"></use>
+            </svg>
+            @if (zoneName(); as zone) {
+                <p class="content-preview__empty-text">
+                    No playlist assigned to <strong>{{ zone }}</strong> yet. Pick one from the list
+                    to see its content here.
+                </p>
+            } @else if (hasAssignments()) {
+                <p class="content-preview__empty-text">
+                    Loading the content of the assigned playlists, or they have none yet.
+                </p>
+            } @else {
+                <p class="content-preview__empty-text">
+                    No playlist assigned to <strong>any zones</strong> yet. Pick one from the list
+                    to see its content here.
+                </p>
+            }
+        </div>
+    }
+</section>

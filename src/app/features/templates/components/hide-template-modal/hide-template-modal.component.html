@@ -1,0 +1,57 @@
+<ntv-modal
+    [isVisible]="true"
+    size="medium"
+    modalWidth="480px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false"
+    (modalClose)="closed.emit()">
+    <app-modal-close (closed)="closed.emit()" />
+    <div class="hide-template" data-testid="hide-template-modal">
+        <div class="hide-template__header" data-testid="hide-template-header">
+            <div class="hide-template__heading" data-testid="hide-template-heading">
+                <h2 class="hide-template__title">{{ labels.title }}</h2>
+                <p class="hide-template__subtitle">{{ labels.subtitle }}</p>
+            </div>
+        </div>
+
+        <div class="hide-template__field" data-testid="hide-template-template">
+            <span class="hide-template__label">{{ labels.template }}</span>
+            <div class="hide-template__input" data-testid="hide-template-name">
+                {{ templateName() }}
+            </div>
+        </div>
+
+        <div class="hide-template__field" data-testid="hide-template-dealers">
+            <span class="hide-template__label">{{ labels.dealers }}</span>
+            <app-autocomplete
+                [config]="dealerConfig"
+                [options]="dealerOptions"
+                [(selectedOptions)]="selectedDealers"
+                data-testid="hide-template-dealer-select"
+                size="md" />
+            <p class="hide-template__summary" data-testid="hide-template-summary">
+                @if (selectedDealerNames().length) {
+                    {{ labels.hiddenFor }} {{ selectedDealerNames().join(', ') }}
+                } @else {
+                    {{ labels.noneSelected }}
+                }
+            </p>
+        </div>
+
+        <div class="hide-template__actions" data-testid="hide-template-actions">
+            @for (button of actions; track button.action) {
+                <ntv-button
+                    [config]="button.action === 'cancel' ? modalButtons.cancel : modalButtons.confirm"
+                    size="xl"
+                    customRadius="4px"
+                    [disabled]="button.action === 'confirm' && !canHide()"
+                    [attr.data-testid]="button.testId"
+                    (buttonClick)="onAction(button.action)">
+                    {{ button.label }}
+                </ntv-button>
+            }
+        </div>
+    </div>
+</ntv-modal>

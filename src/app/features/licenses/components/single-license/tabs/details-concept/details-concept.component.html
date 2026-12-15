@@ -1,0 +1,513 @@
+@if (!isLoading()) {
+    <div class="details" data-testid="details">
+        <div class="details__screenshot" data-testid="details-screenshot">
+            <div class="details__screenshot-container" data-testid="details-screenshot-container">
+                <div class="details__screenshot-icons" data-testid="details-screenshot-icons">
+                    <div class="icon" (click)="onTakeScreenshot()" data-testid="icon">
+                        <svg width="14" height="14">
+                            <use [attr.href]="spritePath + '#' + icons.cameraViewfinder"></use>
+                        </svg>
+                    </div>
+                    <div
+                        class="icon"
+                        [class.icon--disabled]="!hasScreenshot()"
+                        (click)="onDeleteScreenshot()"
+                        data-testid="icon">
+                        <svg width="14" height="14">
+                            <use [attr.href]="spritePath + '#' + icons.trashSolid"></use>
+                        </svg>
+                    </div>
+                </div>
+
+                @if (hasScreenshot()) {
+                    <div class="details__screenshot-thumbs" data-testid="details-screenshot-thumbs">
+                        @for (shot of screenshots(); track shot.id) {
+                            <div class="details__screenshot-thumb" data-testid="details-screenshot-thumb">
+                                <img
+                                    class="details__screenshot-thumb-image"
+                                    [src]="shot.url"
+                                    data-testid="details-screenshot-image" />
+                                <button
+                                    type="button"
+                                    class="details__screenshot-thumb-remove"
+                                    (click)="onRemoveScreenshot(shot.id)"
+                                    data-testid="details-screenshot-remove">
+                                    <svg width="10" height="10">
+                                        <use [attr.href]="spritePath + '#' + icons.close"></use>
+                                    </svg>
+                                </button>
+                                <span class="details__screenshot-thumb-label">
+                                    {{ shot.capturedAt }}
+                                </span>
+                            </div>
+                        }
+                    </div>
+                } @else {
+                    <div class="details__screenshot-empty" data-testid="details-screenshot-empty">
+                        No Available Screenshots
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (isCapturingScreenshot()) {
+            <app-saving-modal
+                data-testid="details-screenshot-capturing"
+                [isVisible]="true"
+                [icon]="icons.screenshot"
+                title="Screenshot in progress, Please wait..."
+                message="" />
+        } @else if (showScreenshotModal()) {
+            <app-confirmation-modal
+                [isVisible]="showScreenshotModal()"
+                [type]="'warning'"
+                [title]="'Take a screenshot?'"
+                [message]="'The player will capture what its screen is showing right now.'"
+                [confirmText]="'Take Screenshot'"
+                [cancelText]="'Cancel'"
+                [showCancelButton]="true"
+                [primaryConfirm]="true"
+                (confirm)="onConfirmScreenshot()"
+                (cancel)="onCloseScreenshotModal()"
+                (modalClose)="onCloseScreenshotModal()" />
+        }
+
+        @if (showGraph()) {
+            <div class="details__graph" data-testid="details-graph">
+                <div class="details__graph-line" data-testid="details-graph-line">
+                    <ntv-graph [config]="lineGraphConfig"></ntv-graph>
+                </div>
+                <div class="details__graph-bar" data-testid="details-graph-bar">
+                    <ntv-graph [config]="barGraphConfig"></ntv-graph>
+                </div>
+            </div>
+        }
+
+        <div class="details__player-info" data-testid="details-player-info">
+            <div class="player__text" data-testid="player-text">
+                <div class="status-screen" data-testid="status-screen">
+                    <ntv-card variant="default" rounded="xl" shadow="none">
+                        <div class="player-status" data-testid="player-status">
+                            <h3>Pi and Player Status</h3>
+                            <div class="status-cards" data-testid="status-items">
+                                @for (status of playerStatus().primary; track $index) {
+                                    <div class="status-card status-item" data-testid="status-item">
+                                        <span class="status-card__icon">
+                                            <svg width="16" height="16">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath +
+                                                        '#' +
+                                                        statusIconOf(status.label)
+                                                    "></use>
+                                            </svg>
+                                        </span>
+                                        <span class="label">{{ displayLabel(status.label) }}</span>
+                                        <span
+                                            class="value status-pill"
+                                            [class.online]="status.value === 'ONLINE'"
+                                            [class.offline]="status.value === 'OFFLINE'">
+                                            <span class="status-pill__dot"></span>
+                                            {{ '' + status.value | titlecase }}
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                            <div class="status-meta" data-testid="status-items">
+                                @for (status of playerStatus().secondary; track $index) {
+                                    @let text = '' + status.value;
+                                    @let isPassword =
+                                        status.label === 'Anydesk Password' && text !== 'N/A';
+                                    <div class="status-item" data-testid="status-item">
+                                        <span class="label">{{ displayLabel(status.label) }}</span>
+                                        <div class="value-row">
+                                            <span
+                                                class="value"
+                                                [appCopyIcon]="
+                                                    status.label === 'Anydesk' && text !== 'N/A'
+                                                        ? text
+                                                        : ''
+                                                "
+                                                >{{
+                                                    isPassword && !showAnydeskPassword()
+                                                        ? mask(text)
+                                                        : text
+                                                }}</span
+                                            >
+                                            @if (isPassword) {
+                                                <button
+                                                    type="button"
+                                                    class="icon-button"
+                                                    [attr.title]="
+                                                        showAnydeskPassword()
+                                                            ? 'Hide password'
+                                                            : 'Show password'
+                                                    "
+                                                    [attr.aria-pressed]="showAnydeskPassword()"
+                                                    (click)="
+                                                        showAnydeskPassword.set(
+                                                            !showAnydeskPassword()
+                                                        )
+                                                    "
+                                                    data-testid="anydesk-password-toggle">
+                                                    <svg width="14" height="14">
+                                                        <use
+                                                            [attr.href]="
+                                                                spritePath +
+                                                                '#' +
+                                                                (showAnydeskPassword()
+                                                                    ? icons.eyeOffGlyph
+                                                                    : icons.eyeGlyph)
+                                                            "></use>
+                                                    </svg>
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </ntv-card>
+                </div>
+
+                <div data-testid="div-24">
+                    <ntv-card variant="default" rounded="xl" shadow="none">
+                        <div class="system-info" data-testid="system-info">
+                            <div class="section-header" data-testid="section-header">
+                                <div>
+                                    <h3>System Info</h3>
+                                    <span class="speedtest-sub" data-testid="speedtest-info">
+                                        <span>Last speedtest</span>
+                                        <span class="speedtest-sub__dot">•</span>
+                                        <span>{{ lastSpeedtestParts().date }}</span>
+                                        @if (lastSpeedtestParts().time) {
+                                            <span class="speedtest-sub__time">{{
+                                                lastSpeedtestParts().time
+                                            }}</span>
+                                        }
+                                    </span>
+                                </div>
+                                <ntv-button
+                                    variant="secondary"
+                                    size="xl"
+                                    [loading]="isRunningSpeedtest()"
+                                    [disabled]="isRunningSpeedtest()"
+                                    (click)="speedtestRequested.emit()"
+                                    data-testid="icon-refresh">
+                                    <div class="speedtest-content">
+                                        <svg width="14" height="14">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons.arrowRotateRightGlyph
+                                                "></use>
+                                        </svg>
+                                        <span>Run Speedtest</span>
+                                    </div>
+                                </ntv-button>
+                            </div>
+                            @if (speedtestMessage()) {
+                                <p class="speedtest-message" data-testid="speedtest-message">
+                                    {{ speedtestMessage() }}
+                                </p>
+                            }
+                            <div class="system-groups" data-testid="status-items">
+                                @for (group of systemGroups(); track group.title) {
+                                    <div class="system-group" data-testid="system-group">
+                                        <h4>{{ group.title }}</h4>
+                                        @for (info of group.items; track info.label) {
+                                            @let text = '' + info.value;
+                                            @let isConnection = info.label === 'Connection Status';
+                                            <div
+                                                class="status-item system-row"
+                                                data-testid="status-item">
+                                                <span class="label">{{
+                                                    displayLabel(info.label)
+                                                }}</span>
+                                                <div class="value-row" data-testid="value-row">
+                                                    <span
+                                                        class="value"
+                                                        [class.online]="info.value === 'GOOD'"
+                                                        [class.offline]="info.value === 'BAD'"
+                                                        [class.value--good]="
+                                                            info.label === 'Download Speed' ||
+                                                            info.label === 'Upload Speed'
+                                                        "
+                                                        [attr.title]="info.truncate ? text : null"
+                                                        [appCopyIcon]="info.truncate ? text : ''"
+                                                        >{{
+                                                            info.truncate
+                                                                ? (text | truncate: info.truncate) +
+                                                                  '…'
+                                                                : isConnection
+                                                                  ? (text | titlecase)
+                                                                  : text
+                                                        }}</span
+                                                    >
+                                                </div>
+                                            </div>
+                                            @if (
+                                                info.label === 'Storage' &&
+                                                storageUsedPercent() !== null
+                                            ) {
+                                                <div class="storage-bar" data-testid="storage-bar">
+                                                    <div
+                                                        class="storage-bar__fill"
+                                                        [style.width.%]="
+                                                            storageUsedPercent()
+                                                        "></div>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </ntv-card>
+                </div>
+            </div>
+            <div class="player__content" data-testid="player-content">
+                <ntv-card variant="default" rounded="xl" shadow="none">
+                    <div class="screen-info" data-testid="screen-info">
+                        <h3>Screen Info</h3>
+                        @let screenName = screenInfo()?.screenName;
+                        @let screenTemplate = screenInfo()?.screenTemplate;
+                        <div class="screen-details" data-testid="screen-details">
+                            <div class="status-item" data-testid="status-item">
+                                <span class="label">Screen Name</span>
+                                <span
+                                    class="value"
+                                    [class.redirect]="!!screenName?.url"
+                                    (click)="onScreenInfoClick(screenName)"
+                                    data-testid="screen-name-value"
+                                    >{{ screenName?.value }}</span
+                                >
+                            </div>
+                            <div class="status-item" data-testid="status-item">
+                                <span class="label">Screen Template</span>
+                                <span
+                                    class="value"
+                                    [class.redirect]="!!screenTemplate?.url"
+                                    (click)="onScreenInfoClick(screenTemplate)"
+                                    data-testid="screen-template-value"
+                                    >{{ screenTemplate?.value }}</span
+                                >
+                            </div>
+                        </div>
+                        <div class="zone-playlists" data-testid="zone-playlists">
+                            <span class="label">Playlist Per Zone</span>
+                            <ul class="zone-list" data-testid="zone-list">
+                                @for (item of screenInfo()?.screenPlaylists; track $index) {
+                                    <li
+                                        class="zone-list__item"
+                                        [class.zone-list__item--link]="!!item.url"
+                                        (click)="onScreenInfoClick(item)"
+                                        data-testid="screen-playlist-item">
+                                        <span class="zone-thumb" data-testid="zone-thumb">
+                                            <span class="zone-thumb__canvas">
+                                                @for (
+                                                    zone of thumbZonesOf(item.label);
+                                                    track $index
+                                                ) {
+                                                    <span
+                                                        class="zone-thumb__fill"
+                                                        [class.zone-thumb__fill--current]="
+                                                            zone.current
+                                                        "
+                                                        [class.zone-thumb__fill--background]="
+                                                            zone.background
+                                                        "
+                                                        [style.left]="zone.fill.left"
+                                                        [style.top]="zone.fill.top"
+                                                        [style.width]="zone.fill.width"
+                                                        [style.height]="zone.fill.height"></span>
+                                                }
+                                            </span>
+                                        </span>
+                                        <span
+                                            class="zone-list__zone"
+                                            data-testid="screen-zone-name"
+                                            >{{ item.label }}</span
+                                        >
+                                        <span
+                                            class="zone-list__playlist"
+                                            data-testid="screen-playlist-name"
+                                            >{{ item.value }}</span
+                                        >
+                                        @if (item.url) {
+                                            <svg
+                                                class="zone-list__chevron"
+                                                width="11"
+                                                height="11"
+                                                data-testid="screen-playlist-redirect">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons.externalLink
+                                                    "></use>
+                                            </svg>
+                                        }
+                                    </li>
+                                } @empty {
+                                    <li class="zone-list__empty" data-testid="zone-list-empty">
+                                        No zones to show
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </ntv-card>
+            </div>
+        </div>
+    </div>
+    <!-- Skeleton Loader -->
+} @else {
+    <div class="details" data-testid="details-skeleton">
+        <!-- Screenshot Skeleton -->
+        <div class="details__screenshot" data-testid="details-screenshot-skeleton">
+            <div
+                class="details__screenshot-container loader"
+                data-testid="details-screenshot-container-skeleton">
+                <div
+                    class="details__screenshot-icons"
+                    data-testid="details-screenshot-icons-skeleton">
+                    <ntv-skeleton width="40px" height="40px" borderRadius="4px" />
+                    <ntv-skeleton width="40px" height="40px" borderRadius="4px" />
+                </div>
+                <div
+                    class="details__screenshot-thumbs"
+                    data-testid="details-screenshot-thumbs-skeleton">
+                    @for (i of [1, 2, 3, 4]; track i) {
+                        <ntv-skeleton width="102px" height="54px" borderRadius="2px" />
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="details__player-info" data-testid="details-player-info-skeleton">
+            <div class="player__text" data-testid="player-text-skeleton">
+                <!-- Pi and Player Status Skeleton -->
+                <div class="status-screen" data-testid="status-screen-skeleton">
+                    <ntv-card variant="default" rounded="xl" shadow="none">
+                        <div class="player-status" data-testid="player-status-skeleton">
+                            <h3><ntv-skeleton width="160px" height="18px" borderRadius="4px" /></h3>
+                            <div class="status-cards" data-testid="status-cards-skeleton">
+                                @for (i of [1, 2, 3, 4]; track i) {
+                                    <div
+                                        class="status-card status-item"
+                                        data-testid="status-card-skeleton">
+                                        <ntv-skeleton
+                                            width="40px"
+                                            height="40px"
+                                            borderRadius="8px" />
+                                        <span class="label">
+                                            <ntv-skeleton
+                                                width="70%"
+                                                height="12px"
+                                                borderRadius="4px" />
+                                        </span>
+                                        <ntv-skeleton
+                                            width="64px"
+                                            height="26px"
+                                            borderRadius="6px" />
+                                    </div>
+                                }
+                            </div>
+                            <div class="status-meta" data-testid="status-meta-skeleton">
+                                @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                                    <div class="status-item" data-testid="status-item-skeleton">
+                                        <ntv-skeleton
+                                            width="70%"
+                                            height="12px"
+                                            borderRadius="4px" />
+                                        <ntv-skeleton
+                                            width="90%"
+                                            height="12px"
+                                            borderRadius="4px" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </ntv-card>
+                </div>
+
+                <!-- System Info Skeleton -->
+                <div data-testid="div-24-skeleton">
+                    <ntv-card variant="default" rounded="xl" shadow="none">
+                        <div class="system-info" data-testid="system-info-skeleton">
+                            <div class="section-header" data-testid="section-header-skeleton">
+                                <div class="flex flex-col gap-1.5">
+                                    <ntv-skeleton width="110px" height="18px" borderRadius="4px" />
+                                    <ntv-skeleton width="150px" height="10px" borderRadius="4px" />
+                                </div>
+                                <ntv-skeleton width="140px" height="40px" borderRadius="8px" />
+                            </div>
+                            <div class="system-groups" data-testid="system-groups-skeleton">
+                                @for (rows of systemSkeletonGroups; track $index) {
+                                    <div class="system-group" data-testid="system-group-skeleton">
+                                        <h4>
+                                            <ntv-skeleton
+                                                width="60px"
+                                                height="12px"
+                                                borderRadius="4px" />
+                                        </h4>
+                                        @for (row of rows; track $index) {
+                                            <div
+                                                class="status-item system-row"
+                                                data-testid="status-item-skeleton">
+                                                <ntv-skeleton
+                                                    width="80px"
+                                                    height="12px"
+                                                    borderRadius="4px" />
+                                                <ntv-skeleton
+                                                    width="56px"
+                                                    height="12px"
+                                                    borderRadius="4px" />
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </ntv-card>
+                </div>
+            </div>
+
+            <!-- Screen Info Skeleton -->
+            <div class="player__content" data-testid="player-content-skeleton">
+                <ntv-card variant="default" rounded="xl" shadow="none">
+                    <div class="screen-info" data-testid="screen-info-skeleton">
+                        <h3><ntv-skeleton width="110px" height="18px" borderRadius="4px" /></h3>
+                        <div class="screen-details" data-testid="screen-details-skeleton">
+                            @for (i of [1, 2]; track i) {
+                                <div class="status-item" data-testid="status-item-skeleton">
+                                    <ntv-skeleton width="80%" height="12px" borderRadius="4px" />
+                                    <ntv-skeleton width="95%" height="12px" borderRadius="4px" />
+                                </div>
+                            }
+                        </div>
+                        <div class="zone-playlists" data-testid="zone-playlists-skeleton">
+                            <ntv-skeleton width="110px" height="12px" borderRadius="4px" />
+                            <ul class="zone-list" data-testid="zone-list-skeleton">
+                                @for (i of [1, 2, 3]; track i) {
+                                    <li class="zone-list__item">
+                                        <ntv-skeleton
+                                            width="40px"
+                                            height="25px"
+                                            borderRadius="2px" />
+                                        <ntv-skeleton
+                                            width="55px"
+                                            height="12px"
+                                            borderRadius="4px" />
+                                        <ntv-skeleton
+                                            width="80%"
+                                            height="12px"
+                                            borderRadius="4px" />
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </ntv-card>
+            </div>
+        </div>
+    </div>
+}

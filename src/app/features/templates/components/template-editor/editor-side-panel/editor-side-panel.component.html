@@ -1,0 +1,144 @@
+<aside class="side-panel__body" data-testid="editor-side-panel">
+    <label class="side-panel__name-label" for="editor-template-name">{{
+        labels.templateName
+    }}</label>
+    <input
+        id="editor-template-name"
+        class="side-panel__name"
+        [value]="templateEditorStateService.template().name"
+        data-testid="editor-name"
+        (focus)="templateEditorStateService.beginChange()"
+        (input)="onName($any($event.target).value)" />
+    <div class="side-panel__divider"></div>
+    <h4 class="side-panel__heading">{{ labels.zonesHeading }}</h4>
+    <p class="side-panel__hint">{{ labels.zonesHint }}</p>
+    <button
+        type="button"
+        class="side-panel__add"
+        data-testid="editor-add-zone"
+        (click)="templateEditorStateService.addZone()">
+        <svg width="16" height="16"><use [attr.href]="spritePath + '#' + icons.plus" /></svg>
+        {{ labels.addZone }}
+    </button>
+
+    <div class="side-panel__divider"></div>
+
+    <button
+        type="button"
+        class="side-panel__toggle"
+        [class.side-panel__toggle--open]="isLayersOpen()"
+        data-testid="editor-layers-toggle"
+        (click)="toggleLayers()">
+        <span class="side-panel__heading">
+            {{ labels.layers }}
+            <span class="side-panel__count">{{ layers().length }}</span>
+        </span>
+        <svg width="16" height="16"><use [attr.href]="spritePath + '#' + icons.chevronDown" /></svg>
+    </button>
+    <div
+        class="side-panel__collapse"
+        [class.side-panel__collapse--open]="isLayersOpen()"
+        data-testid="editor-layers-collapse">
+        <div class="side-panel__collapse-inner">
+            @if (layers().length) {
+                <p class="side-panel__hint">{{ labels.layersHint }}</p>
+            }
+            <div
+                class="side-panel__layers"
+                cdkDropList
+                cdkDropListLockAxis="y"
+                [cdkDropListData]="layers()"
+                data-testid="editor-layers"
+                (cdkDropListDropped)="onLayerDrop($event)">
+                @for (zone of layers(); track zone.id; let index = $index) {
+                    <div
+                        cdkDrag
+                        [cdkDragDisabled]="
+                            zone.id === templateEditorStateService.backgroundZone()?.id
+                        "
+                        cdkDragPreviewContainer="parent"
+                        class="side-panel__layer"
+                        [class.side-panel__layer--on]="
+                            zone.id === templateEditorStateService.selectedZoneId()
+                        "
+                        data-testid="editor-layer"
+                        (click)="templateEditorStateService.select(zone.id)">
+                        <span
+                            class="side-panel__swatch"
+                            [style.background-color]="zone.color"></span>
+                        <span
+                            class="side-panel__name"
+                            [title]="zone.name"
+                            data-testid="editor-layer-name">
+                            <span class="side-panel__label">{{ zone.name }}</span>
+                            @if (zone.isMainZone) {
+                                <small>Main</small>
+                            }
+                            @if (zone.id === templateEditorStateService.backgroundZone()?.id) {
+                                <small
+                                    class="side-panel__badge--muted"
+                                    data-testid="editor-layer-background-badge"
+                                    >{{ labels.backgroundZoneName }}</small
+                                >
+                            }
+                        </span>
+                        <div class="side-panel__actions" data-testid="editor-layer-actions">
+                            @for (option of layerActions; track option.action) {
+                                @let isLocked = option.action === 'lock' && zone.isLocked;
+                                <button
+                                    type="button"
+                                    class="side-panel__icon"
+                                    [class.side-panel__icon--on]="isLocked"
+                                    [class.side-panel__icon--danger]="option.isDanger"
+                                    [disabled]="isLayerActionDisabled(option, index)"
+                                    [title]="isLocked ? labels.unlock : option.label"
+                                    [attr.aria-label]="isLocked ? labels.unlock : option.label"
+                                    [attr.data-testid]="'editor-layer-' + option.action"
+                                    (click)="onLayerAction($event, zone, option.action)">
+                                    <svg width="14" height="14">
+                                        <use
+                                            [attr.href]="
+                                                spritePath +
+                                                '#' +
+                                                (isLocked ? icons.lockClosed : option.icon)
+                                            " />
+                                    </svg>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                } @empty {
+                    <p class="side-panel__empty" data-testid="editor-layers-empty">
+                        {{ labels.layersEmpty }}
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="side-panel__divider"></div>
+
+    <h4 class="side-panel__heading">{{ labels.layoutsHeading }}</h4>
+    <p class="side-panel__hint side-panel__hint--two-lines">{{ labels.layoutsHint }}</p>
+    <div class="side-panel__layouts" data-testid="editor-layouts">
+        @for (layout of layouts(); track layout.id) {
+            <button
+                type="button"
+                class="side-panel__layout"
+                [title]="layout.name"
+                data-testid="editor-layout"
+                (click)="onSelectLayout(layout)">
+                <div class="side-panel__thumb">
+                    <div
+                        class="side-panel__fit"
+                        [style.width]="
+                            'min(100cqw, calc(100cqh * ' + layout.width / layout.height + '))'
+                        ">
+                        <app-template-screen [template]="layout" mode="none" />
+                    </div>
+                </div>
+                <span>{{ layout.name }}</span>
+            </button>
+        }
+    </div>
+</aside>

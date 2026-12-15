@@ -1,0 +1,185 @@
+@use '../../../_dark-shared' as dark;
+
+:host {
+    --channel-gallery-scroll-padding-bottom: 0;
+}
+
+.create-collection {
+    @apply mx-auto flex h-full min-h-0 w-full min-w-0 flex-col gap-5 overflow-hidden;
+
+    &__head {
+        @apply flex items-start justify-between gap-4;
+        @apply shrink-0 text-primary-main;
+
+        &__text {
+            @apply flex flex-col;
+        }
+
+        p {
+            @apply text-xl font-bold;
+        }
+
+        span {
+            @apply text-xs font-medium leading-4 text-theme-fg-secondary;
+        }
+    }
+
+    &__create-label {
+        @apply relative inline-flex items-center justify-center;
+
+        &--held .create-collection__create-text {
+            @apply invisible;
+        }
+    }
+
+    &__create-spinner {
+        @apply absolute inset-0 m-auto size-4 animate-spin rounded-full border-2 border-current border-t-transparent;
+    }
+
+    &__btn-label {
+        @apply flex items-center gap-5;
+    }
+
+    &__chevron {
+        @apply fill-current;
+
+        &--back {
+            @apply -rotate-180;
+        }
+    }
+
+    &__steps {
+        @apply shrink-0;
+
+        .collection__card {
+            @apply rounded-[10px] border border-solid border-gray-200 bg-white p-5;
+
+            ::ng-deep {
+                .step__number {
+                    @apply mr-2 h-9 w-9 border-0 text-xs font-bold leading-5 text-white;
+                }
+
+                .step--completed.step--completed .step__number {
+                    background-color: theme('colors.accent.main') !important;
+                    border-color: theme('colors.accent.main') !important;
+                    color: theme('colors.white') !important;
+                }
+
+                .step--active.step--active .step__number {
+                    background-image: linear-gradient(
+                        98.27deg,
+                        #ff6b00 0%,
+                        #e8342a 55%,
+                        #c41e5c 100%
+                    ) !important;
+                    border-color: transparent !important;
+                    color: theme('colors.white') !important;
+                }
+
+                .step--inactive.step--inactive .step__number {
+                    background-color: theme('colors.gray.200') !important;
+                    border-color: transparent !important;
+                    color: #5b6478 !important;
+                }
+
+                .step--active.step--active .step__label,
+                .step--completed.step--completed .step__label,
+                .step--inactive.step--inactive .step__label {
+                    color: theme('colors.primary.main') !important;
+                    @apply text-sm font-medium leading-5;
+                }
+
+                .step__connector::after {
+                    @apply ml-2 mr-0 h-px;
+                }
+
+                .step__connector--completed::after {
+                    @apply bg-accent-main;
+                    background-image: none;
+                }
+            }
+        }
+    }
+
+    &-step__content {
+        @apply flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden;
+    }
+
+    .step-content {
+        @apply flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden;
+
+        .create-collection-btn {
+            @apply flex justify-end gap-4 shrink-0 w-full mt-5;
+
+            ntv-button[data-testid='create-collection-previous'] ::ng-deep .btn--secondary {
+                @apply border-0 bg-primary-100 text-primary-main shadow-none hover:bg-primary-200 #{!important};
+            }
+        }
+    }
+
+    .step-content-main {
+        @apply flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden;
+
+        > div {
+            @apply flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    }
+}
+
+@include dark.dark-shared;
+
+:host-context(.dark) {
+    .create-collection {
+        &__head {
+            @apply text-theme-fg-primary;
+
+            span {
+                @apply text-theme-fg-secondary;
+            }
+        }
+
+        &__steps .collection__card {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        .create-collection-btn
+            ntv-button[data-testid='create-collection-previous']
+            ::ng-deep
+            .btn--secondary {
+            @apply border-transparent bg-theme-bg-active text-theme-fg-primary hover:bg-theme-bg-disabled #{!important};
+        }
+
+        &__steps .collection__card ::ng-deep {
+            .step--active.step--active .step__number {
+                background-image: none !important;
+                background-color: var(--accent-action) !important;
+            }
+
+            .step--inactive.step--inactive .step__number {
+                @apply bg-theme-bg-active text-theme-fg-secondary !important;
+            }
+
+            .step--active.step--active .step__label,
+            .step--completed.step--completed .step__label {
+                @apply text-theme-fg-primary !important;
+            }
+
+            .step--inactive.step--inactive .step__label {
+                @apply text-theme-fg-secondary !important;
+            }
+
+            .step__connector::after {
+                @apply bg-theme-container-border;
+                background-image: none;
+            }
+
+            .step__connector--completed::after {
+                background-color: var(--accent-action);
+            }
+        }
+    }
+}

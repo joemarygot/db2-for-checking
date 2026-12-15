@@ -1,0 +1,8 @@
+<app-filter-dropdown
+    type="grouped"
+    [groupedOptions]="filterTreeOptions()"
+    [panelWidth]="280"
+    (groupSearchChange)="onGroupSearch($event)"
+    (groupedOptionsChanged)="onFilterOptionClick($event)"
+    (treeExpandedChange)="onTreeExpandToggle($event)">
+</app-filter-dropdown>

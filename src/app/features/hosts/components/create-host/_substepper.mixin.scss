@@ -1,0 +1,56 @@
+@mixin card {
+    @apply shrink-0 rounded-[10px] border border-solid border-gray-200 bg-white p-5;
+}
+
+@mixin states($card) {
+    :host ::ng-deep {
+        #{$card} {
+            .stepper {
+                @apply items-center;
+            }
+
+            .step__content {
+                @apply gap-2 pr-2;
+            }
+
+            .step__number {
+                @apply mr-0 h-9 w-9 text-sm font-bold;
+            }
+
+            .step__label {
+                @apply text-sm font-medium;
+            }
+
+            .step__connector::after {
+                @apply mx-0 h-px;
+            }
+        }
+    }
+
+    :host-context(html:not(.dark)) ::ng-deep {
+        .step__label--active,
+        .step__label--completed,
+        .step__label--inactive {
+            @apply text-primary-main #{!important};
+        }
+    }
+
+    :host-context(.dark) {
+        #{$card} {
+            background-color: var(--bg-surface);
+            border-color: var(--container-border);
+        }
+
+        ::ng-deep {
+            .step__label--active,
+            .step__label--completed,
+            .step__label--inactive {
+                color: var(--fg-primary) !important;
+            }
+
+            .step__connector--inactive::after {
+                @apply bg-theme-container-border;
+            }
+        }
+    }
+}

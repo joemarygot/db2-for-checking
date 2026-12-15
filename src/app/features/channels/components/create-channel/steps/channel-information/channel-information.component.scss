@@ -1,0 +1,429 @@
+@use '../step-layout-breakpoints' as step;
+
+$channel-info-stacked: step.$step-stacked;
+$channel-info-split: step.$step-split;
+
+:host {
+    @apply block h-full min-h-0 overflow-hidden;
+}
+
+.channel-info {
+    @apply flex h-full min-h-0 flex-col overflow-y-auto overflow-x-hidden overscroll-contain [-webkit-overflow-scrolling:touch];
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        @apply hidden;
+    }
+
+    &__grid {
+        @apply flex w-full min-w-0 flex-col gap-y-2.5;
+
+        @media #{$channel-info-split} {
+            @apply grid flex-1 grid-cols-6 items-stretch gap-x-5;
+            grid-template-rows: minmax(0, 1fr);
+        }
+    }
+
+    &__card {
+        @apply flex h-full w-full min-w-0 flex-col;
+
+        ::ng-deep .card {
+            @apply flex h-full flex-col gap-5 border p-5;
+        }
+
+        &--form {
+            @media #{$channel-info-split} {
+                @apply col-span-4;
+            }
+        }
+
+        &--preview {
+            @media #{$channel-info-split} {
+                @apply col-span-2;
+            }
+        }
+    }
+
+    &__head {
+        @apply flex shrink-0 flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-lg font-bold leading-7 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply text-sm font-normal leading-5 text-primary-600;
+    }
+
+    &__file-input {
+        @apply hidden;
+    }
+
+    &__dropzone {
+        @apply flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-[10px] border border-dashed border-primary-200 bg-primary-30 px-5 py-3 text-center transition-colors;
+
+        &--active {
+            @apply border-accent-main bg-accent-main/5;
+        }
+    }
+
+    &__dropzone-icon {
+        @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-200 text-primary-600;
+
+        @media (max-height: 880px) {
+            @apply hidden;
+        }
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__dropzone-copy {
+        @apply flex flex-col items-center;
+    }
+
+    &__dropzone-title {
+        @apply text-sm font-bold leading-6 text-primary-main;
+    }
+
+    &__dropzone-hint {
+        @apply text-xs font-medium leading-4 text-primary-600;
+    }
+
+    &__dropzone-actions {
+        @apply flex flex-wrap items-center justify-center gap-4;
+    }
+
+    &__dropzone-error {
+        @apply max-w-md text-sm font-medium leading-5 text-default-danger;
+    }
+
+    &__btn-inner {
+        @apply flex items-center justify-center gap-2.5 whitespace-nowrap;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    ::ng-deep ntv-button .btn--outline {
+        @apply border-accent-main text-accent-main;
+    }
+
+    .channel-form {
+        @apply flex min-w-0 flex-col gap-2.5;
+
+        &__field {
+            @apply flex min-w-0 flex-col gap-1;
+        }
+
+        &__field-header {
+            @apply flex items-center justify-between gap-3;
+        }
+
+        &__field-label {
+            @apply text-sm font-bold leading-6 text-primary-600;
+        }
+
+        &__field-error {
+            @apply shrink-0 text-xs text-default-danger;
+        }
+
+        &__field-footer {
+            @apply flex items-start;
+        }
+
+        &__counter {
+            @apply ml-auto shrink-0 text-xs text-primary-500;
+
+            &--limit {
+                @apply text-danger-main;
+            }
+        }
+
+        &__genre-wrap {
+            @apply block min-w-0;
+        }
+
+        ::ng-deep ntv-autocomplete {
+            @apply relative z-30 block;
+
+            .input-label {
+                @apply text-sm font-bold leading-6 text-primary-600;
+            }
+
+            .multi-input-container {
+                @apply rounded border border-solid border-default bg-white shadow-none;
+
+                &:hover:not(:focus-within) {
+                    @apply border-accent-main;
+                }
+
+                &:focus-within {
+                    @apply border-primary-main shadow-[0_0_0_0_#fff,0_0_0_1px_theme('colors.primary.main')];
+                }
+            }
+
+            .multi-input--error .multi-input-container {
+                @apply border-default-danger;
+
+                &:focus-within {
+                    @apply border-default-danger shadow-[0_0_0_0_#fff,0_0_0_1px_theme('colors.default.danger')];
+                }
+            }
+
+            .selected-chip {
+                @apply flex items-center rounded;
+                background-color: var(--genre-chip-bg, theme('colors.accent.main'));
+                color: var(--genre-chip-text, theme('colors.white'));
+
+                .chip-remove {
+                    @apply opacity-100;
+                    color: inherit;
+                }
+            }
+
+            .autocomplete_dropdown-item {
+                &.selected {
+                    @apply bg-primary-100 !important;
+                }
+
+                &:hover {
+                    @apply bg-primary-30 !important;
+                }
+            }
+        }
+    }
+
+    .channel-preview {
+        @apply flex min-h-0 w-full min-w-0 flex-1 flex-col rounded-md border-[0.5px] border-gray-200 bg-primary-30 transition-colors;
+
+        &--drag-over {
+            @apply border-dashed border-accent-main;
+        }
+
+        &__cover {
+            @apply relative aspect-video w-full touch-manipulation overflow-hidden rounded-t-md bg-primary-30;
+
+            @media #{$channel-info-split} {
+                @apply aspect-auto min-h-[10rem] flex-1;
+            }
+        }
+
+        &__image {
+            @apply pointer-events-none absolute inset-0 block h-full w-full select-none object-cover object-center;
+
+            &--contain {
+                @apply object-contain p-4;
+            }
+        }
+
+        &__remove {
+            @apply absolute right-2 top-2 z-[2] flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-0 bg-black/70 text-base leading-none text-white;
+        }
+
+        &__info {
+            @apply flex w-full shrink-0 flex-col gap-1 rounded-b-md bg-white p-2.5;
+        }
+
+        &__info-row {
+            @apply flex w-full min-w-0 items-center gap-2 overflow-hidden;
+        }
+
+        &__name {
+            @apply w-full min-w-0 shrink truncate text-sm font-medium leading-6 text-primary-main;
+
+            &--with-tags {
+                @apply w-auto max-w-[50%];
+            }
+        }
+
+        &__tags {
+            @apply flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1.5;
+        }
+
+        &__tags--measure {
+            @apply pointer-events-none absolute left-0 top-0 w-max overflow-visible;
+            visibility: hidden;
+        }
+
+        &__genre-overflow {
+            @apply relative shrink-0;
+        }
+    }
+
+    ::ng-deep .dropdown-panel {
+        @apply z-50;
+
+        .dropdown-item {
+            &.selected,
+            &.highlighted,
+            &.selected.highlighted,
+            &:hover {
+                @apply w-full bg-accent-main/10;
+
+                .text {
+                    @apply text-primary-main;
+                }
+
+                .selection-indicator {
+                    @apply border-accent-main bg-accent-main text-white;
+
+                    svg {
+                        @apply fill-white stroke-white;
+                    }
+                }
+            }
+        }
+    }
+}
+
+:host-context(.dark) {
+    .channel-info {
+        &__title,
+        &__dropzone-title {
+            @apply text-theme-fg-primary;
+        }
+
+        &__subtitle,
+        &__dropzone-hint {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__dropzone {
+            @apply border-theme-container-border bg-theme-bg-app;
+
+            &--active {
+                @apply border-theme-accent-action bg-theme-accent-action/5;
+            }
+        }
+
+        &__dropzone-icon {
+            @apply bg-theme-bg-active text-theme-fg-secondary;
+        }
+
+        &__dropzone-error {
+            @apply text-danger-400;
+        }
+
+        ::ng-deep ntv-button .btn--outline {
+            @apply border-theme-accent-action text-theme-accent-action;
+        }
+
+        .channel-form {
+            &__field-label,
+            &__counter {
+                @apply text-theme-fg-secondary;
+            }
+
+            &__field-error,
+            &__counter--limit {
+                @apply text-danger-400;
+            }
+
+            ::ng-deep ntv-input .input__wrapper input {
+                @apply text-theme-fg-primary;
+            }
+
+            ::ng-deep ntv-autocomplete .input-label {
+                @apply text-theme-fg-secondary;
+            }
+
+            ::ng-deep ntv-autocomplete {
+                .multi-input-container {
+                    @apply border-theme-container-border bg-theme-bg-surface;
+
+                    &:hover:not(:focus-within) {
+                        @apply border-theme-accent-action;
+                    }
+
+                    &:focus-within {
+                        @apply border-theme-fg-primary;
+                        box-shadow: none;
+                    }
+                }
+
+                .multi-input--error .multi-input-container {
+                    @apply border-danger-400;
+                }
+
+                .multi-input-field {
+                    @apply bg-transparent text-theme-fg-primary !important;
+                }
+
+                .autocomplete__dropdown {
+                    @apply border-theme-container-border bg-theme-bg-surface !important;
+                    box-shadow: none;
+                }
+
+                .autocomplete_dropdown-item .option-label {
+                    @apply text-theme-fg-primary;
+                }
+
+                .autocomplete_dropdown-item {
+                    @apply text-theme-fg-primary;
+
+                    &.selected {
+                        @apply bg-theme-bg-active !important;
+                    }
+
+                    &:hover {
+                        @apply bg-theme-bg-active !important;
+                    }
+                }
+            }
+        }
+
+        .channel-preview {
+            @apply border-theme-container-border bg-theme-bg-app;
+
+            &__cover {
+                @apply bg-theme-bg-app;
+            }
+
+            &__info {
+                @apply bg-theme-bg-surface;
+            }
+
+            &__name {
+                @apply text-theme-fg-primary;
+            }
+        }
+
+        ::ng-deep .dropdown-panel .dropdown-item {
+            &.selected,
+            &.highlighted,
+            &.selected.highlighted,
+            &:hover {
+                @apply bg-theme-bg-active;
+
+                .text {
+                    @apply text-theme-fg-primary;
+                }
+
+                .selection-indicator {
+                    @apply border-theme-accent-action bg-theme-accent-action;
+                }
+            }
+        }
+    }
+}
+
+:host-context(.dark) {
+    ntv-tag.genre-tag ::ng-deep .thumbnail-tag {
+        color: var(--genre-tag-color, currentColor) !important;
+        background-color: color-mix(
+            in srgb,
+            var(--genre-tag-color, currentColor) 16%,
+            transparent
+        ) !important;
+        filter: brightness(2.4) saturate(1.1);
+    }
+
+    ::ng-deep ntv-autocomplete .selected-chip {
+        background-color: color-mix(in srgb, currentColor 16%, transparent) !important;
+        filter: brightness(2.4) saturate(1.1);
+    }
+}

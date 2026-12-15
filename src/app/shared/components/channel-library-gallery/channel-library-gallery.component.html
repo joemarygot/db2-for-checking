@@ -1,0 +1,130 @@
+<div
+    class="channel-library-gallery"
+    [class.channel-library-gallery--allow-converting-selection]="allowConvertingSelectionInBulk()"
+    [class.channel-library-gallery--allow-converting-preview]="allowConvertingItemPreview()"
+    [class.channel-library-gallery--name-clickable]="nameClickable() && !bulkSelectMode()"
+    data-testid="channel-library-gallery">
+    <section
+        class="channel-library-gallery__content"
+        [class.channel-library-gallery__content--inline-show-more]="inlineShowMore()"
+        [style.max-height]="contentHeight() || null">
+        @if (showSkeletonGrid()) {
+            <div
+                class="channel-library-gallery__skeleton-grid"
+                data-testid="channel-library-gallery-skeleton-grid">
+                @for (i of getSkeletonArray(skeletonCount()); track i) {
+                    <div
+                        class="channel-library-gallery__skeleton-tile"
+                        data-testid="channel-library-gallery-skeleton-tile">
+                        <ntv-skeleton
+                            [height]="skeletonTileHeight()"
+                            [width]="'100%'"
+                            borderRadius="12px"></ntv-skeleton>
+                        @if (showLabels()) {
+                            <ntv-skeleton
+                                [height]="'16px'"
+                                [width]="'80%'"
+                                borderRadius="4px"></ntv-skeleton>
+                        }
+                        @if (showMetadata()) {
+                            <div
+                                class="channel-library-gallery__skeleton-metadata"
+                                data-testid="channel-library-gallery-skeleton-metadata">
+                                <ntv-skeleton
+                                    [height]="'12px'"
+                                    [width]="'45%'"
+                                    borderRadius="4px"></ntv-skeleton>
+                                <ntv-skeleton
+                                    [height]="'12px'"
+                                    [width]="'30%'"
+                                    borderRadius="4px"></ntv-skeleton>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        @if (!isLoading() || items().length > 0) {
+            <div
+                class="channel-library-gallery__scroll-row"
+                [class.channel-library-gallery__scroll-row--inline]="inlineShowMore()">
+                <ntv-thumbnail-gallery
+                    #thumbnailGallery
+                    [items]="galleryItems()"
+                    [size]="thumbnailConfig().size || 'sm'"
+                    [selectable]="hoverSelect() || bulkSelectMode() || selectable()"
+                    [multiSelect]="bulkSelectMode() || multiSelect()"
+                    [layout]="thumbnailConfig().layout || 'grid'"
+                    [variant]="thumbnailConfig().variant || 'default'"
+                    [columns]="galleryColumns()"
+                    [showLabels]="showLabels()"
+                    [showMetadata]="showMetadata()"
+                    [showFileSize]="false"
+                    [showContextMenu]="showContextMenu()"
+                    [showModified]="false"
+                    [hoverEffects]="hoverEffects()"
+                    [clickable]="clickable()"
+                    [draggable]="bulkSelectMode() ? false : draggable()"
+                    [showActionButtons]="bulkSelectMode() ? false : showActionButtons()"
+                    [contextMenuActions]="thumbnailContextMenuActions"
+                    [showEditButton]="showEditButton() && !isDealerScopedRole()"
+                    [showDeleteButton]="
+                        bulkSelectMode() ? false : showDeleteButton() && !isDealerScopedRole()
+                    "
+                    [showDuration]="showDuration()"
+                    [showThumbnailTag]="showThumbnailTag()"
+                    [showThumbnailInfoTag]="showThumbnailInfoTag()"
+                    [infoTagTextColor]="infoTagTextColor()"
+                    [infoTagBackgroundColor]="infoTagBackgroundColor()"
+                    [disableRightClick]="true"
+                    [eyeIconVisible]="false"
+                    [menuOptionVisible]="menuOptionVisible() && !isDealerScopedRole()"
+                    [thumbnailWidth]="thumbnailConfig().thumbnailWidth || '197px'"
+                    [thumbnailHeight]="thumbnailConfig().thumbnailHeight || '172px'"
+                    (itemClick)="onItemClick($event)"
+                    (selectionChange)="onSelectionChange($event)"
+                    (actionClick)="onActionClick($event)"
+                    (itemsReorder)="onReorder($event)">
+                </ntv-thumbnail-gallery>
+                @if (inlineShowMore() && (hasMoreItems() || isLoadingMore())) {
+                    <button
+                        type="button"
+                        class="channel-library-gallery__show-more-inline"
+                        [class.channel-library-gallery__show-more-inline--loading]="isLoadingMore()"
+                        [disabled]="isLoadingMore()"
+                        (click)="onShowMore()">
+                        {{ isLoadingMore() ? 'Loading...' : 'Show More...' }}
+                    </button>
+                }
+            </div>
+        }
+    </section>
+
+    @if (showFooter()) {
+        <footer class="channel-library-gallery__footer">
+            <div
+                class="channel-library-gallery__footer-content"
+                [class.channel-library-gallery__footer-content--centered]="
+                    !showItemCount() && hasMoreItems()
+                "
+                data-testid="channel-library-gallery-footer-content">
+                @if (showItemCount()) {
+                    <span class="channel-library-gallery__footer-text">
+                        Showing {{ shownItemCount() }} of {{ displayTotalCount() }}
+                        {{ itemLabel() }}
+                    </span>
+                }
+                @if (hasMoreItems() && !inlineShowMore()) {
+                    <button
+                        type="button"
+                        class="channel-library-gallery__show-more"
+                        [class.channel-library-gallery__show-more--loading]="isLoadingMore()"
+                        [disabled]="isLoadingMore()"
+                        (click)="onShowMore()">
+                        {{ isLoadingMore() ? 'Loading...' : 'Show More...' }}
+                    </button>
+                }
+            </div>
+        </footer>
+    }
+</div>

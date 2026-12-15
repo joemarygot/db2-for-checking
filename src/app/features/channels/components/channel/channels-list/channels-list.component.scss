@@ -1,0 +1,173 @@
+@use '../../../../_dark-shared' as dark;
+
+.channels-list {
+    @apply mt-0 flex h-full min-h-0 w-full flex-col gap-0 overflow-hidden;
+}
+.channels-list__thumbnail {
+    @apply h-[50px] w-[100px] flex-shrink-0 cursor-pointer overflow-hidden rounded-[4px];
+
+    img {
+        @apply h-full w-full object-cover;
+    }
+}
+
+.channels-list__thumbnail-fallback {
+    @apply flex h-full w-full items-center justify-center rounded-[4px] border border-dashed bg-slate-50;
+    color: #a8a49a;
+    border-color: currentColor;
+
+    svg {
+        fill: none;
+        stroke: currentColor;
+    }
+}
+
+:host ::ng-deep .table__actions {
+    @apply flex items-center justify-start gap-[10px] py-[15px];
+
+    .icon-btn {
+        @apply h-[14px] w-[14px] shrink-0 rounded-none p-0 hover:bg-transparent;
+        transition: opacity 0.15s ease;
+
+        &:hover {
+            opacity: 0.75;
+        }
+    }
+}
+
+.channels-list__genre-container {
+    @apply flex w-full items-center justify-start gap-2.5;
+    flex-wrap: nowrap;
+    overflow: visible;
+}
+
+.channels-list__genre-tags {
+    @apply flex min-w-0 flex-nowrap items-center justify-start gap-2.5 overflow-hidden;
+    flex: 0 1 auto;
+}
+
+.channels-list__genre-overflow-wrapper {
+    @apply relative inline-flex shrink-0;
+}
+
+.channels-list__genre-overflow-trigger {
+    @apply h-5 shrink-0 rounded-[6px] px-2 py-1 text-[10px] font-semibold leading-3;
+    @apply border-0 bg-primary-50 text-primary-600 transition-colors duration-150;
+    @apply hover:bg-primary-100 focus:outline-none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.channels-list__genre-overflow-trigger--active {
+    @apply bg-primary-200 text-primary-700;
+}
+
+.channels-list__genre-popover {
+    position: fixed;
+    z-index: 60;
+    @apply max-h-[280px] min-w-[200px] max-w-[300px];
+    @apply flex flex-col gap-2 rounded-[4px] border border-[#e5e7eb] bg-white px-3 py-2.5;
+    overflow: hidden;
+    box-shadow: 0 0 32px rgba(208, 210, 218, 0.25);
+    animation: slideDown 0.15s ease-out;
+}
+
+.channels-list__genre-popover--top {
+    animation: slideUp 0.15s ease-out;
+}
+
+.channels-list__genre-popover-header {
+    @apply flex w-full shrink-0 items-center justify-between;
+}
+
+.channels-list__genre-popover-title {
+    @apply text-xs font-semibold leading-[18px] text-primary-main;
+}
+
+.channels-list__genre-popover-body {
+    @apply flex w-full flex-wrap content-start items-center gap-x-2.5 gap-y-1.5 pr-1;
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.primary.300') transparent;
+
+    &::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        @apply rounded-full bg-primary-300;
+    }
+}
+
+.genre-list-tag,
+.genre-pill {
+    @apply inline-block h-5 rounded-[6px] px-2 py-1 text-center text-[10px] font-semibold leading-3;
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+:host-context(.dark) {
+    .genre-list-tag,
+    .genre-pill {
+        background-color: color-mix(in srgb, currentColor 16%, transparent) !important;
+        filter: brightness(2.4) saturate(1.1);
+    }
+
+    .channels-list__genre-overflow-trigger {
+        @apply bg-theme-bg-active text-theme-fg-secondary hover:bg-theme-bg-disabled;
+    }
+
+    .channels-list__genre-overflow-trigger--active {
+        @apply bg-theme-bg-disabled text-theme-fg-primary;
+    }
+
+    .channels-list__genre-popover {
+        @apply border-theme-container-border bg-theme-bg-surface;
+        box-shadow: none;
+    }
+
+    .channels-list__genre-popover-title {
+        @apply text-theme-fg-primary;
+    }
+
+    .channels-list__genre-popover-body {
+        scrollbar-color: theme('colors.primary.600') transparent;
+
+        &::-webkit-scrollbar-thumb {
+            @apply bg-theme-bg-disabled;
+        }
+    }
+}
+
+@include dark.dark-shared;

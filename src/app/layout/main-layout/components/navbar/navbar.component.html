@@ -1,0 +1,367 @@
+<nav class="navbar">
+    <div class="navbar__left">
+        <div class="navbar__logo" (click)="goToDashboard()">
+            <img src="ntv-main-logo.png" width="140" height="33" alt="N-Compass TV" />
+        </div>
+
+        <div class="navbar__left-menu hidden nav:block">
+            <ul class="navbar__menu">
+                @for (item of menuItems(); track item.label; let last = $last) {
+                    @if (!(item.label === 'Users' && isUsersOptionRestricted())) {
+                        <li
+                            class="navbar__item"
+                            [class.navbar__item--active]="isRouteActive(item)"
+                            [class.navbar__item--context]="isContextActive(item)"
+                            [class.navbar__item--open]="openDropdownLabel() === item.label">
+                            <div class="navbar__content" (click)="onItemClick(item, $event)">
+                                <div class="navbar__tab">
+                                    @if (icons[item.iconKey]) {
+                                        <svg
+                                            class="navbar__icon"
+                                            [attr.width]="14"
+                                            [attr.height]="14">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons[item.iconKey]
+                                                "></use>
+                                        </svg>
+                                    } @else {
+                                        <svg class="navbar__icon navbar__icon--placeholder">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['profilePlaceholder']
+                                                "></use>
+                                        </svg>
+                                    }
+
+                                    @if (activeSubLabel(item); as subLabel) {
+                                        <span class="navbar__label-stack">
+                                            <span class="navbar__caption">{{ item.label }}</span>
+                                            <span class="navbar__label">{{ subLabel }}</span>
+                                        </span>
+                                    } @else {
+                                        <span class="navbar__label">{{ item.label }}</span>
+                                    }
+                                </div>
+                                @if (item.hasDropdown) {
+                                    <button
+                                        type="button"
+                                        class="navbar__chevron-btn"
+                                        (click)="toggleDropdown(item, $event)"
+                                        [attr.aria-label]="'Toggle ' + item.label + ' menu'">
+                                        <svg
+                                            class="navbar__chevron"
+                                            [class.navbar__chevron--open]="
+                                                openDropdownLabel() === item.label
+                                            "
+                                            width="12"
+                                            height="12">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['chevronDown']
+                                                "></use>
+                                        </svg>
+                                    </button>
+                                }
+                            </div>
+                            @if (item.subItems?.length && openDropdownLabel() === item.label) {
+                                <ul
+                                    class="navbar__dropdown"
+                                    (click)="$event.stopPropagation()"
+                                    data-testid="navbar-dropdown">
+                                    @for (sub of item.subItems; track sub.label) {
+                                        @if (!isSubItemHidden(sub)) {
+                                            <li
+                                                class="navbar__dropdown-item"
+                                                [class.navbar__dropdown-item--active]="
+                                                    isSubItemActive(sub)
+                                                "
+                                                (click)="onSubItemClick(item, sub)">
+                                                {{ sub.label }}
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            }
+                        </li>
+                        @if (!last) {
+                            <li class="navbar__item-separator"></li>
+                        }
+                    }
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="navbar__right">
+        <div class="navbar__actions hidden nav:flex">
+            <button
+                type="button"
+                class="navbar__icon-btn"
+                (click)="toggleTheme()"
+                [attr.aria-label]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+                [attr.title]="isDarkMode() ? 'Light mode' : 'Dark mode'"
+                data-testid="navbar-theme-toggle">
+                @if (isDarkMode()) {
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['sun']"></use>
+                    </svg>
+                } @else {
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['moon']"></use>
+                    </svg>
+                }
+            </button>
+
+            <button
+                type="button"
+                class="navbar__icon-btn navbar__bell"
+                (click)="onBellClick()"
+                aria-label="Notifications"
+                data-testid="navbar-notifications">
+                <svg width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + icons['notification']"></use>
+                </svg>
+                @if (notificationCount() > 0) {
+                    <span class="navbar__bell-badge">{{ notificationCount() }}</span>
+                }
+            </button>
+
+            <div
+                #profileMenuRef
+                class="navbar__profile"
+                [class.navbar__profile--open]="showProfileDropdown"
+                (click)="toggleProfileDropdown($event)"
+                data-testid="navbar-profile-trigger">
+                <svg class="navbar__profile-icon" width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + icons['user']"></use>
+                </svg>
+                <div class="navbar__profile-meta">
+                    <span class="navbar__profile-name">Hi, {{ userFirstName() }}</span>
+                    @if (userRoleName()) {
+                        <span class="navbar__profile-role">{{ userRoleName() }}</span>
+                    }
+                </div>
+                <svg
+                    class="navbar__profile-chev"
+                    [class.navbar__profile-chev--open]="showProfileDropdown"
+                    width="14"
+                    height="14">
+                    <use [attr.href]="spritePath + '#' + icons['chevron']"></use>
+                </svg>
+
+                @if (showProfileDropdown) {
+                    <div
+                        class="navbar__profile-dropdown"
+                        (click)="$event.stopPropagation()"
+                        data-testid="navbar-profile-dropdown">
+                        <div class="navbar__profile-dropdown-header">
+                            <div class="navbar__profile-dropdown-avatar">
+                                <span>{{ userInitials() }}</span>
+                            </div>
+                            <div class="navbar__profile-dropdown-identity">
+                                <span class="navbar__profile-dropdown-name">{{
+                                    userFullName()
+                                }}</span>
+                                @if (userEmail()) {
+                                    <div class="navbar__profile-dropdown-email-row">
+                                        <span
+                                            class="navbar__profile-dropdown-email"
+                                            [attr.title]="userEmail()"
+                                            >{{ userEmail() }}</span
+                                        >
+                                        <button
+                                            type="button"
+                                            class="navbar__profile-dropdown-copy"
+                                            [appCopy]="userEmail()"
+                                            title="Copy email">
+                                            <svg width="12" height="12">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['copy']
+                                                    "></use>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                }
+                                @if (userRoleName()) {
+                                    <span class="navbar__profile-dropdown-role">{{
+                                        userRoleName()
+                                    }}</span>
+                                }
+                            </div>
+                        </div>
+
+                        <ul class="navbar__profile-dropdown-list">
+                            @for (item of profileMenuItems(); track item.action) {
+                                <li
+                                    class="navbar__profile-dropdown-item"
+                                    [class.navbar__profile-dropdown-item--danger]="
+                                        item.action === 'logout'
+                                    "
+                                    (click)="onProfileMenuItem(item.action)">
+                                    @switch (item.action) {
+                                        @case ('profileSettings') {
+                                            <svg width="16" height="16">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['settings']
+                                                    "></use>
+                                            </svg>
+                                        }
+                                        @case ('logout') {
+                                            <svg width="16" height="16">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['logout']
+                                                    "></use>
+                                            </svg>
+                                        }
+                                    }
+                                    <span>{{ item.label }}</span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="flex nav:hidden items-center gap-2">
+            <button
+                type="button"
+                class="navbar__icon-btn navbar__mobile-toggle"
+                (click)="toggleMenu()"
+                [attr.aria-label]="isMenuOpen ? 'Close menu' : 'Open menu'"
+                data-testid="navbar-mobile-toggle">
+                <svg [attr.width]="24" [attr.height]="24">
+                    <use
+                        [attr.href]="
+                            spritePath + '#' + (isMenuOpen ? icons['close'] : icons['menu'])
+                        "></use>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    @if (isMenuOpen) {
+        <div class="navbar__mobile-menu nav:hidden">
+            <ul class="navbar__mobile-nav">
+                @for (item of menuItems(); track item.label) {
+                    @if (!(item.label === 'Users' && isUsersOptionRestricted())) {
+                        <li class="navbar__mobile-item" [class.active]="isRouteActive(item)">
+                            <div
+                                class="navbar__mobile-item-content"
+                                (click)="onMobileItemClick(item)">
+                                <div class="flex items-center gap-3">
+                                    @if (icons[item.iconKey]) {
+                                        <svg
+                                            class="navbar__icon"
+                                            [attr.width]="18"
+                                            [attr.height]="18">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons[item.iconKey]
+                                                "></use>
+                                        </svg>
+                                    }
+                                    <span class="navbar__label">{{ item.label }}</span>
+                                </div>
+                                @if (item.hasDropdown) {
+                                    <svg
+                                        class="navbar__chevron"
+                                        [class.navbar__chevron--open]="
+                                            openDropdownLabel() === item.label
+                                        "
+                                        width="14"
+                                        height="14">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['chevronDown']
+                                            "></use>
+                                    </svg>
+                                }
+                            </div>
+                            @if (item.subItems?.length && openDropdownLabel() === item.label) {
+                                <ul class="navbar__mobile-sub">
+                                    @for (sub of item.subItems; track sub.label) {
+                                        @if (!isSubItemHidden(sub)) {
+                                            <li
+                                                class="navbar__mobile-sub-item"
+                                                [class.navbar__mobile-sub-item--active]="
+                                                    isSubItemActive(sub)
+                                                "
+                                                (click)="
+                                                    onSubItemClick(item, sub); isMenuOpen = false
+                                                ">
+                                                {{ sub.label }}
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            }
+                        </li>
+                    }
+                }
+            </ul>
+
+            <div class="navbar__mobile-profile" data-testid="navbar-mobile-profile">
+                <div class="navbar__mobile-profile-header">
+                    <div class="navbar__mobile-profile-avatar">
+                        <span>{{ userInitials() }}</span>
+                    </div>
+                    <div class="navbar__mobile-profile-identity">
+                        <span class="navbar__mobile-profile-name">{{ userFullName() }}</span>
+                        @if (userEmail()) {
+                            <div class="navbar__mobile-profile-email-row">
+                                <span
+                                    class="navbar__mobile-profile-email"
+                                    [attr.title]="userEmail()"
+                                    >{{ userEmail() }}</span
+                                >
+                                <button
+                                    type="button"
+                                    class="navbar__mobile-profile-copy"
+                                    [appCopy]="userEmail()"
+                                    title="Copy email">
+                                    <svg width="12" height="12">
+                                        <use [attr.href]="spritePath + '#' + icons['copy']"></use>
+                                    </svg>
+                                </button>
+                            </div>
+                        }
+                        @if (userRoleName()) {
+                            <span class="navbar__mobile-profile-role">{{ userRoleName() }}</span>
+                        }
+                    </div>
+                </div>
+
+                <ul class="navbar__mobile-profile-list">
+                    @for (item of profileMenuItems(); track item.action) {
+                        <li
+                            class="navbar__mobile-profile-item"
+                            [class.navbar__mobile-profile-item--danger]="item.action === 'logout'"
+                            (click)="onProfileMenuItem(item.action); isMenuOpen = false">
+                            @switch (item.action) {
+                                @case ('profileSettings') {
+                                    <svg width="18" height="18">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['settings']
+                                            "></use>
+                                    </svg>
+                                }
+                                @case ('logout') {
+                                    <svg width="18" height="18">
+                                        <use [attr.href]="spritePath + '#' + icons['logout']"></use>
+                                    </svg>
+                                }
+                            }
+                            <span>{{ item.label }}</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+</nav>

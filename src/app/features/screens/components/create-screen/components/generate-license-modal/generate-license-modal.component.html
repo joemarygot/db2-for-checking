@@ -1,0 +1,43 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    [closeOnBackdrop]="false"
+    size="medium"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="generate-modal" data-testid="create-screen-generate-license">
+        <div class="generate-modal__header">
+            <h2 class="generate-modal__title">Generate Licenses</h2>
+        </div>
+
+        <div class="generate-modal__body">
+            <div class="generate-modal__field">
+                <label class="generate-modal__label">Number of Licenses to Generate</label>
+                <ntv-input
+                    [nativeAutocomplete]="false"
+                    type="number"
+                    [minValue]="minLicenses"
+                    [maxValue]="maxLicenses"
+                    placeholder="Generate License (1-50)"
+                    [ngModel]="count()"
+                    (ngModelChange)="onCountChange($event)"
+                    data-testid="create-screen-generate-license-count" />
+            </div>
+        </div>
+
+        <div class="generate-modal__footer">
+            <ntv-button
+                [config]="modalButtons.confirm"
+                size="xl"
+                rounded="md"
+                [loading]="isGenerating()"
+                [disabled]="isGenerateDisabled()"
+                (buttonClick)="onGenerate()"
+                data-testid="create-screen-generate-license-submit">
+                <span>Generate</span>
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

@@ -1,0 +1,121 @@
+<div
+    class="block-card"
+    [class.block-card--hovered]="isActive()"
+    [attr.data-color]="color()"
+    [attr.data-part]="part()"
+    [style.--block-columns]="span()"
+    [style.--block-color]="customColor()"
+    [style.--block-tint]="tint()"
+    (mouseenter)="onHover(true)"
+    (mouseleave)="onHover(false)">
+    <div class="block-card__items">
+        @if (isEmpty()) {
+            <div class="block-card__empty" data-testid="block-card-empty">No Content</div>
+        } @else {
+            @for (item of items(); track $index) {
+                @if (item.type === 'channel') {
+                    <!-- A channel: a wide card whose footer takes the Block's colour -->
+                    <div
+                        class="mini-card"
+                        [class.mini-card--wide]="wideChannels().has($index)"
+                        data-type="channel">
+                        <div class="mini-card__thumb">
+                            @if (item.thumbnail) {
+                                <img class="mini-card__backdrop" [src]="item.thumbnail" alt="" />
+                                <img
+                                    class="mini-card__image"
+                                    [src]="item.thumbnail"
+                                    [alt]="item.name"
+                                    loading="lazy" />
+                            }
+                            <span class="card-tag" data-type="channel">{{ item.type }}</span>
+                        </div>
+                        <div class="mini-card__footer">
+                            <span class="mini-card__name">{{ item.name }}</span>
+                            @if (item.duration) {
+                                <span class="mini-card__duration">
+                                    {{ formatDuration(item.duration) }}
+                                </span>
+                            }
+                        </div>
+                    </div>
+                } @else {
+                    <div class="mini-card mini-card--tile">
+                        <ntv-thumbnail-item
+                            [item]="thumbnailOf(item)"
+                            [size]="'sm'"
+                            [customWidth]="'100%'"
+                            [customHeight]="'var(--block-inner-height)'"
+                            [customTextSize]="'12px'"
+                            [showThumbnailTag]="true"
+                            [showThumbnailInfoTag]="false"
+                            [showMetadata]="false"
+                            [showDuration]="false"
+                            [showActionButtons]="false"
+                            [menuOptionVisible]="false"
+                            [eyeIconVisible]="false"
+                            [hoverEffects]="false"
+                            [clickable]="false"
+                            [disableRightClick]="true" />
+                    </div>
+                }
+            }
+        }
+    </div>
+
+    @if (showOverlay()) {
+        <!-- Hover overlay: name, content count and total duration -->
+        <div class="block-card__overlay" data-testid="block-card-overlay">
+            @if (showDetails()) {
+                <p class="block-card__title">{{ name() }}</p>
+                <p class="block-card__info">
+                    <span>{{ itemCount() }} contents</span>
+                    <strong>·</strong>
+                    <span>{{ durationLabel() }}</span>
+                </p>
+                @if (showView()) {
+                    <button
+                        type="button"
+                        class="block-card__view"
+                        [class.block-card__view--beside-menu]="showMenu()"
+                        title="Preview Block"
+                        data-testid="block-card-view"
+                        (click)="onViewClick($event)">
+                        <svg width="12" height="12">
+                            <use href="assets/icons/icons-sprite.svg#eye-glyph"></use>
+                        </svg>
+                    </button>
+                }
+                @if (showMenu()) {
+                    <button
+                        type="button"
+                        class="block-card__menu"
+                        title="Block options"
+                        data-testid="single-playlist-block-menu"
+                        (click)="onMenuClick($event)">
+                        <svg width="10" height="10">
+                            <use href="assets/icons/icons-sprite.svg#ellipsis"></use>
+                        </svg>
+                    </button>
+                }
+            }
+        </div>
+    }
+
+    <!-- Checkbox: shows on hover, and stays while the Block is checked -->
+    @if (hasCheckbox()) {
+        <button
+            type="button"
+            class="block-check"
+            [class.block-check--checked]="selected()"
+            title="Select Block"
+            data-testid="single-playlist-block-check"
+            (click)="selectionToggle.emit()">
+            @if (selected()) {
+                <svg width="10" height="10">
+                    <use href="assets/icons/icons-sprite.svg#check"></use>
+                </svg>
+            }
+        </button>
+    }
+</div>

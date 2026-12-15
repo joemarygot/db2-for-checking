@@ -1,0 +1,119 @@
+@use '../_dark-shared' as dark;
+
+.channels {
+    @apply flex h-full min-h-0 w-full flex-col overflow-x-hidden;
+
+    &--viewport-fill {
+        @apply h-full max-h-full min-h-0;
+
+        --channels-thumbnail-tile-height: 234px;
+        --channels-skeleton-tile-height: 174px;
+
+        --channels-thumbnails-max-height: calc(100dvh - 19rem);
+
+        @media (min-width: 480px) {
+            --channels-thumbnails-max-height: calc(100dvh - 18rem);
+        }
+
+        @media (min-width: 640px) {
+            --channels-thumbnails-max-height: calc(100dvh - 16rem);
+        }
+
+        @media (min-width: 1024px) and (orientation: landscape) {
+            --channels-thumbnails-max-height: 580px;
+        }
+    }
+}
+
+.channels-top {
+    @apply grid shrink-0 transition-[grid-template-rows,opacity] duration-300 ease-in-out;
+    grid-template-rows: 1fr;
+
+    &__inner {
+        @apply min-h-0 overflow-hidden;
+    }
+
+    &--collapsed {
+        @apply pointer-events-none opacity-0;
+        grid-template-rows: 0fr;
+    }
+}
+
+.channels-top--collapsed + .channels-content {
+    @apply mt-0;
+}
+
+.channels-head {
+    @apply flex flex-col gap-3;
+
+    @screen sm {
+        @apply flex-row items-center justify-between;
+    }
+
+    &__title {
+        h1 {
+            @apply text-xl font-bold leading-7 text-accent-main;
+        }
+    }
+
+    &__btn {
+        @apply flex flex-col gap-2;
+
+        @screen sm {
+            @apply flex-row items-center gap-3;
+        }
+
+        .btn-content {
+            @apply flex items-center gap-5;
+        }
+    }
+
+    &__btn ::ng-deep ntv-button {
+        @apply w-full sm:w-auto;
+    }
+}
+
+.channels-tabs {
+    @apply mt-3 w-full max-w-full overflow-x-auto sm:mt-4;
+
+    @apply border-b border-gray-200;
+}
+
+:host-context(.dark) {
+    @apply bg-theme-bg-app;
+}
+
+:host-context(.dark) .channels-head__title h1 {
+    @apply text-theme-accent-action;
+}
+
+:host-context(.dark) .channels-tabs {
+    @apply border-theme-container-border;
+    --Accent-Color-Main: var(--accent-action);
+
+    ::ng-deep ntv-tabs .ntv-tabs .ntv-tabs__tab.ntv-tabs__tab--active {
+        @apply border-b-theme-fg-primary text-theme-fg-primary !important;
+    }
+}
+
+.channels-content {
+    @apply mt-3 w-full sm:mt-4;
+
+    &--viewport-fill {
+        @apply flex min-h-0 flex-1 flex-col;
+    }
+
+    &__panel {
+        @apply w-full;
+
+        &--fill {
+            @apply flex min-h-0 flex-1 flex-col;
+        }
+
+        &[hidden] {
+            @apply hidden;
+        }
+    }
+}
+
+@include dark.dark-shared;

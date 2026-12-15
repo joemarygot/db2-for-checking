@@ -1,0 +1,222 @@
+<!-- The code, linking and failure screens. Once the device links, the shared success modal
+     below takes over instead. -->
+@if (isOpen() && stage() !== 'paired' && stage() !== 'pairing') {
+    <div class="code-modal" data-testid="code-modal">
+        <div class="code-modal__overlay"></div>
+
+        <div
+            class="code-modal__panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="code-modal-title"
+            data-testid="code-modal-panel">
+            @if (stage() === 'code') {
+                <header class="code-modal__header">
+                    <h2 id="code-modal-title" class="code-modal__title">
+                        @switch (stage()) {
+                            @case ('pairing') {
+                                Linking Device
+                            }
+                            @case ('failed') {
+                                Linking Failed
+                            }
+                            @default {
+                                Enter {{ codeLength() }}-Digit Code
+                            }
+                        }
+                    </h2>
+
+                    <app-modal-close (closed)="onCancel()" />
+                </header>
+            }
+
+            <!-- Code Entry Stage -->
+            @if (stage() === 'code') {
+                <div class="code-modal__intro">
+                    <div class="code-modal__device" data-testid="code-modal-device">
+                        <svg class="code-modal__device-icon" width="94" height="94">
+                            <use [attr.href]="spritePath + '#tv'"></use>
+                        </svg>
+                        <span class="code-modal__device-code">######</span>
+                    </div>
+
+                    <p class="code-modal__description">
+                        Look for the {{ codeLength() }}-character code on the screen of the device
+                        you want to connect, then type it below. If there is no code on the screen,
+                        restart the player and try again.
+                    </p>
+                </div>
+
+                <div class="code-modal__info">
+                    <p class="code-modal__info-text">
+                        Check that the device is connected to the internet before continuing.
+                    </p>
+
+                    <div class="code-modal__info-row">
+                        <p class="code-modal__info-text">
+                            No Internet?
+                            <a
+                                href="#"
+                                class="code-modal__info-link"
+                                data-testid="code-modal-tutorial-link"
+                                (click)="onOpenTutorial($event)"
+                                >View Tutorial on How to Connect Using Mobile App</a
+                            >
+                        </p>
+
+                        <span class="code-modal__hint" data-testid="code-modal-hint">
+                            <svg class="code-modal__hint-icon" width="16" height="16">
+                                <use [attr.href]="spritePath + '#lightbulb'"></use>
+                            </svg>
+
+                            <span class="code-modal__tooltip">
+                                <span class="code-modal__tooltip-title">
+                                    No Internet on your Pi?
+                                </span>
+                                <ol class="code-modal__tooltip-list">
+                                    <li>
+                                        Start pairing your device (scan the QR code or use
+                                        Bluetooth) as usual.
+                                    </li>
+                                    <li>
+                                        Wait for the app to check the connection — If no internet is
+                                        found, you’ll land on the <b>No Internet</b> screen. Tap
+                                        <b>Add Wi-Fi.</b>
+                                    </li>
+                                    <li>
+                                        Select your network from the list of available networks.
+                                    </li>
+                                    <li>Enter the Wi-Fi password and tap <b>Connect</b>.</li>
+                                </ol>
+                            </span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="code-modal__inputs" data-testid="code-modal-inputs">
+                    @for (digit of digits(); track $index) {
+                        <input
+                            #digitInput
+                            class="code-modal__input"
+                            [class.code-modal__input--error]="!!inlineError()"
+                            type="text"
+                            inputmode="text"
+                            maxlength="1"
+                            [value]="digit"
+                            [disabled]="isSubmitting()"
+                            (input)="onDigitInput($event, $index)"
+                            (keydown)="onKeyDown($event, $index)"
+                            (paste)="onPaste($event)"
+                            autocomplete="off" />
+                    }
+                </div>
+
+                @if (inlineError()) {
+                    <p class="code-modal__error" data-testid="code-modal-error">
+                        {{ inlineError() }}
+                    </p>
+                }
+
+                <div class="code-modal__actions">
+                    <ntv-button
+                        size="xl"
+                        class="code-modal__cancel"
+                        [config]="modalButtons.cancel"
+                        label="Cancel"
+                        (click)="onCancel()"
+                        >Cancel</ntv-button
+                    >
+
+                    <ntv-button
+                        size="xl"
+                        class="code-modal__submit"
+                        variant="primary"
+                        label="Link"
+                        [disabled]="!isComplete()"
+                        [loading]="isSubmitting()"
+                        (click)="onSubmit()"
+                        ><span class="btn-span--md">Link</span></ntv-button
+                    >
+                </div>
+            }
+
+
+
+            <!-- Failed Stage -->
+            @if (stage() === 'failed') {
+                <div class="code-modal__status" data-testid="code-modal-failed">
+                    <svg width="56" height="56" class="code-modal__status-icon">
+                        <use [attr.href]="spritePath + '#status-error'"></use>
+                    </svg>
+
+                    <h5 class="code-modal__status-title">
+                        {{
+                            failedKind() === 'code'
+                                ? 'Code Not Found. Please Try Again'
+                                : 'Linking Failed'
+                        }}
+                    </h5>
+                    <p class="code-modal__status-text">{{ errorMessage() }}</p>
+
+                    @if (failedKind() === 'code') {
+                        <p class="code-modal__notice" data-testid="code-modal-notice">
+                            Alternatively, you can use the
+                            <a
+                                href="#"
+                                class="code-modal__notice-link"
+                                data-testid="code-modal-mobile-app-link"
+                                (click)="onOpenTutorial($event)"
+                                >Mobile App</a
+                            >
+                            to connect the license to your device.
+                        </p>
+                    }
+
+                    <div class="code-modal__actions code-modal__actions--center">
+                        <ntv-button
+                            size="xl"
+                            [config]="modalButtons.cancel"
+                            label="Cancel"
+                            (click)="onCancel()"
+                            >Cancel</ntv-button
+                        >
+
+                        <ntv-button
+                            size="xl"
+                            variant="primary"
+                            label="Try Again"
+                            (click)="onRetry()"
+                            >Try Again</ntv-button
+                        >
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (isOpen() && stage() === 'pairing') {
+    <app-saving-modal
+        data-testid="code-modal-pairing"
+        [isVisible]="true"
+        title="Linking Device"
+        message="Please wait. This might take a few seconds." />
+}
+
+<!-- Paired: the shared success modal, Done in the brand gradient. -->
+@if (isOpen() && stage() === 'paired') {
+    <app-confirmation-modal
+        type="success"
+        [isVisible]="true"
+        [primaryConfirm]="true"
+        [title]="pairedTitle()"
+        message="A Player is now linked to this license."
+        confirmText="Ok"
+        (confirm)="onDone()"
+        (modalClose)="onDone()"
+        data-testid="code-modal-paired" />
+}
+
+@if (showTutorial()) {
+    <app-link-device-tutorial-modal (closed)="showTutorial.set(false)" />
+}

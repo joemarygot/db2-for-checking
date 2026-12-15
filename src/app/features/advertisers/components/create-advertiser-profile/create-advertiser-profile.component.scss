@@ -1,0 +1,131 @@
+.create-advertiser {
+    &__main {
+        @apply flex gap-5;
+    }
+
+    &__form {
+        @apply w-[40%];
+
+        .form-content {
+            @apply flex flex-col gap-6;
+
+            &__header {
+                @apply flex items-center gap-[10px];
+
+                .icon-container {
+                    @apply flex p-[10px] items-center justify-center rounded-md bg-accent-50;
+
+                    svg {
+                        @apply text-accent-main;
+                    }
+                }
+
+                .header-info {
+                    @apply flex flex-col;
+
+                    h2 {
+                        @apply text-xl font-bold;
+                    }
+
+                    p {
+                        @apply text-xs text-primary-500;
+                    }
+                }
+            }
+
+            &__profile-image {
+                @apply flex flex-col items-center gap-2 py-4;
+
+                .image-circle {
+                    @apply flex h-24 w-24 items-center justify-center rounded-full bg-gray-300;
+
+                    svg {
+                        @apply text-white;
+                    }
+                }
+
+                .label {
+                    @apply font-semibold text-gray-700;
+                }
+
+                .upload-link {
+                    @apply cursor-pointer text-xs text-gray-400 underline hover:text-gray-600;
+                }
+            }
+
+            &__fields {
+                @apply flex flex-wrap gap-5;
+
+                .field-item {
+                    @apply w-full;
+
+                    &.half-width {
+                        @apply w-[calc(50%-10px)];
+                    }
+
+                    &.third-width {
+                        @apply w-[calc(33.33%-14px)];
+                    }
+                }
+            }
+
+            &__footer {
+                @apply flex justify-end pt-4;
+            }
+        }
+    }
+
+    &__map {
+        @apply w-[60%];
+
+        .map {
+            @apply flex flex-col gap-6 p-5;
+
+            &__header {
+                @apply flex items-center gap-[10px];
+
+                .icon-container {
+                    @apply flex p-[10px] items-center justify-center rounded-md bg-accent-50;
+
+                    svg {
+                        @apply text-accent-main;
+                    }
+                }
+
+                .header-info {
+                    @apply flex flex-col;
+
+                    h2 {
+                        @apply text-xl font-bold;
+                    }
+
+                    p {
+                        @apply text-xs text-primary-500;
+                    }
+                }
+            }
+
+            &__toolbar {
+                @apply flex items-center gap-3;
+
+                .search-field {
+                    @apply flex-grow;
+                }
+
+                .filter-field {
+                    @apply w-[180px];
+                }
+            }
+
+            &__content {
+                .map-placeholder {
+                    @apply h-[700px] rounded-sm;
+                }
+            }
+        }
+    }
+
+    .form-content {
+        @apply p-5;
+    }
+}

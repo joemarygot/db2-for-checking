@@ -1,0 +1,98 @@
+.table-toolbar {
+    @apply flex flex-col gap-3;
+
+    &__main {
+        @apply flex items-center justify-between;
+    }
+
+    &__left {
+        @apply flex items-center gap-3;
+    }
+
+    &__right {
+        @apply flex items-center gap-3;
+    }
+
+    &__search {
+        width: 450px;
+        max-width: 100%;
+    }
+
+    &__actions-desktop {
+        @apply flex items-center gap-3;
+        @media (max-width: 1220px) {
+            @apply hidden;
+        }
+    }
+
+    &__actions-mobile {
+        @apply hidden;
+
+        @media (max-width: 1220px) {
+            @apply block;
+        }
+    }
+
+    &__popover-content {
+        @apply flex flex-col p-4 gap-4 bg-white rounded-lg shadow-lg border border-primary-100;
+        min-width: 300px;
+    }
+
+    &__popover-buttons {
+        @apply flex flex-col gap-2;
+    }
+
+    &__popover-item {
+        @apply flex items-center gap-3 p-2 hover:bg-primary-50 cursor-pointer rounded-md transition-colors;
+
+        span {
+            @apply text-sm text-primary-900;
+        }
+
+        svg {
+            @apply text-primary-500;
+        }
+    }
+
+    &__btn-wrap {
+        @apply inline-flex;
+    }
+
+    &__popover-item--disabled {
+        @apply cursor-not-allowed opacity-50 hover:bg-transparent;
+    }
+
+    &__btn {
+        @apply flex items-center gap-5 whitespace-nowrap;
+
+        span {
+            @apply text-sm;
+        }
+
+        svg {
+            fill: currentColor;
+        }
+    }
+
+    &__active-filters {
+        @apply flex items-center flex-wrap gap-2;
+    }
+}
+
+:host-context(.dark) {
+    .table-toolbar__popover-content {
+        @apply bg-theme-bg-surface border-theme-container-border;
+    }
+
+    .table-toolbar__popover-item {
+        @apply hover:bg-theme-bg-active;
+
+        span {
+            @apply text-theme-fg-primary;
+        }
+
+        svg {
+            @apply text-theme-fg-secondary;
+        }
+    }
+}

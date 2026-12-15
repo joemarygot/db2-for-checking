@@ -1,0 +1,44 @@
+.filter-modal {
+    @apply flex w-full flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between;
+    }
+
+    &__title-text {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-xs font-normal leading-4 text-primary-600;
+    }
+    &__footer {
+        @apply flex items-end justify-end gap-3;
+    }
+}
+
+.icon--hoverable {
+    @apply cursor-pointer transition-opacity hover:opacity-80;
+}
+
+:host-context(.dark) {
+    ::ng-deep .modal__content {
+        @apply border border-solid border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .filter-modal__title {
+        @apply text-theme-fg-primary;
+    }
+
+    .filter-modal__subtitle {
+        @apply text-theme-fg-secondary;
+    }
+
+    .filter-modal__footer ntv-button:first-child ::ng-deep button {
+        @apply bg-theme-bg-active text-theme-fg-primary #{!important};
+    }
+}

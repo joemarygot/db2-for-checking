@@ -1,0 +1,87 @@
+@mixin dark-shared {
+    ::ng-deep .dark {
+        .thumbnail-item {
+            @apply border-theme-container-border bg-theme-bg-surface !important;
+            box-shadow: none !important;
+        }
+
+        .thumbnail-item__content,
+        .thumbnail-item__info {
+            @apply bg-theme-bg-surface !important;
+        }
+
+        .thumbnail-item__name-text,
+        .thumbnail-item__name {
+            @apply text-theme-fg-primary !important;
+        }
+
+        .thumbnail-item:hover .thumbnail-item__name-text {
+            @apply text-theme-accent-action !important;
+        }
+
+        .thumbnail-item__duration-text,
+        .thumbnail-item__duration {
+            @apply text-theme-fg-secondary;
+        }
+
+        .thumbnail-item--selected {
+            @apply border-theme-accent-action;
+        }
+
+        .thumbnail-item__play-icon {
+            @apply bg-theme-bg-surface text-theme-accent-action !important;
+        }
+
+        .thumbnail-item path[fill='#D10334' i] {
+            fill: var(--accent-action) !important;
+        }
+
+        .thumbnail-item path[stroke='#D10334' i] {
+            stroke: var(--accent-action) !important;
+        }
+
+        .thumbnail-tag {
+            @apply bg-theme-bg-surface text-theme-fg-secondary !important;
+        }
+
+        .thumbnail-tag--video {
+            @apply text-danger-400 !important;
+        }
+
+        .thumbnail-tag--image {
+            @apply text-information-400 !important;
+        }
+
+        .popover,
+        .ntv-popover__content .popover {
+            @apply border-theme-container-border bg-theme-bg-surface;
+            box-shadow: none;
+        }
+
+        .popover__item {
+            @apply bg-transparent text-theme-fg-primary hover:bg-theme-bg-active;
+        }
+
+        .popover__item--active,
+        .popover__item--child-active {
+            @apply bg-theme-bg-active;
+        }
+
+        .popover__item .popover__label {
+            @apply text-theme-fg-primary !important;
+        }
+
+        .toggle__track {
+            background-color: theme('colors.dark.border.container') !important;
+        }
+
+        .toggle__button {
+            --toggle-active-color: theme('colors.accent.base') !important;
+        }
+
+        .toggle__button--checked .toggle__track {
+            background-image: none !important;
+            background-color: theme('colors.accent.base') !important;
+        }
+    }
+}

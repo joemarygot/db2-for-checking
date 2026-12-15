@@ -1,0 +1,151 @@
+<div class="search-host" data-testid="search-host-place">
+    <aside class="search-host__panel" data-testid="search-host-panel">
+        <h2 class="search-host__title">Dealer and Host Place</h2>
+
+        <div class="search-host__field">
+            <app-async-autocomplete
+                class="search-host__dealer"
+                label="Dealer Name"
+                [fetcher]="fetchDealers"
+                [resolveOption]="resolveDealer"
+                [config]="dealerConfig"
+                [error]="dealerError()"
+                [ngModel]="selectedDealerId()"
+                [disabled]="isDealerUser()"
+                (ngModelChange)="onDealerSelected($event)"
+                (selectionChange)="onDealerSelectionChange($event)"
+                data-testid="search-host-dealer" />
+        </div>
+
+        <div class="search-host__field">
+            <label class="search-host__label" for="search-host-input">Search Place</label>
+            <div class="search-host__search">
+                <svg
+                    class="search-host__search-icon"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                </svg>
+                <input
+                    id="search-host-input"
+                    class="search-host__input"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Search Host Location"
+                    [ngModel]="searchTerm()"
+                    (ngModelChange)="onSearchInput($event)"
+                    (keydown.enter)="onSearchEnter()"
+                    data-testid="search-host-input" />
+            </div>
+        </div>
+
+        <div class="search-host__tray" data-testid="search-host-results">
+            @if (!hasSearched() && !searchHint()) {
+                <div class="search-host__placeholder" data-testid="search-host-placeholder">
+                    <svg width="32" height="32" class="search-host__placeholder-icon">
+                        <use [attr.href]="spritePath + '#' + icons['mapFolded']" />
+                    </svg>
+                    <span class="search-host__placeholder-title">Search for a host place</span>
+                    <span class="search-host__placeholder-text">
+                        Type a business name or address above. Matching places show here and on the
+                        map.
+                    </span>
+                    <ntv-button
+                        class="search-host__manual"
+                        variant="secondary"
+                        size="lg"
+                        rounded="md"
+                        [fullWidth]="true"
+                        (buttonClick)="onManualEntry()"
+                        data-testid="search-host-manual">
+                        Can't find it? Enter details manually
+                    </ntv-button>
+                </div>
+            } @else {
+                <div class="search-host__results">
+                    @if (searchNote(); as note) {
+                        <div class="search-host__note" data-testid="search-host-count">
+                            @if (isSearching()) {
+                                <span
+                                    class="search-host__spinner"
+                                    data-testid="search-host-loading"></span>
+                            }
+                            {{ note }}
+                        </div>
+                    }
+                    @for (business of searchResults(); track business.placeId) {
+                        <button
+                            type="button"
+                            class="search-host__result"
+                            [class.search-host__result--selected]="
+                                business.placeId === selectedPlaceId()
+                            "
+                            (click)="selectBusiness(business)"
+                            data-testid="search-host-result">
+                            <svg
+                                class="search-host__result-pin"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="currentColor">
+                                <path
+                                    d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" />
+                            </svg>
+                            <span class="search-host__result-text">
+                                <span class="search-host__result-title">{{ business.title }}</span>
+                                <span class="search-host__result-address">
+                                    {{ business.address }}
+                                    @if (business.types?.[0]; as category) {
+                                        · {{ category }}
+                                    }
+                                </span>
+                            </span>
+                        </button>
+                    } @empty {
+                        @if (searchTerm().trim() && !isSearching()) {
+                            <p class="search-host__empty" data-testid="search-host-empty">
+                                No places found for “{{ searchTerm().trim() }}”. Try a street or
+                                city, or enter the details manually.
+                            </p>
+                        }
+                    }
+                </div>
+                <ntv-button
+                    class="search-host__manual"
+                    variant="secondary"
+                    size="lg"
+                    rounded="md"
+                    [fullWidth]="true"
+                    (buttonClick)="onManualEntry()"
+                    data-testid="search-host-manual">
+                    Can't find it? Enter details manually
+                </ntv-button>
+            }
+        </div>
+    </aside>
+
+    <div class="search-host__map">
+        <div #mapElement class="search-host__leaflet" data-testid="search-host-map"></div>
+        @if (selectedBusiness(); as business) {
+            <div class="search-host__map-card" data-testid="search-host-map-card">
+                <span class="search-host__map-card-title">{{ business.title }}</span>
+                <span class="search-host__map-card-address">{{ business.address }}</span>
+            </div>
+        }
+    </div>
+</div>
+
+@if (toast(); as activeToast) {
+    <ntv-toast
+        [variant]="activeToast.variant"
+        [message]="activeToast.message"
+        (closed)="toast.set(null)"
+        data-testid="search-host-toast" />
+}

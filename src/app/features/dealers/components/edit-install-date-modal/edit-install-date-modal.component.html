@@ -1,0 +1,81 @@
+<ntv-modal
+    class="edit-install-date-modal-shell"
+    size="small"
+    modalHeight="auto"
+    [isVisible]="isVisible()"
+    [modalWidth]="variant() === 'compact' ? '360px' : '500px'"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false"
+    (modalClose)="onClose()">
+    <app-modal-close (closed)="onClose()" />
+    <div
+        class="edit-install-date-modal"
+        data-testid="edit-install-date-modal"
+        [class.edit-install-date-modal--compact]="variant() === 'compact'">
+        <div class="edit-install-date-modal__header" data-testid="edit-install-date-modal-header">
+            <h2 class="edit-install-date-modal__title">Edit {{ label() }}</h2>
+        </div>
+
+        <div class="edit-install-date-modal__field" data-testid="edit-install-date-modal-field">
+            <ntv-date-picker
+                [previousDateSelect]="effectiveDate()"
+                [canSelectPrevDates]="true"
+                [placeholder]="'Select ' + label()"
+                [fullWidth]="true"
+                (selectDate)="onDateSelected($event)" />
+            @if (variant() === 'compact' && displayDate()) {
+                <span
+                    class="edit-install-date-modal__value"
+                    data-testid="edit-install-date-modal-value">
+                    {{ displayDate() }}
+                </span>
+            }
+        </div>
+
+        @if (validationError()) {
+            <p
+                class="edit-install-date-modal__error"
+                data-testid="edit-install-date-modal-validation-error">
+                {{ validationError() }}
+            </p>
+        }
+
+        @if (errorMessage()) {
+            <p class="edit-install-date-modal__error" data-testid="edit-install-date-modal-error">
+                {{ errorMessage() }}
+            </p>
+        }
+
+        <div class="edit-install-date-modal__actions" data-testid="edit-install-date-modal-actions">
+            <ntv-button
+                class="edit-install-date-modal__cancel"
+                rounded="md"
+                variant="primary"
+                color="custom"
+                [size]="variant() === 'compact' ? 'lg' : 'xl'"
+                [customColor]="variant() === 'compact' ? '#E6E7EA' : '#F3F3F5'"
+                [textColor]="variant() === 'compact' ? '#091635' : '#9BA0AC'"
+                [gradient]="false"
+                [disabled]="isSaving()"
+                (buttonClick)="onCancel()">
+                <span data-testid="edit-install-date-modal-cancel">Cancel</span>
+            </ntv-button>
+
+            <ntv-button [config]="modalButtons.confirm"
+                class="edit-install-date-modal__save"
+                rounded="md"
+                [size]="variant() === 'compact' ? 'lg' : 'xl'"
+                [disabled]="!canSave()"
+                (buttonClick)="onSave()">
+                <span data-testid="edit-install-date-modal-save">
+                    @if (isSaving()) {
+                        Saving...
+                    } @else {
+                        {{ variant() === 'compact' ? 'Save Changes' : 'Save' }}
+                    }
+                </span>
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

@@ -1,0 +1,45 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onCancel()"
+    [showHeader]="false"
+    [showFooter]="false"
+    size="medium">
+    <app-modal-close (closed)="onCancel()" />
+    <div class="edit-modal" data-testid="edit-modal">
+        <div class="edit-modal__header" data-testid="edit-modal-header">
+            <div class="edit-modal__icon-box" data-testid="edit-modal-icon-box">
+                <svg width="20" height="20">
+                    <use [attr.href]="spritePath + '#edit-pencil'"></use>
+                </svg>
+            </div>
+            <div class="edit-modal__title-group" data-testid="edit-modal-title-group">
+                <h2>Edit Checklist Title</h2>
+                <p>Modify the name of the checklist title</p>
+            </div>
+        </div>
+        <div class="edit-modal__body" data-testid="edit-modal-body">
+            <label>Title</label>
+            <ntv-input
+                [nativeAutocomplete]="false"
+                [ngModel]="editTitle()"
+                (ngModelChange)="editTitle.set($event)"
+                placeholder="Enter title name"></ntv-input>
+        </div>
+        <div class="edit-modal__footer" data-testid="edit-modal-footer">
+            <ntv-button
+                [config]="modalButtons.cancel"
+                class="cancel-button"
+                size="xl"
+                (buttonClick)="onCancel()">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                [config]="modalButtons.confirm"
+                size="xl"
+                (buttonClick)="onSave()"
+                [disabled]="!editTitle()">
+                Done
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

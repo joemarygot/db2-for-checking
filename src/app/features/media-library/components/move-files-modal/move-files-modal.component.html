@@ -1,0 +1,540 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onCancel()"
+    [modalWidth]="resolvedWidth"
+    modalHeight="auto"
+    size="medium"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onCancel()" />
+    <div class="move-files" data-testid="move-files-modal">
+        <!-- Heading -->
+        <div class="move-files__header">
+            <div class="move-files__title-text">
+                <h4 class="move-files__title">
+                    @switch (mode()) {
+                        @case ('remove') {
+                            Remove File
+                        }
+                        @case ('add') {
+                            @if (addAsMove()) {
+                                Move Files
+                            } @else {
+                                Add Files
+                            }
+                        }
+                        @default {
+                            Move Files
+                        }
+                    }
+                </h4>
+                <p class="move-files__subtitle">
+                    @switch (mode()) {
+                        @case ('remove') {
+                            Select folders to remove these items from
+                        }
+                        @case ('add') {
+                            Select a folder to show content Destination
+                        }
+                        @default {
+                            Select a folder to show content destination.
+                        }
+                    }
+                </p>
+            </div>
+        </div>
+
+        @if (previewFolder(); as folder) {
+            <!-- Breadcrumb -->
+            <div class="move-files__breadcrumb-row">
+                <div class="move-files__breadcrumb">
+                    <button
+                        type="button"
+                        class="move-files__breadcrumb-link"
+                        data-testid="move-files-modal-breadcrumb-back"
+                        (click)="onBackToFolderList()">
+                        Folders
+                    </button>
+                    <svg width="14" height="14">
+                        <use xlink:href="assets/icons/icons-sprite.svg#chevron-right"></use>
+                    </svg>
+                    <span class="move-files__breadcrumb-current">{{ folder.name }}</span>
+                </div>
+                <!-- Add mode's preview is read-only in Figma — no jump to the folder -->
+                @if (mode() !== 'add') {
+                    <button
+                        type="button"
+                        class="move-files__view-folder"
+                        data-testid="move-files-modal-view-folder"
+                        (click)="viewFolder.emit(folder.folderId)">
+                        VIEW FOLDER
+                    </button>
+                }
+            </div>
+
+            <!-- Read-only preview of the destination's current contents -->
+            <div class="move-files__preview" data-testid="move-files-modal-preview">
+                <div class="move-files__preview-header">
+                    <span class="move-files__preview-heading">
+                        Media Contents
+                        @if (isLoadingPreview()) {
+                            <ntv-skeleton
+                                class="move-files__skeleton-count"
+                                width="24px"
+                                height="14px"
+                                borderRadius="4px" />
+                        } @else {
+                            <span class="move-files__preview-count">
+                                ({{ previewContents().length }})
+                            </span>
+                        }
+                    </span>
+                    <div class="move-files__search">
+                        <svg width="14" height="14">
+                            <use xlink:href="assets/icons/icons-sprite.svg#search"></use>
+                        </svg>
+                        <input
+                            type="text"
+                            placeholder="Search Images, Videos or Widgets"
+                            autocomplete="off"
+                            data-testid="move-files-modal-preview-search"
+                            [value]="previewSearchTerm()"
+                            (input)="onPreviewSearch($any($event.target).value)" />
+                        @if (previewSearchTerm()) {
+                            <button
+                                type="button"
+                                class="move-files__search-clear"
+                                data-testid="move-files-modal-preview-search-clear"
+                                (click)="onPreviewSearch('')"></button>
+                        }
+                    </div>
+                </div>
+
+                <div class="move-files__preview-scroll">
+                    @if (isLoadingPreview() || isSearchingPreview()) {
+                        <!-- Same box as a real card: 47px thumb + 40px details row -->
+                        <div
+                            class="move-files__preview-grid"
+                            data-testid="move-files-modal-preview-skeleton">
+                            @for (card of previewCardSkeletons; track card) {
+                                <div class="move-files__preview-card">
+                                    <ntv-skeleton
+                                        class="move-files__skeleton-block"
+                                        width="100%"
+                                        height="47px"
+                                        borderRadius="0" />
+                                    <div class="move-files__preview-details">
+                                        <ntv-skeleton
+                                            class="move-files__skeleton-fill"
+                                            width="100%"
+                                            height="12px"
+                                            borderRadius="4px" />
+                                        <ntv-skeleton
+                                            width="20px"
+                                            height="20px"
+                                            borderRadius="50px" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    } @else if (filteredPreviewContents().length === 0) {
+                        <span class="move-files__preview-empty">
+                            {{
+                                previewSearchTerm()
+                                    ? 'No contents match your search'
+                                    : 'This folder has no contents yet'
+                            }}
+                        </span>
+                    } @else {
+                        <div class="move-files__preview-grid">
+                            @for (item of filteredPreviewContents(); track item.contentId) {
+                                @let isDuplicate = duplicateContentIds().has(item.contentId);
+                                <div
+                                    class="move-files__preview-card"
+                                    [class.move-files__preview-card--duplicate]="isDuplicate"
+                                    [attr.data-testid]="
+                                        isDuplicate ? 'move-files-modal-duplicate-card' : null
+                                    ">
+                                    <div class="move-files__preview-thumb">
+                                        @if (item.thumbnail) {
+                                            <img [src]="item.thumbnail" [alt]="item.name" />
+                                        }
+                                        <span
+                                            class="move-files__preview-tag"
+                                            [class.move-files__preview-tag--video]="
+                                                item.contentType === 'video'
+                                            "
+                                            [class.move-files__preview-tag--widget]="
+                                                item.contentType === 'widget'
+                                            ">
+                                            {{ item.contentType | uppercase }}
+                                        </span>
+                                        @if (isDuplicate) {
+                                            <span class="move-files__preview-duplicate">
+                                                Already here
+                                            </span>
+                                        }
+                                    </div>
+                                    <div class="move-files__preview-details">
+                                        <span class="move-files__preview-name" [title]="item.name">
+                                            {{ item.name }}
+                                        </span>
+                                        <span class="move-files__preview-eye">
+                                            <svg width="10" height="10">
+                                                <use
+                                                    xlink:href="assets/icons/icons-sprite.svg#eye-glyph"></use>
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        } @else {
+            <!-- Current Location + Search -->
+            <div class="move-files__toolbar">
+                @if (isMultiSelect()) {
+                    <!-- Add / remove modes swap the Current Location row for Select All (Figma) -->
+                    <button
+                        type="button"
+                        class="move-files__select-all"
+                        data-testid="move-files-modal-select-all"
+                        [disabled]="isLoadingFolders() || filteredFolders().length === 0"
+                        (click)="onToggleSelectAll()">
+                        <svg
+                            class="move-files__check"
+                            [class.move-files__check--checked]="isAllChecked()"
+                            width="14"
+                            height="14">
+                            <use
+                                [attr.xlink:href]="
+                                    'assets/icons/icons-sprite.svg#' +
+                                    (isAllChecked() ? 'square-check-solid' : 'square')
+                                "></use>
+                        </svg>
+                        Select All
+                        @if (mode() === 'remove' && !isLoadingFolders()) {
+                            <span class="move-files__select-all-count">
+                                ({{ filteredFolders().length }})
+                            </span>
+                        }
+                    </button>
+                } @else if (isLoadingLocation()) {
+                    <!-- Chip-sized placeholders while the content's folders load -->
+                    <div
+                        class="move-files__location"
+                        data-testid="move-files-modal-location-skeleton">
+                        <span class="move-files__location-label">Current Location:</span>
+                        <div class="move-files__location-chips">
+                            <ntv-skeleton width="96px" height="24px" borderRadius="6px" />
+                            <ntv-skeleton width="84px" height="24px" borderRadius="6px" />
+                            <ntv-skeleton width="72px" height="24px" borderRadius="6px" />
+                        </div>
+                    </div>
+                } @else if (currentLocationNames().length > 0) {
+                    <div class="move-files__location">
+                        <span class="move-files__location-label">Current Location:</span>
+                        <div #locationChips class="move-files__location-chips">
+                            @for (name of visibleLocationNames(); track $index) {
+                                <span class="move-files__location-chip" [title]="name">
+                                    <svg
+                                        class="move-files__location-chip-icon"
+                                        width="12"
+                                        height="12">
+                                        <use
+                                            xlink:href="assets/icons/icons-sprite.svg#folder"></use>
+                                    </svg>
+                                    {{ name }}
+                                </span>
+                            }
+                            @if (hiddenLocationCount() > 0) {
+                                <button
+                                    type="button"
+                                    class="move-files__location-chip move-files__location-chip--more"
+                                    data-testid="move-files-modal-location-more"
+                                    (click)="locationPopover.toggle($event)">
+                                    +{{ hiddenLocationCount() }} More
+                                    <svg
+                                        class="move-files__location-caret"
+                                        [class.move-files__location-caret--flipped]="
+                                            locationPopover.isVisible()
+                                        "
+                                        width="10"
+                                        height="10">
+                                        <use
+                                            xlink:href="assets/icons/icons-sprite.svg#chevron-right"></use>
+                                    </svg>
+                                </button>
+                            }
+                        </div>
+
+                        <!-- Off-screen copy of every chip, measured to fit the row before "+N More" -->
+                        <div
+                            class="move-files__location-chips move-files__location-chips--measure"
+                            aria-hidden="true">
+                            @for (name of currentLocationNames(); track $index) {
+                                <span #measuredLocationChip class="move-files__location-chip">
+                                    <svg
+                                        class="move-files__location-chip-icon"
+                                        width="12"
+                                        height="12">
+                                        <use
+                                            xlink:href="assets/icons/icons-sprite.svg#folder"></use>
+                                    </svg>
+                                    {{ name }}
+                                </span>
+                            }
+                            <span
+                                #measuredLocationMore
+                                class="move-files__location-chip move-files__location-chip--more">
+                                +{{ currentLocationNames().length }} More
+                                <svg class="move-files__location-caret" width="10" height="10">
+                                    <use
+                                        xlink:href="assets/icons/icons-sprite.svg#chevron-right"></use>
+                                </svg>
+                            </span>
+                        </div>
+
+                        <!-- Every folder the moved content currently sits in -->
+                        <ntv-popover
+                            #locationPopover
+                            class="folders-popover"
+                            placement="bottom-start"
+                            [offset]="8"
+                            minWidth="223px"
+                            maxWidth="223px">
+                            <div
+                                class="folders-popover__panel"
+                                data-testid="move-files-modal-location-popover">
+                                <div class="folders-popover__header">
+                                    <p class="folders-popover__title">
+                                        Current Location
+                                        <span>({{ currentLocationNames().length }})</span>
+                                    </p>
+                                    <button
+                                        type="button"
+                                        class="folders-popover__close"
+                                        (click)="locationPopover.hide()">
+                                        <svg width="14" height="14">
+                                            <use
+                                                xlink:href="assets/icons/icons-sprite.svg#close"></use>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="folders-popover__list">
+                                    @for (name of currentLocationNames(); track $index) {
+                                        <div class="folders-popover__item" [title]="name">
+                                            <svg
+                                                class="folders-popover__item-icon"
+                                                width="14"
+                                                height="14">
+                                                <use
+                                                    xlink:href="assets/icons/icons-sprite.svg#folder"></use>
+                                            </svg>
+                                            <span class="folders-popover__item-name">{{
+                                                name
+                                            }}</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </ntv-popover>
+                    </div>
+                }
+                <div class="move-files__search">
+                    <svg width="14" height="14">
+                        <use xlink:href="assets/icons/icons-sprite.svg#search"></use>
+                    </svg>
+                    <input
+                        type="text"
+                        placeholder="Search Folders..."
+                        autocomplete="off"
+                        data-testid="move-files-modal-search"
+                        [value]="searchTerm()"
+                        (input)="onSearch($any($event.target).value)" />
+                    @if (searchTerm()) {
+                        <button
+                            type="button"
+                            class="move-files__search-clear"
+                            data-testid="move-files-modal-search-clear"
+                            (click)="onSearch('')">
+                            <svg width="10" height="10">
+                                <use xlink:href="assets/icons/icons-sprite.svg#close"></use>
+                            </svg>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="move-files__body">
+                <!-- Destination folder list -->
+                <div class="move-files__list" data-testid="move-files-modal-list">
+                    @if (isLoadingFolders()) {
+                        <!-- Same 62px row as a real folder: icon + name, pill on the right -->
+                        @for (row of folderRowSkeletons; track row) {
+                            <div
+                                class="move-files__row move-files__row--skeleton"
+                                data-testid="move-files-modal-row-skeleton">
+                                <span class="move-files__row-name">
+                                    <ntv-skeleton width="14px" height="14px" borderRadius="3px" />
+                                    <ntv-skeleton
+                                        [width]="90 + ((row * 37) % 70) + 'px'"
+                                        height="14px"
+                                        borderRadius="4px" />
+                                </span>
+                                <ntv-skeleton width="38px" height="30px" borderRadius="60px" />
+                            </div>
+                        }
+                    } @else {
+                        @for (folder of filteredFolders(); track folder.folderId) {
+                            <button
+                                type="button"
+                                class="move-files__row"
+                                [class.move-files__row--selected]="isRowSelected(folder.folderId)"
+                                data-testid="move-files-modal-row"
+                                (click)="onRowClick(folder)">
+                                <!-- Row tint marks selection; add / remove modes also show a checkbox (Figma) -->
+                                <span class="move-files__row-name">
+                                    @if (isMultiSelect()) {
+                                        @let isChecked = isRowSelected(folder.folderId);
+                                        <svg
+                                            class="move-files__check"
+                                            [class.move-files__check--checked]="isChecked"
+                                            width="14"
+                                            height="14"
+                                            data-testid="move-files-modal-row-check">
+                                            <use
+                                                [attr.xlink:href]="
+                                                    'assets/icons/icons-sprite.svg#' +
+                                                    (isChecked ? 'square-check-solid' : 'square')
+                                                "></use>
+                                        </svg>
+                                    }
+                                    <svg width="14" height="14">
+                                        <use
+                                            xlink:href="assets/icons/icons-sprite.svg#folder"></use>
+                                    </svg>
+                                    {{ folder.name }}
+                                    @if (mode() === 'add') {
+                                        @let existing = existingCounts()[folder.folderId] ?? 0;
+                                        @if (existing > 0) {
+                                            <!-- Already holds some/all of the contents — those get skipped on Add -->
+                                            <span
+                                                class="move-files__row-existing"
+                                                data-testid="move-files-modal-row-existing">
+                                                {{
+                                                    existing >= movingCount()
+                                                        ? 'Current location'
+                                                        : existing +
+                                                          ' of ' +
+                                                          movingCount() +
+                                                          ' are in current location'
+                                                }}
+                                            </span>
+                                        }
+                                    }
+                                </span>
+                                <span
+                                    class="move-files__row-chevron"
+                                    data-testid="move-files-modal-row-preview"
+                                    (click)="$event.stopPropagation(); onSelectFolder(folder)">
+                                    <!-- Shown while the row is hovered -->
+                                    <span class="move-files__row-chevron-label">View Folder</span>
+                                    <svg width="14" height="14">
+                                        <use
+                                            xlink:href="assets/icons/icons-sprite.svg#chevron-right"></use>
+                                    </svg>
+                                </span>
+                            </button>
+                        } @empty {
+                            <span
+                                class="move-files__list-empty"
+                                data-testid="move-files-modal-list-empty">
+                                {{
+                                    mode() === 'remove' && !searchTerm().trim()
+                                        ? 'This content is not in any existing folder.'
+                                        : 'No folders found'
+                                }}
+                            </span>
+                        }
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Footer -->
+        <div class="move-files__footer">
+            <div class="move-files__warning">
+                <svg width="14" height="14">
+                    <use xlink:href="assets/icons/icons-sprite.svg#circle-exclamation"></use>
+                </svg>
+                <p>
+                    @if (mode() === 'add') {
+                        <!-- Figma: always "from All assets" — Add To lives on the main library grid -->
+                        You are adding <strong>{{ movingCount() }}</strong>
+                        {{ movingCount() === 1 ? 'Media File' : 'Media Files' }} from
+                        <span class="move-files__warning-location">All assets</span>
+                    } @else if (isAllDuplicates()) {
+                        @if (movingCount() === 1) {
+                            This media file is already in this folder
+                        } @else {
+                            All <strong>{{ movingCount() }}</strong> media files are already in this
+                            folder
+                        }
+                    } @else if (duplicateContentIds().size > 0) {
+                        <strong>{{ duplicateContentIds().size }}</strong> of
+                        <strong>{{ movingCount() }}</strong> already in this folder — they'll be
+                        skipped
+                    } @else if (mode() === 'remove') {
+                        Removing from <strong>{{ checkedFolderIds().size }}</strong>
+                        {{ checkedFolderIds().size === 1 ? 'Folder' : 'Folders' }}
+                    } @else {
+                        You are moving <strong>{{ movingCount() }}</strong>
+                        {{ movingCount() === 1 ? 'Media File' : 'Media Files' }}
+                        @if (currentLocationNames().length > 0) {
+                            from
+                            <span class="move-files__warning-location">{{
+                                locationSummary()
+                            }}</span>
+                        }
+                    }
+                </p>
+            </div>
+            <div class="move-files__actions">
+                <ntv-button
+                    class="move-files__cancel"
+                    size="xl"
+                    [config]="cancelButtonConfig"
+                    [textColor]="'#091635'"
+                    data-testid="move-files-modal-cancel"
+                    (buttonClick)="onCancel()">
+                    Cancel
+                </ntv-button>
+                <ntv-button
+                    class="move-files__confirm"
+                    size="xl"
+                    [config]="canConfirmMove() ? moveButtonConfig : moveButtonDisabledConfig"
+                    [textColor]="canConfirmMove() ? '' : '#5b6478'"
+                    [disabled]="!canConfirmMove()"
+                    [loading]="isMoving()"
+                    data-testid="move-files-modal-confirm"
+                    (buttonClick)="onConfirmMove()">
+                    @switch (mode()) {
+                        @case ('remove') {
+                            Remove
+                        }
+                        @case ('add') {
+                            Add
+                        }
+                        @default {
+                            Move
+                        }
+                    }
+                </ntv-button>
+            </div>
+        </div>
+    </div>
+</ntv-modal>

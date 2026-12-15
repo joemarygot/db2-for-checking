@@ -1,0 +1,78 @@
+<section class="leaderboard" data-testid="leaderboard">
+    <div class="leaderboard__header" data-testid="leaderboard-header">
+        @if (iconHref()) {
+            <div class="leaderboard__icon-box" data-testid="leaderboard-icon-box">
+                <svg width="14" height="14">
+                    <use [attr.href]="iconHref()"></use>
+                </svg>
+            </div>
+        }
+        <div class="leaderboard__info" data-testid="leaderboard-info">
+            <h3 class="leaderboard__title">{{ title() }}</h3>
+            @if (subtitle()) {
+                <p class="leaderboard__subtitle">{{ subtitle() }}</p>
+            }
+        </div>
+    </div>
+
+    @if (isLoading()) {
+        <ul class="leaderboard__list" data-testid="leaderboard-skeleton">
+            @for (index of skeletonIndexes(); track index) {
+                <li class="leaderboard__item leaderboard__item--skeleton">
+                    <span class="leaderboard__name">
+                        <span class="leaderboard__rank">
+                            <ntv-skeleton width="12px" height="14px" borderRadius="2px" />
+                        </span>
+                        <ntv-skeleton
+                            [style.width]="skeletonWidths[index % skeletonWidths.length]"
+                            width="100%"
+                            height="14px"
+                            borderRadius="4px" />
+                    </span>
+                    <ntv-skeleton width="64px" height="14px" borderRadius="4px" />
+                </li>
+            }
+        </ul>
+    } @else if (items().length === 0) {
+        <p class="leaderboard__empty" data-testid="leaderboard-empty">{{ emptyMessage() }}</p>
+    } @else {
+        <ul class="leaderboard__list" data-testid="leaderboard-list">
+            @for (item of items(); track item.id) {
+                <li
+                    class="leaderboard__item"
+                    [class.leaderboard__item--clickable]="clickable()"
+                    [class.leaderboard__item--share]="item.percent !== undefined"
+                    (click)="onItemClick(item)"
+                    data-testid="leaderboard-item">
+                    <span class="leaderboard__name">
+                        <span class="leaderboard__rank">{{ $index + 1 }}.</span>
+                        <span class="leaderboard__name-text" [title]="item.name">{{
+                            item.name
+                        }}</span>
+                    </span>
+                    @if (item.percent !== undefined) {
+                        <span class="leaderboard__share" data-testid="leaderboard-share">
+                            <span class="leaderboard__bar">
+                                <span
+                                    class="leaderboard__bar-fill"
+                                    [style.width.%]="item.percent"></span>
+                            </span>
+                            <span class="leaderboard__meta">{{ item.value }} {{ item.label }}</span>
+                            <span class="leaderboard__percent">{{ item.percent }}%</span>
+                        </span>
+                    } @else {
+                        <span class="leaderboard__figures">
+                            @if (item.badge) {
+                                <span class="leaderboard__badge">{{ item.badge }}</span>
+                            }
+                            <strong class="leaderboard__value">{{ item.value }}</strong>
+                            @if (item.label) {
+                                <span class="leaderboard__label">{{ item.label }}</span>
+                            }
+                        </span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>

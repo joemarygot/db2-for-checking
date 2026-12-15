@@ -1,0 +1,151 @@
+<ntv-modal
+    #modalRef
+    [isVisible]="isVisible()"
+    [showHeader]="true"
+    [showFooter]="false"
+    [size]="'large'"
+    [closable]="true"
+    [preventClose]="isGenerating()"
+    [closeOnBackdrop]="!isGenerating()"
+    [animation]="true"
+    (close)="closeModal()">
+    <app-modal-close (closed)="closeModal()" />
+    <div modal-header class="modal-header" data-testid="modal-header">
+        <div class="modal-header__content" data-testid="modal-header-content">
+            <h3 class="modal-header__title">Generate Image with AI</h3>
+            <p class="modal-header__subtitle">Describe the image you want to generate</p>
+        </div>
+    </div>
+    <div class="ai-modal" data-testid="ai-modal">
+        <!-- Error Message -->
+        @if (errorMessage()) {
+            <section class="ai-modal__section">
+                <div class="ai-modal__error" role="alert" data-testid="ai-modal-error">
+                    <svg class="ai-modal__error-icon">
+                        <use [attr.href]="spritePath + '#' + icons['statusError']"></use>
+                    </svg>
+                    <div class="ai-modal__error-content" data-testid="ai-modal-error-content">
+                        <p class="ai-modal__error-title">Generation Error</p>
+                        <p class="ai-modal__error-text">{{ errorMessage() }}</p>
+                    </div>
+                </div>
+            </section>
+        }
+
+        <!-- Loading State -->
+        @if (isGenerating()) {
+            <section class="ai-modal__section">
+                <div class="ai-modal__loading" data-testid="ai-modal-loading">
+                    <div
+                        class="ai-modal__loading-spinner"
+                        data-testid="ai-modal-loading-spinner"></div>
+                    <p class="ai-modal__loading-text">Generating 4 images with AI...</p>
+                    <p class="ai-modal__loading-subtext">This may take a few moments</p>
+                </div>
+            </section>
+        }
+
+        <!-- Generated Images Grid -->
+        @if (generatedImages().length > 0 && !isGenerating()) {
+            <section class="ai-modal__section">
+                <div class="ai-modal__images" data-testid="ai-modal-images">
+                    <div class="ai-modal__images-grid" data-testid="ai-modal-images-grid">
+                        @for (imageUrl of generatedImages(); track $index) {
+                            <div
+                                class="ai-modal__image-item"
+                                [class.ai-modal__image-item--selected]="
+                                    selectedImageIndex() === $index
+                                "
+                                (click)="selectImage($index)"
+                                role="button"
+                                tabindex="0"
+                                [attr.aria-label]="'Select generated image ' + ($index + 1)"
+                                data-testid="ai-modal-image-item">
+                                <img
+                                    [src]="imageUrl"
+                                    [alt]="'Generated image ' + ($index + 1)"
+                                    class="ai-modal__image"
+                                    draggable="false"
+                                    ondragstart="return false;"
+                                    oncontextmenu="return false;" />
+                                @if (selectedImageIndex() === $index) {
+                                    <div
+                                        class="ai-modal__image-selected-overlay"
+                                        data-testid="ai-modal-image-selected-overlay">
+                                        <div
+                                            class="ai-modal__image-selected-icon"
+                                            data-testid="ai-modal-image-selected-icon">
+                                            ✓
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </section>
+        }
+
+        <!-- Prompt Input Section -->
+        <section class="ai-modal__section">
+            <div class="ai-modal__prompt" data-testid="ai-modal-prompt">
+                <label for="image-prompt" class="ai-modal__prompt-label">
+                    Image Prompt
+                    <span class="ai-modal__prompt-count">
+                        {{ prompt().length }} / {{ maxPromptLength }}
+                    </span>
+                </label>
+                <textarea
+                    id="image-prompt"
+                    class="ai-modal__prompt-input"
+                    [value]="prompt()"
+                    [maxLength]="maxPromptLength"
+                    (input)="prompt.set($any($event.target).value)"
+                    [disabled]="isGenerating()"
+                    placeholder="e.g., Morning sunlight in cozy room, cinematic light leak, 3D pop text 'Kawaii Café' off-center"
+                    rows="4"
+                    data-testid="ai-modal-prompt-input"></textarea>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <section class="ai-modal__section ai-modal__section--actions">
+            <div class="ai-modal__actions" data-testid="ai-modal-actions">
+                <ntv-button [config]="modalButtons.confirm"
+                    [size]="'lg'"
+                    [loading]="isGenerating()"
+                    (click)="generateImages()"
+                    [disabled]="!canGenerate()"
+                    class="ai-modal__action-btn ai-modal__action-btn--primary">
+                    <span class="btn__text">
+                        @if (isGenerating()) {
+                            Generating...
+                        } @else if (generatedImages().length > 0) {
+                            Regenerate 4 New Images
+                        } @else {
+                            Generate 4 Images
+                        }
+
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="12"
+                            height="12"
+                            viewBox="0 0 12 12"
+                            fill="none">
+                            <g clip-path="url(#clip0_2044_11365)">
+                                <path
+                                    d="M7.67578 1.99687C7.57031 2.03672 7.5 2.1375 7.5 2.25C7.5 2.3625 7.57031 2.46328 7.67578 2.50313L9 3L9.49688 4.32422C9.53672 4.42969 9.6375 4.5 9.75 4.5C9.8625 4.5 9.96328 4.42969 10.0031 4.32422L10.5 3L11.8242 2.50313C11.9297 2.46328 12 2.3625 12 2.25C12 2.1375 11.9297 2.03672 11.8242 1.99687L10.5 1.5L10.0031 0.175781C9.96328 0.0703125 9.8625 0 9.75 0C9.6375 0 9.53672 0.0703125 9.49688 0.175781L9 1.5L7.67578 1.99687ZM4.80703 1.71797C4.74609 1.58438 4.6125 1.5 4.46719 1.5C4.32188 1.5 4.18828 1.58438 4.12734 1.71797L2.88984 4.38984L0.217969 5.625C0.084375 5.68594 0 5.81953 0 5.96719C0 6.11484 0.084375 6.24609 0.217969 6.30703L2.89219 7.54219L4.125 10.2141C4.18594 10.3477 4.31953 10.432 4.46484 10.432C4.61016 10.432 4.74375 10.3477 4.80469 10.2141L6.03984 7.53984L8.71406 6.30469C8.84766 6.24375 8.93203 6.11016 8.93203 5.96484C8.93203 5.81953 8.84766 5.68594 8.71406 5.625L6.04219 4.39219L4.80703 1.71797ZM9 9L7.67578 9.49688C7.57031 9.53672 7.5 9.6375 7.5 9.75C7.5 9.8625 7.57031 9.96328 7.67578 10.0031L9 10.5L9.49688 11.8242C9.53672 11.9297 9.6375 12 9.75 12C9.8625 12 9.96328 11.9297 10.0031 11.8242L10.5 10.5L11.8242 10.0031C11.9297 9.96328 12 9.8625 12 9.75C12 9.6375 11.9297 9.53672 11.8242 9.49688L10.5 9L10.0031 7.67578C9.96328 7.57031 9.8625 7.5 9.75 7.5C9.6375 7.5 9.53672 7.57031 9.49688 7.67578L9 9Z"
+                                    fill="currentColor" />
+                            </g>
+                            <defs>
+                                <clipPath id="clip0_2044_11365">
+                                    <rect width="12" height="12" fill="white" />
+                                </clipPath>
+                            </defs>
+                        </svg>
+                    </span>
+                </ntv-button>
+            </div>
+        </section>
+    </div>
+</ntv-modal>

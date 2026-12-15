@@ -1,0 +1,234 @@
+.activity {
+    @apply flex w-full flex-col gap-5;
+
+    &__card {
+        @apply flex w-full flex-col gap-4 rounded-[10px] border border-solid border-gray-200 bg-white p-5;
+    }
+
+    &__title {
+        @apply text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__toolbar {
+        @apply w-full;
+
+        ::ng-deep .table-toolbar__right,
+        ::ng-deep .table-toolbar__actions-desktop {
+            @apply gap-0;
+        }
+    }
+
+    &__count {
+        @apply text-[10px] font-normal text-primary-600;
+    }
+
+    &__skeleton-row {
+        @apply h-11 border-b border-solid border-gray-200;
+    }
+
+    &__table-wrap {
+        @apply w-full overflow-x-auto rounded-md border border-solid border-gray-200;
+    }
+
+    &__table {
+        @apply w-full min-w-[1100px] table-fixed border-collapse text-left;
+    }
+
+    &__col--index {
+        @apply w-[39px];
+    }
+
+    &__col--fixed {
+        @apply w-[200px];
+    }
+
+    &__col--toggle {
+        @apply w-[46px];
+    }
+
+    &__head-row {
+        @apply h-11 bg-primary-30;
+    }
+
+    &__th {
+        @apply whitespace-nowrap border-l-[0.5px] border-solid border-gray-200 px-4 text-xs font-bold leading-4 text-primary-main;
+
+        &--index {
+            @apply border-l-0 text-center;
+        }
+
+        &--toggle {
+            @apply border-l-0;
+        }
+    }
+
+    &__row {
+        @apply h-11 cursor-pointer border-b border-solid border-gray-200 transition-colors hover:bg-primary-30;
+
+        &--expanded {
+            @apply bg-gray-100;
+        }
+    }
+
+    &__td {
+        @apply whitespace-nowrap px-4 text-xs font-normal leading-5 text-primary-main;
+
+        &--index {
+            @apply text-center;
+        }
+
+        &--truncate {
+            @apply overflow-hidden text-ellipsis;
+        }
+
+        &--toggle {
+            @apply text-center;
+        }
+    }
+
+    &__chevron {
+        @apply inline-block text-primary-main transition-transform duration-200;
+
+        &--open {
+            @apply rotate-180;
+        }
+    }
+
+    &__tag {
+        @apply inline-flex h-5 items-center justify-center rounded-md px-2 text-[10px] font-semibold leading-3;
+
+        &--super-admin {
+            @apply bg-hot_pink-main text-white;
+        }
+
+        &--dealer-admin {
+            @apply bg-warning-main text-white;
+        }
+
+        &--dealer {
+            @apply bg-information-main text-white;
+        }
+
+        &--assigned {
+            @apply bg-warning-main/[.12] text-warning-main;
+        }
+
+        &--created {
+            @apply bg-success-main/[.12] text-success-main;
+        }
+
+        &--updated {
+            @apply bg-information-main/[.12] text-information-main;
+        }
+
+        &--unassigned {
+            @apply bg-danger-550/[.12] text-danger-550;
+        }
+
+        &--default {
+            @apply bg-gray-200 text-primary-main;
+        }
+    }
+
+    &__details-row {
+        @apply border-b border-solid border-gray-200 bg-primary-30;
+    }
+
+    &__details {
+        @apply grid grid-cols-1 gap-4 p-5 md:grid-cols-3;
+    }
+
+    &__section {
+        @apply grid min-w-0 grid-cols-[max-content_minmax(0,1fr)] content-start gap-x-8 gap-y-1 self-start;
+    }
+
+    &__section-title {
+        @apply col-span-2 m-0 text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__field {
+        @apply contents;
+    }
+
+    &__label {
+        @apply truncate text-xs leading-[18px] text-primary-600;
+    }
+
+    &__value {
+        @apply truncate text-xs font-semibold leading-[18px] text-primary-main;
+    }
+
+    &__previous {
+        @apply text-danger-main line-through;
+    }
+
+    &__next {
+        @apply text-success-main;
+    }
+
+    &__state {
+        @apply h-11 px-4 text-center text-xs leading-5 text-primary-600;
+    }
+}
+
+:host-context(.dark) .activity {
+    &__card {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    &__title,
+    &__th,
+    &__td,
+    &__chevron,
+    &__section-title,
+    &__value {
+        @apply text-theme-fg-primary;
+    }
+
+    &__label,
+    &__state {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__skeleton-row,
+    &__table-wrap,
+    &__th,
+    &__row,
+    &__details-row {
+        @apply border-theme-container-border;
+    }
+
+    &__head-row {
+        @apply bg-theme-bg-app;
+    }
+
+    &__row:hover,
+    &__row--expanded,
+    &__details-row {
+        @apply bg-theme-bg-active;
+    }
+
+    &__tag--default {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    &__tag--assigned {
+        @apply bg-warning-main/[.12] text-warning-main;
+    }
+
+    &__tag--created {
+        @apply bg-success-main/[.12] text-success-main;
+    }
+
+    &__tag--updated {
+        @apply bg-information-main/[.12] text-information-main;
+    }
+
+    &__tag--unassigned {
+        @apply bg-danger-550/[.12] text-danger-550;
+    }
+}
+
+:host ::ng-deep app-pagination-info .pagination-info {
+    @apply mt-0;
+}

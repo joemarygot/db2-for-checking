@@ -1,0 +1,27 @@
+@mixin circle($n) {
+    #{$n}--inactive {
+        @apply border border-solid border-primary-200 bg-primary-100 text-theme-fg-disabled #{!important};
+    }
+
+    #{$n}--active {
+        @apply border-0 bg-gradient-sunset text-white #{!important};
+    }
+
+    #{$n}--completed {
+        @apply border-0 bg-accent-base text-white #{!important};
+    }
+
+    #{$n}--error {
+        @apply border-2 border-solid border-danger-550 bg-primary-30 text-danger-550 #{!important};
+    }
+}
+
+@mixin circle-dark($n) {
+    #{$n}--inactive {
+        @apply border border-solid border-theme-container-border bg-theme-bg-active text-theme-fg-secondary #{!important};
+    }
+
+    #{$n}--error {
+        @apply bg-theme-bg-surface #{!important};
+    }
+}

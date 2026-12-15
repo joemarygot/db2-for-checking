@@ -1,0 +1,220 @@
+<div class="dealer-territory" data-testid="dealer-territory">
+    <div class="dealer-territory__map" data-testid="dealer-territory-map">
+        <app-territory-map
+            variant="view"
+            [autoCenter]="false"
+            [showControls]="false"
+            [boundsPadding]="60"
+            [coordinates]="mapCoordinates()" />
+
+        @if (isLoading()) {
+            <ntv-skeleton
+                class="dealer-territory__map-skeleton"
+                variant="custom"
+                width="100%"
+                height="100%"
+                data-testid="dealer-territory-map-skeleton" />
+        }
+    </div>
+
+    <aside class="dealer-territory__panel" data-testid="dealer-territory-panel">
+        <section class="dealer-territory__info" data-testid="dealer-territory-info">
+            <div class="dealer-territory__info-header">
+                <h3 class="dealer-territory__title">General Information</h3>
+                <a
+                    class="dealer-territory__link"
+                    [routerLink]="['/locator']"
+                    [queryParams]="locatorQueryParams()"
+                    target="_blank"
+                    data-testid="dealer-territory-locator-link">
+                    <svg width="12" height="12">
+                        <use [attr.href]="spritePath + '#' + icons['externalLink']"></use>
+                    </svg>
+                </a>
+            </div>
+
+            @if (isLoading()) {
+                @for (row of infoSkeletonRows; track row) {
+                    <div class="dealer-territory__stat" data-testid="dealer-territory-loading">
+                        <ntv-skeleton variant="text" width="80px" height="12px" />
+                        <ntv-skeleton variant="text" width="120px" height="12px" />
+                    </div>
+                }
+            } @else if (territory()) {
+                @for (row of infoRows(); track row.testId) {
+                    <div class="dealer-territory__stat" [attr.data-testid]="row.testId">
+                        <span class="dealer-territory__label">{{ row.label }}</span>
+                        <span class="dealer-territory__value">{{ row.value }}</span>
+                    </div>
+                }
+            } @else {
+                <span class="dealer-territory__label" data-testid="dealer-territory-empty"
+                    >This dealer has no territory yet.</span
+                >
+            }
+        </section>
+
+        <section class="dealer-territory__hosts" data-testid="dealer-territory-hosts">
+            <h3 class="dealer-territory__title" data-testid="dealer-territory-hosts-title">
+                Hosts ({{ hostCards().length }})
+            </h3>
+
+            <div class="dealer-territory__host-list" data-testid="dealer-territory-host-list">
+                @for (host of hostCards(); track host.id) {
+                    <div class="dealer-territory__host" data-testid="dealer-territory-host">
+                        <div class="dealer-territory__host-summary">
+                            <svg
+                                width="14"
+                                height="14"
+                                class="dealer-territory__pin"
+                                [class.dealer-territory__pin--active]="host.isActive"
+                                [class.dealer-territory__pin--inactive]="!host.isActive"
+                                data-testid="dealer-territory-host-pin">
+                                <use
+                                    [attr.href]="
+                                        spritePath + '#' + icons['locationPinOutline']
+                                    "></use>
+                            </svg>
+
+                            <div class="dealer-territory__host-main">
+                                <div class="dealer-territory__host-row">
+                                    <div class="dealer-territory__host-heading">
+                                        <span
+                                            class="dealer-territory__host-name"
+                                            data-testid="dealer-territory-host-name"
+                                            >{{ host.name }}</span
+                                        >
+                                        <span
+                                            class="dealer-territory__badge"
+                                            [class.dealer-territory__badge--active]="host.isActive"
+                                            data-testid="dealer-territory-host-status"
+                                            >{{ host.status }}</span
+                                        >
+                                    </div>
+                                    <div class="dealer-territory__host-meta">
+                                        <span
+                                            class="dealer-territory__count"
+                                            data-testid="dealer-territory-host-count">
+                                            <strong>{{ host.licenseCount }}</strong> License(s)
+                                        </span>
+                                        <button
+                                            type="button"
+                                            class="dealer-territory__toggle"
+                                            data-testid="dealer-territory-host-toggle"
+                                            (click)="toggleHost(host.id)">
+                                            <svg
+                                                width="10"
+                                                height="10"
+                                                class="dealer-territory__chevron"
+                                                [class.dealer-territory__chevron--open]="
+                                                    expandedHostId() === host.id
+                                                ">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['chevronDown']
+                                                    "></use>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <span
+                                    class="dealer-territory__address"
+                                    data-testid="dealer-territory-host-address"
+                                    >{{ host.address }}</span
+                                >
+                            </div>
+                        </div>
+
+                        @if (expandedHostId() === host.id) {
+                            <div
+                                class="dealer-territory__details"
+                                data-testid="dealer-territory-host-details">
+                                <div class="dealer-territory__details-left">
+                                    <div class="dealer-territory__group">
+                                        <span class="dealer-territory__group-title">Category:</span>
+                                        <span
+                                            class="dealer-territory__label"
+                                            data-testid="dealer-territory-host-category"
+                                            >{{ host.category }}</span
+                                        >
+                                    </div>
+                                    <div class="dealer-territory__group">
+                                        <span class="dealer-territory__group-title">Licenses:</span>
+                                        <ul
+                                            class="dealer-territory__licenses"
+                                            data-testid="dealer-territory-host-licenses">
+                                            @if (loadingLicenseIds()[host.id]) {
+                                                <li
+                                                    class="dealer-territory__label"
+                                                    data-testid="dealer-territory-host-licenses-loading">
+                                                    Loading licenses...
+                                                </li>
+                                            }
+                                            @for (
+                                                license of hostLicenses()[host.id] ?? [];
+                                                track license.id
+                                            ) {
+                                                <li class="dealer-territory__license">
+                                                    <span
+                                                        class="dealer-territory__dot"
+                                                        [class.dealer-territory__dot--online]="
+                                                            license.isOnline
+                                                        "></span>
+                                                    <span class="dealer-territory__license-name">{{
+                                                        license.name
+                                                    }}</span>
+                                                </li>
+                                            } @empty {
+                                                @if (!loadingLicenseIds()[host.id]) {
+                                                    <li
+                                                        class="dealer-territory__label"
+                                                        data-testid="dealer-territory-host-licenses-empty">
+                                                        No licenses
+                                                    </li>
+                                                }
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="dealer-territory__group dealer-territory__hours">
+                                    <span class="dealer-territory__group-title"
+                                        >Operation Hours:</span
+                                    >
+                                    @for (row of host.hours; track row.day) {
+                                        <div
+                                            class="dealer-territory__hours-row"
+                                            data-testid="dealer-territory-host-hours-row">
+                                            <span>{{ row.day }}</span>
+                                            <span>{{ row.hours }}</span>
+                                        </div>
+                                    } @empty {
+                                        <span class="dealer-territory__label">—</span>
+                                    }
+                                </div>
+
+                                <div
+                                    class="dealer-territory__coordinates"
+                                    data-testid="dealer-territory-host-coordinates">
+                                    <svg width="12" height="12">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['locationPinOutline']
+                                            "></use>
+                                    </svg>
+                                    <span>{{ host.coordinates }}</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                } @empty {
+                    <span
+                        class="dealer-territory__label"
+                        data-testid="dealer-territory-hosts-empty"
+                        >{{ isLoading() ? 'Loading hosts...' : 'No hosts found.' }}</span
+                    >
+                }
+            </div>
+        </section>
+    </aside>
+</div>

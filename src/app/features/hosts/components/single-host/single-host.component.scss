@@ -1,0 +1,708 @@
+::ng-deep .modal__content {
+    @apply flex flex-col;
+
+    .modal__body {
+        @apply flex flex-col flex-1;
+    }
+}
+.single-host-error {
+    @apply fixed inset-0 z-[1000] flex items-center justify-center bg-white;
+}
+
+.single-host {
+    @apply flex flex-col gap-4;
+    --single-host-card-border: theme('colors.gray.200');
+
+    &__stats {
+        @apply mt-1 flex gap-5;
+        @apply max-lg:flex-col;
+    }
+
+    &__unassign-hint {
+        @apply self-center whitespace-nowrap text-xs text-primary-600;
+    }
+
+    &__tabs {
+        ::ng-deep ntv-tabs {
+            .ntv-tabs {
+                @apply gap-2 p-0 h-10 border-x-0 border-t-0 border-b border-solid border-b-theme-container-border #{!important};
+            }
+
+            .ntv-tabs__tab {
+                @apply flex-none w-[140px] min-w-[140px] h-10 gap-2.5 px-2 py-3 justify-center items-center text-sm leading-6 font-bold text-theme-fg-secondary #{!important};
+                border-bottom: 1.5px solid transparent !important;
+                height: 39px !important;
+            }
+
+            .ntv-tabs__tab:hover {
+                @apply text-primary-main #{!important};
+            }
+
+            .ntv-tabs__tab.ntv-tabs__tab--active {
+                @apply text-accent-main border-b-accent-main #{!important};
+            }
+        }
+
+        .tab-content-container {
+            @apply mt-5;
+        }
+
+        ::ng-deep .table-toolbar__search {
+            width: 500px;
+            @apply max-md:w-full;
+        }
+
+        ::ng-deep .table-toolbar__main {
+            @apply max-md:flex-col max-md:items-stretch max-md:gap-3;
+        }
+
+        ::ng-deep .table-toolbar__right {
+            @apply max-md:flex-wrap;
+        }
+
+        ::ng-deep .table-toolbar__search .searchbar .input__wrapper {
+            @apply h-10 gap-0 pl-3;
+
+            [left-icon] {
+                @apply m-0 p-0;
+            }
+
+            input {
+                @apply ml-0 pl-[5px];
+            }
+        }
+
+        ::ng-deep .status-dot {
+            @apply shrink-0;
+        }
+
+        ::ng-deep .table__status-copy .icon-btn svg {
+            @apply shrink-0 text-accent-main;
+        }
+    }
+}
+
+.profile {
+    @apply flex items-center gap-5 p-5;
+    @apply max-md:flex-col max-md:items-start;
+
+    &__avatar {
+        @apply h-[133px] w-[133px] shrink-0 overflow-hidden rounded-full border-[4px] border-transparent;
+        @apply max-md:h-20 max-md:w-20;
+        background:
+            linear-gradient(lightgray, lightgray) padding-box,
+            linear-gradient(
+                    73.87deg,
+                    theme('colors.sunset.crimson') -4.31%,
+                    theme('colors.sunset.red') 72.15%,
+                    theme('colors.sunset.orange') 122.85%
+                )
+                border-box;
+
+        img {
+            @apply h-full w-full object-cover;
+        }
+
+        &--saving {
+            @apply animate-pulse;
+        }
+    }
+
+    &__avatar-wrap {
+        @apply relative shrink-0;
+    }
+
+    &__avatar-edit {
+        @apply pointer-events-none absolute inset-[4px] flex opacity-0 transition-opacity duration-150;
+
+        ::ng-deep .btn {
+            &,
+            &:hover,
+            &:active,
+            &:disabled {
+                @apply bg-black/40 p-0 text-accent-main #{!important};
+                transform: none !important;
+            }
+        }
+
+        svg {
+            @apply h-10 w-10 max-md:h-6 max-md:w-6;
+        }
+    }
+
+    &__avatar-wrap:hover &__avatar-edit,
+    &__avatar-edit:focus-within {
+        @apply pointer-events-auto opacity-100;
+    }
+
+    @media (hover: none) {
+        &__avatar-edit {
+            @apply pointer-events-auto opacity-100;
+        }
+    }
+
+    &__avatar-error {
+        @apply mt-2 max-w-[125px] text-center text-[11px] text-danger-main;
+    }
+
+    &__info {
+        @apply flex min-w-0 flex-1 flex-col justify-center gap-2;
+    }
+
+    &__header {
+        @apply flex w-full items-start justify-between gap-10;
+        @apply max-md:flex-col max-md:gap-3;
+
+        .main-btn {
+            @apply font-semibold;
+        }
+    }
+
+    &__header-actions {
+        @apply flex shrink-0 items-center gap-3;
+    }
+
+    &__title {
+        @apply flex min-w-0 flex-col;
+
+        h3 {
+            @apply truncate text-[24px] font-bold leading-[50px] text-primary-main;
+        }
+    }
+
+    &__status {
+        @apply flex items-center gap-[5px] text-[14px] leading-[20px] text-default-primary;
+
+        &-dot {
+            @apply h-[7px] w-[7px] shrink-0 rounded-full bg-current;
+        }
+
+        &--inactive {
+            @apply text-danger-main;
+        }
+    }
+
+    &__details {
+        @apply flex w-full items-start gap-5;
+        @apply max-md:flex-col;
+    }
+
+    &__column {
+        @apply flex min-w-0 flex-1 flex-col gap-[10px];
+    }
+
+    &__pair {
+        @apply flex w-full items-start gap-[15px];
+
+        .profile__field {
+            @apply min-w-0 flex-1;
+        }
+    }
+
+    &__field {
+        @apply flex min-w-0 flex-col;
+    }
+
+    &__label {
+        @apply truncate text-[12px] leading-4 text-primary-600;
+
+        &--muted {
+            @apply text-primary-500;
+        }
+    }
+
+    &__value {
+        @apply truncate text-[14px] font-bold leading-5 text-primary-main;
+    }
+
+    &__tags {
+        @apply flex flex-wrap items-center gap-[10px];
+    }
+
+    &__tag {
+        @apply flex h-5 items-center justify-center rounded-[6px] px-[6px] text-[8px] font-semibold leading-[8px] text-white;
+    }
+}
+
+.profile-skeleton {
+    @apply flex items-center gap-5 rounded-[10px] border border-gray-200 bg-white p-5;
+    @apply max-md:flex-col max-md:items-start;
+
+    &__avatar {
+        @apply h-[133px] w-[133px] shrink-0 animate-pulse rounded-full bg-primary-100;
+    }
+
+    &__info {
+        @apply flex min-w-0 flex-1 flex-col gap-[10px];
+    }
+
+    &__bar {
+        @apply h-3 w-full animate-pulse rounded bg-primary-100;
+
+        &--title {
+            @apply h-6 w-1/3;
+        }
+
+        &--status {
+            @apply h-3 w-16;
+        }
+    }
+
+    &__grid {
+        @apply mt-2 grid grid-cols-1 gap-5 sm:grid-cols-3;
+    }
+
+    &__column {
+        @apply flex flex-col gap-[15px];
+    }
+}
+
+.modal__header {
+    @apply flex items-center justify-between px-3 pt-1;
+
+    &-title {
+        h3 {
+            @apply text-[16px] font-bold text-primary-main;
+        }
+
+        p {
+            @apply text-[12px] text-custom-muted-label;
+        }
+    }
+
+    &-actions {
+        @apply flex items-center gap-4;
+    }
+
+    &-toggle {
+        @apply flex items-center gap-2;
+
+        &-label {
+            @apply text-[12px] font-semibold;
+        }
+    }
+
+    .icon {
+        @apply text-accent-main;
+    }
+}
+
+.icon--hoverable {
+    @apply cursor-pointer transition-opacity hover:opacity-70;
+}
+
+.action-btn {
+    @apply transition-all duration-300 ease-in-out;
+
+    ::ng-deep button {
+        @apply transition-all duration-300 ease-in-out;
+        @apply px-3 py-2;
+    }
+
+    &--quick ::ng-deep button {
+        @apply h-10 w-10 p-0;
+    }
+
+    &--assign ::ng-deep button {
+        @apply h-10;
+    }
+
+    &--quick {
+        .action-btn__icon {
+            @apply text-current fill-current;
+        }
+    }
+
+    &--assign {
+        ::ng-deep button {
+            @apply bg-primary-main text-white border-none;
+
+            &,
+            &:hover,
+            &:active {
+                background-color: theme('colors.primary.main') !important;
+                background-image: none !important;
+            }
+        }
+
+        &:hover ::ng-deep button {
+            @apply px-4 py-2;
+        }
+
+        .action-btn__icon {
+            @apply h-5 w-5 text-white fill-white;
+        }
+    }
+
+    &__content {
+        @apply flex items-center justify-center overflow-hidden whitespace-nowrap gap-0 transition-all duration-300;
+    }
+
+    &__text {
+        @apply max-w-0 opacity-0 overflow-hidden transition-all duration-300 ease-in-out text-sm font-semibold;
+    }
+
+    &:hover {
+        .action-btn__content {
+            @apply gap-2;
+        }
+        .action-btn__text {
+            @apply max-w-[150px] opacity-100;
+        }
+    }
+}
+
+.screen-link {
+    @apply cursor-pointer truncate border-0 bg-transparent p-0 text-left text-xs text-accent-main hover:underline;
+}
+
+.date-cell {
+    @apply flex items-center gap-3;
+
+    &__value {
+        @apply truncate;
+    }
+
+    &__edit {
+        @apply shrink-0;
+
+        ::ng-deep .btn {
+            &,
+            &:hover,
+            &:active {
+                @apply h-auto w-auto min-w-0 bg-transparent p-0 text-accent-main #{!important};
+                transform: none !important;
+            }
+        }
+
+        svg {
+            @apply fill-current;
+        }
+    }
+}
+
+.quick-action-item {
+    @apply flex items-center gap-3 px-3 py-2.5 text-xs font-medium cursor-pointer transition-colors duration-150 whitespace-nowrap;
+
+    &__icon {
+        @apply flex-shrink-0 text-current;
+    }
+
+    &--unassign &__icon {
+        @apply text-danger-main;
+    }
+
+    &--content-update &__icon {
+        @apply text-information-main;
+    }
+
+    &--screenshot &__icon {
+        @apply text-info_alert-main;
+    }
+
+    &--reboot-player &__icon {
+        @apply text-hot_pink-main;
+    }
+
+    &--reboot-pi &__icon {
+        @apply text-warning-main;
+    }
+
+    &:hover {
+        @apply bg-slate-50;
+    }
+
+    &--disabled {
+        @apply cursor-not-allowed opacity-50;
+
+        &:hover {
+            @apply bg-transparent;
+        }
+    }
+}
+
+.assign-success-modal ::ng-deep .modal .modal__backdrop {
+    @apply bg-black/25 backdrop-blur-none #{!important};
+}
+
+.single-host__stats ::ng-deep .stats-card {
+    @apply max-xl:min-h-[140px] max-xl:h-full #{!important};
+
+    .stats-card__icon-container:has(use[href$='#barcode']) .stats-card__icon {
+        @apply h-5 w-5;
+    }
+
+    .stats-card__top {
+        @apply items-start;
+    }
+
+    .stats-card__description {
+        @apply mt-1 text-xs font-medium leading-5 text-primary-600;
+    }
+
+    .stats-card__content--stats .trend {
+        @apply gap-3;
+    }
+
+    .stats-card__content--stats .trend__label,
+    .stats-card__content--stats .normal__label {
+        @apply text-xs font-normal leading-5 tracking-normal text-primary-main;
+    }
+
+    .stats-card__content--stats .trend__badge {
+        @apply gap-[3px] rounded-[5px] px-2 py-1 text-xs font-normal leading-5;
+
+        &.text-success-main {
+            @apply bg-success-main/[.12];
+            color: theme('colors.success.main');
+        }
+
+        &.text-danger-main {
+            @apply bg-danger-550/[.12] text-danger-550;
+        }
+    }
+
+    .stats-card__content--stats .trend__icon {
+        @apply h-2 w-2;
+    }
+
+    .stats-card__content--stats .trend__value {
+        @apply leading-5;
+    }
+
+    .stats-card__content--stats .normal {
+        @apply h-7 gap-2.5;
+    }
+
+    .stats-card__content--stats .normal__value {
+        @apply text-xs font-bold leading-5;
+
+        &.text-danger-main {
+            @apply text-danger-550;
+        }
+    }
+}
+
+:host ::ng-deep {
+    .btn.btn--secondary:not(:disabled):not(.btn--disabled):not(:hover):not(:active):not(
+            .btn--active
+        ) {
+        @apply border-primary-600 #{!important};
+
+        &,
+        :is(div, span, svg) {
+            @apply text-primary-600 #{!important};
+        }
+    }
+
+    .action-btn--quick .btn.btn--secondary.btn--active:not(:hover) {
+        &,
+        :is(div, span, svg) {
+            @apply text-primary-600 #{!important};
+        }
+    }
+
+    app-searchbar ntv-input {
+        --input-border-color: theme('colors.primary.600');
+    }
+
+    ntv-searchbar .input__wrapper {
+        svg {
+            @apply text-primary-600;
+        }
+
+        input::placeholder {
+            @apply text-primary-600 opacity-100;
+        }
+    }
+}
+
+::ng-deep
+    html:has(app-single-host)
+    app-sub-navbar
+    ntv-breadcrumbs
+    .ntv-breadcrumbs__link:not(.ntv-breadcrumbs__link--active):hover {
+    @apply font-medium text-[color:var(--inactive-color,theme(colors.primary.main))];
+}
+
+::ng-deep html.dark:has(app-single-host) {
+
+    app-navbar .navbar {
+        @apply bg-theme-bg-surface #{!important};
+    }
+
+    app-single-host .profile__avatar-edit .btn {
+        &,
+        &:hover,
+        &:active,
+        &:disabled {
+            @apply text-theme-accent-action #{!important};
+        }
+    }
+
+    app-single-host .profile-skeleton {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        :is(.profile-skeleton__avatar, .profile-skeleton__bar) {
+            @apply bg-theme-bg-active;
+        }
+    }
+
+    app-sub-navbar
+        ntv-breadcrumbs
+        :is(.ntv-breadcrumbs__link--active, .ntv-breadcrumbs__text--active) {
+        @apply text-theme-accent-action #{!important};
+    }
+
+    app-sub-navbar
+        ntv-breadcrumbs
+        :is(
+            .ntv-breadcrumbs__link:not(.ntv-breadcrumbs__link--active),
+            .ntv-breadcrumbs__text:not(.ntv-breadcrumbs__text--active)
+        ) {
+        @apply text-theme-fg-secondary;
+    }
+
+    app-single-host
+        .btn.btn--secondary:not(:disabled):not(.btn--disabled):not(:hover):not(:active):not(
+            .btn--active
+        ) {
+        @apply border-primary-400 #{!important};
+
+        &,
+        :is(div, span, svg) {
+            @apply text-theme-fg-secondary #{!important};
+        }
+    }
+
+    app-single-host .action-btn--quick .btn.btn--secondary.btn--active:not(:hover) {
+        &,
+        :is(div, span, svg) {
+            @apply text-theme-fg-secondary #{!important};
+        }
+    }
+
+    app-single-host .btn.btn--secondary:not(:disabled):not(.btn--disabled):hover {
+        @apply border-theme-accent-action #{!important};
+
+        &,
+        :is(div, span, svg) {
+            @apply text-theme-accent-action #{!important};
+        }
+    }
+
+    app-single-host ntv-searchbar .input__wrapper:not(:focus-within) {
+        @apply border-primary-400 #{!important};
+
+        svg {
+            @apply text-theme-fg-secondary #{!important};
+        }
+    }
+
+    app-single-host ntv-searchbar .input__wrapper input::placeholder {
+        @apply text-theme-fg-secondary opacity-100 #{!important};
+    }
+
+    app-single-host ntv-table .column-settings-trigger svg path {
+        @apply stroke-[3];
+    }
+
+    app-single-host ntv-table tbody tr:not(.table__empty-row):hover {
+        &,
+        td {
+            @apply bg-theme-bg-surface #{!important};
+        }
+    }
+
+    .quick-action-item {
+        @apply text-theme-fg-primary;
+
+        &:hover {
+            @apply bg-theme-bg-active;
+        }
+
+        &--disabled:hover {
+            @apply bg-transparent;
+        }
+    }
+
+    app-sub-navbar ntv-breadcrumbs .ntv-breadcrumbs__separator {
+        @apply text-theme-fg-secondary #{!important};
+    }
+}
+
+:host-context(.dark) {
+    ::ng-deep ntv-table table {
+        @apply border-theme-container-border #{!important};
+    }
+
+    .profile__title h3,
+    .profile__value {
+        @apply text-theme-fg-primary;
+    }
+
+    .profile__label,
+    .profile__label--muted {
+        @apply text-theme-fg-secondary;
+    }
+
+    .single-host__tabs ::ng-deep ntv-tabs {
+        .ntv-tabs {
+            @apply border-x-0 border-t-0 border-b border-solid border-b-theme-container-border #{!important};
+        }
+
+        .ntv-tabs__tab:not(.ntv-tabs__tab--active):not(:hover) {
+            @apply text-theme-fg-secondary #{!important};
+        }
+
+        .ntv-tabs__tab.ntv-tabs__tab--active {
+            @apply text-theme-accent-action border-b-theme-accent-action #{!important};
+        }
+    }
+
+    .single-host__tabs ::ng-deep .table-toolbar__search .input__wrapper {
+        &,
+        &:focus-within,
+        input {
+            @apply text-theme-fg-primary #{!important};
+        }
+    }
+
+    .single-host__tabs ::ng-deep .table-toolbar__search .input__wrapper:hover:not(:focus-within) {
+        @apply border-theme-accent-action #{!important};
+
+        svg,
+        input,
+        input::placeholder {
+            @apply text-theme-accent-action #{!important};
+        }
+
+        svg {
+            @apply stroke-theme-accent-action #{!important};
+        }
+    }
+
+    ::ng-deep .assign-success-modal .modal__content {
+        @apply bg-theme-bg-surface border-theme-container-border #{!important};
+    }
+
+    .assign-success-modal ::ng-deep {
+        .modal__content {
+            @apply border border-solid border-theme-container-border #{!important};
+        }
+
+        .confirmation-modal__title {
+            @apply text-theme-fg-primary;
+        }
+    }
+
+    .single-host__stats ::ng-deep app-stats-card .stats-card {
+        .stats-card__number {
+            @apply text-theme-fg-primary;
+        }
+
+        .stats-card__description {
+            @apply text-theme-fg-secondary;
+        }
+    }
+}

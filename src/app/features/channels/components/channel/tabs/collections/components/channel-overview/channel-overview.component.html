@@ -1,0 +1,152 @@
+<div class="channel-overview" data-testid="channel-overview">
+    <!-- Media -->
+    <div class="channel-overview__media" data-testid="channel-overview-media">
+        @if (channel().thumbnail) {
+            <img
+                class="channel-overview__image"
+                [src]="channel().thumbnail"
+                [alt]="channel().name" />
+        }
+    </div>
+
+    <!-- Channel Container -->
+    <div class="channel-overview__info" data-testid="channel-overview-info">
+        <div class="channel-overview__header" data-testid="channel-overview-header">
+            <div class="channel-overview__identity">
+                <svg class="channel-overview__icon" width="20" height="20">
+                    <use [attr.href]="spritePath + '#' + icons.globe"></use>
+                </svg>
+                <span class="channel-overview__name" [title]="channel().name">{{
+                    channel().name
+                }}</span>
+                @if (channelUrl()) {
+                    <a
+                        class="channel-overview__link"
+                        [href]="channelUrl()"
+                        target="_blank"
+                        rel="noopener"
+                        title="Open channel in a new tab"
+                        data-testid="channel-overview-link">
+                        <svg width="14" height="14">
+                            <use [attr.href]="spritePath + '#' + icons.externalLink"></use>
+                        </svg>
+                    </a>
+                }
+            </div>
+            <!-- One line of genre tags; the rest fold into "+N", whose hover opens the popover -->
+            @if (channel().genres.length > 0) {
+                <app-genre-tags
+                    class="channel-overview__genres"
+                    [genres]="channel().genres"
+                    align="end"
+                    (moreEnter)="genresMoreEnter.emit($event)"
+                    (moreLeave)="genresMoreLeave.emit()"
+                    data-testid="channel-overview-genres" />
+            }
+        </div>
+
+        <p class="channel-overview__description" [title]="channel().description || ''">
+            {{ channel().description || 'No description available.' }}
+        </p>
+
+        <!-- Details Container: 2×2 grid -->
+        <div class="channel-overview__details" data-testid="channel-overview-details">
+            @for (detail of detailItems(); track detail.label) {
+                <div class="channel-overview__detail" data-testid="channel-overview-detail">
+                    <span class="channel-overview__detail-label">
+                        <svg width="12" height="12">
+                            <use [attr.href]="spritePath + '#' + detail.iconKey"></use>
+                        </svg>
+                        {{ detail.label }}
+                    </span>
+                    @if (detail.value === null) {
+                        <ntv-skeleton
+                            [width]="detail.skeletonWidth"
+                            height="16px"
+                            borderRadius="4px" />
+                    } @else {
+                        <span class="channel-overview__detail-value">{{ detail.value }}</span>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Content List Container -->
+    <div class="channel-overview__contents" data-testid="channel-overview-contents">
+        <p class="channel-overview__contents-title">
+            Content List
+            <span>({{ contentCount() }})</span>
+        </p>
+
+        <div class="channel-overview__list" data-testid="channel-overview-list">
+            @if (isLoading()) {
+                @for (row of rowSkeletons; track row) {
+                    <div class="channel-overview__content">
+                        <ntv-skeleton width="66px" height="44px" borderRadius="4px" />
+                        <span class="channel-overview__content-info">
+                            @for (bar of contentInfoSkeletons; track $index) {
+                                <ntv-skeleton
+                                    [width]="bar.width"
+                                    [height]="bar.height"
+                                    [borderRadius]="bar.radius" />
+                            }
+                        </span>
+                        <ntv-skeleton width="40px" height="12px" borderRadius="4px" />
+                    </div>
+                }
+            } @else {
+                @for (content of contents(); track content.id) {
+                    <div class="channel-overview__content" data-testid="channel-overview-content">
+                        <span class="channel-overview__content-thumb">
+                            @if (content.thumbnail) {
+                                <img
+                                    [src]="content.thumbnail"
+                                    [alt]="content.title"
+                                    loading="lazy" />
+                            }
+                        </span>
+                        <span class="channel-overview__content-info">
+                            <span class="channel-overview__content-title" [title]="content.title">{{
+                                content.title
+                            }}</span>
+                            <span
+                                class="channel-overview__type"
+                                [class.channel-overview__type--video]="content.isVideo"
+                                [class.channel-overview__type--image]="!content.isVideo">
+                                {{ content.isVideo ? 'VIDEO' : 'IMAGE' }}
+                            </span>
+                        </span>
+                        <span class="channel-overview__content-duration">
+                            <svg width="10" height="10">
+                                <use [attr.href]="spritePath + '#' + icons.clock"></use>
+                            </svg>
+                            {{ content.durationLabel }}
+                        </span>
+                    </div>
+                } @empty {
+                    <p class="channel-overview__empty">This channel has no contents yet.</p>
+                }
+            }
+        </div>
+
+        <!-- Pagination: appends the next API page -->
+        @if (!isLoading() && contents().length > 0) {
+            <div class="channel-overview__pagination" data-testid="channel-overview-pagination">
+                <p class="channel-overview__pagination-text">
+                    Showing {{ contents().length }} of {{ contentCount() }} contents
+                </p>
+                @if (hasMoreContents()) {
+                    <button
+                        type="button"
+                        class="channel-overview__pagination-more"
+                        [disabled]="isLoadingMore()"
+                        (click)="showMoreContents()"
+                        data-testid="channel-overview-show-more">
+                        {{ isLoadingMore() ? 'Loading...' : 'Show More...' }}
+                    </button>
+                }
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,69 @@
+<div class="zone-playlist-editor" data-testid="zone-playlist-editor">
+    @if (selected(); as current) {
+        <!-- Assigned playlist field -->
+        <div class="zone-playlist-editor__field" data-testid="zone-playlist-editor-field">
+            <span class="zone-playlist-editor__name" data-testid="zone-playlist-editor-name">
+                {{ current.playlistName }}
+            </span>
+            <button
+                type="button"
+                class="zone-playlist-editor__remove"
+                (click)="playlistRemove.emit()"
+                data-testid="zone-playlist-editor-remove">
+                <svg width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + icons['close']"></use>
+                </svg>
+            </button>
+        </div>
+    }
+    <div class="zone-playlist-editor__search" data-testid="zone-playlist-editor-search">
+        <ntv-searchbar
+            class="zone-playlist-editor__searchbar"
+            placeholder="Search Playlists..."
+            size="md"
+            borderRadius="sm"
+            searchIconPosition="right"
+            inputBorderColor="#586176"
+            inputHoverBorderColor="#586176"
+            inputFocusBorderColor="#586176"
+            inputTextColor="#586176"
+            inputPlaceholderColor="#586176"
+            inputBackgroundColor="#ffffff"
+            [minCharacters]="0"
+            [hideOuterSearchButton]="true"
+            [showClearButton]="false"
+            [nativeAutocomplete]="false"
+            (input)="searchInput.emit($event)"
+            data-testid="zone-playlist-editor-searchbar" />
+
+        <!-- Existing playlists, listed as soon as the field is empty; typing filters them -->
+        <div class="zone-playlist-editor__dropdown" data-testid="zone-playlist-editor-dropdown">
+            @if (loading()) {
+                @for (row of [1, 2, 3]; track row) {
+                    <div class="zone-playlist-editor__skeleton">
+                        <ntv-skeleton
+                            variant="custom"
+                            [width]="skeletonWidths[$index % 3]"
+                            height="12px" />
+                    </div>
+                }
+            } @else {
+                @for (option of options(); track option.playlistId) {
+                    <button
+                        type="button"
+                        class="zone-playlist-editor__option"
+                        (click)="playlistSelect.emit(option)"
+                        [attr.data-testid]="'zone-playlist-editor-option-' + option.playlistId">
+                        {{ option.playlistName }}
+                    </button>
+                } @empty {
+                    <app-empty
+                        title="No Playlists Found"
+                        description="Try a different search."
+                        animationWidth="80px"
+                        animationHeight="80px" />
+                }
+            }
+        </div>
+    </div>
+</div>

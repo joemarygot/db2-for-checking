@@ -1,0 +1,605 @@
+.navbar {
+    @apply flex items-center justify-between px-4 sm:px-5 py-3 sm:py-5 bg-white w-full h-[70px] sm:h-[85px] box-border border-b border-gray-200 sticky top-0 z-[100];
+
+    --ntv-brand-gradient: linear-gradient(
+        98deg,
+        var(--color-orange-50, #ff6b00) 0%,
+        var(--color-red-54, #e8342a) 55%,
+        var(--color-rose-44, #c41e5c) 100%
+    );
+    --ntv-brand-tint: theme('colors.accent.50');
+    --ntv-brand-ink: #c41e5c;
+    --ntv-nav-hover: rgba(253, 121, 2, 0.2);
+
+    &__left {
+        @apply flex items-center gap-6 min-w-0 nav:gap-8 2xl:gap-[60px];
+    }
+
+    &__logo {
+        @apply flex items-center text-primary-main cursor-pointer;
+
+        svg {
+            @apply h-8 w-auto;
+        }
+
+        img {
+            @apply w-[112px] h-auto sm:w-[140px];
+        }
+    }
+
+    &__label {
+        @apply font-bold text-sm leading-5 whitespace-nowrap overflow-hidden text-ellipsis;
+    }
+
+    &__label-stack {
+        @apply flex flex-col justify-center min-w-0;
+
+        .navbar__label {
+            @apply leading-3;
+        }
+    }
+
+    &__caption {
+        @apply text-[10px] leading-3 font-semibold text-primary-600 whitespace-nowrap;
+    }
+
+    &__menu {
+        @apply flex items-center gap-[5px] list-none m-0 p-0 h-full;
+    }
+
+    &__item-separator {
+        @apply w-px h-[38px] bg-primary-100;
+    }
+
+    &__item {
+        @apply relative flex items-center h-[45px] cursor-pointer bg-white text-primary-main text-sm border-b border-transparent transition-colors duration-200;
+
+        &:hover:not(.navbar__item--active):not(.navbar__item--context) {
+            @apply bg-primary-30;
+        }
+
+        &--active,
+        &--context {
+            @apply border-accent-main text-accent-main;
+
+            .navbar__label {
+                @apply text-accent-main;
+            }
+
+            .navbar__icon {
+                @apply text-accent-main;
+
+                path,
+                g path {
+                    @apply fill-accent-main;
+                }
+
+                path[stroke],
+                line,
+                circle {
+                    @apply stroke-accent-main;
+                }
+            }
+
+            .navbar__tab:has(.navbar__label-stack) {
+                @apply items-end;
+            }
+
+            .navbar__chevron {
+                @apply text-accent-main opacity-100;
+            }
+        }
+    }
+
+    &__content {
+        @apply flex items-center h-full;
+    }
+
+    &__tab {
+        @apply flex items-center gap-[10px] h-full min-w-[120px] px-5 py-[10px];
+    }
+
+    &__chevron-btn {
+        @apply flex items-center justify-center h-full w-[35px] cursor-pointer bg-transparent border-0 p-0 transition-colors;
+
+        &:hover {
+            @apply bg-primary-50;
+        }
+    }
+
+    &__chevron {
+        @apply text-primary-main transition-transform duration-200;
+
+        &--open {
+            @apply rotate-180;
+        }
+    }
+
+    &__dropdown {
+        @apply absolute top-[calc(100%+20px)] left-0 min-w-[160px] bg-white rounded-[10px] list-none m-0 p-2 z-50 flex flex-col gap-1 shadow-main;
+        animation: dropdownIn 0.18s ease-out;
+
+        &-item {
+            @apply px-4 py-3 text-sm font-semibold text-primary-main rounded-md cursor-pointer transition-colors duration-150 whitespace-nowrap;
+
+            &:hover:not(.navbar__dropdown-item--active) {
+                background: var(--ntv-nav-hover);
+            }
+
+            &--active {
+                @apply text-white;
+
+                background: var(--ntv-brand-gradient);
+            }
+        }
+    }
+
+    &__mobile-sub {
+        @apply list-none m-0 px-3.5 pb-3 pt-1 flex flex-col gap-1 sm:px-4;
+
+        &-item {
+            @apply px-4 py-2.5 text-sm font-semibold text-primary-main rounded-md cursor-pointer transition-colors duration-150;
+
+            &:hover:not(.navbar__mobile-sub-item--active) {
+                background: var(--ntv-nav-hover);
+            }
+
+            &--active {
+                @apply text-white;
+
+                background: var(--ntv-brand-gradient);
+            }
+        }
+    }
+
+    @keyframes dropdownIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    &__link {
+        @apply flex items-center gap-2;
+    }
+
+    &__icon {
+        @apply flex-shrink-0;
+
+        &--placeholder {
+            @apply w-[14px] h-[14px];
+        }
+    }
+
+    &__actions {
+        @apply items-center gap-5;
+    }
+
+    &__icon-btn {
+        @apply relative flex items-center justify-center w-6 h-6 rounded-full text-primary-main bg-transparent border-none cursor-pointer transition-colors duration-150 p-0;
+
+        &:hover {
+            background-color: var(--ntv-brand-tint);
+        }
+
+        svg {
+            @apply text-primary-main;
+        }
+    }
+
+    &__bell {
+        &-badge {
+            @apply absolute -top-1.5 -right-1.5 min-w-[14px] h-[14px] px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center leading-none;
+        }
+    }
+
+    &__profile {
+        @apply relative flex items-center gap-[10px] cursor-pointer select-none;
+
+        &-icon {
+            @apply flex-shrink-0;
+        }
+
+        &-meta {
+            @apply flex flex-col justify-center max-w-[160px] whitespace-nowrap;
+        }
+
+        &-name {
+            @apply text-sm leading-6 font-bold text-primary-main truncate;
+        }
+
+        &-role {
+            @apply text-[8px] leading-[8px] font-medium text-primary-400 truncate;
+        }
+
+        &-chev {
+            @apply text-primary-main transition-transform duration-200;
+
+            &--open {
+                @apply rotate-180;
+            }
+        }
+
+        &-dropdown {
+            @apply absolute top-[calc(100%+10px)] right-0 w-[260px] max-w-[260px] bg-white rounded-xl shadow-main z-50 overflow-hidden border border-primary-100 cursor-default;
+            animation: dropdownIn 0.2s ease-out;
+
+            &-header {
+                @apply flex items-center gap-3 px-4 py-3 border-b border-primary-100 bg-gradient-to-b from-accent-50 to-white;
+            }
+
+            &-avatar {
+                @apply flex items-center justify-center w-10 h-10 rounded-full text-white font-bold text-sm shadow-sm flex-shrink-0;
+                background: var(--ntv-brand-gradient);
+            }
+
+            &-identity {
+                @apply flex flex-col leading-tight min-w-0;
+            }
+
+            &-name {
+                @apply text-sm font-bold text-primary-main truncate;
+            }
+
+            &-email-row {
+                @apply flex items-center gap-1.5 min-w-0;
+            }
+
+            &-email {
+                @apply text-xs text-slate-500 truncate min-w-0;
+            }
+
+            &-copy {
+                @apply flex items-center justify-center w-5 h-5 rounded text-slate-400 bg-transparent border-none cursor-pointer transition-colors duration-150 flex-shrink-0 p-0;
+
+                &:hover {
+                    background-color: var(--ntv-brand-tint);
+                    color: var(--ntv-brand-ink);
+                }
+            }
+
+            &-role {
+                @apply text-[11px] font-semibold uppercase tracking-wide mt-0.5;
+                color: var(--ntv-brand-ink);
+            }
+
+            &-list {
+                @apply list-none m-0 p-1.5 flex flex-col gap-0.5;
+            }
+
+            &-item {
+                @apply flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-primary-main rounded-md cursor-pointer transition-colors duration-150 whitespace-nowrap;
+
+                &:hover {
+                    background-color: var(--ntv-brand-tint);
+                }
+
+                svg {
+                    @apply text-primary-main flex-shrink-0;
+                }
+
+                &--danger {
+                    @apply text-red-500;
+
+                    svg,
+                    svg[stroke],
+                    svg line,
+                    svg circle,
+                    svg path,
+                    svg polyline {
+                        @apply text-red-500 stroke-red-500;
+                    }
+
+                    &:hover {
+                        @apply bg-red-50;
+                    }
+                }
+            }
+        }
+    }
+
+    &__right {
+        @apply flex items-center gap-4;
+
+        svg {
+            @apply text-primary-main;
+
+            &[stroke],
+            line,
+            circle,
+            path[stroke] {
+                @apply stroke-primary-main;
+            }
+
+            &:not([stroke]),
+            path:not([stroke]),
+            g path:not([stroke]) {
+                @apply fill-primary-main;
+            }
+        }
+    }
+
+    &__mobile-toggle {
+        @apply w-10 h-10 aspect-square;
+    }
+
+    &__mobile-menu {
+        @apply absolute top-full left-0 w-full max-h-[calc(100dvh-70px)] overflow-y-auto overscroll-contain bg-white/95 backdrop-blur-md shadow-lg z-40 border-t border-primary-100 sm:max-h-[calc(100dvh-85px)];
+        animation: slideInDown 0.3s ease-out;
+    }
+
+    &__mobile-nav {
+        @apply flex flex-col list-none m-0 p-3 gap-2 sm:p-4;
+    }
+
+    &__mobile-item {
+        @apply flex flex-col rounded-lg overflow-hidden;
+
+        &.active {
+            .navbar__mobile-item-content {
+                @apply text-white;
+                background: var(--ntv-brand-gradient);
+
+                svg {
+                    @apply text-white;
+
+                    path,
+                    g path {
+                        @apply fill-white stroke-none;
+                    }
+
+                    line,
+                    circle,
+                    path[stroke] {
+                        @apply stroke-white;
+                    }
+                }
+            }
+        }
+
+        &:not(.active) .navbar__mobile-item-content:hover {
+            @apply bg-accent-50;
+        }
+    }
+
+    &__mobile-item-content {
+        @apply flex items-center justify-between gap-3 p-3.5 cursor-pointer transition-colors duration-200 text-primary-main font-semibold sm:p-4;
+
+        svg {
+            @apply text-primary-main transition-transform duration-200;
+        }
+    }
+
+    &__mobile-profile {
+        @apply mx-3 mb-3 mt-2 rounded-lg border border-primary-100 bg-white p-3.5 flex flex-col gap-3 sm:mx-4 sm:mb-4 sm:p-4;
+
+        &-header {
+            @apply flex items-center gap-3 min-w-0;
+        }
+
+        &-avatar {
+            @apply flex items-center justify-center w-10 h-10 rounded-full text-white text-sm font-semibold uppercase flex-shrink-0;
+            background: var(--ntv-brand-gradient);
+        }
+
+        &-identity {
+            @apply flex flex-col min-w-0;
+        }
+
+        &-name {
+            @apply text-sm font-semibold text-primary-main truncate;
+        }
+
+        &-email-row {
+            @apply flex items-center gap-1 min-w-0;
+        }
+
+        &-email {
+            @apply text-xs text-custom-media-label truncate;
+        }
+
+        &-copy {
+            @apply text-custom-media-label transition-colors;
+
+            &:hover {
+                color: var(--ntv-brand-ink);
+            }
+        }
+
+        &-role {
+            @apply text-xs text-custom-media-label;
+        }
+
+        &-list {
+            @apply list-none m-0 p-0 flex flex-col gap-1 border-t border-primary-100 pt-3;
+        }
+
+        &-item {
+            @apply flex items-center gap-3 p-3 rounded-md cursor-pointer text-sm font-medium text-primary-main transition-colors;
+
+            &:hover {
+                background-color: var(--ntv-brand-tint);
+            }
+
+            svg {
+                @apply text-primary-main;
+            }
+
+            &--danger {
+                @apply text-red-500;
+
+                svg {
+                    @apply text-red-500;
+                }
+
+                &:hover {
+                    @apply bg-red-50;
+                }
+            }
+        }
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+:host-context(.dark) {
+    .navbar {
+        @apply shadow-none border-b bg-theme-bg-surface border-theme-container-border;
+    }
+
+    .navbar__logo {
+        @apply text-theme-fg-primary;
+    }
+
+    .navbar__item {
+        @apply text-theme-fg-primary bg-transparent;
+
+        &:hover:not(.navbar__item--active):not(.navbar__item--context):not(.navbar__item--open) {
+            background: var(--ntv-nav-hover);
+        }
+    }
+
+    .navbar__item--open,
+    .navbar__item--open:hover {
+        @apply border-accent-main;
+        background: transparent !important;
+
+        .navbar__label,
+        .navbar__chevron {
+            @apply text-accent-main opacity-100;
+        }
+
+        .navbar__icon {
+            @apply text-accent-main;
+
+            path,
+            g path {
+                @apply fill-accent-main;
+            }
+
+            path[stroke],
+            line,
+            circle {
+                @apply stroke-accent-main;
+            }
+        }
+
+        .navbar__tab:has(.navbar__label-stack) {
+            @apply items-end;
+        }
+    }
+
+    .navbar__caption {
+        @apply text-theme-fg-secondary;
+    }
+
+    .navbar__item-separator {
+        @apply bg-theme-container-border;
+    }
+
+    .navbar__chevron {
+        @apply text-theme-fg-primary;
+    }
+
+    .navbar__chevron-btn:hover {
+        @apply bg-transparent;
+    }
+
+    .navbar__icon-btn {
+        @apply text-theme-fg-primary;
+
+        &:hover {
+            @apply bg-theme-bg-active;
+        }
+
+        svg {
+            @apply text-theme-fg-primary;
+        }
+    }
+
+    .navbar__right svg {
+        @apply text-theme-fg-primary;
+
+        &[stroke],
+        line,
+        circle,
+        path[stroke] {
+            @apply stroke-theme-fg-primary;
+        }
+
+        &:not([stroke]),
+        path:not([stroke]),
+        g path:not([stroke]) {
+            @apply fill-theme-fg-primary;
+        }
+    }
+
+    .navbar__profile-name {
+        @apply text-theme-fg-primary;
+    }
+
+    .navbar__profile-role {
+        @apply text-theme-fg-secondary;
+    }
+
+    .navbar__profile-chev {
+        @apply text-theme-fg-primary;
+    }
+
+    .navbar__dropdown,
+    .navbar__profile-dropdown,
+    .navbar__mobile-menu,
+    .navbar__mobile-profile {
+        @apply shadow-none border bg-theme-bg-surface border-theme-container-border;
+        box-shadow: none !important;
+    }
+
+    .navbar__dropdown-item,
+    .navbar__mobile-sub-item,
+    .navbar__profile-dropdown-item,
+    .navbar__mobile-item-content,
+    .navbar__mobile-profile-item {
+        @apply text-theme-fg-primary;
+
+        svg {
+            @apply text-theme-fg-primary;
+        }
+    }
+
+    .navbar__dropdown-item:not(.navbar__dropdown-item--active):hover,
+    .navbar__mobile-sub-item:not(.navbar__mobile-sub-item--active):hover,
+    .navbar__mobile-item:not(.active) .navbar__mobile-item-content:hover,
+    .navbar__profile-dropdown-item:hover,
+    .navbar__mobile-profile-item:hover {
+        background: var(--ntv-nav-hover);
+    }
+
+    .navbar__profile-dropdown-header {
+        @apply border-theme-container-border bg-theme-bg-surface bg-none;
+    }
+
+    .navbar__profile-dropdown-name {
+        @apply text-theme-fg-primary;
+    }
+
+    .navbar__profile-dropdown-email {
+        @apply text-theme-fg-secondary;
+    }
+
+    .navbar__profile-dropdown-role {
+        @apply text-accent-300;
+    }
+}

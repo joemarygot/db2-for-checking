@@ -1,0 +1,272 @@
+:host {
+    @apply block;
+    --input-border-color: theme('colors.primary.600');
+}
+
+.publish {
+    @apply flex w-full min-w-0 flex-col gap-5;
+
+    &--demo &__screen {
+        @apply mx-auto w-full max-w-[900px] gap-3 lg:w-full;
+    }
+
+    &--demo &__canvas ::ng-deep {
+        .screen-template__canvas,
+        .screen-zone,
+        .screen-zone:hover {
+            @apply border-0;
+        }
+
+        .screen-zone__select {
+            @apply pointer-events-none;
+        }
+    }
+
+    &__row {
+        @apply flex min-w-0 flex-col gap-5 lg:flex-row lg:items-stretch;
+    }
+
+    &__card {
+        @apply relative min-h-0 min-w-0 overflow-hidden rounded border border-gray-200 bg-white;
+
+        &--hosts {
+            @apply h-[560px] flex-1 lg:h-auto lg:min-h-[560px];
+        }
+    }
+
+    &__hosts {
+        @apply absolute inset-0 flex flex-col gap-5 p-5;
+    }
+
+    &__head {
+        @apply flex shrink-0 items-center justify-between;
+    }
+
+    &__title {
+        @apply text-xl font-bold leading-8 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply text-sm leading-5 text-primary-600;
+    }
+
+    &__reload {
+        @apply flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 text-sm font-medium leading-6 text-accent-main;
+
+        &:disabled {
+            @apply cursor-default opacity-60;
+        }
+    }
+
+    &__host-search {
+        @apply block shrink-0;
+    }
+
+    &__licenses {
+        @apply flex min-h-0 flex-1 flex-col gap-[10px] overflow-y-auto overflow-x-hidden rounded border border-gray-200 p-4;
+    }
+
+    &__empty {
+        @apply flex flex-1 flex-col items-center justify-center gap-2;
+    }
+
+    &__empty-text {
+        @apply text-center text-xs leading-[18px] text-primary-600;
+
+        strong {
+            @apply font-bold;
+        }
+    }
+
+    &__skeleton {
+        @apply flex flex-col gap-4;
+    }
+
+    &__skeleton-block {
+        @apply block max-w-full shrink-0;
+    }
+
+    &__section-head {
+        @apply flex shrink-0 items-center justify-between;
+
+        &--stacked {
+            @apply flex-col items-start justify-start;
+        }
+    }
+
+    &__section-title {
+        @apply text-base font-semibold leading-6 text-primary-600;
+    }
+
+    &__section-note {
+        @apply text-xs leading-[18px] text-primary-400;
+    }
+
+    &__note {
+        @apply text-sm text-primary-400;
+    }
+
+    &__actions {
+        @apply flex shrink-0 flex-wrap items-center justify-between gap-2;
+    }
+
+    &__screen {
+        @apply flex min-w-0 flex-col gap-4 lg:w-[60%] lg:shrink-0;
+    }
+
+    &__screen-head {
+        @apply flex items-end justify-between gap-3;
+    }
+
+    &__screen-heading {
+        @apply flex min-w-0 flex-col;
+    }
+
+    &__background {
+        @apply shrink-0 cursor-pointer rounded border border-gray-200 bg-select-background px-2 py-1 text-sm font-semibold leading-5 text-white;
+    }
+
+    &__canvas {
+        @apply w-full min-w-0;
+
+        ntv-screen-template {
+            @apply block w-full;
+        }
+    }
+}
+
+.license-row {
+    @apply flex shrink-0 items-center justify-between gap-3;
+
+    &--locked {
+        @apply pointer-events-none opacity-40;
+    }
+
+    &__main {
+        @apply flex min-w-0 items-center gap-[10px];
+    }
+
+    &__key {
+        @apply truncate text-sm leading-5 text-primary-main;
+    }
+
+    &__date {
+        @apply flex shrink-0 items-center gap-[10px];
+    }
+
+    &__date-text {
+        @apply whitespace-nowrap text-sm leading-5 text-primary-600;
+
+        &--set {
+            @apply text-primary-main;
+        }
+    }
+
+    &__fab {
+        @apply flex size-6 shrink-0 cursor-pointer items-center justify-center rounded border border-primary-600 bg-white p-0 text-primary-600;
+
+        &:hover:not(:disabled),
+        &--active {
+            @apply border-accent-main text-accent-main;
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed border-transparent bg-primary-100 text-primary-300;
+        }
+    }
+
+    &__fab-icon {
+        @apply block size-[10px];
+    }
+}
+
+.publish__date-anchor {
+    @apply pointer-events-none fixed -left-[9999px] top-0 block opacity-0;
+}
+
+:host-context(.dark) {
+    --input-border-color: var(--container-border);
+
+    .publish {
+        &__card {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        &__title {
+            @apply text-theme-fg-primary;
+        }
+
+        &__subtitle,
+        &__empty-text,
+        &__section-title,
+        &__section-note,
+        &__note {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__licenses {
+            @apply border-theme-container-border;
+        }
+
+        &__background {
+            @apply border-theme-container-border;
+        }
+    }
+
+    .license-row {
+        &__key,
+        &__date-text--set {
+            @apply text-theme-fg-primary;
+        }
+
+        &__date-text {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__fab {
+            @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-secondary;
+
+            &:hover:not(:disabled),
+            &--active {
+                @apply border-theme-accent-action text-theme-accent-action;
+            }
+
+            &:disabled {
+                @apply border-transparent bg-theme-bg-disabled text-theme-fg-disabled;
+            }
+        }
+    }
+}
+
+:host ::ng-deep .screen-template {
+    --screen-template-gap: 0px !important;
+}
+
+:host ::ng-deep .screen-zone {
+    @apply shadow-[inset_0_0_0_1px_theme(colors.white)];
+}
+
+@keyframes zone-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+:host ::ng-deep .screen-zone__media {
+    background-color: theme('colors.gray.200');
+    background-image: linear-gradient(
+        90deg,
+        theme('colors.gray.200') 25%,
+        theme('colors.gray.100') 50%,
+        theme('colors.gray.200') 75%
+    );
+    background-size: 200% 100%;
+    animation: zone-shimmer 1.5s linear infinite;
+}
+
+:host ::ng-deep .screen-zone--selected {
+    background-color: transparent !important;
+}

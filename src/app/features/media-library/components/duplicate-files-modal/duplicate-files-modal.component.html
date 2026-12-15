@@ -1,0 +1,26 @@
+<app-confirmation-modal
+    [isVisible]="isVisible()"
+    type="warning"
+    title="Duplicate Files Detected"
+    message="The following files already exist in this location. Check <strong>Replace Files</strong> to overwrite them; otherwise, they will be skipped."
+    confirmText="Move"
+    cancelText="Cancel"
+    [showCancelButton]="true"
+    (confirm)="onConfirmMove()"
+    (cancel)="onCancel()"
+    (modalClose)="onCancel()">
+    <label class="duplicate-files__replace">
+        <ntv-checkbox
+            size="sm"
+            [checked]="replaceFiles()"
+            (checkedChange)="onReplaceFilesChange($event)">
+        </ntv-checkbox>
+        <span>Replace Files?</span>
+    </label>
+
+    <div class="duplicate-files__list" data-testid="duplicate-files-modal-list">
+        @for (name of duplicateFileNames(); track name) {
+            <p class="duplicate-files__list-item">{{ name }}</p>
+        }
+    </div>
+</app-confirmation-modal>

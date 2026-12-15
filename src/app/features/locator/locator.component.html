@@ -1,0 +1,1188 @@
+<ng-template #subNavBarContent>
+    <div class="locator__visibility" data-testid="locator-visibility">
+        <span class="locator__visibility-label">TERRITORY VISIBILITY</span>
+        <ntv-button
+            variant="outline"
+            size="xs"
+            rounded="md"
+            class="locator-vis locator-vis--merged"
+            [class.locator-vis--on]="visibility().merged"
+            (buttonClick)="toggleVisibility('merged')">
+            <span class="locator-vis__content">
+                @if (visibility().merged) {
+                    <svg width="12" height="12">
+                        <use [attr.href]="spritePath + '#check-solid'"></use>
+                    </svg>
+                }
+                Merged Territory
+            </span>
+        </ntv-button>
+        <ntv-button
+            variant="outline"
+            size="xs"
+            rounded="md"
+            class="locator-vis locator-vis--individual"
+            [class.locator-vis--on]="visibility().individual"
+            (buttonClick)="toggleVisibility('individual')">
+            <span class="locator-vis__content">
+                @if (visibility().individual) {
+                    <svg width="12" height="12">
+                        <use [attr.href]="spritePath + '#check-solid'"></use>
+                    </svg>
+                }
+                Individual Territory
+            </span>
+        </ntv-button>
+    </div>
+</ng-template>
+
+<div class="locator layout-spacing" data-testid="locator">
+    <section class="locator__card" data-testid="locator-card">
+        <div class="locator__map" data-testid="locator-map" #map></div>
+
+        @if (!draft()) {
+            <aside
+                class="locator-left"
+                [class.locator-left--collapsed]="!isPanelOpen()"
+                data-testid="locator-left-panel">
+                <div class="locator-left__search" data-testid="locator-left-search">
+                    <label class="locator-left__field">
+                        <input
+                            type="search"
+                            [placeholder]="
+                                isTerritoryMode() ? 'Search Territory' : 'Search Dealer Name'
+                            "
+                            [value]="isTerritoryMode() ? territorySearch() : dealerSearch()"
+                            (focus)="onSearchFocus()"
+                            (input)="onSearch($event)" />
+                        <svg class="locator-icon">
+                            <use [attr.href]="spritePath + '#search'"></use>
+                        </svg>
+                    </label>
+                    <button
+                        type="button"
+                        class="locator-fab"
+                        [title]="isPanelOpen() ? 'Collapse list' : 'Expand list'"
+                        (click)="togglePanel()">
+                        <svg
+                            class="locator-icon locator-left__chevron"
+                            [class.locator-left__chevron--flipped]="isPanelOpen()">
+                            <use [attr.href]="spritePath + '#angle-down'"></use>
+                        </svg>
+                    </button>
+                </div>
+
+                @if (isPickerOpen()) {
+                    <div class="locator-backdrop" (click)="closePicker()"></div>
+                }
+                <div
+                    class="locator-picker"
+                    [class.locator-picker--open]="isPickerOpen()"
+                    data-testid="locator-picker">
+                    @if (pickerView() === 'filters') {
+                        <div class="locator-picker__head">
+                            <button
+                                type="button"
+                                class="locator-picker__back"
+                                (click)="pickerView.set('list')">
+                                <svg class="locator-icon locator-icon--md">
+                                    <use [attr.href]="spritePath + '#arrow-left'"></use>
+                                </svg>
+                                Filters
+                            </button>
+                        </div>
+                        <div
+                            class="locator-picker__body locator-picker__filters"
+                            data-testid="locator-picker-filters">
+                            @for (group of pickerGroups(); track group.key) {
+                                <div class="locator-picker__group">
+                                    <span class="locator-picker__group-title">{{
+                                        group.title
+                                    }}</span>
+                                    <div class="locator-picker__chips">
+                                        <button
+                                            type="button"
+                                            class="locator-chip"
+                                            [class.locator-chip--on]="
+                                                isPickerFilterOn(group.key, '')
+                                            "
+                                            (click)="pickPickerFilter(group.key, '')">
+                                            @if (isPickerFilterOn(group.key, '')) {
+                                                <svg width="12" height="12">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#check-solid'
+                                                        "></use>
+                                                </svg>
+                                            }
+                                            All
+                                        </button>
+                                        @for (option of group.options; track option[0]) {
+                                            <button
+                                                type="button"
+                                                class="locator-chip"
+                                                [class.locator-chip--on]="
+                                                    isPickerFilterOn(group.key, option[0])
+                                                "
+                                                (click)="pickPickerFilter(group.key, option[0])">
+                                                @if (isPickerFilterOn(group.key, option[0])) {
+                                                    <svg width="12" height="12">
+                                                        <use
+                                                            [attr.href]="
+                                                                spritePath + '#check-solid'
+                                                            "></use>
+                                                    </svg>
+                                                }
+                                                {{ option[1] }}
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="locator-picker__foot">
+                            <ntv-button
+                                variant="secondary"
+                                size="sm"
+                                customHeight="32px"
+                                (buttonClick)="clearPickerFilters()">
+                                Clear All
+                            </ntv-button>
+                            <ntv-button
+                                variant="primary"
+                                class="btn-gradient"
+                                size="sm"
+                                customHeight="32px"
+                                (buttonClick)="applyPickerFilters()">
+                                Apply
+                            </ntv-button>
+                        </div>
+                    } @else {
+                        <div class="locator-picker__head">
+                            <span class="locator-picker__count"
+                                >Showing {{ pickerOptions().length }} {{ pickerNoun() }}</span
+                            >
+                            <span class="locator-picker__filter-wrap">
+                                <button
+                                    type="button"
+                                    class="locator-picker__filter"
+                                    [class.locator-picker__filter--on]="pickerFilterCount()"
+                                    title="Filter"
+                                    (click)="openPickerFilters()">
+                                    <svg class="locator-icon locator-icon--md">
+                                        <use [attr.href]="spritePath + '#filter'"></use>
+                                    </svg>
+                                </button>
+                                @if (pickerFilterCount()) {
+                                    <span class="locator-picker__badge">{{
+                                        pickerFilterCount()
+                                    }}</span>
+                                }
+                            </span>
+                        </div>
+                        <div
+                            class="locator-picker__body locator-picker__list"
+                            data-testid="locator-picker-options">
+                            @for (option of pickerOptions(); track option.id) {
+                                <button
+                                    type="button"
+                                    class="locator-option"
+                                    [class.locator-option--on]="option.isOn"
+                                    (click)="togglePickerOption(option.id)">
+                                    <span class="locator-option__box">
+                                        @if (option.isOn) {
+                                            <svg class="locator-icon">
+                                                <use
+                                                    [attr.href]="spritePath + '#check-solid'"></use>
+                                            </svg>
+                                        }
+                                    </span>
+                                    <span class="locator-option__name">{{ option.name }}</span>
+                                </button>
+                            } @empty {
+                                <p class="locator-empty">
+                                    No {{ pickerNoun().toLowerCase() }} match your search or
+                                    filters.
+                                </p>
+                            }
+                        </div>
+                        <div class="locator-picker__foot">
+                            <ntv-button
+                                variant="secondary"
+                                size="sm"
+                                customHeight="32px"
+                                (buttonClick)="clearPickerSelection()">
+                                Clear All
+                            </ntv-button>
+                            <ntv-button
+                                variant="primary"
+                                class="btn-gradient"
+                                size="sm"
+                                customHeight="32px"
+                                (buttonClick)="closePicker()">
+                                Apply
+                            </ntv-button>
+                        </div>
+                    }
+                </div>
+
+                <div
+                    class="locator-left__body"
+                    [class.locator-left__body--hidden]="!isPanelOpen()"
+                    data-testid="locator-left-body">
+                    @if (!isTerritoryMode()) {
+                        <div class="locator-left__head">
+                            <h2 class="locator-left__title">Locator</h2>
+                            @if (selectedDealers().length) {
+                                <span class="locator-muted"
+                                    >{{ selectedDealers().length }} selected •
+                                    <button
+                                        type="button"
+                                        class="locator-link"
+                                        (click)="clearDealers()">
+                                        Clear all
+                                    </button></span
+                                >
+                            }
+                        </div>
+                        <div class="locator-left__list" data-testid="locator-dealer-cards">
+                            @for (dealer of selectedDealers(); track dealer.dealerId) {
+                                <div
+                                    class="locator-dealer"
+                                    [class.locator-dealer--on]="isDealerFocused(dealer)"
+                                    data-testid="locator-dealer-card">
+                                    <div class="locator-dealer__top">
+                                        <span
+                                            class="locator-av locator-dealer__avatar"
+                                            [style.background-color]="dealer.color"
+                                            [style.background-image]="
+                                                dealer.logoUrl
+                                                    ? 'url(' + dealer.logoUrl + ')'
+                                                    : null
+                                            "
+                                            [class.locator-av--photo]="!!dealer.logoUrl"
+                                            >{{ dealer.initials
+                                            }}<span
+                                                class="locator-av__dot"
+                                                [class.locator-av__dot--on]="dealer.isActive"></span
+                                        ></span>
+                                        <div class="locator-dealer__info">
+                                            <span class="locator-dealer__name">{{
+                                                dealer.name
+                                            }}</span>
+                                            <div class="locator-dealer__meta">
+                                                <span
+                                                    [class]="
+                                                        dealer.isActive
+                                                            ? 'locator-dealer__ok'
+                                                            : 'locator-dealer__off'
+                                                    "
+                                                    >{{
+                                                        dealer.isActive ? 'Active' : 'Inactive'
+                                                    }}</span
+                                                >
+                                                <span class="locator-dealer__stat"
+                                                    >Hosts <b>{{ dealer.hostCount }}</b></span
+                                                >
+                                                <span class="locator-dealer__stat"
+                                                    >Licenses <b>{{ dealer.licenseCount }}</b></span
+                                                >
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="locator-dealer__x"
+                                            [title]="'Remove ' + dealer.name"
+                                            (click)="removeDealer(dealer)">
+                                            <svg class="locator-icon">
+                                                <use [attr.href]="spritePath + '#close'"></use>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="locator-dealer__foot">
+                                        <div class="locator-dealer__counts">
+                                            <span
+                                                ><b class="locator-dealer__ok">{{
+                                                    dealer.onlineCount
+                                                }}</b
+                                                >Online</span
+                                            >
+                                            <span
+                                                ><b class="locator-dealer__pend">{{
+                                                    dealer.pendingCount
+                                                }}</b
+                                                >Pending</span
+                                            >
+                                            <span
+                                                ><b class="locator-dealer__bad">{{
+                                                    dealer.offlineCount
+                                                }}</b
+                                                >Offline</span
+                                            >
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="locator-dealer__go"
+                                            [title]="'Navigate to ' + dealer.name + '’s area'"
+                                            (click)="goToDealer(dealer)">
+                                            <span>navigate to area</span>
+                                            <svg class="locator-icon">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#chevron-right'
+                                                    "></use>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            } @empty {
+                                <div class="locator-left__empty" data-testid="locator-dealer-empty">
+                                    <span class="locator-left__empty-icon"></span>
+                                    <strong>Select Dealers to get started</strong>
+                                    <span class="locator-muted"
+                                        >Search for dealers above to see their territories and hosts
+                                        on the map.</span
+                                    >
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    @if (isTerritoryMode()) {
+                        <div class="locator-left__head locator-left__head--tight">
+                            <span class="locator-muted"
+                                >{{ territoryRows().length }}
+                                {{
+                                    territoryRows().length === 1 ? 'territory' : 'territories'
+                                }}</span
+                            >
+                            <button type="button" class="locator-link" (click)="clearTerritories()">
+                                Clear all
+                            </button>
+                        </div>
+                        <div class="locator-left__head">
+                            <h2 class="locator-left__title">Territory</h2>
+                            <label class="locator-switch">
+                                <span class="locator-muted">Turn on Checklist</span>
+                                <input
+                                    type="checkbox"
+                                    [checked]="isChecklist()"
+                                    (change)="onChecklist($event)" />
+                                <span class="locator-switch__track"></span>
+                            </label>
+                        </div>
+                        @if (canMerge()) {
+                            <button type="button" class="locator-merge" (click)="openMerge()">
+                                <svg class="locator-icon">
+                                    <use [attr.href]="spritePath + '#merge'"></use>
+                                </svg>
+                                Merge ({{ pickIds().length }})
+                            </button>
+                        } @else {
+                            <ntv-button
+                                variant="primary"
+                                size="xl"
+                                class="locator-left__add"
+                                data-testid="locator-add-territory"
+                                (buttonClick)="openAdd()">
+                                Add Territory
+                            </ntv-button>
+                        }
+                        <div class="locator-left__list" data-testid="locator-territory-list">
+                            @for (row of territoryRows(); track row.territory.territoryId) {
+                                <div
+                                    class="locator-terr"
+                                    [class.locator-terr--on]="row.isPicked"
+                                    data-testid="locator-territory-row"
+                                    (mouseenter)="hoverId.set(row.territory.territoryId)"
+                                    (mouseleave)="hoverId.set(null)">
+                                    @if (isChecklist()) {
+                                        <input
+                                            type="checkbox"
+                                            class="locator-terr__check"
+                                            [checked]="row.isPicked"
+                                            (change)="
+                                                checkTerritory(
+                                                    row.territory.territoryId,
+                                                    $any($event.target).checked
+                                                )
+                                            " />
+                                    }
+                                    <button
+                                        type="button"
+                                        class="locator-terr__btn"
+                                        (click)="
+                                            pickTerritory(
+                                                row.territory.territoryId,
+                                                $event.shiftKey
+                                            )
+                                        ">
+                                        <span class="locator-terr__body">
+                                            <strong>{{ row.territory.name }}</strong>
+                                            <span class="locator-terr__meta">
+                                                @if (row.territory.kind === 'merged') {
+                                                    <span
+                                                        class="locator-badge locator-badge--merged"
+                                                        >Merged</span
+                                                    >
+                                                }
+                                                @if (row.territory.kind === 'unassigned') {
+                                                    <span
+                                                        class="locator-badge locator-badge--unassigned"
+                                                        >Unassigned</span
+                                                    >
+                                                }
+                                                @for (owner of row.owners; track owner.dealerId) {
+                                                    <span class="locator-terr__owner">
+                                                        <span
+                                                            class="locator-av locator-terr__av"
+                                                            [style.background-color]="owner.color"
+                                                            [style.background-image]="
+                                                                owner.logoUrl
+                                                                    ? 'url(' + owner.logoUrl + ')'
+                                                                    : null
+                                                            "
+                                                            [class.locator-av--photo]="
+                                                                !!owner.logoUrl
+                                                            "
+                                                            >{{ owner.initials }}</span
+                                                        >
+                                                        @if (row.owners.length <= 2) {
+                                                            {{ owner.name }}
+                                                        }
+                                                    </span>
+                                                }
+                                            </span>
+                                            @if (row.more) {
+                                                <span class="locator-muted">{{ row.more }}</span>
+                                            }
+                                        </span>
+                                        <svg class="locator-icon">
+                                            <use [attr.href]="spritePath + '#chevron-right'"></use>
+                                        </svg>
+                                    </button>
+                                </div>
+                            } @empty {
+                                <p class="locator-empty">{{ territoryEmptyText() }}</p>
+                            }
+                        </div>
+                    }
+                </div>
+            </aside>
+
+            <div
+                class="locator-modes"
+                [class.locator-modes--shifted]="isRightOpen()"
+                data-testid="locator-modes">
+                <ntv-button
+                    [variant]="isTerritoryMode() ? 'secondary' : 'primary'"
+                    [class.btn-gradient]="!isTerritoryMode()"
+                    size="lg"
+                    (buttonClick)="setMode('locator')">
+                    <span class="locator-modes__content">
+                        Locator
+                        <svg class="locator-icon">
+                            <use [attr.href]="spritePath + '#location-pin'"></use>
+                        </svg>
+                    </span>
+                </ntv-button>
+                <ntv-button
+                    [variant]="isTerritoryMode() ? 'primary' : 'secondary'"
+                    [class.btn-gradient]="isTerritoryMode()"
+                    size="lg"
+                    (buttonClick)="setMode('territory')">
+                    <span class="locator-modes__content">
+                        Territory
+                        <svg class="locator-icon">
+                            <use [attr.href]="spritePath + '#map'"></use>
+                        </svg>
+                    </span>
+                </ntv-button>
+            </div>
+        }
+
+        @if (!draft() && panelTerritory(); as territory) {
+            <app-locator-territory-panel
+                [overline]="'Territory'"
+                [territory]="territory"
+                [dealers]="panelDealers()"
+                [isUnassigned]="territory.kind === 'unassigned'"
+                [menuItems]="menuItems()"
+                [canLocate]="!isTerritoryMode()"
+                [(filters)]="hostFilters"
+                [(expandedKey)]="expandedKey"
+                (closed)="closeFocus()"
+                (locate)="showHost($event, true)"
+                (menuAction)="runMenu($event)"
+                (assignDealer)="openAssign()" />
+        }
+
+        @if (!draft() && multi(); as multi) {
+            <aside class="locator-multi" data-testid="locator-selection-panel">
+                <div class="locator-multi__head">
+                    <button
+                        type="button"
+                        class="locator-fab locator-fab--right"
+                        title="Clear selection"
+                        (click)="pickIds.set([])">
+                        <svg class="locator-icon">
+                            <use [attr.href]="spritePath + '#angle-down'"></use>
+                        </svg>
+                    </button>
+                    <div class="locator-multi__id">
+                        <span class="locator-muted">Selection</span>
+                        <h2 class="locator-multi__name">
+                            {{ multi.rows.length }} territories selected
+                        </h2>
+                        <span class="locator-muted"
+                            >Shift + Click to add or remove · Merge from the list</span
+                        >
+                    </div>
+                    <span class="locator-multi__more-wrap">
+                        <button
+                            type="button"
+                            class="locator-multi__more"
+                            title="Selection actions"
+                            (click)="isMenuOpen.set(!isMenuOpen())">
+                            <svg class="locator-icon locator-icon--md">
+                                <use [attr.href]="spritePath + '#ellipsis'"></use>
+                            </svg>
+                        </button>
+                        @if (isMenuOpen()) {
+                            <div class="locator-backdrop" (click)="isMenuOpen.set(false)"></div>
+                            <div class="locator-menu" data-testid="locator-selection-menu">
+                                @for (item of menuItems(); track item.action) {
+                                    <button
+                                        type="button"
+                                        class="locator-menu__item"
+                                        [class.locator-menu__item--danger]="item.isDanger"
+                                        (click)="runMenu(item.action)">
+                                        <svg class="locator-icon">
+                                            <use [attr.href]="spritePath + '#' + item.icon"></use>
+                                        </svg>
+                                        {{ item.label }}
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </span>
+                </div>
+                <div class="locator-multi__scroll">
+                    <section class="locator-card" data-testid="locator-selection-combined">
+                        <h3 class="locator-card__title">Combined</h3>
+                        <div class="locator-multi__stats">
+                            <div>
+                                <strong>{{ multi.hosts }}</strong><span class="locator-muted"
+                                    >Hosts</span
+                                >
+                            </div>
+                            <div>
+                                <strong>{{ multi.playing }} / {{ multi.total }}</strong
+                                ><span class="locator-muted">Licenses playing</span>
+                            </div>
+                            <div>
+                                <strong>{{ multi.area }}</strong><span class="locator-muted"
+                                    >Total area</span
+                                >
+                            </div>
+                        </div>
+                        @if (multi.isMixed) {
+                            <p class="locator-multi__warn">
+                                <svg class="locator-icon">
+                                    <use [attr.href]="spritePath + '#warning'"></use>
+                                </svg>
+                                <span
+                                    >These territories belong to different dealers. Merging keeps
+                                    every dealer on the merged territory.</span
+                                >
+                            </p>
+                        }
+                    </section>
+                    <section class="locator-card" data-testid="locator-selection-compare">
+                        <h3 class="locator-card__title">Compare</h3>
+                        <table class="locator-compare">
+                            <thead>
+                                <tr>
+                                    <th>Territory</th>
+                                    <th>Hosts</th>
+                                    <th>Playing</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (row of multi.rows; track row.territory.territoryId) {
+                                    <tr>
+                                        <td>
+                                            <strong>{{ row.territory.name }}</strong>
+                                            <span class="locator-compare__dealer">
+                                                @if (row.color) {
+                                                    <i [style.background]="row.color"></i>
+                                                }
+                                                {{ row.dealer }}
+                                            </span>
+                                        </td>
+                                        <td>{{ row.hosts }}</td>
+                                        <td>
+                                            <span class="locator-compare__playing">
+                                                <i
+                                                    [class]="
+                                                        'locator-dot locator-state--' + row.state
+                                                    "></i>
+                                                {{ row.playing }}/{{ row.total }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button
+                                                type="button"
+                                                class="locator-compare__remove"
+                                                [title]="
+                                                    'Remove ' +
+                                                    row.territory.name +
+                                                    ' from selection'
+                                                "
+                                                (click)="removePick(row.territory.territoryId)">
+                                                <svg class="locator-icon">
+                                                    <use [attr.href]="spritePath + '#close'"></use>
+                                                </svg>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </section>
+                </div>
+            </aside>
+        }
+
+        @if (isTerritoryMode() && !draft()) {
+            <div
+                class="locator-hint"
+                [class.locator-hint--shifted]="isPanelOpen()"
+                data-testid="locator-shift-hint">
+                <svg class="locator-icon">
+                    <use [attr.href]="spritePath + '#info-circle'"></use>
+                </svg>
+                Shift + Click to select territories
+            </div>
+        }
+
+        @if (draft(); as draft) {
+            <div class="locator-drawbar" data-testid="locator-drawbar">
+                <span class="locator-drawbar__text">
+                    <strong>{{
+                        draft.kind === 'draw'
+                            ? 'Drawing “' + draft.name + '”'
+                            : 'Editing “' + draft.name + '”'
+                    }}</strong>
+                    <span class="locator-muted">
+                        @if (draft.kind === 'edit') {
+                            Drag the white points to reshape the boundary. Click the faint point on
+                            an edge to add one. Alt + Click a point to delete it.
+                        } @else if (draft.points.length < 3) {
+                            Click on the map to add points ({{ draft.points.length }} so far, at
+                            least 3).
+                        } @else {
+                            {{ draft.points.length }} points · click the first point or Finish to
+                            close the shape.
+                        }
+                    </span>
+                </span>
+                @if (draft.kind === 'draw') {
+                    <ntv-button
+                        variant="secondary"
+                        size="xl"
+                        customHeight="40px"
+                        [disabled]="!draft.points.length"
+                        (buttonClick)="undoPoint()"
+                        ><span class="locator-btn-content">
+                            <svg class="locator-icon">
+                                <use [attr.href]="spritePath + '#undo'"></use>
+                            </svg>
+                            Undo
+                        </span></ntv-button
+                    >
+                }
+                <ntv-button
+                    [config]="modalButtons.cancel"
+                    size="xl"
+                    customHeight="40px"
+                    (buttonClick)="cancelDraft()">
+                    Cancel
+                </ntv-button>
+                <ntv-button
+                    variant="primary"
+                    size="xl"
+                    customHeight="40px"
+                    [disabled]="draft.points.length < 3"
+                    (buttonClick)="finishDraft()">
+                    {{ draft.kind === 'draw' ? 'Finish' : 'Save Changes' }}
+                </ntv-button>
+            </div>
+        }
+
+        <div
+            class="locator__controls"
+            [class.locator__controls--shifted]="isRightOpen() && !draft()"
+            data-testid="locator-controls">
+            <button type="button" title="Zoom in" (click)="zoomIn()">
+                <svg class="locator-icon">
+                    <use [attr.href]="spritePath + '#plus'"></use>
+                </svg>
+            </button>
+            <button type="button" title="Zoom out" (click)="zoomOut()">
+                <svg class="locator-icon">
+                    <use [attr.href]="spritePath + '#minus'"></use>
+                </svg>
+            </button>
+            <button type="button" title="Fit all territories" (click)="fitAll()">
+                <svg class="locator-icon">
+                    <use [attr.href]="spritePath + '#expand-diagonal'"></use>
+                </svg>
+            </button>
+            <button type="button" title="Reset map" (click)="resetView()">
+                <svg class="locator-icon">
+                    <use [attr.href]="spritePath + '#refresh'"></use>
+                </svg>
+            </button>
+        </div>
+
+        @if (popupRow(); as row) {
+            @if (popupPoint(); as point) {
+                <app-locator-host-popup [row]="row" [point]="point" (closed)="closePopup()" />
+            }
+        }
+
+        @if (switchingTo() || isSaving() || isLoading()) {
+            <div class="locator-overlay" data-testid="locator-overlay">
+                <div class="locator-overlay__box">
+                    <span class="locator-overlay__spin"></span>
+                    @if (switchingTo(); as target) {
+                        <strong>{{
+                            target === 'territory'
+                                ? 'Shifting to Territory Mode'
+                                : 'Shifting to Locator Mode'
+                        }}</strong>
+                        <span class="locator-muted">Please wait while our systems adjust.</span>
+                    } @else if (isSaving()) {
+                        <strong>Please Wait</strong>
+                        <span class="locator-muted">Please wait while our systems adjust.</span>
+                    } @else {
+                        <strong>Loading the Locator</strong>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+
+    @switch (modal()) {
+        @case ('add') {
+            <ntv-modal
+                size="small"
+                modalWidth="500px"
+                modalHeight="auto"
+                [isVisible]="true"
+                [showHeader]="false"
+                [showFooter]="false"
+                (modalClose)="closeModal()">
+                <app-modal-close (closed)="closeModal()" />
+                <div class="locator-dialog" data-testid="locator-add-modal">
+                    <h2 class="locator-dialog__title">Add Territory</h2>
+                    <ntv-input
+                        label="Territory Name"
+                        placeholder="e.g Aztech Foundations"
+                        [nativeAutocomplete]="false"
+                        [error]="addError() ? 'Enter a territory name first.' : ''"
+                        [ngModel]="addName()"
+                        data-testid="locator-add-name"
+                        (input)="onAddName($event)" />
+                    <app-autocomplete
+                        [options]="addDealerOptions()"
+                        [config]="addDealerConfig"
+                        [(selectedOptions)]="addDealerSelection"
+                        (onSelect)="onAddDealer($event)"
+                        (onSearch)="addDealerSearch.set($event)" />
+                    <div class="locator-dialog__foot">
+                        <ntv-button
+                            [config]="modalButtons.cancel"
+                            size="xl"
+                            (buttonClick)="closeModal()">
+                            Cancel
+                        </ntv-button>
+                        <ntv-button
+                            variant="primary"
+                            size="xl"
+                            [disabled]="!addName().trim()"
+                            (buttonClick)="proceedAdd()">
+                            Proceed
+                        </ntv-button>
+                    </div>
+                </div>
+            </ntv-modal>
+        }
+        @case ('no-dealer') {
+            <app-confirmation-modal
+                [isVisible]="true"
+                type="warning"
+                title="No Dealer Assigned"
+                message="No dealer selected. Are you sure you want to continue?"
+                confirmText="Proceed"
+                cancelText="Go Back"
+                [showCancelButton]="true"
+                (confirm)="startDraw()"
+                (cancel)="modal.set('add')"
+                (modalClose)="closeModal()" />
+        }
+        @case ('overlap') {
+            <ntv-modal
+                size="small"
+                modalWidth="500px"
+                modalHeight="auto"
+                [isVisible]="true"
+                [showHeader]="false"
+                [showFooter]="false"
+                (modalClose)="closeModal()">
+                <div
+                    class="locator-dialog locator-dialog--center"
+                    data-testid="locator-overlap-modal">
+                    <svg class="locator-dialog__warn">
+                        <use [attr.href]="spritePath + '#status-warning'"></use>
+                    </svg>
+                    <div class="locator-dialog__heading">
+                        <h2 class="locator-dialog__title">Overlapping Territories</h2>
+                        <p class="locator-dialog__text">
+                            The boundaries you’ve drawn overlap with an existing territory. How do
+                            you want to proceed?
+                        </p>
+                    </div>
+                    <div class="locator-dialog__alert">
+                        <span>Your territory overlaps with the following:</span>
+                        @for (name of overlapWith(); track name) {
+                            <strong>{{ name }}</strong>
+                        }
+                    </div>
+                    <div class="locator-dialog__keep-group">
+                        <button
+                            type="button"
+                            class="locator-link locator-dialog__keep"
+                            (click)="modal.set('review')">
+                            Keep Overlapping Areas
+                        </button>
+                        <span class="locator-muted"
+                            >This territory will remain overlapping with the territories
+                            above.</span
+                        >
+                    </div>
+                    <div class="locator-dialog__foot locator-dialog__foot--center">
+                        <ntv-button
+                            [config]="modalButtons.cancel"
+                            size="xl"
+                            (buttonClick)="redraw()">
+                            Modify
+                        </ntv-button>
+                        <ntv-button variant="primary" size="xl" (buttonClick)="clipOverlap()">
+                            Clip Overlapping Areas
+                        </ntv-button>
+                    </div>
+                </div>
+            </ntv-modal>
+        }
+        @case ('review') {
+            <ntv-modal
+                size="small"
+                modalWidth="500px"
+                modalHeight="auto"
+                [isVisible]="true"
+                [showHeader]="false"
+                [showFooter]="false"
+                (modalClose)="closeModal()">
+                <app-modal-close (closed)="closeModal()" />
+                <div class="locator-dialog" data-testid="locator-review-modal">
+                    <h2 class="locator-dialog__title">Review Territory Details</h2>
+                    @if (review(); as review) {
+                        <div class="locator-dialog__review">
+                            <span>Territory Name</span><span>{{ review.name }}</span>
+                            <span>State</span><span>{{ review.state }}</span> <span>Longitude</span
+                            ><span>{{ review.longitude }}</span> <span>Latitude</span
+                            ><span>{{ review.latitude }}</span> <span>Total Area</span
+                            ><span>{{ review.area }}</span>
+                        </div>
+                    }
+                    <div class="locator-dialog__foot">
+                        <ntv-button
+                            [config]="modalButtons.cancel"
+                            size="xl"
+                            (buttonClick)="closeModal()">
+                            Cancel
+                        </ntv-button>
+                        <ntv-button variant="primary" size="xl" (buttonClick)="saveDraft()">
+                            Save
+                        </ntv-button>
+                    </div>
+                </div>
+            </ntv-modal>
+        }
+        @case ('rename') {
+            <ntv-modal
+                size="small"
+                modalWidth="500px"
+                modalHeight="auto"
+                [isVisible]="true"
+                [showHeader]="false"
+                [showFooter]="false"
+                (modalClose)="closeModal()">
+                <app-modal-close (closed)="closeModal()" />
+                <div class="locator-dialog" data-testid="locator-rename-modal">
+                    <h2 class="locator-dialog__title">Rename Territory</h2>
+                    <ntv-input
+                        label="Territory Name"
+                        [nativeAutocomplete]="false"
+                        [ngModel]="renameValue()"
+                        data-testid="locator-rename-name"
+                        (input)="onRename($event)" />
+                    <div class="locator-dialog__foot">
+                        <ntv-button
+                            [config]="modalButtons.cancel"
+                            size="xl"
+                            (buttonClick)="closeModal()">
+                            Cancel
+                        </ntv-button>
+                        <ntv-button
+                            variant="primary"
+                            size="xl"
+                            [disabled]="!canRename()"
+                            (buttonClick)="doRename()">
+                            Rename
+                        </ntv-button>
+                    </div>
+                </div>
+            </ntv-modal>
+        }
+        @case ('unassign') {
+            <app-confirmation-modal
+                [isVisible]="true"
+                type="warning"
+                title="Unassign Territory"
+                [message]="
+                    'Are you sure you want to unassign “' +
+                    (pickNames()[0] ?? '') +
+                    '” from its Dealer? This action cannot be undone.'
+                "
+                confirmText="Unassign Territory"
+                cancelText="Cancel"
+                [dangerConfirm]="true"
+                [showCancelButton]="true"
+                (confirm)="doUnassign()"
+                (cancel)="closeModal()"
+                (modalClose)="closeModal()" />
+        }
+        @case ('unassign-many') {
+            <app-confirmation-modal
+                [isVisible]="true"
+                type="warning"
+                title="Unassign Selected Territories?"
+                [message]="
+                    'Are you sure you want to unassign ' +
+                    pickNames().join(', ') +
+                    ' from their Dealers? This action cannot be undone.'
+                "
+                confirmText="Unassign Territories"
+                cancelText="Cancel"
+                [dangerConfirm]="true"
+                [showCancelButton]="true"
+                (confirm)="doUnassign()"
+                (cancel)="closeModal()"
+                (modalClose)="closeModal()" />
+        }
+        @case ('delete') {
+            <app-confirmation-modal
+                [isVisible]="true"
+                type="delete"
+                title="Delete Territory"
+                [message]="
+                    'Are you sure you want to delete “' +
+                    (pickNames()[0] ?? '') +
+                    '”? Its boundary is removed from the map. This action cannot be undone.'
+                "
+                confirmText="Delete Territory"
+                cancelText="Cancel"
+                [dangerConfirm]="true"
+                [showCancelButton]="true"
+                (confirm)="doDelete()"
+                (cancel)="closeModal()"
+                (modalClose)="closeModal()" />
+        }
+        @case ('assign') {
+            <ntv-modal
+                size="small"
+                modalWidth="500px"
+                modalHeight="auto"
+                [isVisible]="true"
+                [showHeader]="false"
+                [showFooter]="false"
+                (modalClose)="closeModal()">
+                <app-modal-close (closed)="closeModal()" />
+                <div class="locator-dialog" data-testid="locator-assign-modal">
+                    <h2 class="locator-dialog__title">
+                        {{ isReassign() ? 'Reassign Territory' : 'Assign Dealer' }}
+                    </h2>
+                    <input
+                        type="search"
+                        class="locator-dialog__input"
+                        placeholder="Search Dealer Name"
+                        [value]="assignSearch()"
+                        (input)="onAssignSearch($event)" />
+                    <div class="locator-dialog__dealers">
+                        @for (dealer of assignList(); track dealer.dealerId) {
+                            <button
+                                type="button"
+                                class="locator-assign"
+                                [class.locator-assign--on]="assignPick() === dealer.dealerId"
+                                (click)="pickAssign(dealer.dealerId)">
+                                <span
+                                    class="locator-av locator-assign__av"
+                                    [style.background-color]="dealer.color"
+                                    [style.background-image]="
+                                        dealer.logoUrl ? 'url(' + dealer.logoUrl + ')' : null
+                                    "
+                                    [class.locator-av--photo]="!!dealer.logoUrl"
+                                    >{{ dealer.initials
+                                    }}<span
+                                        class="locator-av__dot"
+                                        [class.locator-av__dot--on]="dealer.isActive"></span
+                                ></span>
+                                <span class="locator-assign__body">
+                                    <strong>{{ dealer.name }}</strong>
+                                    <span class="locator-muted"
+                                        >{{ dealer.isActive ? 'Active' : 'Inactive' }} · Hosts
+                                        <b>{{ dealer.hostCount }}</b> · Licenses
+                                        <b>{{ dealer.licenseCount }}</b></span
+                                    >
+                                </span>
+                                @if (assignPick() === dealer.dealerId) {
+                                    <svg class="locator-icon">
+                                        <use [attr.href]="spritePath + '#check-solid'"></use>
+                                    </svg>
+                                }
+                            </button>
+                        } @empty {
+                            <p class="locator-empty">No dealers match your search.</p>
+                        }
+                    </div>
+                    <div class="locator-dialog__foot">
+                        <ntv-button
+                            [config]="modalButtons.cancel"
+                            size="xl"
+                            (buttonClick)="closeModal()">
+                            Cancel
+                        </ntv-button>
+                        <ntv-button
+                            variant="primary"
+                            size="xl"
+                            [disabled]="!assignPick()"
+                            (buttonClick)="doAssign()">
+                            {{ isReassign() ? 'Reassign' : 'Assign' }}
+                        </ntv-button>
+                    </div>
+                </div>
+            </ntv-modal>
+        }
+        @case ('merge') {
+            <ntv-modal
+                size="small"
+                modalWidth="720px"
+                modalHeight="auto"
+                [isVisible]="true"
+                [showHeader]="false"
+                [showFooter]="false"
+                (modalClose)="closeModal()">
+                <app-modal-close (closed)="closeModal()" />
+                <div class="locator-dialog locator-dialog--merge" data-testid="locator-merge-modal">
+                    <div class="locator-dialog__head">
+                        <h2 class="locator-dialog__title">Merge Territory</h2>
+                    </div>
+                    <ntv-input
+                        label="Territory Name"
+                        placeholder="Territory name"
+                        [nativeAutocomplete]="false"
+                        [ngModel]="mergeName()"
+                        data-testid="locator-merge-name"
+                        (input)="onMergeName($event)" />
+                    <span class="locator-dialog__label">Color</span>
+                    <span class="locator-swatches">
+                        @for (color of mergeColors; track color) {
+                            <button
+                                type="button"
+                                class="locator-swatch"
+                                [class.locator-swatch--on]="mergeColor() === color"
+                                [title]="'Colour ' + color"
+                                [style.background]="color"
+                                (click)="mergeColor.set(color)"></button>
+                        }
+                        <button
+                            type="button"
+                            class="locator-swatch locator-swatch--custom"
+                            [class.locator-swatch--on]="isCustomColor()"
+                            title="Pick a custom colour"
+                            data-testid="locator-merge-custom-color"
+                            (click)="colorPopover.toggle($event)"></button>
+                        <ntv-popover
+                            #colorPopover
+                            placement="bottom-end"
+                            [offset]="8"
+                            [arrow]="false">
+                            <app-color-picker
+                                [value]="mergeColor()"
+                                (colorChange)="mergeColor.set($event)" />
+                        </ntv-popover>
+                    </span>
+                    <span class="locator-dialog__label">Territories Involved</span>
+                    <div class="locator-dialog__thumbs">
+                        @for (thumb of mergeThumbs(); track thumb.name) {
+                            <figure [attr.title]="thumb.name">
+                                <svg viewBox="0 0 200 200" width="100%" height="100%">
+                                    <path
+                                        [attr.d]="thumb.path"
+                                        [attr.fill]="mergeColor()"
+                                        fill-opacity="0.75"
+                                        [attr.stroke]="mergeColor()"
+                                        stroke-width="2" />
+                                </svg>
+                            </figure>
+                        }
+                    </div>
+                    <p class="locator-dialog__note">
+                        The selected territories will become one territory on the map. You can
+                        review and adjust dealers, hosts, and boundaries after merging.
+                    </p>
+                    <div class="locator-dialog__foot">
+                        <ntv-button
+                            [config]="modalButtons.cancel"
+                            size="xl"
+                            (buttonClick)="closeModal()">
+                            Cancel
+                        </ntv-button>
+                        <ntv-button
+                            variant="primary"
+                            size="xl"
+                            [disabled]="!mergeName().trim()"
+                            (buttonClick)="doMerge()">
+                            Merge
+                        </ntv-button>
+                    </div>
+                </div>
+            </ntv-modal>
+        }
+        @case ('success') {
+            <app-confirmation-modal
+                [isVisible]="true"
+                type="success"
+                [title]="success()?.title ?? ''"
+                [message]="success()?.text ?? ''"
+                confirmText="OK"
+                [primaryConfirm]="true"
+                (confirm)="closeModal()"
+                (modalClose)="closeModal()" />
+        }
+    }
+</div>

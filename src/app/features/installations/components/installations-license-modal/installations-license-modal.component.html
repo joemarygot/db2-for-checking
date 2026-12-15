@@ -1,0 +1,168 @@
+<ntv-modal
+    size="small"
+    modalHeight="auto"
+    modalWidth="500px"
+    [isVisible]="true"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false"
+    (modalClose)="closed.emit()">
+    <app-modal-close (closed)="closed.emit()" />
+    <div class="license-modal" data-testid="installations-license-modal">
+        <div class="license-modal__header" data-testid="installations-license-modal-header">
+            <div class="license-modal__heading">
+                <h2 class="license-modal__title">
+                    {{ step() === 'preview' ? installation().licenseAlias : 'Reschedule License' }}
+                </h2>
+                <span class="license-modal__key" [title]="installation().licenseKey">{{
+                    installation().licenseKey
+                }}</span>
+            </div>
+        </div>
+
+        <dl class="license-modal__meta" data-testid="installations-license-modal-meta">
+            <div class="license-modal__meta-row">
+                <dt>Host</dt>
+                <dd>{{ installation().hostName }}</dd>
+            </div>
+            <div class="license-modal__meta-row">
+                <dt>Scheduled</dt>
+                <dd>{{ scheduledLabel() }}</dd>
+            </div>
+            <div class="license-modal__meta-row">
+                <dt>Installation</dt>
+                <dd>
+                    <span
+                        class="license-modal__status"
+                        [class]="'license-modal__status--' + installation().status"
+                        >{{ installation().statusLabel }}</span
+                    >
+                </dd>
+            </div>
+        </dl>
+
+        @if (step() === 'preview') {
+            @if (installation().hasChecklist) {
+                <section
+                    class="license-modal__progress"
+                    data-testid="installations-license-modal-progress">
+                    <div class="license-modal__progress-head">
+                        <h3 class="license-modal__subtitle">Installation Progress</h3>
+                        <span class="license-modal__badge">{{ progressStatus() }}</span>
+                    </div>
+                    <div class="license-modal__overall">
+                        <span class="license-modal__percent"
+                            >{{ installation().progressPercent }}%</span
+                        >
+                        <span class="license-modal__count"
+                            >{{ installation().progressLabel }} done</span
+                        >
+                    </div>
+                    <app-installations-progress-bar
+                        size="regular"
+                        [showLabel]="false"
+                        [percent]="installation().progressPercent" />
+
+                    <ul
+                        class="license-modal__sections"
+                        data-testid="installations-license-modal-sections">
+                        @for (section of installation().sections; track section.title) {
+                            <li class="license-modal__section">
+                                <span class="license-modal__section-row">
+                                    <span class="license-modal__section-name">{{
+                                        section.title
+                                    }}</span>
+                                    <span class="license-modal__section-count"
+                                        >{{ section.done }}/{{ section.total }}</span
+                                    >
+                                </span>
+                                <app-installations-progress-bar
+                                    [showLabel]="false"
+                                    [percent]="section.percent" />
+                            </li>
+                        } @empty {
+                            <li class="license-modal__empty">No checklist sections yet.</li>
+                        }
+                    </ul>
+                </section>
+            } @else {
+                <section
+                    class="license-modal__no-checklist"
+                    data-testid="installations-license-modal-no-checklist">
+                    <svg width="32" height="32" class="license-modal__no-checklist-icon">
+                        <use [attr.href]="spritePath + '#' + icons['listLines']"></use>
+                    </svg>
+                    <h3 class="license-modal__no-checklist-title">No Installation Checklist Yet</h3>
+                    <p class="license-modal__no-checklist-text">
+                        This license has an installation date but no checklist. Add one so
+                        installers can track the pre-install and install tasks.
+                    </p>
+                </section>
+            }
+
+            <div class="license-modal__actions" data-testid="installations-license-modal-actions">
+                @if (canReschedule()) {
+                    <ntv-button
+                        variant="secondary"
+                        rounded="md"
+                        size="lg"
+                        customHeight="40px"
+                        [fullWidth]="true"
+                        (buttonClick)="openReschedule()">
+                        <span data-testid="installations-license-modal-reschedule">Reschedule</span>
+                    </ntv-button>
+                }
+                <ntv-button
+                    variant="primary"
+                    rounded="md"
+                    size="lg"
+                    customHeight="40px"
+                    [fullWidth]="true"
+                    (buttonClick)="goToLicense.emit()">
+                    <span data-testid="installations-license-modal-go">{{
+                        installation().hasChecklist ? 'Go to License' : 'Add Installation Checklist'
+                    }}</span>
+                </ntv-button>
+            </div>
+        } @else {
+            <section class="license-modal__picker" data-testid="installations-license-modal-picker">
+                <span class="license-modal__picker-label">New installation date</span>
+                <ntv-date-picker
+                    placeholder="Select a new date"
+                    [fullWidth]="true"
+                    [canSelectPrevDates]="false"
+                    [previousDateSelect]="pickedDate()"
+                    (selectDate)="onDateSelected($event)" />
+                @if (pickedDate() && !canConfirm()) {
+                    <p
+                        class="license-modal__hint"
+                        data-testid="installations-license-modal-same-day">
+                        This license is already scheduled for that day. Pick another date.
+                    </p>
+                }
+            </section>
+
+            <div class="license-modal__actions" data-testid="installations-license-modal-actions">
+                <ntv-button
+                    variant="secondary"
+                    rounded="md"
+                    size="lg"
+                    customHeight="40px"
+                    [fullWidth]="true"
+                    (buttonClick)="backToPreview()">
+                    <span data-testid="installations-license-modal-back">Back</span>
+                </ntv-button>
+                <ntv-button
+                    variant="primary"
+                    rounded="md"
+                    size="lg"
+                    customHeight="40px"
+                    [fullWidth]="true"
+                    [disabled]="!canConfirm()"
+                    (buttonClick)="requestReschedule()">
+                    <span data-testid="installations-license-modal-confirm">Reschedule</span>
+                </ntv-button>
+            </div>
+        }
+    </div>
+</ntv-modal>

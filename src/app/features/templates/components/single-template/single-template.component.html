@@ -1,0 +1,357 @@
+<div class="single-template" data-testid="single-template">
+    <aside class="single-template__side" data-testid="single-template-side">
+        <span class="single-template__label">{{ labels.templateName }}</span>
+        @if (isLoading()) {
+            <ntv-skeleton variant="custom" width="100%" height="38px" borderRadius="8px" />
+        } @else {
+            <div class="single-template__name" data-testid="single-template-name">
+                {{ template()?.name ?? '—' }}
+            </div>
+        }
+
+        <span class="single-template__label single-template__label--spaced">{{
+            labels.description
+        }}</span>
+        @if (isLoading()) {
+            <ntv-skeleton variant="custom" width="100%" height="70px" borderRadius="8px" />
+        } @else {
+            <div
+                class="single-template__value single-template__value--area"
+                data-testid="single-template-description">
+                {{ template()?.description ?? '—' }}
+            </div>
+        }
+
+        <div class="single-template__divider"></div>
+
+        <h4 class="single-template__heading">
+            {{ labels.zones }}
+            <span class="single-template__count">{{ zones().length }}</span>
+        </h4>
+        <p class="single-template__hint">{{ labels.zonesHint }}</p>
+
+        <div class="single-template__layers" data-testid="single-template-zones">
+            @if (isLoading()) {
+                @for (skeleton of zoneSkeletons; track skeleton) {
+                    <ntv-skeleton variant="custom" width="100%" height="34px" borderRadius="8px" />
+                }
+            } @else {
+                @for (zone of layers(); track zone.id) {
+                    <div
+                        class="single-template__zone-item"
+                        [class.single-template__zone-item--open]="zone.id === selectedZoneId()">
+                        <button
+                            type="button"
+                            class="single-template__layer"
+                            [class.single-template__layer--on]="zone.id === selectedZoneId()"
+                            [title]="zone.name"
+                            data-testid="single-template-zone"
+                            (click)="onZoneClick(zone.id)">
+                            @if (zone.id !== selectedZoneId()) {
+                                <span
+                                    class="single-template__swatch"
+                                    [style.background-color]="zone.background"
+                                    data-testid="single-template-zone-color"></span>
+                            }
+                            <span
+                                class="single-template__layer-name"
+                                data-testid="single-template-zone-name"
+                                >{{ zone.name }}</span
+                            >
+                            @if (zone.isMainZone) {
+                                <small class="single-template__badge">{{ labels.main }}</small>
+                            }
+                            <svg
+                                class="single-template__chevron"
+                                [class.single-template__chevron--open]="
+                                    zone.id === selectedZoneId()
+                                "
+                                width="16"
+                                height="16">
+                                <use [attr.href]="spritePath + '#' + icons.chevronDown" />
+                            </svg>
+                        </button>
+                        <div
+                            class="single-template__collapse"
+                            [class.single-template__collapse--open]="zone.id === selectedZoneId()"
+                            data-testid="single-template-zone-details">
+                            <div class="single-template__collapse-inner">
+                                <div class="single-template__details">
+                                    <div
+                                        class="single-template__field"
+                                        data-testid="single-template-settings-zone-name">
+                                        <span class="single-template__label">{{
+                                            labels.zoneName
+                                        }}</span>
+                                        <div class="single-template__value">{{ zone.name }}</div>
+                                    </div>
+
+                                    @for (group of zoneGroups; track group.label) {
+                                        <div
+                                            class="single-template__field"
+                                            [attr.data-testid]="group.testId">
+                                            <span class="single-template__label">{{
+                                                group.label
+                                            }}</span>
+                                            <div class="single-template__two">
+                                                @for (field of group.fields; track field.key) {
+                                                    <div class="single-template__number">
+                                                        <span>{{ field.axis }}</span>
+                                                        {{ zone[field.key] }}
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <div
+                                        class="single-template__field"
+                                        data-testid="single-template-settings-color">
+                                        <span class="single-template__label">{{
+                                            labels.colour
+                                        }}</span>
+                                        <div class="single-template__color-row">
+                                            <span
+                                                class="single-template__color-swatch"
+                                                [style.background-color]="zone.background"></span>
+                                            <div class="single-template__value">
+                                                {{ zone.background }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="single-template__field single-template__field--row"
+                                        data-testid="single-template-zone-main">
+                                        <span
+                                            class="single-template__label single-template__label--inline"
+                                            >{{ labels.mainZone }}</span
+                                        >
+                                        <ntv-toggle-button
+                                            [checked]="zone.isMainZone"
+                                            [disabled]="true"
+                                            color="accent_color" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                } @empty {
+                    <p class="single-template__hint" data-testid="single-template-zones-empty">
+                        {{ hasError() ? labels.loadError : labels.noZones }}
+                    </p>
+                }
+            }
+        </div>
+
+        <div class="single-template__divider"></div>
+
+        <h4 class="single-template__props-heading" data-testid="single-template-settings">
+            <svg width="18" height="18">
+                <use [attr.href]="spritePath + '#' + icons.gear" />
+            </svg>
+            {{ labels.templateSettings }}
+        </h4>
+
+        <div class="single-template__field" data-testid="single-template-resolution">
+            <span class="single-template__label">{{ labels.resolution }}</span>
+            <div class="single-template__two single-template__presets">
+                @for (preset of aspectPresets; track preset.label) {
+                    <div
+                        class="single-template__preset"
+                        [class.single-template__preset--on]="activeAspect() === preset.label"
+                        [attr.data-testid]="'single-template-' + preset.testId">
+                        <span
+                            class="single-template__ratio"
+                            [class.single-template__ratio--portrait]="preset.isPortrait"></span>
+                        {{ preset.label }}
+                    </div>
+                }
+            </div>
+            <div class="single-template__two">
+                <div class="single-template__number">
+                    <span>W</span>
+                    {{ template()?.canvasWidth ?? '—' }}
+                </div>
+                <div class="single-template__number">
+                    <span>H</span>
+                    {{ template()?.canvasHeight ?? '—' }}
+                </div>
+            </div>
+        </div>
+
+        <div class="single-template__field" data-testid="single-template-background">
+            <span class="single-template__label">{{ labels.background }}</span>
+            <div class="single-template__color-row">
+                <span
+                    class="single-template__color-swatch"
+                    [style.background-color]="template()?.backgroundColor ?? null"></span>
+                <div class="single-template__value">
+                    {{ template()?.backgroundColor ?? '—' }}
+                </div>
+            </div>
+        </div>
+
+        <div class="single-template__callout" data-testid="single-template-tip">
+            <svg class="single-template__callout-icon" width="22" height="22">
+                <use [attr.href]="spritePath + '#' + icons.lightbulb" />
+            </svg>
+            <p class="single-template__callout-text">{{ labels.tip }}</p>
+        </div>
+    </aside>
+
+    <div class="single-template__center" data-testid="single-template-center">
+        <div class="single-template__stage">
+            @if (isLoading()) {
+                <ntv-skeleton variant="custom" width="70%" height="60%" borderRadius="4px" />
+            } @else {
+                <div
+                    class="single-template__screen"
+                    [style.aspect-ratio]="canvasRatio()"
+                    [style.width]="'min(100cqw, calc(100cqh * ' + canvasRatio() + '))'"
+                    [style.background-color]="template()?.backgroundColor ?? null"
+                    data-testid="single-template-preview">
+                    @for (zone of zones(); track zone.id) {
+                        <div
+                            class="single-template__zone"
+                            [class.single-template__zone--on]="zone.id === selectedZoneId()"
+                            [style.left.%]="zone.left"
+                            [style.top.%]="zone.top"
+                            [style.width.%]="zone.widthPercent"
+                            [style.height.%]="zone.heightPercent"
+                            [style.z-index]="zone.order"
+                            [style.background-color]="zone.background"
+                            data-testid="single-template-preview-zone"
+                            (click)="onZoneClick(zone.id)">
+                            <span class="single-template__zone-label">{{ zone.name }}</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <aside class="single-template__props" data-testid="single-template-hide">
+        <h4 class="single-template__props-heading single-template__props-heading--tight">
+            <svg width="18" height="18">
+                <use [attr.href]="spritePath + '#' + icons.eyeOffGlyph" />
+            </svg>
+            {{ labels.hideHeading }}
+            <span class="single-template__count">{{ hiddenDealers().length }}</span>
+        </h4>
+        <p class="single-template__hint">{{ labels.hideHint }}</p>
+
+        <div class="single-template__search" data-testid="single-template-dealer-search">
+            <label class="single-template__search-field">
+                <svg width="16" height="16">
+                    <use [attr.href]="spritePath + '#' + icons.search" />
+                </svg>
+                <input
+                    type="search"
+                    class="single-template__search-input"
+                    [placeholder]="labels.searchDealers"
+                    [value]="dealerSearch()"
+                    [disabled]="!template()"
+                    data-testid="single-template-dealer-input"
+                    (focus)="onDealerSearchFocus()"
+                    (input)="onDealerSearch($event)"
+                    (keydown.escape)="closePicker()" />
+            </label>
+
+            @if (isPickerOpen()) {
+                <div class="single-template__backdrop" (click)="closePicker()"></div>
+                <div class="single-template__picker" data-testid="single-template-dealer-picker">
+                    <div class="single-template__picker-head">
+                        {{ labels.showing }} {{ dealerOptions().length }} {{ labels.dealers }}
+                    </div>
+                    <div
+                        class="single-template__picker-list"
+                        data-testid="single-template-dealer-options">
+                        @for (option of dealerOptions(); track option.id) {
+                            <button
+                                type="button"
+                                class="single-template__option"
+                                [class.single-template__option--on]="option.isOn"
+                                data-testid="single-template-dealer-option"
+                                (click)="toggleDealer(option.id)">
+                                <span class="single-template__option-box">
+                                    @if (option.isOn) {
+                                        <svg width="12" height="12">
+                                            <use
+                                                [attr.href]="spritePath + '#' + icons.checkSolid" />
+                                        </svg>
+                                    }
+                                </span>
+                                <span class="single-template__option-name">{{ option.name }}</span>
+                            </button>
+                        } @empty {
+                            <p class="single-template__option-empty">{{ labels.noDealerMatch }}</p>
+                        }
+                    </div>
+                    <div class="single-template__picker-foot">
+                        <ntv-button
+                            variant="secondary"
+                            size="sm"
+                            customHeight="32px"
+                            (buttonClick)="clearDealers()">
+                            {{ labels.clearAll }}
+                        </ntv-button>
+                        <ntv-button
+                            variant="primary"
+                            size="sm"
+                            customHeight="32px"
+                            (buttonClick)="closePicker()">
+                            {{ labels.apply }}
+                        </ntv-button>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="single-template__divider"></div>
+
+        @if (hiddenDealers().length) {
+            <div class="single-template__selected-head">
+                <span>{{ hiddenDealers().length }} {{ labels.selected }} •</span>
+                <button
+                    type="button"
+                    class="single-template__link"
+                    data-testid="single-template-clear-dealers"
+                    (click)="clearDealers()">
+                    {{ labels.clearAll }}
+                </button>
+            </div>
+            <ul class="single-template__dealers" data-testid="single-template-hidden-dealers">
+                @for (dealer of hiddenDealers(); track dealer.id) {
+                    <li class="single-template__dealer" data-testid="single-template-hidden-dealer">
+                        <span class="single-template__dealer-avatar">{{
+                            dealer.name.charAt(0)
+                        }}</span>
+                        <span class="single-template__dealer-name">{{ dealer.name }}</span>
+                        <button
+                            type="button"
+                            class="single-template__dealer-remove"
+                            [title]="labels.remove + ' ' + dealer.name"
+                            data-testid="single-template-remove-dealer"
+                            (click)="toggleDealer(dealer.id)">
+                            <svg width="14" height="14">
+                                <use [attr.href]="spritePath + '#' + icons.close" />
+                            </svg>
+                        </button>
+                    </li>
+                }
+            </ul>
+        } @else {
+            <div class="single-template__empty" data-testid="single-template-visible-to-all">
+                <span class="single-template__empty-icon">
+                    <svg width="32" height="32">
+                        <use [attr.href]="spritePath + '#' + icons.eyeGlyph" />
+                    </svg>
+                </span>
+                <div class="single-template__empty-copy">
+                    <p class="single-template__empty-title">{{ labels.visibleToAll }}</p>
+                    <p class="single-template__empty-text">{{ labels.hideEmpty }}</p>
+                </div>
+            </div>
+        }
+    </aside>
+</div>

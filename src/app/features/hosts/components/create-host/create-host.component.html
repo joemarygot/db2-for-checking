@@ -1,0 +1,191 @@
+<section class="create-host__layout" data-testid="create-host">
+    <!-- Sidebar stepper -->
+    <div class="sidebar">
+        <div class="sidebar-container">
+            <div class="sidebar-logo">
+                <img src="ntv-main-logo.png" alt="N-Compass TV" />
+            </div>
+
+            <!-- Vertical Reverse Stepper -->
+            <div class="stepper-container">
+                <ntv-stepper
+                    [steps]="stepperSteps()"
+                    [currentStep]="currentStepIndex()"
+                    [config]="stepperConfig()"
+                    (stepClick)="handleStepClick($event)"
+                    class="create-host-stepper" />
+            </div>
+
+            <div class="sidebar-button">
+                <ntv-button
+                    variant="secondary"
+                    rounded="md"
+                    size="xl"
+                    (buttonClick)="backToHosts()">
+                    <span class="px-2">Back to Hosts Page</span>
+                </ntv-button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <main class="main">
+        <div class="main__header">
+            <div>
+                <h1>{{ currentStepLabel() }}</h1>
+                <p>{{ currentStepDescription() }}</p>
+            </div>
+
+            <div class="main__header-actions">
+                <!-- Theme toggle -->
+                <button
+                    type="button"
+                    class="theme-switch"
+                    [class.theme-switch--on]="isDarkMode()"
+                    (click)="toggleTheme()"
+                    [attr.aria-label]="
+                        isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'
+                    "
+                    [attr.aria-pressed]="isDarkMode()"
+                    data-testid="create-host-theme-toggle">
+                    <span class="theme-switch__track">
+                        <span class="theme-switch__knob">
+                            @if (isDarkMode()) {
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons['moon']"></use>
+                                </svg>
+                            } @else {
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons['sun']"></use>
+                                </svg>
+                            }
+                        </span>
+                    </span>
+                </button>
+
+                <!-- Hidden for now: "Saved to draft!" indicator and "My Drafts" button -->
+                <!-- <span class="main__saved" data-testid="create-host-saved">
+                    <svg width="19" height="14" viewBox="0 0 21 17" class="main__saved-icon">
+                        <use [attr.href]="spritePath + '#' + icons['cloudUpload']" />
+                    </svg>
+
+                    Saved to draft!
+                </span>
+
+                <ntv-button
+                    class="main__drafts"
+                    variant="primary"
+                    rounded="full"
+                    (buttonClick)="openDrafts()"
+                    data-testid="create-host-drafts">
+                    <span class="px-3">My Drafts</span>
+                </ntv-button> -->
+            </div>
+        </div>
+
+        <div class="main__content" data-testid="create-host-content">
+            @switch (currentStepId()) {
+                @case ('create-host') {
+                    <app-create-host-step />
+                }
+                @case ('create-screen') {
+                    <app-create-screen />
+                }
+                @case ('set-installation') {
+                    <app-set-installation />
+                }
+                @case ('review-information') {
+                    <app-review-information />
+                }
+            }
+        </div>
+
+        <!-- Previous and Next Navigation -->
+        <div class="main__navigation-container">
+            <div class="main__navigation">
+                @if (canGoPrev()) {
+                    <ntv-button
+                        color="custom"
+                        customColor="#091635"
+                        size="xl"
+                        [disabled]="isLoading()"
+                        (buttonClick)="goPrev()">
+                        <span class="px-5 text-white">Previous</span>
+                    </ntv-button>
+                }
+                <ntv-button
+                    variant="primary"
+                    size="xl"
+                    [loading]="isLoading()"
+                    [disabled]="isLoading()"
+                    (buttonClick)="goNext()">
+                    <span class="px-8">{{
+                        currentStepIndex() === steps().length - 1 ? 'Submit' : 'Next'
+                    }}</span>
+                </ntv-button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Submission Progress Modal (blocking: uploads, then the create-host call) -->
+    @if (isSubmitting()) {
+        <app-submit-progress-modal />
+    }
+
+    <!-- Submit Confirmation Modal -->
+    @if (showSubmitConfirm()) {
+        <app-confirmation-modal
+            [isVisible]="showSubmitConfirm()"
+            type="warning"
+            title="Submit this host?"
+            message="Please check that the host, screen and installation details are complete and correct. Click Confirm to create the host, or Cancel to go back and make changes."
+            confirmText="Confirm"
+            cancelText="Cancel"
+            [showCancelButton]="true"
+            [primaryConfirm]="true"
+            [closeOnBackdrop]="false"
+            (confirm)="onSubmitConfirm()"
+            (cancel)="onSubmitCancel()"
+            (modalClose)="onSubmitCancel()" />
+    }
+
+    <!-- Host Created Confirmation Modal -->
+    @if (showSuccessModal()) {
+        <app-confirmation-modal
+            [isVisible]="showSuccessModal()"
+            type="success"
+            title="Host Installation Submitted"
+            [message]="successMessage()"
+            confirmText="Back to Hosts"
+            [closeOnBackdrop]="false"
+            (confirm)="onSubmitSuccessClose()"
+            (modalClose)="onSubmitSuccessClose()" />
+    }
+
+    <!-- Host Creation Failed Modal -->
+    @if (submitError()) {
+        <app-confirmation-modal
+            [isVisible]="!!submitError()"
+            type="error"
+            title="Host Creation Failed"
+            [message]="submitError() ?? ''"
+            confirmText="Close"
+            (confirm)="onSubmitErrorClose()"
+            (modalClose)="onSubmitErrorClose()" />
+    }
+
+    <!-- Cross-tab / Session Expiry Logout Notice Modal (this page renders outside the main layout) -->
+    @if (authService.showLogoutNoticeModal()) {
+        <app-confirmation-modal
+            data-testid="create-host-logout-notice"
+            [isVisible]="true"
+            type="warning"
+            title="You've been logged out"
+            message="Your session ended in another tab or window. Click continue to return to the login page."
+            confirmText="Continue to login"
+            [showCancelButton]="false"
+            [closeOnBackdrop]="false"
+            (confirm)="authService.dismissLogoutNotice()"
+            (modalClose)="authService.dismissLogoutNotice()" />
+    }
+</section>

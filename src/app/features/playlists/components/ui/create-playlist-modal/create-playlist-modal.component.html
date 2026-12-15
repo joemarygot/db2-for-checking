@@ -1,0 +1,88 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    [closeOnBackdrop]="false"
+    size="medium"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="create-playlist-modal" data-testid="create-playlist-modal">
+        <!-- Heading -->
+        <div
+            class="create-playlist-modal__header"
+            data-testid="create-playlist-modal-create-playlist-modal-header-div">
+            <div
+                class="create-playlist-modal__heading"
+                data-testid="create-playlist-modal-create-playlist-modal-heading-div">
+                <h2 class="create-playlist-modal__title">Create Playlist</h2>
+                <p class="create-playlist-modal__subtitle">
+                    Add a new playlist to organize and manage your media contents.
+                </p>
+            </div>
+        </div>
+
+        <!-- Fields -->
+        <div
+            class="create-playlist-modal__body"
+            [formGroup]="createPlaylistForm"
+            data-testid="create-playlist-modal-create-playlist-modal-body-div">
+            @for (input of createPlaylistInputs; track input.id) {
+                @if (input.type === 'autocomplete') {
+                    <div
+                        class="create-playlist-modal__field"
+                        data-testid="create-playlist-modal-create-playlist-modal-field-div">
+                        <label
+                            class="create-playlist-modal__label"
+                            [class.create-playlist-modal__label--required]="input.required"
+                            >{{ input.label }}</label
+                        >
+                        <app-dealer-dropdown
+                            [formControlName]="input.id"
+                            [attr.data-testid]="input.id"
+                            [errorMessage]="getErrorMessage(input.id)"
+                            (dealerSelectionChange)="onDealerSelectionChange($event)"
+                            [autocompleteConfig]="{
+                                multiple: false,
+                                showLabel: false,
+                                showError: true,
+                                alwaysLoadOptions: true,
+                                placeholder: input.placeholder,
+                            }" />
+                    </div>
+                } @else {
+                    <ntv-input
+                        [nativeAutocomplete]="false"
+                        [class.create-playlist-modal__input--required]="input.required"
+                        [formControlName]="input.id"
+                        [attr.data-testid]="input.id"
+                        [label]="input.label"
+                        [placeholder]="input.placeholder"
+                        [required]="input.required"
+                        [error]="getErrorMessage(input.id)"></ntv-input>
+                }
+            }
+        </div>
+
+        <!-- Actions -->
+        <div
+            class="create-playlist-modal__footer"
+            data-testid="create-playlist-modal-create-playlist-modal-footer-div">
+            @for (action of createPlaylistActions; track action.id) {
+                <ntv-button
+                    [class]="action.className"
+                    [config]="action.id === 'cancel' ? modalButtons.cancel : modalButtons.confirm"
+                    size="lg"
+                    rounded="md"
+                    [disabled]="isActionDisabled(action.id)"
+                    [loading]="action.id === 'create' && isCreating()"
+                    (buttonClick)="onAction(action.id)"
+                    [attr.data-testid]="action.testId">
+                    <span class="create-playlist-modal__btn-label btn-span--md">{{
+                        action.label
+                    }}</span>
+                </ntv-button>
+            }
+        </div>
+    </div>
+</ntv-modal>

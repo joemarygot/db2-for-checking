@@ -1,0 +1,66 @@
+<div class="upload-folder" data-testid="playlist-upload-folder">
+    <div class="upload-folder__row">
+        <ntv-dropdown
+            class="upload-folder__dropdown"
+            placeholder="Select a folder"
+            [options]="options()"
+            [value]="selectedFolderId()"
+            [fullWidth]="true"
+            [config]="dropdownConfig"
+            minWidth="0"
+            maxWidth="100%"
+            (valueChange)="onFolderChange($event)"
+            data-testid="playlist-upload-folder-dropdown" />
+
+        @if (canCreate()) {
+            <button
+                type="button"
+                class="upload-folder__new"
+                data-testid="playlist-upload-folder-new"
+                (click)="onNewFolder()">
+                <span>New Folder</span>
+                <svg width="14" height="14">
+                    <use href="assets/icons/icons-sprite.svg#plus"></use>
+                </svg>
+            </button>
+        }
+    </div>
+
+    @if (canCreate() && isCreating()) {
+        <div class="upload-folder__row" data-testid="playlist-upload-folder-create">
+            <input
+                type="text"
+                class="upload-folder__input"
+                [class.upload-folder__input--error]="isDuplicateName()"
+                placeholder="New folder name..."
+                autocomplete="off"
+                data-testid="playlist-upload-folder-name"
+                [value]="newFolderName()"
+                (input)="onNameInput($any($event.target).value)"
+                (keydown.enter)="onSave()" />
+
+            <button
+                type="button"
+                class="upload-folder__save"
+                data-testid="playlist-upload-folder-save"
+                [disabled]="!canSave()"
+                (click)="onSave()">
+                Save
+            </button>
+
+            <button
+                type="button"
+                class="upload-folder__cancel"
+                data-testid="playlist-upload-folder-cancel"
+                (click)="onCancelNew()">
+                Cancel
+            </button>
+        </div>
+
+        @if (isDuplicateName()) {
+            <p class="upload-folder__error" data-testid="playlist-upload-folder-error">
+                A folder with this name already exists
+            </p>
+        }
+    }
+</div>

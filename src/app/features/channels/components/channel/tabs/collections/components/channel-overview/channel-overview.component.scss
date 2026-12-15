@@ -1,0 +1,195 @@
+:host {
+    @apply flex min-h-0 w-full flex-1 flex-col;
+}
+
+.channel-overview {
+    @apply flex min-h-0 flex-1 flex-col gap-5;
+
+    &__media {
+        @apply relative h-[280px] w-full shrink-0 overflow-hidden rounded-md bg-primary-50;
+    }
+
+    &__image {
+        @apply absolute inset-0 h-full w-full object-cover;
+    }
+
+    &__info {
+        @apply flex w-full shrink-0 flex-col gap-2.5;
+    }
+
+    &__header {
+        @apply flex w-full items-center justify-between gap-2.5;
+    }
+
+    &__identity {
+        @apply flex min-w-0 max-w-[50%] shrink-0 items-center gap-2.5;
+    }
+
+    &__icon {
+        @apply size-5 shrink-0 text-primary-main;
+    }
+
+    &__name {
+        @apply truncate text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__link {
+        @apply flex size-3.5 shrink-0 items-center justify-center text-accent-main transition-opacity hover:opacity-75;
+    }
+
+    &__genres {
+        @apply min-w-0 flex-1;
+    }
+
+    &__description {
+        @apply line-clamp-2 break-words text-[10px] leading-3 text-primary-600;
+    }
+
+    &__details {
+        @apply grid w-full grid-cols-2 overflow-hidden rounded-md border border-gray-200;
+    }
+
+    &__detail {
+        @apply flex min-w-0 flex-col gap-1 bg-primary-30 px-5 py-2.5;
+
+        &:nth-child(even) {
+            @apply border-l border-gray-200;
+        }
+
+        &:nth-child(n + 3) {
+            @apply border-t border-gray-200;
+        }
+    }
+
+    &__detail-label {
+        @apply flex items-center gap-1 text-xs leading-4 text-primary-600;
+
+        svg {
+            @apply size-3 shrink-0;
+        }
+    }
+
+    &__detail-value {
+        @apply truncate text-xs font-semibold leading-4 text-primary-main;
+    }
+
+    &__contents {
+        @apply flex min-h-0 w-full flex-1 flex-col gap-2.5;
+    }
+
+    &__contents-title {
+        @apply flex shrink-0 items-baseline gap-1 whitespace-nowrap text-base font-bold leading-6 text-primary-main;
+
+        span {
+            @apply text-sm font-medium leading-5 text-primary-600;
+        }
+    }
+
+    &__list {
+        @apply flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+    }
+
+    &__content {
+        @apply flex h-16 w-full shrink-0 items-center gap-2.5 rounded-[10px] bg-white px-4 py-2.5;
+
+        ntv-skeleton {
+            @apply block;
+        }
+    }
+
+    &__content-thumb {
+        @apply relative h-full w-[66px] shrink-0 overflow-hidden rounded bg-primary-50;
+
+        img {
+            @apply absolute inset-0 h-full w-full object-cover;
+        }
+    }
+
+    &__content-info {
+        @apply flex min-w-0 flex-1 flex-col items-start gap-1;
+    }
+
+    &__content-title {
+        @apply w-full truncate text-sm font-medium leading-5 text-primary-main;
+    }
+
+    &__type {
+        @apply flex h-4 items-center rounded-[10px] px-1.5 text-[10px] font-semibold leading-3;
+
+        &--video {
+            @apply bg-danger-50 text-danger-main;
+        }
+
+        &--image {
+            @apply bg-information-50 text-information-main;
+        }
+    }
+
+    &__content-duration {
+        @apply flex shrink-0 items-center gap-1 text-[10px] font-semibold leading-3 text-primary-600;
+
+        svg {
+            @apply size-2.5 shrink-0;
+        }
+    }
+
+    &__empty {
+        @apply py-5 text-center text-sm text-primary-600;
+    }
+
+    &__pagination {
+        @apply flex shrink-0 items-center justify-between;
+
+        &-text {
+            @apply text-xs text-primary-600;
+        }
+
+        &-more {
+            @apply border-none bg-transparent p-0 text-xs text-primary-600 hover:text-accent-main;
+        }
+    }
+}
+
+:host-context(.dark) .channel-overview {
+    &__media,
+    &__content-thumb {
+        @apply bg-theme-bg-active;
+    }
+
+    &__icon,
+    &__name,
+    &__detail-value,
+    &__contents-title,
+    &__content-title {
+        @apply text-theme-fg-primary;
+    }
+
+    &__link {
+        @apply text-theme-accent-action;
+    }
+
+    &__description,
+    &__detail-label,
+    &__contents-title span,
+    &__content-duration,
+    &__empty,
+    &__pagination-text {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__pagination-more {
+        @apply text-theme-fg-secondary hover:text-theme-accent-action;
+    }
+
+    &__details {
+        @apply border-theme-container-border;
+    }
+
+    &__detail {
+        @apply border-theme-container-border bg-theme-bg-app;
+    }
+
+    &__content {
+        @apply bg-theme-bg-surface;
+    }
+}

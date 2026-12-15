@@ -1,0 +1,15 @@
+.advertisers {
+    @apply flex flex-col gap-5;
+
+    &__stats {
+        @apply grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3;
+
+        app-stats-card {
+            @apply h-full flex flex-col min-w-0;
+        }
+    }
+
+    &__table {
+        @apply flex flex-col gap-5;
+    }
+}

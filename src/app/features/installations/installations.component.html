@@ -1,0 +1,204 @@
+<div class="installations layout-spacing" data-testid="installations">
+    <div class="installations__stats" data-testid="installations-stats">
+        @if (isLoading()) {
+            @for (skeleton of [1, 2, 3, 4]; track skeleton) {
+                <app-stats-card [isLoading]="true" [hasTotal]="true" width="100%" />
+            }
+        } @else {
+            @for (card of statsData(); track card.title) {
+                <app-stats-card [statsData]="card" [hasTotal]="true" width="100%" height="auto" />
+            }
+        }
+    </div>
+
+    <div class="installations__content" data-testid="installations-content">
+        <app-table-toolbar
+            class="toolbar-outlined"
+            [placeholder]="searchPlaceholder()"
+            [buttons]="toolbarButtons"
+            [filterDropdownRef]="filterDropdown()"
+            [additionalChips]="dateChips()"
+            (actionClick)="onToolbarAction($event)"
+            (searchValueChange)="onSearch($event)">
+            <ng-container leftActions>
+                <app-filter-dropdown
+                    type="grouped"
+                    buttonHeight="40px"
+                    [groupedOptions]="filterTree()"
+                    (groupedOptionsChanged)="onFilterOptionClick($event)"
+                    (treeExpandedChange)="onFilterExpandToggle($event)"
+                    (clearAll)="onFiltersCleared()" />
+
+                @if (view() === 'list') {
+                    <div>
+                        @defer (on timer(0)) {
+                            <app-report-date-range-picker
+                                [start]="selectedDateRange()?.start ?? null"
+                                [end]="selectedDateRange()?.end ?? null"
+                                (dates)="onDatesChange($event)" />
+                        } @placeholder {
+                            <div
+                                class="h-10 w-32 bg-slate-100 animate-pulse rounded-md"
+                                data-testid="installations-date-placeholder"></div>
+                        }
+                    </div>
+                }
+            </ng-container>
+
+            <div rightActionsEnd class="installations__view-toggle" data-testid="view-toggle">
+                <button
+                    type="button"
+                    class="installations__view-btn"
+                    [class.active]="view() === 'calendar'"
+                    data-testid="view-toggle-calendar"
+                    (click)="setView('calendar')">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['calendar']"></use>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    class="installations__view-btn"
+                    [class.active]="view() === 'list'"
+                    data-testid="view-toggle-list"
+                    (click)="setView('list')">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['listViewGlyph']"></use>
+                    </svg>
+                </button>
+            </div>
+        </app-table-toolbar>
+
+        @if (view() === 'calendar') {
+            <div
+                class="installations__calendar"
+                [class.installations__calendar--with-panel]="selectedDay()"
+                data-testid="installations-calendar-view">
+                <app-installations-calendar
+                    [monthLabel]="monthLabel()"
+                    [cells]="calendarCells()"
+                    [expiredCount]="expiredCount()"
+                    (previousMonth)="shiftMonth(-1)"
+                    (nextMonth)="shiftMonth(1)"
+                    (goToday)="goToday()"
+                    (openExpired)="openExpired()"
+                    (dayPicked)="onDayPicked($event)" />
+
+                @if (selectedDay()) {
+                    <app-installations-day-panel
+                        [title]="panelTitle()"
+                        [licenseCount]="panelLicenseCount()"
+                        [hostCount]="panelHostCount()"
+                        [groups]="panelGroups()"
+                        [showAlias]="isAdmin()"
+                        [hasPrevious]="hasPreviousDay()"
+                        [hasNext]="hasNextDay()"
+                        (previous)="goToPreviousDay()"
+                        (next)="goToNextDay()"
+                        (closed)="closePanel()"
+                        (licenseClicked)="openLicenseModal($event)"
+                        (hostClicked)="openHost($event)" />
+                }
+            </div>
+        } @else {
+            <div
+                class="installations__content-table main-table-container"
+                data-testid="installations-content-table">
+                <div class="installations__chips" data-testid="installations-upcoming-chips">
+                    @for (chip of upcomingChips; track chip.key) {
+                        <button
+                            type="button"
+                            class="installations__chip"
+                            [class.installations__chip--active]="upcomingFilter() === chip.key"
+                            [attr.data-testid]="'installations-upcoming-chip-' + chip.key"
+                            (click)="onUpcomingChip(chip.key)">
+                            {{ chip.label }}
+                        </button>
+                    }
+                </div>
+
+                <app-table
+                    [columns]="columns()"
+                    [data]="listRows()"
+                    [totalDataLength]="listRows().length"
+                    [loading]="isLoading()"
+                    [filterEnabled]="true"
+                    [sortArrows]="true"
+                    [tableTitle]="'Installation Data'"
+                    [tableTags]="tableTags"
+                    rowAccentField="statusLabel"
+                    [rowAccentColors]="accentColors"
+                    [tableHeight]="'680px'"
+                    [hasCheckBox]="false"
+                    (resetClick)="onTableReset()"
+                    (cellClick)="onCellClick($event)">
+                    <ng-template ntvTableCell="progressPercent" let-row="row">
+                        <button
+                            type="button"
+                            class="installations__progress-cell"
+                            [title]="row.progressLabel"
+                            data-testid="installations-progress-cell"
+                            (click)="$event.stopPropagation(); openLicenseModal(row)">
+                            @if (row.hasChecklist) {
+                                <app-installations-progress-bar [percent]="row.progressPercent" />
+                            } @else {
+                                <span class="installations__no-checklist">No checklist</span>
+                            }
+                        </button>
+                    </ng-template>
+
+                    <ng-template ntvTableCell="installationDateLabel" let-row="row">
+                        <div class="installations__date-cell" data-testid="installations-date-cell">
+                            <span>{{ row.installationDateLabel }}</span>
+                            @if (row.status !== 'installed') {
+                                <button
+                                    type="button"
+                                    class="installations__date-edit"
+                                    title="Reschedule"
+                                    data-testid="installations-date-edit"
+                                    (click)="
+                                        $event.stopPropagation();
+                                        openLicenseModal(row, 'reschedule')
+                                    ">
+                                    <svg width="11" height="11">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['editPencil']
+                                            "></use>
+                                    </svg>
+                                </button>
+                            }
+                        </div>
+                    </ng-template>
+                </app-table>
+            </div>
+        }
+    </div>
+</div>
+
+@if (modalRow(); as row) {
+    @if (isConfirmingReschedule()) {
+        <app-confirmation-modal
+            [isVisible]="true"
+            size="small"
+            type="warning"
+            title="Reschedule License?"
+            [message]="rescheduleMessage()"
+            confirmText="Yes, Reschedule"
+            cancelText="Cancel"
+            [showCancelButton]="true"
+            [primaryConfirm]="true"
+            [isLoading]="isRescheduling()"
+            (confirm)="confirmReschedule()"
+            (cancel)="cancelReschedule()"
+            (modalClose)="cancelReschedule()" />
+    } @else {
+        <app-installations-license-modal
+            [installation]="row"
+            [(step)]="modalStep"
+            [(pickedDate)]="pickedDate"
+            (closed)="closeLicenseModal()"
+            (goToLicense)="goToLicenseInstallation(row)"
+            (rescheduleRequested)="askToReschedule()" />
+    }
+}

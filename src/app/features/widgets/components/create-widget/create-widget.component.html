@@ -1,0 +1,780 @@
+<div class="create-widget layout-spacing" data-testid="create-widget">
+    <section class="create-widget__head" data-testid="create-widget-head">
+        <app-wizard-stepper [steps]="stepNames()" [current]="stepIndex()" />
+    </section>
+
+    <div class="create-widget__body" [class.create-widget__body--info]="step() === 'info'">
+        <div class="create-widget__main" data-testid="create-widget-main">
+            @switch (step()) {
+                @case ('info') {
+                    <section
+                        class="create-widget__card create-widget__card--fill"
+                        data-testid="create-widget-info">
+                        <h2 class="create-widget__heading">Widget Type</h2>
+                        <p class="create-widget__hint">
+                            {{
+                                isEditing()
+                                    ? 'The type of a saved widget cannot change.'
+                                    : 'Choose what this widget shows on screen.'
+                            }}
+                        </p>
+                        <div class="create-widget__kinds" data-testid="create-widget-kinds">
+                            @for (item of kinds; track item.kind) {
+                                <button
+                                    type="button"
+                                    class="create-widget__kind"
+                                    [class.create-widget__kind--active]="kind() === item.kind"
+                                    [disabled]="isEditing() && kind() !== item.kind"
+                                    [attr.data-testid]="'create-widget-kind-' + item.kind"
+                                    (click)="pickKind(item.kind)">
+                                    <span
+                                        class="create-widget__kind-icon"
+                                        [class]="'widget-tone--' + item.tone">
+                                        <svg width="18" height="18">
+                                            <use [attr.href]="spritePath + '#' + item.icon" />
+                                        </svg>
+                                    </span>
+                                    <span class="create-widget__kind-text">
+                                        <b>{{ item.label }}</b>
+                                        <small>{{ item.pickerText }}</small>
+                                    </span>
+                                </button>
+                            }
+                        </div>
+                    </section>
+                }
+
+                @case ('content') {
+                    @if (hasSource()) {
+                        <section class="create-widget__card" data-testid="create-widget-source">
+                            <div>
+                                <h2 class="create-widget__heading">
+                                    {{ kindMeta()?.label }} Source
+                                </h2>
+                                <p class="create-widget__hint">{{ sourceHint() }}</p>
+                            </div>
+                            <div
+                                class="create-widget__radios"
+                                data-testid="create-widget-source-options">
+                                <label
+                                    class="create-widget__radio"
+                                    data-testid="create-widget-source-generated">
+                                    <input
+                                        type="radio"
+                                        name="widget-source"
+                                        [checked]="source() === 'generated'"
+                                        (change)="source.set('generated')" />
+                                    Generated {{ kindMeta()?.label }} Widget
+                                </label>
+                                <label
+                                    class="create-widget__radio"
+                                    data-testid="create-widget-source-existing">
+                                    <input
+                                        type="radio"
+                                        name="widget-source"
+                                        [checked]="source() === 'existing'"
+                                        (change)="source.set('existing')" />
+                                    Existing Feed URL
+                                </label>
+                            </div>
+                        </section>
+                    }
+                    <section
+                        class="create-widget__card create-widget__card--grow"
+                        data-testid="create-widget-content">
+                        <div>
+                            <h2 class="create-widget__heading">{{ contentHeading() }}</h2>
+                            <p class="create-widget__hint">{{ contentHint() }}</p>
+                        </div>
+                        @switch (contentMode()) {
+                            @case ('url') {
+                                <label class="create-widget__field">
+                                    <input
+                                        type="url"
+                                        class="create-widget__input"
+                                        [class.create-widget__input--error]="urlInvalid()"
+                                        placeholder="https://example.com/feed"
+                                        data-testid="create-widget-url"
+                                        [value]="url()"
+                                        (input)="url.set(valueOf($event))" />
+                                    @if (urlInvalid()) {
+                                        <small class="create-widget__error"
+                                            >Enter a full web address that starts with
+                                            https://</small
+                                        >
+                                    }
+                                </label>
+                            }
+
+                            @case ('weather') {
+                                <div class="create-widget__row create-widget__row--four">
+                                    <div class="create-widget__field">
+                                        <span class="create-widget__label">Region</span>
+                                        <div
+                                            class="create-widget__radios"
+                                            data-testid="create-widget-region">
+                                            <label
+                                                class="create-widget__radio"
+                                                data-testid="create-widget-region-us">
+                                                <input
+                                                    type="radio"
+                                                    name="widget-region"
+                                                    [checked]="region() === 'US'"
+                                                    (change)="region.set('US')" />
+                                                United States
+                                            </label>
+                                            <label
+                                                class="create-widget__radio"
+                                                data-testid="create-widget-region-ca">
+                                                <input
+                                                    type="radio"
+                                                    name="widget-region"
+                                                    [checked]="region() === 'CA'"
+                                                    (change)="region.set('CA')" />
+                                                Canada
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="create-widget__field">
+                                        <span class="create-widget__label">Unit</span>
+                                        <div
+                                            class="create-widget__radios"
+                                            data-testid="create-widget-unit">
+                                            <label
+                                                class="create-widget__radio"
+                                                data-testid="create-widget-unit-f">
+                                                <input
+                                                    type="radio"
+                                                    name="widget-unit"
+                                                    [checked]="unit() === 'F'"
+                                                    (change)="unit.set('F')" />
+                                                °F
+                                            </label>
+                                            <label
+                                                class="create-widget__radio"
+                                                data-testid="create-widget-unit-c">
+                                                <input
+                                                    type="radio"
+                                                    name="widget-unit"
+                                                    [checked]="unit() === 'C'"
+                                                    (change)="unit.set('C')" />
+                                                °C
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <label class="create-widget__field">
+                                        <span class="create-widget__label"
+                                            >{{ region() === 'US' ? 'Zip Code' : 'Postal Code' }}
+                                            <i>*</i></span
+                                        >
+                                        <input
+                                            type="text"
+                                            class="create-widget__input"
+                                            [placeholder]="
+                                                region() === 'US' ? 'Ex. 79701' : 'Ex. M5V 2T6'
+                                            "
+                                            data-testid="create-widget-zip"
+                                            [value]="zipCode()"
+                                            (input)="zipCode.set(valueOf($event))" />
+                                    </label>
+                                    <label class="create-widget__field">
+                                        <span class="create-widget__label"
+                                            >Days to Display <i>*</i></span
+                                        >
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            [max]="limits.days"
+                                            class="create-widget__input"
+                                            [class.create-widget__input--error]="daysInvalid()"
+                                            data-testid="create-widget-days"
+                                            [value]="days()"
+                                            (input)="days.set(valueOf($event))" />
+                                        @if (daysInvalid()) {
+                                            <small class="create-widget__error"
+                                                >Enter a whole number from 1 to
+                                                {{ limits.days }}.</small
+                                            >
+                                        } @else {
+                                            <small class="create-widget__note"
+                                                >Up to {{ limits.days }} days only.</small
+                                            >
+                                        }
+                                    </label>
+                                </div>
+                                @if (region() === 'CA') {
+                                    <div class="create-widget__row create-widget__row--three">
+                                        <label class="create-widget__field">
+                                            <span class="create-widget__label">Location</span>
+                                            <input
+                                                type="text"
+                                                class="create-widget__input"
+                                                placeholder="Toronto, ON"
+                                                data-testid="create-widget-location"
+                                                [value]="location()"
+                                                (input)="location.set(valueOf($event))" />
+                                        </label>
+                                        <label class="create-widget__field">
+                                            <span class="create-widget__label">Latitude</span>
+                                            <input
+                                                type="text"
+                                                class="create-widget__input"
+                                                placeholder="43.6532"
+                                                [value]="latitude()"
+                                                (input)="latitude.set(valueOf($event))" />
+                                        </label>
+                                        <label class="create-widget__field">
+                                            <span class="create-widget__label">Longitude</span>
+                                            <input
+                                                type="text"
+                                                class="create-widget__input"
+                                                placeholder="-79.3832"
+                                                [value]="longitude()"
+                                                (input)="longitude.set(valueOf($event))" />
+                                        </label>
+                                    </div>
+                                }
+                            }
+
+                            @case ('news') {
+                                <div
+                                    class="create-widget__field"
+                                    data-testid="create-widget-news-source">
+                                    <ntv-dropdown
+                                        [options]="newsProviders"
+                                        placeholder="Select a news source"
+                                        [fullWidth]="true"
+                                        minWidth="0"
+                                        maxWidth="100%"
+                                        [value]="newsProvider() || null"
+                                        (selectionChange)="onNewsProviderChange($event)" />
+                                </div>
+                                <div class="create-widget__row create-widget__row--three">
+                                    <label class="create-widget__field">
+                                        <span class="create-widget__label">Results</span>
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            class="create-widget__input"
+                                            data-testid="create-widget-results"
+                                            [value]="results()"
+                                            (input)="results.set(numberOf($event))" />
+                                    </label>
+                                    <label class="create-widget__field">
+                                        <span class="create-widget__label"
+                                            >Transition (seconds)</span
+                                        >
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            class="create-widget__input"
+                                            [value]="transitionSeconds()"
+                                            (input)="transitionSeconds.set(numberOf($event))" />
+                                    </label>
+                                    <label class="create-widget__field">
+                                        <span class="create-widget__label">Loop Cycle</span>
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            class="create-widget__input"
+                                            [value]="loopCycle()"
+                                            (input)="loopCycle.set(numberOf($event))" />
+                                    </label>
+                                </div>
+                            }
+
+                            @case ('feed') {
+                                <div
+                                    class="create-widget__types"
+                                    data-testid="create-widget-feed-types">
+                                    @for (item of feedTypes; track item.value) {
+                                        <button
+                                            type="button"
+                                            class="create-widget__type"
+                                            [class.create-widget__type--active]="
+                                                feedType() === item.value
+                                            "
+                                            [attr.data-testid]="
+                                                'create-widget-feed-type-' + item.value
+                                            "
+                                            (click)="feedType.set(item.value)">
+                                            <span
+                                                class="create-widget__type-icon"
+                                                [class]="'widget-tone--' + item.tone">
+                                                <svg width="18" height="18">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + item.icon
+                                                        " />
+                                                </svg>
+                                            </span>
+                                            {{ item.label }}
+                                        </button>
+                                    }
+                                </div>
+                                @if (feedType() === 'widget') {
+                                    <label class="create-widget__field">
+                                        <span class="create-widget__label"
+                                            >Widget Code <i>*</i></span
+                                        >
+                                        <textarea
+                                            rows="10"
+                                            class="create-widget__input create-widget__input--code"
+                                            [placeholder]="codePlaceholder"
+                                            data-testid="create-widget-code"
+                                            [value]="code()"
+                                            (input)="code.set(valueOf($event))"></textarea>
+                                    </label>
+                                } @else if (feedType()) {
+                                    <label class="create-widget__field">
+                                        <span class="create-widget__label">Feed URL <i>*</i></span>
+                                        <input
+                                            type="url"
+                                            class="create-widget__input"
+                                            [class.create-widget__input--error]="urlInvalid()"
+                                            [placeholder]="feedUrlPlaceholder()"
+                                            data-testid="create-widget-feed-url"
+                                            [value]="url()"
+                                            (input)="url.set(valueOf($event))" />
+                                        @if (urlInvalid()) {
+                                            <small class="create-widget__error"
+                                                >Enter a full web address that starts with
+                                                https://</small
+                                            >
+                                        }
+                                    </label>
+                                }
+                            }
+                        }
+                    </section>
+                }
+
+                @case ('template') {
+                    <section
+                        class="create-widget__card create-widget__card--fill"
+                        data-testid="create-widget-template">
+                        <div>
+                            <h2 class="create-widget__heading">Template <i>*</i></h2>
+                            <p class="create-widget__hint">{{ templateHint() }}</p>
+                        </div>
+                        @if (kind() === 'weather') {
+                            <div
+                                class="create-widget__filters"
+                                data-testid="create-widget-template-filters">
+                                <label class="create-widget__search">
+                                    <svg width="14" height="14">
+                                        <use [attr.href]="spritePath + '#search'" />
+                                    </svg>
+                                    <input
+                                        type="search"
+                                        placeholder="Search templates"
+                                        data-testid="create-widget-template-search"
+                                        [value]="templateSearch()"
+                                        (input)="setTemplateFilter('search', valueOf($event))" />
+                                </label>
+                                <span class="create-widget__filter-groups">
+                                    <span
+                                        class="create-widget__group"
+                                        data-testid="create-widget-template-layout">
+                                        @for (option of templateLayouts; track option.value) {
+                                            <button
+                                                type="button"
+                                                class="create-widget__group-item"
+                                                [class.create-widget__group-item--active]="
+                                                    option.value === templateLayout()
+                                                "
+                                                (click)="setTemplateFilter('layout', option.value)">
+                                                {{ option.label }}
+                                            </button>
+                                        }
+                                    </span>
+                                    <span
+                                        class="create-widget__group"
+                                        data-testid="create-widget-template-theme">
+                                        @for (option of templateThemes; track option.value) {
+                                            <button
+                                                type="button"
+                                                class="create-widget__group-item"
+                                                [class.create-widget__group-item--active]="
+                                                    option.value === templateTheme()
+                                                "
+                                                (click)="setTemplateFilter('theme', option.value)">
+                                                {{ option.label }}
+                                            </button>
+                                        }
+                                    </span>
+                                </span>
+                            </div>
+                        }
+                        <div class="create-widget__templates" data-testid="create-widget-templates">
+                            @for (item of pagedTemplates(); track item.templateId) {
+                                <button
+                                    type="button"
+                                    class="create-widget__template"
+                                    [class.create-widget__template--active]="
+                                        templateId() === item.templateId
+                                    "
+                                    [attr.data-testid]="'create-widget-template-' + item.templateId"
+                                    (click)="templateId.set(item.templateId)">
+                                    <img [src]="item.imageUrl" alt="" />
+                                    <span class="create-widget__template-name">
+                                        <b>{{ item.name }}</b>
+                                        <small>{{ item.theme }}</small>
+                                    </span>
+                                </button>
+                            } @empty {
+                                <p class="create-widget__hint">
+                                    @if (isLoading()) {
+                                        Loading templates…
+                                    } @else {
+                                        No templates match these filters.
+                                    }
+                                </p>
+                            }
+                        </div>
+                        @if (kind() === 'weather' && filteredTemplates().length > 0) {
+                            <div
+                                class="create-widget__pager"
+                                data-testid="create-widget-template-pager">
+                                <span>{{ templatePagerText() }}</span>
+                                <span class="create-widget__pages">
+                                    <button
+                                        type="button"
+                                        class="create-widget__page"
+                                        title="Previous page"
+                                        [disabled]="currentTemplatePage() === 1"
+                                        (click)="templatePage.set(currentTemplatePage() - 1)">
+                                        <svg width="12" height="12">
+                                            <use [attr.href]="spritePath + '#chevron-left'" />
+                                        </svg>
+                                    </button>
+                                    @for (page of templatePages(); track page) {
+                                        <button
+                                            type="button"
+                                            class="create-widget__page"
+                                            [class.create-widget__page--active]="
+                                                page === currentTemplatePage()
+                                            "
+                                            (click)="templatePage.set(page)">
+                                            {{ page }}
+                                        </button>
+                                    }
+                                    <button
+                                        type="button"
+                                        class="create-widget__page"
+                                        title="Next page"
+                                        [disabled]="
+                                            currentTemplatePage() === templatePages().length
+                                        "
+                                        (click)="templatePage.set(currentTemplatePage() + 1)">
+                                        <svg width="12" height="12">
+                                            <use [attr.href]="spritePath + '#chevron-right'" />
+                                        </svg>
+                                    </button>
+                                </span>
+                            </div>
+                        }
+                    </section>
+                }
+
+                @case ('review') {
+                    <section
+                        class="create-widget__card create-widget__card--grow"
+                        data-testid="create-widget-review">
+                        <h2 class="create-widget__heading">Preview and Save</h2>
+                        <p class="create-widget__hint">Check the details before you save.</p>
+                        <dl class="create-widget__summary" data-testid="create-widget-summary">
+                            @for (row of summary(); track row.label) {
+                                <dt>{{ row.label }}</dt>
+                                <dd [title]="row.value">{{ row.value }}</dd>
+                            }
+                        </dl>
+                    </section>
+                }
+            }
+        </div>
+
+        @if (step() === 'info') {
+            <aside
+                class="create-widget__card create-widget__side"
+                data-testid="create-widget-details">
+                <div>
+                    <h2 class="create-widget__heading">Widget Details</h2>
+                    <p class="create-widget__hint">
+                        Name the widget and choose the dealer it belongs to.
+                    </p>
+                </div>
+                <label class="create-widget__field">
+                    <span class="create-widget__label">Widget Title <i>*</i></span>
+                    <input
+                        type="text"
+                        class="create-widget__input"
+                        placeholder="Ex. F.054 General Weather"
+                        data-testid="create-widget-title"
+                        [maxLength]="limits.title"
+                        [value]="title()"
+                        (input)="title.set(valueOf($event))" />
+                </label>
+                <label class="create-widget__field">
+                    <span class="create-widget__label">Widget Description</span>
+                    <textarea
+                        rows="3"
+                        class="create-widget__input"
+                        placeholder="Ex. Weather for the main showroom"
+                        data-testid="create-widget-description"
+                        [maxLength]="limits.description"
+                        [value]="description()"
+                        (input)="description.set(valueOf($event))"></textarea>
+                </label>
+                @if (!isDealer()) {
+                    <div class="create-widget__field" data-testid="create-widget-dealer">
+                        <span class="create-widget__label"
+                            >Select Dealer Business Name <i>*</i></span
+                        >
+                        <app-dealer-dropdown
+                            [selectedDealers]="dealerChoices()"
+                            [autocompleteConfig]="{
+                                searchable: true,
+                                placeholder: 'Enter Dealer Business Name',
+                                multiple: false,
+                                showLabel: false,
+                                showError: false,
+                                usingCVA: false,
+                            }"
+                            (dealerSelectionChange)="onDealerChange($event)" />
+                    </div>
+                }
+            </aside>
+        } @else {
+            <div class="create-widget__aside" data-testid="create-widget-aside">
+                <aside class="create-widget__preview" data-testid="create-widget-preview">
+                    <div>
+                        <h2 class="create-widget__heading">Live Preview</h2>
+                        <p class="create-widget__hint">Updates as you change the settings.</p>
+                    </div>
+                    <div class="create-widget__screen">
+                        @if (kind() === 'feed') {
+                            @if (previewUrl(); as src) {
+                                @if (feedType() === 'image') {
+                                    <img [src]="url()" alt="" />
+                                } @else {
+                                    <iframe
+                                        [src]="src"
+                                        title="Widget preview"
+                                        sandbox="allow-scripts"></iframe>
+                                }
+                            } @else if (previewCode(); as html) {
+                                <iframe
+                                    [srcdoc]="html"
+                                    title="Widget preview"
+                                    sandbox="allow-scripts"></iframe>
+                            } @else {
+                                <span class="create-widget__placeholder">
+                                    <svg width="32" height="32">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + (feedTypeMeta()?.icon ?? 'globe')
+                                            " />
+                                    </svg>
+                                    {{ feedPreviewHint() }}
+                                </span>
+                            }
+                        } @else if (selectedTemplate(); as template) {
+                            <img [src]="template.imageUrl" [alt]="template.name" />
+                            @if (kind() === 'weather') {
+                                <span class="create-widget__brand">
+                                    <small>Brought to you by</small>
+                                    @if (brandType() === 'logo' && brandLogoUrl()) {
+                                        <img [src]="brandLogoUrl()" alt="" />
+                                    } @else if (brandType() === 'text' && brandText().trim()) {
+                                        <b>{{ brandText() }}</b>
+                                    }
+                                </span>
+                            }
+                            @if (kind() === 'news') {
+                                <span class="create-widget__headline">{{ newsHeadline }}</span>
+                            }
+                        } @else if (weatherPreview(); as html) {
+                            <div
+                                #weatherFit
+                                class="create-widget__fit"
+                                data-testid="create-widget-weather-preview">
+                                <iframe
+                                    class="create-widget__frame"
+                                    title="Weather preview"
+                                    sandbox="allow-scripts"
+                                    [width]="weatherFrame().width"
+                                    [height]="weatherFrame().height"
+                                    [style.height.px]="weatherFrame().height"
+                                    [style.transform]="'scale(' + weatherFrame().scale + ')'"
+                                    [srcdoc]="html"></iframe>
+                            </div>
+                        } @else {
+                            <span class="create-widget__placeholder">
+                                <svg width="32" height="32">
+                                    <use
+                                        [attr.href]="
+                                            spritePath + '#' + (kindMeta()?.icon ?? 'puzzle-piece')
+                                        " />
+                                </svg>
+                                <b>{{ title().trim() || 'Untitled widget' }}</b>
+                                {{
+                                    step() === 'content' && source() === 'generated'
+                                        ? 'You’ll choose the look of this screen in the Template step.'
+                                        : 'Pick a template to preview it here.'
+                                }}
+                            </span>
+                        }
+                    </div>
+                </aside>
+                @if (step() === 'template' && kind() === 'weather') {
+                    <section class="create-widget__card" data-testid="create-widget-brand">
+                        <div>
+                            <h2 class="create-widget__heading">Brought to You By <i>*</i></h2>
+                            <p class="create-widget__hint">
+                                Shown in the corner of the weather screen, in place of the weather
+                                provider’s logo.
+                            </p>
+                        </div>
+                        <div class="create-widget__radios" data-testid="create-widget-brand-type">
+                            <label
+                                class="create-widget__radio"
+                                data-testid="create-widget-brand-logo">
+                                <input
+                                    type="radio"
+                                    name="widget-brand"
+                                    [checked]="brandType() === 'logo'"
+                                    (change)="brandType.set('logo')" />
+                                Logo
+                            </label>
+                            <label
+                                class="create-widget__radio"
+                                data-testid="create-widget-brand-text">
+                                <input
+                                    type="radio"
+                                    name="widget-brand"
+                                    [checked]="brandType() === 'text'"
+                                    (change)="brandType.set('text')" />
+                                Text
+                            </label>
+                        </div>
+                        @if (brandType() === 'logo') {
+                            <div class="create-widget__logo" data-testid="create-widget-logo">
+                                <span class="create-widget__logo-thumb">
+                                    @if (brandLogoUrl()) {
+                                        <img [src]="brandLogoUrl()" alt="" />
+                                    } @else {
+                                        <svg width="28" height="28">
+                                            <use [attr.href]="spritePath + '#images'" />
+                                        </svg>
+                                        <small>No logo</small>
+                                    }
+                                </span>
+                                <span class="create-widget__logo-info">
+                                    <b>Logo</b>
+                                    <small>{{ brandLogoName() || 'No file chosen' }}</small>
+                                    <small
+                                        >PNG or SVG with a transparent background works best.</small
+                                    >
+                                    <span class="create-widget__logo-actions">
+                                        <label class="create-widget__upload">
+                                            <input
+                                                type="file"
+                                                accept="image/png,image/jpeg,image/svg+xml"
+                                                data-testid="create-widget-logo-file"
+                                                (change)="onLogoPicked($event)" />
+                                            {{ brandLogoUrl() ? 'Replace' : 'Upload' }}
+                                            <svg width="14" height="14">
+                                                <use [attr.href]="spritePath + '#upload'" />
+                                            </svg>
+                                        </label>
+                                        @if (brandLogoUrl()) {
+                                            <button
+                                                type="button"
+                                                class="create-widget__remove"
+                                                data-testid="create-widget-logo-clear"
+                                                (click)="clearLogo()">
+                                                Remove
+                                            </button>
+                                        }
+                                    </span>
+                                </span>
+                            </div>
+                        } @else {
+                            <label class="create-widget__field">
+                                <span class="create-widget__label">Text <i>*</i></span>
+                                <input
+                                    type="text"
+                                    class="create-widget__input"
+                                    placeholder="Ex. Sample Motors"
+                                    data-testid="create-widget-brand-input"
+                                    [maxLength]="limits.brandText"
+                                    [value]="brandText()"
+                                    (input)="brandText.set(valueOf($event))" />
+                                <small class="create-widget__count"
+                                    >{{ brandText().length }} / {{ limits.brandText }}</small
+                                >
+                            </label>
+                        }
+                    </section>
+                }
+            </div>
+        }
+    </div>
+
+    <footer class="create-widget__foot" data-testid="create-widget-foot">
+        @if (stepIndex() > 0) {
+            <ntv-button
+                variant="secondary"
+                size="lg"
+                data-testid="create-widget-back"
+                (buttonClick)="back()">
+                Back
+            </ntv-button>
+        } @else {
+            <ntv-button
+                variant="secondary"
+                size="lg"
+                data-testid="create-widget-cancel"
+                (buttonClick)="cancel()">
+                Cancel
+            </ntv-button>
+        }
+        @if (step() === 'review') {
+            <ntv-button
+                variant="primary"
+                size="lg"
+                data-testid="create-widget-save"
+                [disabled]="isSaving()"
+                (buttonClick)="save()">
+                {{ isSaving() ? 'Saving…' : isEditing() ? 'Save Changes' : 'Save Widget' }}
+            </ntv-button>
+        } @else {
+            <ntv-button
+                variant="primary"
+                size="lg"
+                data-testid="create-widget-next"
+                [disabled]="isBlocked()"
+                (buttonClick)="next()">
+                Next →
+            </ntv-button>
+        }
+    </footer>
+
+    @if (savedFeed(); as feed) {
+        <app-confirmation-modal
+            [isVisible]="true"
+            type="success"
+            [title]="isEditing() ? 'Widget Saved' : 'Widget Created'"
+            [message]="
+                feed.title +
+                (isEditing() ? ' was saved.' : ' was created for ' + dealerName() + '.')
+            "
+            [confirmText]="'Back to ' + (kindMeta()?.label ?? 'Widgets')"
+            [cancelText]="isEditing() ? 'Close' : 'Create Another Widget'"
+            [showCancelButton]="!isEditing()"
+            (confirm)="goToFeeds()"
+            (cancel)="createAnother()"
+            (modalClose)="goToFeeds()" />
+    }
+</div>

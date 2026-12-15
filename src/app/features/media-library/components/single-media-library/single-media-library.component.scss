@@ -1,0 +1,411 @@
+@use '../../../_dark-shared' as dark;
+
+.single-media-not-found {
+    @apply fixed inset-0 z-[1000] flex items-center justify-center bg-white;
+}
+
+.single-media {
+    @apply flex flex-col gap-5;
+
+    &__info,
+    &__reports {
+        @apply rounded-[20px] border border-[#e5e7eb] bg-white p-5;
+    }
+
+    &__file {
+        @apply flex flex-col items-start gap-5 lg:flex-row;
+    }
+
+    &__preview {
+        @apply h-[360px] w-full overflow-hidden rounded-[20px] border border-[#e5e7eb] bg-primary-30 lg:h-[600px] lg:min-w-0 lg:flex-1;
+
+        img,
+        video {
+            @apply h-full w-full object-cover;
+        }
+    }
+
+    &__preview-empty {
+        @apply flex h-full w-full items-center justify-center text-sm font-bold text-primary-400;
+    }
+
+    &__info {
+        @apply flex w-full flex-col gap-5 lg:h-[600px] lg:w-[470px] lg:shrink-0 lg:overflow-y-auto;
+    }
+
+    &__info-header {
+        @apply border-b-[0.5px] border-primary-300 py-1;
+    }
+
+    &__info-title {
+        @apply text-lg font-bold leading-7 text-primary-main;
+    }
+
+    &__info-row {
+        @apply flex gap-5 border-b-[0.5px] border-primary-300 py-5;
+    }
+
+    &__info-field {
+        @apply flex min-w-0 flex-1 flex-col gap-1;
+    }
+
+    &__info-label {
+        @apply text-xs font-bold leading-5 text-primary-main;
+    }
+
+    &__info-value {
+        @apply truncate text-xs font-normal leading-4 text-primary-main;
+    }
+
+    &__folders {
+        @apply flex flex-col gap-3 border-b-[0.5px] border-primary-300 pb-5;
+    }
+
+    &__folders-title {
+        @apply text-xs font-bold leading-5 text-primary-main;
+    }
+
+    &__folder-chips {
+        @apply flex flex-wrap gap-3;
+    }
+
+    &__folders-empty {
+        @apply flex items-center gap-2 rounded-lg border border-dashed border-[#e5e7eb] px-3 py-4;
+    }
+
+    &__folders-empty-icon {
+        @apply shrink-0 text-primary-400;
+    }
+
+    &__folders-empty-text {
+        @apply text-[11px] font-semibold leading-4 text-primary-400;
+    }
+
+    &__folder-chip {
+        @apply flex h-7 max-w-full items-center justify-center gap-[5px] truncate rounded-md border-[0.5px] border-accent-main bg-white px-2 text-[10px] font-semibold leading-3 text-accent-main;
+    }
+
+    &__folder-chip-icon {
+        @apply shrink-0;
+    }
+
+    &__folder-chip--more {
+        @apply cursor-pointer border-accent-main bg-accent-main font-bold text-white transition-colors duration-200 hover:bg-accent-600;
+    }
+
+    &__folder-chip-caret {
+        @apply shrink-0 transition-transform duration-200;
+
+        &--flipped {
+            @apply rotate-90;
+        }
+    }
+
+    &__counts {
+        @apply flex items-center justify-between gap-5;
+    }
+
+    &__count {
+        @apply flex min-w-0 flex-1 flex-col justify-center;
+    }
+
+    &__count-figure {
+        @apply text-xl font-bold leading-7 text-accent-main;
+    }
+
+    &__count-label {
+        @apply text-xs font-bold leading-5 text-primary-main;
+    }
+
+    &__reports {
+        @apply flex flex-col gap-5;
+    }
+
+    &__reports-header {
+        @apply flex flex-wrap items-center justify-between gap-4;
+    }
+
+    &__reports-actions {
+        @apply flex flex-wrap items-center gap-5;
+    }
+
+    &__reports-dates {
+        @apply w-full sm:w-[320px];
+    }
+
+    &__reports-search {
+        @apply block w-full sm:w-[350px];
+    }
+
+    &__reports-title {
+        @apply text-2xl font-bold leading-9 text-accent-main;
+    }
+
+    &__tabs-bar {
+        @apply w-full max-w-full overflow-x-auto;
+
+        ::ng-deep .ntv-tabs {
+            @apply gap-5 border-b-0;
+        }
+
+        ::ng-deep .ntv-tabs__tab {
+            @apply h-10 min-w-[140px] rounded-none px-2 py-3 text-sm font-bold leading-6;
+        }
+
+        ::ng-deep .ntv-tabs__tab,
+        ::ng-deep .ntv-tabs__tab:hover,
+        ::ng-deep .ntv-tabs__tab:focus,
+        ::ng-deep .ntv-tabs__tab:focus-visible,
+        ::ng-deep .ntv-tabs__tab:active {
+            @apply border-0 shadow-none outline-none #{!important};
+        }
+
+        ::ng-deep .ntv-tabs__tab--active,
+        ::ng-deep .ntv-tabs__tab--active:hover,
+        ::ng-deep .ntv-tabs__tab--active:focus,
+        ::ng-deep .ntv-tabs__tab--active:focus-visible,
+        ::ng-deep .ntv-tabs__tab--active:active {
+            @apply border-0 border-b-[1.5px] border-solid border-b-[#091635] font-bold #{!important};
+        }
+    }
+
+    &__reports-body {
+        @apply flex flex-col;
+
+        ::ng-deep .pagination {
+            @apply pt-3;
+        }
+    }
+
+    &__reports-loading {
+        @apply flex flex-1 flex-col gap-2 py-2;
+    }
+
+    &__reports-empty {
+        @apply flex h-[420px] w-full flex-col items-center justify-center gap-2 rounded-[10px] border border-solid border-gray-200 bg-primary-30 p-5;
+    }
+
+    &__reports-empty-icon {
+        @apply size-8 shrink-0 text-primary-main;
+    }
+
+    &__reports-empty-copy {
+        @apply flex flex-col items-center text-center;
+    }
+
+    &__reports-empty-title {
+        @apply text-sm font-bold leading-6 text-primary-main;
+    }
+
+    &__reports-empty-text {
+        @apply text-xs font-normal leading-[18px] text-primary-600;
+    }
+}
+
+.folders-popover {
+    &__panel {
+        @apply flex w-full flex-col gap-2 px-3 py-[10px];
+    }
+
+    &__header {
+        @apply flex items-center justify-between gap-1;
+    }
+
+    &__title {
+        @apply flex items-center gap-1 text-xs font-semibold leading-[18px] text-primary-main;
+    }
+
+    &__close {
+        @apply flex size-[14px] shrink-0 items-center justify-center text-primary-600 transition-colors duration-200 hover:text-primary-main;
+    }
+
+    &__search {
+        @apply flex h-8 w-full items-center gap-2 rounded border border-primary-600 bg-white px-3 py-2;
+
+        input {
+            @apply min-w-0 flex-1 bg-transparent text-xs leading-[18px] text-primary-main outline-none placeholder:text-primary-600;
+        }
+    }
+
+    &__search-icon {
+        @apply shrink-0 text-primary-600;
+    }
+
+    &__list {
+        @apply flex max-h-[180px] flex-col overflow-y-auto overflow-x-hidden;
+
+        &::-webkit-scrollbar {
+            @apply w-2;
+        }
+
+        &::-webkit-scrollbar-track {
+            @apply rounded-[1px] bg-primary-50/40;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            @apply rounded-md border-x-[2.5px] border-transparent bg-primary-100 bg-clip-content;
+        }
+    }
+
+    &__item {
+        @apply flex h-8 shrink-0 items-center gap-[10px] overflow-hidden px-2 py-1;
+    }
+
+    &__item-icon {
+        @apply shrink-0 text-accent-main;
+    }
+
+    &__item-name {
+        @apply truncate text-xs leading-5 text-primary-600;
+    }
+
+    &__empty {
+        @apply px-2 py-3 text-xs leading-5 text-primary-400;
+    }
+
+    &__loader {
+        @apply flex h-8 shrink-0 items-center justify-center gap-2 text-xs leading-5 text-primary-400;
+    }
+
+    &__spinner {
+        @apply size-3.5 shrink-0 animate-spin rounded-full border-2 border-primary-100 border-t-accent-main;
+    }
+}
+
+:host ::ng-deep .folders-popover {
+    .ntv-popover {
+        @apply rounded border-[#e5e7eb] shadow-[0px_0px_16px_rgba(208,210,218,0.25)];
+    }
+
+    .ntv-popover__content {
+        @apply p-0;
+    }
+}
+
+@include dark.dark-shared;
+
+:host-context(.dark) {
+    .single-media-not-found {
+        @apply bg-theme-bg-app;
+    }
+
+    .single-media {
+        &__info,
+        &__reports {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        &__preview {
+            @apply border-theme-container-border bg-theme-bg-app;
+        }
+
+        &__preview-empty,
+        &__folders-empty-icon,
+        &__folders-empty-text {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__info-header,
+        &__info-row,
+        &__folders {
+            @apply border-theme-container-border;
+        }
+
+        &__info-title,
+        &__info-label,
+        &__info-value,
+        &__folders-title,
+        &__count-label,
+        &__reports-empty-icon,
+        &__reports-empty-title {
+            @apply text-theme-fg-primary;
+        }
+
+        &__folders-empty {
+            @apply border-theme-container-border;
+        }
+
+        &__folder-chip {
+            @apply border-theme-accent-action bg-transparent text-theme-accent-action;
+        }
+
+        &__folder-chip--more {
+            @apply bg-theme-accent-action text-white hover:opacity-90;
+        }
+
+        &__count-figure,
+        &__reports-title {
+            @apply text-theme-accent-action;
+        }
+
+        &__tabs-bar {
+            ::ng-deep .ntv-tabs__tab--active,
+            ::ng-deep .ntv-tabs__tab--active:hover,
+            ::ng-deep .ntv-tabs__tab--active:focus,
+            ::ng-deep .ntv-tabs__tab--active:focus-visible,
+            ::ng-deep .ntv-tabs__tab--active:active {
+                border-bottom-color: var(--accent-action) !important;
+                @apply text-theme-accent-action !important;
+            }
+
+            ::ng-deep .ntv-tabs__tab:not(.ntv-tabs__tab--active) {
+                @apply text-theme-fg-secondary !important;
+            }
+        }
+
+        &__reports-empty {
+            @apply border-theme-container-border bg-theme-bg-app;
+        }
+
+        &__reports-empty-text {
+            @apply text-theme-fg-secondary;
+        }
+    }
+
+    .folders-popover {
+        &__title,
+        &__item-name {
+            @apply text-theme-fg-primary;
+        }
+
+        &__close {
+            @apply text-theme-fg-secondary hover:text-theme-fg-primary;
+        }
+
+        &__search {
+            @apply border-theme-container-border bg-theme-bg-app;
+
+            input {
+                @apply text-theme-fg-primary placeholder:text-theme-fg-secondary;
+            }
+        }
+
+        &__search-icon,
+        &__empty,
+        &__loader {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__item-icon {
+            @apply text-theme-accent-action;
+        }
+
+        &__list {
+            &::-webkit-scrollbar-track {
+                @apply bg-transparent;
+            }
+
+            &::-webkit-scrollbar-thumb {
+                @apply bg-theme-bg-disabled;
+            }
+        }
+
+        &__spinner {
+            @apply border-theme-container-border border-t-theme-accent-action;
+        }
+    }
+
+    ::ng-deep .folders-popover .ntv-popover {
+        @apply border-theme-container-border bg-theme-bg-surface shadow-none;
+    }
+}

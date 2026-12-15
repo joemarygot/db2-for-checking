@@ -1,0 +1,43 @@
+<div
+    class="schedule-preview"
+    [class]="'schedule-preview--' + status()"
+    data-testid="schedule-preview">
+    <div class="schedule-preview__head">
+        <div class="schedule-preview__title">
+            <svg class="schedule-preview__title-icon">
+                <use [attr.href]="spritePath + '#' + icons['calendar']" />
+            </svg>
+            Schedule Preview
+        </div>
+        <p class="schedule-preview__summary" data-testid="schedule-preview-summary">
+            {{ summary() }}
+        </p>
+    </div>
+
+    <div class="schedule-preview__grid" data-testid="schedule-preview-grid">
+        @for (day of weekDays; track day) {
+            <span class="schedule-preview__dow">{{ day }}</span>
+        }
+        @for (cell of cells(); track cell.key) {
+            <span
+                class="schedule-preview__day"
+                [class.schedule-preview__day--before]="cell.state === 'before'"
+                [class.schedule-preview__day--on]="cell.state === 'on'"
+                [class.schedule-preview__day--today]="cell.isToday"
+                data-testid="schedule-preview-day">
+                <b>{{ cell.date }}</b>
+                @if (cell.time) {
+                    <small class="schedule-preview__time">{{ cell.time }}</small>
+                }
+            </span>
+        }
+    </div>
+
+    <div class="schedule-preview__next" data-testid="schedule-preview-next">
+        <svg class="schedule-preview__next-icon">
+            <use [attr.href]="spritePath + '#' + icons['clock']" />
+        </svg>
+        <span>Next showing:</span>
+        <b>{{ nextShowing() }}</b>
+    </div>
+</div>

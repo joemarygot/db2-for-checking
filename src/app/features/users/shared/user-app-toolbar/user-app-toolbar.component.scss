@@ -1,0 +1,21 @@
+.table-toolbar__left-actions {
+    @apply flex items-center gap-2;
+}
+
+/* Users page only: hide ntv-searchbar no-results panel. */
+:host ::ng-deep .table-toolbar .table-toolbar__search .no-results {
+    display: none !important;
+}
+
+:host ::ng-deep .table-toolbar .table-toolbar__search .search-results {
+    display: none !important;
+}
+
+/*
+ * Figma "Filter By XL": Status options are plain text rows — the picked one shows through the
+ * row highlight, not a radio circle. The pantry popover reparents its panel to `document.body`,
+ * so this is unscoped `::ng-deep` (no `:host`), narrowed by the `users-filter` panel class.
+ */
+::ng-deep .users-filter .popover__radio .radio-circle {
+    @apply hidden;
+}

@@ -1,0 +1,18 @@
+<div class="activity">
+    <div class="activity__toolbar">
+        <app-users-toolbar
+            (dateRangeChange)="onDateRangeChange($event)"
+            (toolbarActionChange)="onToolbarAction($event)"
+            (searchChange)="onSearchValueChange($event)" />
+    </div>
+
+    <app-table
+        [columns]="tableColumns"
+        [data]="userActivities()"
+        [showColumnSettings]="false"
+        tableHeight="600px">
+        <ng-template ntvTableCell="createdAt" let-row="row">
+            {{ row.createdAt | date: 'MMMM dd, yyyy' }}
+        </ng-template>
+    </app-table>
+</div>

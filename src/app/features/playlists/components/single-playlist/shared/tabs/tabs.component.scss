@@ -1,0 +1,46 @@
+.tabs {
+    @apply flex w-full items-stretch gap-2 border-b border-gray-200;
+}
+
+.tab {
+    @apply flex h-10 min-w-[140px] flex-1 cursor-pointer select-none items-center justify-center gap-[10px] px-2 py-3;
+    @apply text-sm font-bold leading-6 text-accent-main;
+    @apply -mb-px border-b-[1.5px] border-transparent transition-colors;
+
+    &:hover {
+        @apply border-[#FD7902] bg-[rgba(253,121,2,0.12)] text-[#FD7902];
+    }
+
+    &.tab--active {
+        @apply border-primary-main text-primary-main;
+    }
+
+    &__icon {
+        @apply shrink-0;
+        fill: currentColor;
+    }
+
+    &__label {
+        @apply whitespace-nowrap;
+    }
+}
+
+:host-context(.dark) {
+    .tabs {
+        @apply border-theme-container-border;
+    }
+
+    .tab {
+        @apply text-theme-fg-secondary;
+
+        &:hover {
+            border-color: var(--accent-action);
+            @apply bg-theme-accent-action/[0.12] text-theme-accent-action;
+        }
+
+        &.tab--active {
+            border-color: var(--accent-action);
+            @apply bg-transparent text-theme-accent-action;
+        }
+    }
+}

@@ -1,0 +1,14 @@
+<div class="screen-preview">
+    @if (isLoading()) {
+        <div class="screen-preview__canvas screen-preview__canvas--skeleton"></div>
+    } @else if (preview(); as current) {
+        <div class="screen-preview__canvas">
+            <ntv-template
+                [zones]="current.zones"
+                [availablePlaylists]="current.playlists"
+                [showHoverEffects]="true" />
+        </div>
+    } @else {
+        <p class="screen-preview__placeholder">Select a license you want to modify</p>
+    }
+</div>

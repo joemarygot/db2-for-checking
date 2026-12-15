@@ -1,0 +1,212 @@
+:host {
+    @apply flex h-full flex-col;
+}
+
+.select-dealer {
+    @apply flex h-full min-h-0 flex-col gap-5;
+
+    &__head {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-lg font-bold leading-7 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply text-xs leading-5 text-primary-600;
+    }
+
+    &__bar {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    &__search {
+        @apply flex h-10 w-full max-w-[400px] cursor-text items-center gap-2 rounded border border-solid border-primary-main bg-primary-30 px-3;
+
+        &--full {
+            @apply max-w-none;
+        }
+    }
+
+    &__search-icon {
+        @apply h-4 w-4 shrink-0 text-primary-main;
+    }
+
+    &__search-input {
+        @apply h-full w-full bg-transparent text-sm text-primary-main outline-none placeholder:text-primary-500;
+    }
+
+    &__empty {
+        @apply flex flex-1 flex-col items-center justify-center gap-2 rounded-md border border-solid border-gray-200 p-6 text-center;
+    }
+
+    &__empty-icon {
+        @apply h-6 w-6 text-primary-main;
+    }
+
+    &__empty-title {
+        @apply text-sm font-bold text-primary-main;
+    }
+
+    &__empty-text {
+        @apply text-xs text-primary-600;
+    }
+
+    &__table {
+        @apply overflow-hidden rounded-md border border-solid border-gray-200 bg-white;
+    }
+
+    &__row {
+        @apply grid h-11 grid-cols-[56px_2fr_1.4fr_1fr_1fr_64px] items-center border-t border-solid border-gray-200 px-[14px] text-xs text-primary-main;
+
+        &--head {
+            @apply border-t-0 bg-primary-30 font-bold text-primary-600;
+        }
+    }
+
+    &__name {
+        @apply truncate pr-4 font-medium;
+    }
+
+    &__cell-end {
+        @apply flex justify-end;
+    }
+
+    &__remove {
+        @apply flex h-7 w-7 items-center justify-center rounded text-accent-base transition-colors hover:bg-accent-30;
+    }
+
+    &__remove-icon {
+        @apply h-4 w-4;
+    }
+
+    &__no-match {
+        @apply border-t border-solid border-gray-200 px-[14px] py-4 text-center text-xs text-primary-600;
+    }
+
+    &__note {
+        @apply -mt-2 text-[10px] leading-[14px] text-primary-600;
+    }
+}
+
+.add-dealers {
+    @apply flex flex-col gap-5 p-5;
+
+    &__head {
+        @apply flex items-start justify-between gap-4;
+    }
+
+    &__title {
+        @apply text-base font-bold leading-6 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply mt-1 text-xs text-primary-600;
+    }
+
+    &__close {
+        @apply flex h-6 w-6 items-center justify-center text-primary-main;
+    }
+
+    &__close-icon {
+        @apply h-4 w-4;
+    }
+
+    &__list {
+        @apply flex max-h-[216px] flex-col overflow-y-auto;
+    }
+
+    &__item {
+        @apply flex h-10 w-full shrink-0 items-center gap-3 rounded-md px-2.5 text-left transition-colors hover:bg-primary-50;
+
+        &--checked {
+            @apply bg-primary-50;
+        }
+    }
+
+    &__box {
+        @apply flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border border-solid border-primary-400 bg-primary-30;
+    }
+
+    &__item--checked &__box {
+        @apply border-accent-base bg-accent-base text-white;
+    }
+
+    &__box-icon {
+        @apply h-2.5 w-2.5;
+    }
+
+    &__name {
+        @apply flex-1 truncate text-sm text-primary-main;
+    }
+
+    &__meta {
+        @apply shrink-0 text-[10px] text-primary-600;
+    }
+
+    &__hint {
+        @apply py-6 text-center text-xs text-primary-600;
+    }
+
+    &__foot {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    &__count {
+        @apply text-xs text-primary-600;
+    }
+
+    &__actions {
+        @apply flex items-center gap-2.5;
+
+        ::ng-deep button.ntv-button.btn.btn--secondary {
+            @apply border-0 bg-primary-100 text-primary-main shadow-none #{!important};
+        }
+
+        ::ng-deep .btn {
+            @apply font-semibold;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .select-dealer__title,
+    .select-dealer__empty-title,
+    .select-dealer__search-icon,
+    .select-dealer__search-input,
+    .select-dealer__row,
+    .add-dealers__title,
+    .add-dealers__close,
+    .add-dealers__name {
+        @apply text-theme-fg-primary;
+    }
+
+    .select-dealer__subtitle,
+    .select-dealer__empty-text,
+    .select-dealer__note,
+    .select-dealer__no-match,
+    .add-dealers__subtitle,
+    .add-dealers__meta,
+    .add-dealers__count,
+    .add-dealers__hint {
+        @apply text-theme-fg-secondary;
+    }
+
+    .select-dealer__search,
+    .select-dealer__empty,
+    .select-dealer__table,
+    .select-dealer__row,
+    .select-dealer__no-match {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .select-dealer__row--head {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    .add-dealers__item:hover,
+    .add-dealers__item--checked {
+        @apply bg-theme-bg-active;
+    }
+}

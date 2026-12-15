@@ -1,0 +1,1915 @@
+/* -------------------------------------------------------------------------- */
+/*                                   IMPORTS                                  */
+/* -------------------------------------------------------------------------- */
+@import '../node_modules/@angular/cdk/overlay-prebuilt.css';
+@import '../node_modules/@ntv360/component-pantry/styles.css';
+@import '../node_modules/@ntv360/component-pantry/src/lib/component-pantry/stepper/stepper.css'; // remove later
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -------------------------------------------------------------------------- */
+/*                         COLOR THEME TOKENS (FIGMA)                         */
+/* -------------------------------------------------------------------------- */
+:root {
+    --accent-action: theme('colors.accent.base');
+    --accent-action-strong: #a80229;
+    --sunset-start: theme('colors.sunset.crimson');
+    --sunset-mid: theme('colors.sunset.red');
+    --sunset-end: theme('colors.sunset.orange');
+    --accent-action-transparent: theme('colors.accent.base / 12%');
+    --fg-primary: theme('colors.primary.main');
+    --fg-secondary: theme('colors.primary.600');
+    --fg-disabled: theme('colors.theme-light.fg-disabled');
+    --fg-toggle-view: theme('colors.accent.base');
+    --fg-faint: theme('colors.primary.400');
+    --bg-app: theme('colors.primary.30');
+    --bg-surface: theme('colors.white');
+    --bg-disabled: theme('colors.gray.200');
+    --bg-active: theme('colors.primary.main');
+    --bg-filter-option: theme('colors.option-active');
+    --bg-toggle-view: theme('colors.toggle-view-bg');
+    --bg-toggle-view-fab: theme('colors.primary.main');
+    --container-border: theme('colors.gray.200');
+    --container-mid-surface: theme('colors.white');
+    --state-lock: theme('colors.gray.100');
+    --state-outline: theme('colors.primary.400');
+    --row-hover: theme('colors.primary.50');
+}
+
+.dark {
+    --accent-action: theme('colors.dark.accent.action');
+    --accent-action-strong: theme('colors.dark.accent.action');
+    --Accent-Color-Main: theme('colors.dark.accent.action');
+    --accent-action-transparent: theme('colors.dark.accent.action / 12%');
+    --fg-primary: theme('colors.white');
+    --fg-secondary: theme('colors.primary.400');
+    --fg-disabled: theme('colors.gray.400');
+    --fg-toggle-view: theme('colors.primary.600');
+    --fg-faint: theme('colors.primary.300');
+    --bg-app: theme('colors.dark.bg.app');
+    --bg-surface: theme('colors.dark.bg.surface');
+    --bg-disabled: theme('colors.dark.bg.disabled');
+    --bg-active: theme('colors.primary.800');
+    --bg-filter-option: theme('colors.dark.bg.app');
+    --bg-toggle-view: theme('colors.primary.800');
+    --bg-toggle-view-fab: theme('colors.dark.accent.action');
+    --container-border: theme('colors.dark.border.container');
+    --container-mid-surface: theme('colors.primary.800');
+    --state-lock: theme('colors.dark.bg.disabled');
+    --state-outline: theme('colors.primary.600');
+    --row-hover: theme('colors.dark.bg.row-hover');
+}
+
+ntv-table tbody tr:not(.table__empty-row):hover,
+ntv-table tbody tr:not(.table__empty-row):hover td {
+    background-color: var(--row-hover) !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                 BASE STYLES                                */
+/* -------------------------------------------------------------------------- */
+* {
+    &::-webkit-scrollbar {
+        @apply h-3 w-3 bg-transparent;
+    }
+
+    &::-webkit-scrollbar-button {
+        @apply hidden h-0 w-0;
+    }
+
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-corner {
+        @apply bg-transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        @apply rounded-full border-2 border-solid border-transparent bg-gray-200 bg-clip-padding;
+
+        &:hover {
+            @apply bg-gray-300;
+        }
+    }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: theme('colors.gray.200') transparent;
+    }
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    color: #091635;
+    background-color: #fafafa;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  UTILITIES                                 */
+/* -------------------------------------------------------------------------- */
+.text-base--primary {
+    @apply text-base font-bold text-primary-main;
+}
+
+.text-sm-primary {
+    &--regular {
+        @apply text-sm text-primary-main;
+    }
+    &--bold {
+        @apply text-sm font-bold text-primary-main;
+    }
+}
+
+.text-description {
+    @apply text-sm text-custom-media-label;
+}
+
+.icon-svg {
+    @apply h-3.5 w-3.5;
+
+    &--sm {
+        @apply h-3 w-3;
+    }
+    &--md {
+        @apply h-4 w-4;
+    }
+    &--lg {
+        @apply h-8 w-8;
+    }
+
+    &--primary {
+        @apply text-accent-main;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                FILTER CHIPS                                */
+/* -------------------------------------------------------------------------- */
+/**
+ * Active-filter tag, shared by every filter bar (table toolbar, channels grid).
+ *
+ * Colour is handed in per chip as `--chip-color` and `--chip-bg`, resolved from the chip's
+ * group by `getFilterChipColor` / `getFilterChipBackground` against the `FILTER_CHIP_COLORS`
+ * palette: label and border take the hue flat, the fill takes the same hue at 12%. The
+ * declarations below are the fallback for a chip rendered without those bindings.
+ */
+.filter-chip {
+    --chip-color: #ff5900;
+    --chip-bg: rgba(255, 89, 0, 0.12);
+
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold;
+
+    border-radius: 4px;
+    color: var(--chip-color);
+    background-color: var(--chip-bg);
+    border: 1px solid var(--chip-color);
+
+    /* Same hue as the value and the border — only the weight sets the prefix apart. */
+    &__group {
+        @apply font-normal;
+    }
+
+    /* The circle repaints the chip's own tint over the chip, so the remove target reads a
+       shade deeper than the fill without a second colour to keep in sync. */
+    &__remove {
+        @apply flex h-4 w-4 cursor-pointer items-center justify-center rounded-full border-none text-xs leading-none transition-colors;
+
+        background-color: var(--chip-bg);
+        color: var(--chip-color);
+
+        &:hover {
+            @apply text-white;
+            background-color: var(--chip-color);
+        }
+    }
+}
+
+/**
+ * The link that clears every chip at once. Accent red at rest so it reads as the one
+ * destructive control in the strip, against chips that carry their group's own hue.
+ */
+.filter-chip__clear-all {
+    @apply cursor-pointer border-none bg-transparent text-xs font-bold text-accent-main transition-colors;
+
+    &:hover {
+        @apply text-accent-600;
+    }
+
+    html.dark & {
+        @apply text-theme-accent-action;
+
+        &:hover {
+            @apply opacity-80;
+        }
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   LAYOUT                                   */
+/* -------------------------------------------------------------------------- */
+.layout-spacing {
+    @apply p-5;
+}
+
+/*
+* The maxmum  width of the cont for full-width pages, this is used to constrain the width of the main content area
+*/
+.max-screen-width {
+    @apply max-w-[1540px];
+}
+
+.main-table-container {
+    @apply mt-5 flex w-full min-w-0 flex-col items-center gap-4 self-stretch overflow-hidden rounded-[10px] border border-[#e5e7eb] bg-white p-5;
+
+    /* `items-center` would shrink-wrap the table; children still fill the card. */
+    > * {
+        @apply w-full min-w-0;
+    }
+
+    /** Unmargined-one, can't just easily take off the mt-5, not sure where it is used across the app  */
+    &--no-margin {
+        @apply mt-0;
+    }
+}
+
+.toolbar-outlined {
+    .table-toolbar__right,
+    .table-toolbar__actions-desktop {
+        @apply gap-4;
+    }
+
+    .table-toolbar__search {
+        @apply w-[500px];
+    }
+
+    app-searchbar ntv-input {
+        --input-border-color: var(--fg-secondary);
+    }
+
+    app-searchbar input {
+        @apply text-sm text-primary-main;
+    }
+
+    app-searchbar input::placeholder {
+        @apply text-sm text-primary-600;
+    }
+
+    .btn.btn--secondary {
+        @apply rounded !important;
+    }
+
+    .btn.btn--secondary:not(:disabled):not(.btn--disabled):not(:hover):not(:active):not(
+            .btn--active
+        ) {
+        @apply border-primary-600 text-primary-600 !important;
+    }
+
+    app-filter-dropdown .main-btn {
+        @apply gap-[10px];
+    }
+
+    .table-toolbar__btn span {
+        @apply font-semibold;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                 COMPONENTS                                 */
+/* -------------------------------------------------------------------------- */
+
+/* Buttons */
+.main-btn {
+    @apply flex items-center gap-5;
+}
+
+// Gradient-filled ntv-button. The pantry paints `--btn-bg` as a flat colour, so the
+// gradient rides on top as a background image. Keep `customColor` on the element —
+// the pantry derives the label's contrast colour from it.
+//
+// The chained classes are load-bearing: a custom-coloured primary button carries the
+// pantry's own `.btn--primary.btn--custom-color[_ngcontent-…]` rule, which paints an
+// auto-derived gradient at (0,3,0) from a component stylesheet injected after this
+// file. A plainer selector here loses that tie and the button renders near-flat.
+//
+// The 1px transparent border is for height parity: `secondary` and `outline` buttons
+// carry a 1px border the pantry's primary variant lacks, so a gradient button paired
+// with a Cancel would otherwise sit 2px shorter. The gradient paints under it.
+//
+// `text-white` is what colours the loading spinner: its SVG is drawn in `currentColor`,
+// and a button that is disabled while it loads would otherwise take the slate text of
+// `.btn--primary.btn--disabled`.
+.btn-gradient .btn,
+.btn-gradient .btn.btn--custom-color,
+.btn-gradient .btn.btn--custom-color.btn--primary {
+    @apply bg-gradient-sunset border border-transparent text-white;
+    background-origin: border-box;
+}
+
+.btn-span--xl {
+    @apply px-6;
+}
+.btn-span--lg {
+    @apply px-4;
+}
+.btn-span--md {
+    @apply px-3;
+}
+.btn-span--sm {
+    @apply px-2;
+}
+.btn-span--xs {
+    @apply px-2;
+}
+
+// Secondary button has to be gray at first then red when either hovered or active
+.btn.btn--secondary:not(:disabled):not(.btn--disabled) {
+    @apply border border-primary-600 bg-white text-primary-600 !important;
+
+    &:hover,
+    &:active,
+    &.btn--active {
+        @apply border-theme-accent-action bg-white text-theme-accent-action !important;
+    }
+    svg {
+        @apply text-inherit;
+    }
+}
+
+ntv-dropdown .dropdown__placeholder {
+    color: var(--fg-secondary) !important;
+}
+
+ntv-modal .modal__content {
+    position: relative;
+}
+
+ntv-modal .modal__confirmation-icon svg {
+    @apply h-20 w-20;
+}
+
+html:not(.dark) ntv-modal {
+    ntv-input,
+    ntv-textarea {
+        --input-background-color: theme('colors.white');
+        --input-disabled-bg: theme('colors.white');
+        --input-variant-color: theme('colors.primary.600');
+        --input-hover-border-color: var(--accent-action);
+        --input-focus-border-color: theme('colors.primary.main');
+        --input-focus-color: theme('colors.primary.main');
+        --input-text-color: theme('colors.primary.600');
+        --input-label-color: theme('colors.primary.600');
+        --input-placeholder-color: theme('colors.primary.400');
+
+        .input__wrapper input,
+        .input__wrapper textarea,
+        .textarea__wrapper textarea {
+            font-weight: 400 !important;
+            line-height: 24px !important;
+        }
+
+        .input__wrapper:focus-within input,
+        .input__wrapper:focus-within textarea,
+        .textarea__wrapper:focus-within textarea {
+            font-weight: 700 !important;
+        }
+
+        .input__wrapper input::placeholder,
+        .input__wrapper textarea::placeholder,
+        .textarea__wrapper textarea::placeholder {
+            color: theme('colors.primary.400') !important;
+            font-weight: 400;
+            opacity: 1;
+        }
+
+        &:not(.error):has(.input__wrapper:hover:not(:focus-within)):not(:has(input:disabled)) {
+            --input-text-color: var(--accent-action);
+        }
+
+        &:not(.error):has(:focus-within) {
+            --input-text-color: theme('colors.primary.main');
+        }
+
+        &:has(input:disabled),
+        &:has(textarea:disabled) {
+            --input-border-color: theme('colors.primary.300');
+            --input-text-color: theme('colors.primary.300');
+        }
+    }
+
+    ntv-input .input__header label,
+    ntv-textarea label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+    }
+}
+
+ntv-table .column-settings-trigger svg path[stroke] {
+    stroke-width: 3;
+}
+
+// Danger button, comp.pantry has outline, it needs to be a "filled"
+.btn.btn--danger:not(:disabled):not(.btn--disabled) {
+    @apply border-transparent outline-transparent ring-transparent bg-red-main text-white !important;
+
+    &:hover,
+    &:active,
+    &.btn--active {
+        @apply border-transparent bg-red-600 text-white !important;
+    }
+}
+
+// Since outline variant is ugly af, I just put this one to support the current theme
+ntv-button.btn--primary .ntv-button.btn--outline {
+    @apply text-theme-accent-action border border-theme-accent-action outline outline-theme-accent-action;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              GRID & RESPONSIVE                             */
+/* -------------------------------------------------------------------------- */
+.grid-contents {
+    // We override the thumbnail fixed with styling to make it responsive
+    .thumbnail-container--lg,
+    .thumbnail-container--md {
+        @apply max-w-none w-full !important;
+        .thumbnail-img-box {
+            @apply w-full !important;
+        }
+    }
+    &--lg {
+        @apply grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-5;
+    }
+
+    &--5 {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    &--md {
+        @apply grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3;
+    }
+
+    &--content-grid {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+}
+
+.ntv-thumbnail-item--wrapper {
+    @apply relative;
+    &__remove-btn {
+        @apply absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white flex items-center justify-center shadow-md cursor-pointer transition-transform hover:scale-110 z-10;
+        svg {
+            @apply w-3 text-red-500;
+        }
+    }
+
+    &.selected {
+        @apply border-2 border-theme-accent-action rounded-xl;
+    }
+}
+
+/* ------------ NTV Card ------------ */
+.ntv-card {
+    @apply p-5;
+}
+
+/* ------------ NTV Tabs ------------ */
+ntv-tabs,
+.ntv-tabs {
+    border: none !important;
+}
+
+.ntv-tabs__tab:hover:not(:disabled):not(.ntv-tabs__tab--active) {
+    border-bottom-color: currentColor !important;
+}
+
+/* Custom shadow (not tailwind dependent) */
+.custom-shadow {
+    box-shadow: 2px 2px 20px 0 var(--Container-shadow, rgba(208, 210, 218, 0.2));
+}
+
+.custom-shadow-lg {
+    box-shadow: 2px 2px 30px 2px var(--Container-shadow, rgba(208, 210, 218, 0.2));
+}
+
+.overlay {
+    @apply fixed inset-0 bg-black/10 flex items-center justify-center z-[9999];
+}
+
+/* Override the default svg styling for dropdown arrow
+It currently has red even. on untouched state, which is a no no */
+
+.dropdown-arrow svg {
+    @apply fill-primary-600 stroke-primary-600;
+}
+
+/** Override ntv-input styling when focused and in error state */
+ntv-input.error {
+    .input__wrapper:focus-within {
+        @apply border-red-500 !important;
+        animation: none !important;
+        box-shadow: 0 0 0 0px theme('colors.red.500') !important;
+        outline: none !important;
+    }
+}
+
+/**
+* Override ntv-thumbnail-item styles for the more icon ellipsis color
+*/
+ntv-thumbnail-item {
+    .thumbnail-item__action-button.thumbnail-item__action-button--more {
+        svg {
+            @apply text-black !important;
+        }
+    }
+    .thumbnail-item__name,
+    .thumbnail-item__name-text {
+        font-size: 12px;
+    }
+
+    .thumbnail-item__name-text {
+        @apply font-medium;
+    }
+}
+
+/**
+ * Shared "+N" overflow tooltip panel — the genre "+N More" popover, the preview step's "Show
+ * more" popover, and the genre autocomplete's own chip-overflow popover all reuse this class.
+ * Each is a CDK overlay (flip-positioned to stay on screen; see `OverlayPopoverDirective`)
+ * rendered in a body-level overlay container, same as the Filter-by popover above — component-
+ * scoped styles can't reach that content, so this lives globally instead of in each component's
+ * own stylesheet.
+ */
+.channel-preview__genre-tooltip {
+    @apply flex w-max max-w-[260px] flex-wrap items-center gap-2 rounded-md border border-solid border-gray-200 bg-white p-2.5 shadow-lg;
+}
+
+/** The "+N More" trigger badge itself — same reuse as the tooltip panel above. */
+.channel-preview__genre-more {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md border-0 bg-accent-main px-2 py-1 text-[10px] font-semibold leading-3 text-white transition-colors hover:bg-accent-main/90;
+}
+
+.channel-preview__genre-more-icon {
+    @apply h-2 w-2 fill-current;
+}
+
+/**
+* Override CDK drag preview styles for the thumbnail items when being dragged
+*/
+.cdk-drag-preview {
+    .thumbnail-container--lg,
+    .thumbnail-container--md {
+        max-width: none !important;
+        width: 100% !important;
+
+        .thumbnail-img-box {
+            width: 100% !important;
+        }
+    }
+
+    .subgrid {
+        @apply overflow-hidden;
+    }
+    .subgrid-item {
+        .thumbnail-item--grid {
+            aspect-ratio: 40 / 32.5;
+        }
+
+        &.subgrid-item__only-item {
+            .thumbnail-item--grid {
+                aspect-ratio: 40 / 35.5;
+            }
+        }
+        &.subgrid-item__last-item,
+        &.subgrid-item__first-item {
+            .thumbnail-item--grid {
+                aspect-ratio: 40 / 32.5;
+            }
+        }
+
+        &.subgrid-item__first-and-channel {
+            .thumbnail-item--grid {
+                aspect-ratio: 40 / 32.5;
+            }
+        }
+    }
+}
+
+/**
+* Override ntv-table cursor styling
+*/
+
+.table-wrapper {
+    @apply cursor-default !important;
+}
+tr {
+    @apply cursor-pointer !important;
+}
+
+// Increase table column visibility panel size
+.column-settings-panel {
+    @apply w-[250px] !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                 DARK MODE                                  */
+/* -------------------------------------------------------------------------- */
+/*
+ * Global dark overrides. `darkMode: 'class'` puts `.dark` on <html> (toggled in
+ * the navbar). These rules target:
+ *   1. Global helper classes defined in this file (`.main-table-container`, etc.)
+ *   2. Tailwind utilities applied directly in component *templates* — those are
+ *      not view-encapsulated, so the `.dark` ancestor wins on specificity.
+ * Component styles applied via @apply inside a component's own .scss are
+ * view-encapsulated and must be handled there with `:host-context(.dark)`.
+ * Aesthetic matches the navy stats-card dark variant (primary palette + green accent).
+ */
+.dark {
+    /* Dark theme palette (per design spec) */
+    --dark-bg: var(--bg-app); /* main app background */
+    --dark-surface: var(--bg-surface); /* cards / panels */
+    --dark-border: var(--container-border); /* container border */
+    --dark-surface-hover: #28344f;
+
+    body {
+        background-color: var(--dark-bg);
+        @apply text-primary-50;
+    }
+
+    /* No shadows on dark surfaces — they read as light halos */
+    .shadow-main,
+    .shadow,
+    .shadow-sm,
+    .shadow-md,
+    .shadow-lg,
+    .custom-shadow,
+    .custom-shadow-lg,
+    .main-table-container {
+        @apply shadow-none;
+        box-shadow: none !important;
+    }
+
+    /* White/light surfaces -> dark surface color */
+    .bg-white {
+        background-color: var(--dark-surface);
+        @apply text-primary-50;
+    }
+
+    /* Card containers get the spec surface + border */
+    .main-table-container {
+        background-color: var(--dark-surface);
+        border: 1px solid var(--dark-border);
+        @apply text-primary-50;
+    }
+
+    /* Pantry ntv-card ships its own dark rule (.card--elevated -> #1f2937).
+       Override every variant to the spec navy surface + border. */
+    ntv-card .card,
+    ntv-card .card--default,
+    ntv-card .card--elevated,
+    ntv-card .card--outlined,
+    ntv-card .card--filled {
+        background-color: var(--dark-surface, #1f2a44) !important;
+        border: 1px solid var(--dark-border, #343f59) !important;
+        @apply text-primary-50;
+    }
+
+    .bg-slate-50,
+    .bg-slate-100,
+    .bg-gray-50,
+    .bg-gray-100 {
+        background-color: var(--dark-surface-hover);
+    }
+
+    /* Dark text -> light */
+    .text-primary-main,
+    .text-primary-900,
+    .text-primary-800,
+    .text-base--primary,
+    .text-sm-primary--regular,
+    .text-sm-primary--bold {
+        @apply text-primary-50;
+    }
+
+    /* Muted / secondary text */
+    .text-slate-400,
+    .text-slate-500,
+    .text-slate-600,
+    .text-slate-700,
+    .text-gray-400,
+    .text-gray-500,
+    .text-gray-600,
+    .text-description,
+    .text-custom-media-label {
+        @apply text-primary-300;
+    }
+
+    /* Borders */
+    .border-gray-100,
+    .border-gray-200,
+    .border-slate-100,
+    .border-slate-200 {
+        @apply border-primary-800;
+    }
+
+    /* Skeletons — dark base/highlight instead of the light gray defaults */
+    ntv-skeleton {
+        --skeleton-base-color: #28344f;
+        --skeleton-highlight-color: #343f59;
+    }
+
+    /* Searchbar (ntv-input) — pantry flips bg to gray-800 in dark; match the
+       surface color instead */
+    ntv-searchbar ntv-input,
+    ntv-input {
+        --input-background-color: theme('colors.dark.bg.secondary-button');
+        /* Pantry defaults the typed text to #091635, which is unreadable on the
+           dark surface above. */
+        --input-text-color: theme('colors.white');
+    }
+
+    ntv-searchbar .input__wrapper {
+        background-color: theme('colors.dark.bg.secondary-button') !important;
+        border-color: var(--fg-secondary) !important;
+    }
+
+    ntv-searchbar .input__wrapper input {
+        @apply text-white !important;
+    }
+
+    ntv-searchbar .input__wrapper input::placeholder {
+        color: var(--fg-secondary) !important;
+    }
+
+    ntv-input {
+        --input-hover-border-color: var(--accent-action) !important;
+    }
+
+    ntv-searchbar .input__wrapper:hover:not(:focus-within):not(:has(input:disabled)) {
+        border-color: var(--accent-action) !important;
+    }
+
+    ntv-searchbar .input__wrapper:focus-within {
+        border-color: var(--accent-action) !important;
+
+        .search-icon svg {
+            color: var(--accent-action) !important;
+        }
+    }
+
+    ntv-searchbar .clear-icon:hover .clear-icon-svg {
+        @apply text-[#ff6a3d] !important;
+    }
+
+    /* Autocomplete's inner field hardcodes #091635 (no CSS variable to hook), so the
+       typed value needs the same treatment as ntv-input above. */
+    ntv-autocomplete .multi-input-field {
+        color: theme('colors.primary.50') !important;
+    }
+
+    /* ---- Pantry form controls (dropdown trigger, date-range picker) ---- */
+    ntv-dropdown {
+        --dropdown-bg: theme('colors.dark.bg.secondary-button');
+        --dropdown-border: var(--fg-secondary);
+        --dropdown-border-color: var(--fg-secondary);
+        --dropdown-text: var(--fg-secondary);
+        --dropdown-placeholder: var(--fg-secondary);
+        --dropdown-accent: var(--accent-action);
+        --dropdown-active: var(--accent-action);
+        --dropdown-disabled: var(--fg-disabled);
+        --dropdown-option-hover-bg: var(--bg-active);
+        --dropdown-option-hover-text: var(--accent-action);
+    }
+
+    .dropdown__trigger-content {
+        background-color: transparent !important;
+        border: 0 !important;
+    }
+
+    /* Options panel + items */
+    .dropdown__panel {
+        background-color: var(--dark-surface, #1f2a44) !important;
+        border-color: var(--dark-border, #343f59) !important;
+    }
+
+    .dropdown__option-label {
+        @apply text-primary-100;
+    }
+
+    .dropdown__option:hover:not(:disabled) .dropdown__option-label {
+        @apply text-theme-accent-action;
+    }
+
+    .dropdown__selection-label {
+        @apply text-primary-50;
+    }
+
+    .dropdown__placeholder {
+        color: var(--fg-secondary) !important;
+    }
+
+    .dropdown__chevron svg {
+        @apply text-primary-300;
+    }
+
+    /* Date-range picker trigger (single-field variant uses .date__picker--drs) */
+    .date-range--wrapper,
+    .date__picker--drs {
+        background-color: theme('colors.dark.bg.secondary-button') !important;
+        border-color: var(--fg-secondary) !important;
+        color: var(--fg-secondary) !important;
+
+        &:hover {
+            border-color: var(--accent-action) !important;
+            color: var(--accent-action) !important;
+        }
+    }
+
+    /* Floating field label sits on a white chip by default */
+    .date__picker--trigger-legend .legend--label {
+        background-color: var(--dark-surface, #1f2a44) !important;
+        @apply text-primary-300;
+    }
+
+    /* ---- Filter-by popover (rendered in a body-level CDK overlay, so it must
+            be styled globally — component :host-context can't reach it) ---- */
+    .ntv-popover {
+        background-color: var(--dark-surface, #1f2a44) !important;
+        border-color: var(--dark-border, #343f59) !important;
+        border-radius: 4px !important;
+    }
+
+    .popover__item {
+        &:hover {
+            background-color: var(--dark-surface-hover, #28344f) !important;
+        }
+
+        .popover__label,
+        span {
+            @apply text-primary-100;
+        }
+
+        &--active {
+            .popover__label,
+            span,
+            .popover__toggle {
+                @apply text-theme-accent-action;
+            }
+        }
+    }
+
+    .popover__toggle {
+        @apply text-primary-300;
+
+        &:hover {
+            @apply text-primary-100;
+        }
+    }
+
+    /* ---- Pantry ntv-table internals (global css) ---- */
+    ntv-table {
+        /* Body background var defaults to #ffffff in pantry */
+        --body-bg-color: var(--dark-surface);
+    }
+
+    /* Force the dark surface across every table container/row — the white
+       comes from multiple pantry layers, so override them all. */
+    ntv-table,
+    ntv-table .table-container,
+    ntv-table .table-wrapper,
+    ntv-table table,
+    ntv-table tbody,
+    ntv-table tbody tr,
+    ntv-table tbody td {
+        background-color: var(--dark-surface) !important;
+    }
+
+    ntv-table thead th {
+        background-color: var(--dark-bg) !important;
+        color: theme('colors.primary.50');
+        border-color: var(--dark-border) !important;
+    }
+
+    ntv-table tbody tr {
+        border-bottom-color: var(--dark-border);
+    }
+
+    ntv-table tbody tr:not(.table__empty-row):hover,
+    ntv-table tbody tr:not(.table__empty-row):hover td {
+        background-color: var(--row-hover) !important;
+    }
+
+    ntv-table tbody td {
+        @apply text-primary-100;
+        border-bottom-color: var(--dark-border);
+    }
+}
+
+/*
+ * Pantry forces the outline trigger button to a white bg with a host-attr
+ * selector ([_nghost-x] ntv-button.dropdown__trigger-button .btn--outline)
+ * that out-specifies a normal `.dark` rule. Match its specificity with a
+ * longer element chain under `html.dark` so the dark surface wins.
+ */
+html.dark ntv-dropdown ntv-button.dropdown__trigger-button .btn--outline,
+html.dark ntv-dropdown ntv-button .btn--outline,
+html.dark ntv-date-range-picker ntv-button .btn--outline {
+    background-color: theme('colors.dark.bg.secondary-button') !important;
+    border-color: var(--fg-secondary) !important;
+    color: var(--fg-secondary) !important;
+}
+
+html.dark
+    ntv-dropdown
+    ntv-button.dropdown__trigger-button
+    .btn--outline:hover:not(:disabled):not(.btn--disabled),
+html.dark ntv-dropdown ntv-button.is-open .btn--outline,
+html.dark ntv-dropdown ntv-button .btn--outline:hover:not(:disabled):not(.btn--disabled),
+html.dark ntv-date-range-picker ntv-button .btn--outline:hover:not(:disabled):not(.btn--disabled) {
+    background-color: theme('colors.dark.bg.secondary-button') !important;
+    border-color: var(--accent-action) !important;
+    color: var(--accent-action) !important;
+}
+
+/*
+ * Tabs ship at font-weight 600, dropping to 500 on hover and pinned to 600 with `!important`
+ * on the active tab. Force every state to 700 so a label keeps its weight as tabs are switched.
+ *
+ * The nesting is load-bearing. The pantry's tab styles are view-encapsulated
+ * (`.ntv-tabs__tab--active[_ngcontent-…]`, injected after this file), so on the active modifier
+ * — the one rule pantry marks `!important` — a bare `.ntv-tabs__tab--active` loses on
+ * specificity even with `!important` of its own. Matching through the host and the wrapper
+ * puts this rule ahead of it.
+ */
+ntv-tabs .ntv-tabs .ntv-tabs__tab,
+ntv-tabs .ntv-tabs .ntv-tabs__tab:hover:not(:disabled),
+ntv-tabs .ntv-tabs .ntv-tabs__tab.ntv-tabs__tab--active {
+    font-weight: 700 !important;
+}
+
+html.dark ntv-tabs .ntv-tabs .ntv-tabs__tab.ntv-tabs__tab--active {
+    color: var(--accent-action) !important;
+    border-bottom-color: var(--accent-action) !important;
+}
+
+html.dark ntv-tabs .ntv-tabs .ntv-tabs__tab:not(.ntv-tabs__tab--active):not(:hover) {
+    color: var(--fg-secondary);
+}
+
+html.dark ntv-tabs .ntv-tabs .ntv-tabs__tab:hover:not(:disabled):not(.ntv-tabs__tab--active) {
+    color: var(--accent-action) !important;
+    background-color: var(--accent-action-transparent) !important;
+    border-bottom-color: var(--accent-action) !important;
+}
+
+html.dark ntv-tabs .ntv-tabs {
+    border-bottom-color: var(--container-border);
+}
+
+/*
+ * Pantry sizes each tab to its label, so a short one ("Reports") draws a visibly stubbier
+ * active underline than its neighbours. Floor them at a common width instead — the bar still
+ * scrolls horizontally once the tabs outgrow their container.
+ */
+ntv-tabs .ntv-tabs .ntv-tabs__tab {
+    min-width: 140px;
+}
+
+/*
+ * Pantry table Column Visibility popovers can render outside the app-table host, so the
+ * checkbox color override needs to live globally instead of in table.component.scss.
+ */
+.column-settings-panel .ntv-checkbox-input:checked + .ntv-checkbox-custom,
+.column-settings-panel .ntv-checkbox-input:indeterminate + .ntv-checkbox-custom {
+    border-color: var(--accent-action) !important;
+    background-color: var(--accent-action) !important;
+}
+
+html.dark {
+    .btn.btn--secondary:not(:disabled):not(.btn--disabled):not(:hover):not(:active):not(
+            .btn--active
+        ) {
+        background-color: theme('colors.dark.bg.secondary-button') !important;
+        border-color: var(--fg-secondary) !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    .btn.btn--secondary:not(:disabled):not(.btn--disabled):is(:hover, :active, .btn--active) {
+        background-color: theme('colors.dark.bg.secondary-button') !important;
+        border-color: var(--accent-action) !important;
+        color: var(--accent-action) !important;
+    }
+
+    .btn.btn--secondary:disabled,
+    .btn.btn--secondary.btn--disabled {
+        background-color: var(--bg-disabled) !important;
+        border-color: transparent !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    ntv-button
+        .btn:is(.btn--primary, .btn--accent):is(:disabled, .btn--disabled):not(.btn--custom-color) {
+        background-image: none !important;
+        background-color: var(--bg-disabled) !important;
+        border-color: transparent !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    .table-title,
+    .table-tag {
+        color: var(--fg-primary);
+    }
+
+    ntv-table .table-wrapper {
+        border-color: var(--container-border);
+    }
+
+    ntv-table thead th.table-group-header,
+    ntv-table thead th.group-edge {
+        border-left-color: var(--container-border);
+    }
+
+    ntv-table thead tr.table-group-children-row th {
+        border-top-color: var(--container-border);
+    }
+
+    ntv-table .sort-btn {
+        color: var(--fg-secondary);
+
+        &:hover {
+            color: var(--fg-primary);
+        }
+    }
+
+    ntv-table .pagination-text,
+    ntv-table .index-column {
+        color: var(--fg-secondary);
+    }
+
+    ntv-table .no-data-content {
+        background-color: var(--bg-surface);
+    }
+
+    ntv-table .no-data-message {
+        color: var(--fg-primary);
+    }
+
+    ntv-table .no-data-description {
+        color: var(--fg-secondary);
+    }
+
+    .column-settings-panel {
+        background-color: var(--bg-surface);
+    }
+
+    .column-settings-title h3,
+    .column-option span {
+        color: var(--fg-primary);
+    }
+
+    .column-settings-close {
+        color: var(--fg-secondary);
+    }
+
+    .column-settings-showing {
+        background-color: var(--bg-active);
+        border-top-color: var(--container-border);
+        color: var(--fg-secondary);
+    }
+}
+
+html.dark {
+    ntv-table {
+        --header-bg-color: var(--bg-app);
+    }
+
+    ntv-table .table-wrapper::-webkit-scrollbar,
+    ntv-table .table-wrapper::-webkit-scrollbar-corner {
+        background-color: var(--bg-app) !important;
+    }
+
+    ntv-table .table-wrapper::-webkit-scrollbar-track:vertical {
+        background-color: var(--bg-surface) !important;
+    }
+
+    ntv-table .table-wrapper::-webkit-scrollbar-thumb,
+    *::-webkit-scrollbar-thumb {
+        background-color: var(--container-border) !important;
+
+        &:hover {
+            background-color: var(--state-outline) !important;
+        }
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        * {
+            scrollbar-color: var(--container-border) transparent;
+        }
+    }
+
+    ntv-table thead th,
+    ntv-table tbody td,
+    ntv-table tbody tr {
+        border-color: var(--container-border) !important;
+    }
+}
+
+html.dark {
+    ntv-dropdown ntv-button.dropdown__trigger-button .btn--outline.btn--outline.btn--outline {
+        background-color: var(--bg-surface) !important;
+        border-color: var(--container-border) !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    ntv-dropdown
+        ntv-button.dropdown__trigger-button:not(.is-open)
+        .btn--outline.btn--outline.btn--outline:hover:not(:disabled):not(.btn--disabled),
+    ntv-dropdown
+        ntv-button.dropdown__trigger-button.is-open
+        .btn--outline.btn--outline.btn--outline {
+        background-color: var(--bg-surface) !important;
+        border-color: var(--accent-action) !important;
+        color: var(--accent-action) !important;
+    }
+
+    ntv-dropdown
+        ntv-button.dropdown__trigger-button.disabled
+        .btn--outline.btn--outline.btn--outline {
+        background-color: var(--bg-disabled) !important;
+        border-color: var(--container-border) !important;
+        color: var(--fg-disabled) !important;
+    }
+
+    ntv-dropdown .dropdown__selection-label,
+    ntv-dropdown .dropdown__placeholder,
+    ntv-dropdown .dropdown__chevron,
+    ntv-dropdown .dropdown__chevron svg {
+        color: var(--fg-secondary) !important;
+    }
+
+    ntv-dropdown
+        ntv-button.dropdown__trigger-button:not(.is-open):hover
+        :is(
+            .dropdown__selection-label,
+            .dropdown__placeholder,
+            .dropdown__chevron,
+            .dropdown__chevron svg
+        ),
+    ntv-dropdown
+        ntv-button.dropdown__trigger-button.is-open
+        :is(
+            .dropdown__selection-label,
+            .dropdown__placeholder,
+            .dropdown__chevron,
+            .dropdown__chevron svg
+        ) {
+        color: var(--accent-action) !important;
+    }
+
+    .dropdown__option:hover:not(:disabled),
+    .dropdown__option.selected,
+    .dropdown__option.selected:hover:not(:disabled) {
+        background-color: var(--bg-active) !important;
+    }
+
+    .dropdown__option:hover:not(:disabled) .dropdown__option-label {
+        color: var(--accent-action) !important;
+    }
+
+    .dropdown__option.selected .dropdown__option-label {
+        color: var(--fg-primary) !important;
+    }
+
+    .dropdown__option.selected:hover:not(:disabled) .dropdown__option-label {
+        color: var(--accent-action) !important;
+    }
+
+    .dropdown__option.selected .dropdown__check {
+        color: var(--accent-action);
+    }
+
+    .dropdown__panel::-webkit-scrollbar-thumb {
+        background-color: var(--container-border);
+    }
+}
+
+html.dark {
+    .modal__content {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--container-border);
+        color: var(--fg-primary);
+    }
+
+    .modal__title {
+        color: var(--fg-primary);
+    }
+
+    .modal__subtitle {
+        color: var(--fg-secondary);
+    }
+
+    .modal__body,
+    .modal__footer,
+    .modal__header {
+        background-color: transparent;
+        color: var(--fg-primary);
+    }
+
+    .modal__close svg path {
+        stroke: var(--accent-action);
+    }
+
+    ntv-input,
+    ntv-textarea,
+    ntv-autocomplete {
+        --input-border-color: var(--container-border);
+        --input-variant-color: var(--fg-secondary);
+        --input-label-color: var(--fg-secondary);
+        --input-placeholder-color: var(--fg-secondary);
+        --input-disabled-bg: var(--bg-disabled);
+        --input-disabled-color: var(--fg-disabled);
+        --input-focus-color: var(--accent-action);
+        --input-focus-border-color: var(--accent-action);
+    }
+
+    ntv-input .input__header label,
+    ntv-textarea label {
+        color: var(--fg-secondary);
+    }
+
+    ntv-input .input__wrapper,
+    ntv-textarea textarea {
+        background-color: var(--bg-surface);
+        border-color: var(--container-border);
+    }
+
+    ntv-input .input__wrapper input,
+    ntv-textarea textarea {
+        color: var(--fg-primary);
+    }
+}
+html.dark {
+    ntv-table .checkbox-input:not(:checked):not(:indeterminate) {
+        background-color: var(--bg-surface);
+        border-color: var(--state-outline);
+    }
+
+    ntv-table .header-checkbox {
+        border-color: var(--state-outline);
+    }
+
+    ntv-table .checkbox-input:indeterminate {
+        background-color: var(--bg-active);
+        border-color: var(--state-outline);
+    }
+
+    ntv-table .checkbox-input:not(:checked):hover {
+        border-color: var(--accent-action);
+    }
+}
+html.dark {
+    .bg-success-50,
+    .bg-success-100,
+    .bg-green-50,
+    .bg-green-100 {
+        background-color: color-mix(in srgb, theme('colors.success.main') 14%, transparent);
+    }
+
+    .bg-danger-50,
+    .bg-danger-100,
+    .bg-red-50,
+    .bg-red-100 {
+        background-color: color-mix(in srgb, theme('colors.danger.main') 14%, transparent);
+    }
+
+    .bg-warning-50,
+    .bg-warning-100,
+    .bg-yellow-50,
+    .bg-amber-50,
+    .bg-orange-50 {
+        background-color: color-mix(in srgb, theme('colors.warning.main') 14%, transparent);
+    }
+
+    .bg-information-50,
+    .bg-information-100,
+    .bg-info-50,
+    .bg-blue-50 {
+        background-color: color-mix(in srgb, theme('colors.information.main') 14%, transparent);
+    }
+
+    .text-danger-600,
+    .text-danger-main,
+    .text-red-500,
+    .text-red-600 {
+        color: theme('colors.danger.400');
+    }
+
+    .text-success-500,
+    .text-success-600,
+    .text-green-500,
+    .text-green-600 {
+        color: theme('colors.success.main');
+    }
+
+    .text-warning-400,
+    .text-warning-500,
+    .text-warning-600 {
+        color: theme('colors.warning.main');
+    }
+
+    .text-blue-500,
+    .text-information-600 {
+        color: theme('colors.information.400');
+    }
+}
+html.dark {
+    ntv-table input.header-checkbox,
+    ntv-table thead input[type='checkbox']:not(:checked):not(:indeterminate) {
+        background-color: var(--bg-surface);
+        border-color: var(--state-outline);
+    }
+}
+html.dark {
+    .ntv-checkbox-input:not(:checked):not(:indeterminate) + .ntv-checkbox-custom {
+        background-color: var(--bg-surface) !important;
+        border-color: var(--state-outline) !important;
+    }
+
+    .ntv-checkbox-input:not(:checked):not(:indeterminate):not(:disabled)
+        + .ntv-checkbox-custom:hover,
+    .ntv-checkbox-label:hover
+        .ntv-checkbox-input:not(:checked):not(:disabled)
+        + .ntv-checkbox-custom {
+        border-color: var(--accent-action) !important;
+    }
+
+    .ntv-checkbox-input:checked + .ntv-checkbox-custom,
+    .ntv-checkbox-input:indeterminate + .ntv-checkbox-custom {
+        background-color: var(--accent-action) !important;
+        border-color: var(--accent-action) !important;
+    }
+}
+
+html.dark {
+    .ntv-autocomplete__dropdown {
+        background-color: var(--bg-surface) !important;
+        border-color: var(--container-border) !important;
+        box-shadow: none;
+    }
+
+    .ntv-autocomplete__option {
+        background-color: transparent !important;
+        color: var(--fg-primary) !important;
+
+        &:hover,
+        &--highlighted {
+            background-color: var(--bg-active) !important;
+            color: var(--accent-action) !important;
+        }
+    }
+}
+
+html.dark {
+    .single-host-error,
+    .single-playlist-not-found,
+    .single-license-not-found,
+    .single-media-not-found,
+    .single-screen__not-found {
+        background-color: var(--bg-app) !important;
+    }
+
+    ntv-error-states {
+        background-color: transparent !important;
+
+        .error__icon {
+            filter: invert(0.92) hue-rotate(180deg);
+        }
+
+        .error__title {
+            color: var(--fg-primary) !important;
+        }
+
+        .error__message {
+            color: var(--fg-secondary) !important;
+        }
+
+        .btn:not(.btn--primary):not(.btn--accent) {
+            background-color: transparent !important;
+            border: 1px solid var(--fg-secondary) !important;
+            color: var(--fg-secondary) !important;
+        }
+    }
+}
+
+html.dark {
+    .searchbar-button {
+        background-color: var(--bg-surface) !important;
+        border-color: var(--container-border) !important;
+        color: var(--fg-secondary) !important;
+
+        &:hover {
+            border-color: var(--accent-action) !important;
+            color: var(--accent-action) !important;
+        }
+    }
+
+    .column-settings-btn--reset:disabled {
+        background-color: var(--bg-disabled) !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    .thumbnail-gallery__empty-state {
+        background-color: var(--bg-surface) !important;
+        border-color: var(--container-border) !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    .filter-popup-input {
+        background-color: transparent !important;
+        border-color: var(--container-border) !important;
+        color: var(--fg-primary) !important;
+    }
+}
+
+html.dark {
+    .uploader {
+        background-color: var(--bg-surface) !important;
+        border-color: var(--container-border) !important;
+    }
+
+    .uploader__header,
+    .uploader__footer {
+        border-color: var(--container-border) !important;
+    }
+
+    .uploader__title,
+    .uploader__dropzone-text,
+    .uploader__browse-link,
+    .uploader__minimize-btn,
+    .uploader__close-btn {
+        color: var(--fg-primary) !important;
+    }
+
+    .uploader__subtitle,
+    .uploader__dropzone-subtitle {
+        color: var(--fg-secondary) !important;
+    }
+
+    .uploader__dropzone {
+        background-color: var(--bg-app) !important;
+        border-color: var(--container-border) !important;
+    }
+
+    .uploader__dropzone-icon {
+        background-color: var(--bg-active) !important;
+        color: var(--accent-action) !important;
+    }
+
+    .uploader__footer .btn:not(.btn--primary):not(.btn--accent):not(:disabled):not(.btn--disabled) {
+        background-color: transparent !important;
+        border: 1px solid var(--fg-secondary) !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    .uploader__banner--invalid-name,
+    .uploader__banner--error,
+    .uploader__banner--security,
+    .uploader__banner--max-files {
+        background-color: color-mix(
+            in srgb,
+            theme('colors.danger.550') 12%,
+            transparent
+        ) !important;
+        border-color: color-mix(in srgb, theme('colors.danger.550') 45%, transparent) !important;
+        color: theme('colors.red.300') !important;
+    }
+
+    .uploader__banner--duplicate,
+    .uploader__banner--no-provider {
+        background-color: color-mix(in srgb, theme('colors.amber.500') 12%, transparent) !important;
+        border-color: color-mix(in srgb, theme('colors.amber.500') 45%, transparent) !important;
+        color: theme('colors.amber.300') !important;
+    }
+
+    .uploader__banner--checking {
+        background-color: color-mix(in srgb, theme('colors.blue.500') 12%, transparent) !important;
+        border-color: color-mix(in srgb, theme('colors.blue.500') 45%, transparent) !important;
+        color: theme('colors.blue.300') !important;
+    }
+
+    .uploader__banner--suggestion {
+        background-color: color-mix(in srgb, var(--accent-action) 14%, transparent) !important;
+        border-color: color-mix(in srgb, var(--accent-action) 50%, transparent) !important;
+        color: var(--fg-primary) !important;
+    }
+
+    .uploader__banner-filename-chip {
+        background-color: color-mix(
+            in srgb,
+            theme('colors.danger.550') 20%,
+            transparent
+        ) !important;
+        color: theme('colors.red.300') !important;
+    }
+
+    .uploader__selected-label {
+        color: var(--fg-primary) !important;
+    }
+
+    .uploader__selected-icon {
+        color: var(--fg-secondary) !important;
+    }
+
+    .uploader__view-toggle {
+        background-color: var(--bg-app) !important;
+    }
+
+    .uploader__view-btn {
+        color: var(--fg-secondary) !important;
+    }
+
+    .uploader__view-btn--active {
+        background-color: var(--bg-active) !important;
+        color: var(--accent-action) !important;
+    }
+
+    .uploader__select-all-btn {
+        background-color: transparent !important;
+        border-color: var(--fg-secondary) !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    .uploader__select-all-btn:hover {
+        border-color: var(--accent-action) !important;
+        color: var(--accent-action) !important;
+    }
+
+    .uploader__card {
+        background-color: var(--bg-app) !important;
+        border-color: var(--container-border) !important;
+    }
+
+    .uploader__card--blocked {
+        border-color: color-mix(in srgb, theme('colors.danger.550') 55%, transparent) !important;
+    }
+
+    .uploader__card--suggestion-highlighted,
+    .uploader__card--uploaded,
+    .uploader__list-row--uploaded {
+        border-color: var(--accent-action) !important;
+    }
+
+    .uploader__card--renaming {
+        background-color: color-mix(in srgb, var(--accent-action) 14%, var(--bg-app)) !important;
+    }
+
+    .uploader__card-name:not(.uploader__card-name--blocked):not(
+            .uploader__card-name--duplicate
+        ):not(.uploader__card-name--renamed):not(.uploader__card-name--renaming) {
+        color: var(--fg-primary) !important;
+    }
+
+    .uploader__card-size {
+        color: var(--fg-secondary) !important;
+    }
+
+    .uploader__rename-content {
+        background-color: var(--bg-app) !important;
+    }
+
+    .uploader__rename-input,
+    .uploader__rename-content-input,
+    .uploader__suggestion-rename-input {
+        background-color: var(--bg-app) !important;
+        color: var(--fg-primary) !important;
+    }
+
+    .uploader__suggestion-detail-row--renaming {
+        background-color: color-mix(in srgb, var(--accent-action) 14%, transparent) !important;
+    }
+}
+
+html {
+    :is(
+            .table-toolbar,
+            app-filter-dropdown,
+            .table-header-controls,
+            .column-settings,
+            .filter-fab,
+            [class*='__toolbar']
+        )
+        ntv-button
+        .btn.btn:not(.btn--primary):not(.btn--accent):not(.btn--danger):not(:disabled):not(
+            .btn--disabled
+        ):not(:hover):not(:active):not(.btn--active),
+    ntv-dropdown
+        ntv-button.dropdown__trigger-button:not(.is-open)
+        .btn--outline.btn--outline.btn--outline:not(:hover):not(:disabled):not(.btn--disabled),
+    app-report-date-range-picker
+        .report-date-range__trigger:not(.report-date-range__trigger--active) {
+        border-color: var(--fg-secondary) !important;
+    }
+}
+
+html {
+    app-report-date-range-picker .report-date-range__trigger {
+        color: var(--fg-secondary) !important;
+    }
+
+    app-report-date-range-picker .report-date-range__trigger:hover,
+    app-report-date-range-picker .report-date-range__trigger.report-date-range__trigger--active {
+        border-color: var(--accent-action) !important;
+        color: var(--accent-action) !important;
+    }
+}
+
+html.dark {
+    app-report-date-range-picker .report-date-range__trigger {
+        background-color: theme('colors.dark.bg.secondary-button') !important;
+    }
+
+    .toggle__button {
+        --toggle-active-color: theme('colors.accent.base') !important;
+
+        .toggle__track {
+            background-color: theme('colors.dark.border.container') !important;
+            background-image: none !important;
+        }
+
+        .toggle__thumb {
+            background-color: theme('colors.primary.50') !important;
+        }
+
+        &.toggle__button--checked .toggle__track {
+            background-color: theme('colors.accent.base') !important;
+        }
+
+        &.toggle__button--checked .toggle__thumb {
+            background-color: theme('colors.white') !important;
+        }
+
+        &:disabled,
+        &.toggle__button--disabled {
+            opacity: 0.5;
+        }
+    }
+}
+
+html.dark {
+    ntv-graph {
+        .apexcharts-svg,
+        .apexcharts-canvas {
+            background: transparent !important;
+        }
+
+        .apexcharts-text,
+        .apexcharts-xaxis-label,
+        .apexcharts-yaxis-label,
+        .apexcharts-xaxis-label tspan,
+        .apexcharts-yaxis-label tspan,
+        .apexcharts-legend-text {
+            fill: var(--fg-secondary) !important;
+            color: var(--fg-secondary) !important;
+        }
+
+        .apexcharts-bar-area {
+            stroke: var(--bg-surface) !important;
+        }
+
+        .apexcharts-gridline,
+        .apexcharts-xaxis-tick,
+        .apexcharts-xaxis line,
+        .apexcharts-yaxis line,
+        .apexcharts-grid-borders line {
+            stroke: var(--container-border) !important;
+        }
+
+        .apexcharts-xaxis .apexcharts-xaxis-borders line,
+        .apexcharts-yaxis .apexcharts-yaxis-borders line {
+            stroke: var(--container-border) !important;
+        }
+
+        .graph-header .title,
+        .graph-header .title-section .title {
+            color: var(--fg-primary) !important;
+        }
+
+        .graph-header .sub-title {
+            color: var(--fg-secondary) !important;
+        }
+
+        .graph-empty-state {
+            background-color: var(--bg-surface) !important;
+        }
+
+        .graph-empty-state__title {
+            color: var(--fg-primary) !important;
+        }
+
+        .graph-empty-state__text,
+        .graph-empty-state__subtitle,
+        .graph-empty-state p {
+            color: var(--fg-secondary) !important;
+        }
+
+        .graph-loading-overlay {
+            background-color: color-mix(in srgb, var(--bg-surface) 70%, transparent) !important;
+        }
+    }
+
+    .apexcharts-tooltip,
+    .apexcharts-xaxistooltip,
+    .apexcharts-yaxistooltip {
+        background: var(--bg-surface) !important;
+        border-color: var(--container-border) !important;
+        color: var(--fg-primary) !important;
+        box-shadow: none !important;
+    }
+
+    .apexcharts-tooltip-title {
+        background: var(--bg-active) !important;
+        border-bottom-color: var(--container-border) !important;
+        color: var(--fg-primary) !important;
+    }
+
+    .apexcharts-xaxistooltip-bottom::before,
+    .apexcharts-xaxistooltip-bottom::after {
+        border-bottom-color: var(--container-border) !important;
+    }
+}
+
+html.dark {
+    :is(
+            .table-toolbar,
+            app-filter-dropdown,
+            .table-header-controls,
+            .column-settings,
+            .filter-fab,
+            [class*='__toolbar']
+        )
+        ntv-button
+        .btn.btn:not(.btn--primary):not(.btn--accent):not(.btn--danger):not(:disabled):not(
+            .btn--disabled
+        ):not(:hover):not(:active):not(.btn--active) {
+        background-color: theme('colors.dark.bg.secondary-button') !important;
+    }
+}
+
+html.dark {
+    .wizard-stepper__line {
+        background-color: var(--container-border) !important;
+    }
+
+    .wizard-stepper__dot {
+        background-color: var(--bg-active) !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    .wizard-stepper__dot--active {
+        background-color: transparent !important;
+        background-image: linear-gradient(
+            to right,
+            var(--sunset-end),
+            var(--sunset-mid),
+            var(--sunset-start)
+        ) !important;
+        color: #fff !important;
+    }
+
+    .wizard-stepper__label {
+        color: var(--fg-primary) !important;
+    }
+}
+
+html.dark {
+    ntv-button
+        button.btn--primary.btn--custom-color:is(
+            [style*='--btn-bg: #e5e7eb' i],
+            [style*='--btn-bg: #e6e7ea' i]
+        ) {
+        background-color: var(--bg-disabled) !important;
+        background-image: none !important;
+        border-color: transparent !important;
+        color: var(--fg-secondary) !important;
+
+        .btn--text,
+        span,
+        svg {
+            color: var(--fg-secondary) !important;
+        }
+    }
+}
+
+/* The colour picker is its own card, so the popover that holds it must not draw a second one. */
+.ntv-popover:has(.color-picker) {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+
+    .ntv-popover__content {
+        @apply p-0;
+    }
+
+    .color-picker {
+        @apply shadow-lg;
+    }
+}
+
+ntv-graph {
+    .graph-header .title-section {
+        gap: 4px !important;
+    }
+
+    .graph-header .title {
+        @apply text-base font-bold leading-6 !important;
+    }
+
+    .graph-header .sub-title {
+        @apply text-xs leading-4 !important;
+    }
+
+    .legend {
+        gap: 20px !important;
+    }
+
+    .legend-item {
+        @apply gap-1.5 !important;
+    }
+
+    .legend-marker {
+        @apply h-2.5 w-2.5 rounded-full !important;
+    }
+
+    .legend-text {
+        @apply text-xs font-bold leading-4 !important;
+    }
+
+    .legend-count {
+        @apply text-xs font-semibold leading-4 !important;
+    }
+
+    .filter-dropdowns {
+        .dropdown__trigger-button,
+        .dropdown__trigger-button .ntv-button,
+        .dropdown__trigger-button button {
+            @apply h-8 min-h-0 !important;
+        }
+    }
+}
+
+.chart-menus {
+    ntv-dropdown {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        max-width: 160px;
+    }
+
+    ntv-dropdown .dropdown,
+    ntv-dropdown .dropdown__trigger-button {
+        @apply w-full;
+    }
+
+    .dropdown__trigger-button button {
+        @apply h-8 min-h-0 w-full px-2.5 py-0 text-[12px] text-gray-400;
+    }
+
+    .dropdown__selection-label {
+        @apply gap-3 text-[12px] font-normal text-gray-400;
+    }
+
+    .dropdown__chevron svg {
+        @apply h-3 w-3;
+    }
+}
+
+@keyframes graph-reveal {
+    from {
+        clip-path: inset(-10px 100% -10px 0);
+    }
+
+    to {
+        clip-path: inset(-10px 0 -10px 0);
+    }
+}
+
+.hosts__analytics-graph ntv-graph {
+    .apexcharts-area-series,
+    .apexcharts-line-series,
+    .apexcharts-bar-series {
+        animation: graph-reveal 1s ease-in-out both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hosts__analytics-graph ntv-graph {
+        .apexcharts-area-series,
+        .apexcharts-line-series,
+        .apexcharts-bar-series {
+            animation: none;
+        }
+    }
+}

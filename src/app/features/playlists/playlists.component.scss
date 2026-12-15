@@ -1,0 +1,15 @@
+@use '../_dark-shared' as dark;
+
+.playlists {
+    @apply flex flex-col gap-5;
+
+    &__stats {
+        @apply grid grid-cols-3 gap-5;
+    }
+
+    &__tabs {
+        @apply border-b border-gray-200;
+    }
+}
+
+@include dark.dark-shared;

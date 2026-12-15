@@ -1,0 +1,179 @@
+<div class="preview-details">
+    <div
+        class="preview-details__container"
+        [class.preview-details__container--dealer]="selectedUserType()?.id === 'dealer'">
+        <div class="preview-details__aside">
+            <aside class="preview-details__sidebar preview-details__sidebar--dealer">
+                <div
+                    class="preview-details__avatar-wrapper"
+                    [class.preview-details__avatar-wrapper--empty]="!profilePictureUrl()"
+                    data-testid="preview-avatar">
+                    @if (!profilePictureUrl()) {
+                        <svg class="preview-details__avatar-placeholder" viewBox="0 0 32 32">
+                            <use href="assets/icons/icons-sprite.svg#profile-filled" />
+                        </svg>
+                    }
+                    <app-avatar-uploader
+                        variant="sidebar"
+                        [imageUrl]="profilePictureUrl()"
+                        (invalidFileSelected)="onInvalidFileSelected()"
+                        (imageChange)="onImageChange($event)" />
+                </div>
+
+                <div class="preview-details__who" data-testid="preview-profile-who">
+                    <h2 class="preview-details__sidebar-title" data-testid="preview-profile-name">
+                        {{ profileName() }}
+                    </h2>
+                    <span
+                        class="preview-details__role-tag"
+                        data-testid="preview-role-tag"
+                        [style.background]="roleTagColor()">
+                        {{ selectedUserType()?.label }}
+                    </span>
+                    <p class="preview-details__sidebar-email" data-testid="preview-profile-email">
+                        {{ profileEmail() }}
+                    </p>
+                </div>
+
+                <div class="preview-details__callout">
+                    <svg class="preview-details__callout-icon">
+                        <use href="assets/icons/icons-sprite.svg#info-circle" />
+                    </svg>
+                    <div>
+                        <p class="preview-details__callout-title">
+                            Check your account information!
+                        </p>
+                        <p class="preview-details__callout-text">
+                            Please review the {{ selectedUserType()?.label }} account details before
+                            proceeding to confirmation.
+                        </p>
+                    </div>
+                </div>
+            </aside>
+
+            @if (selectedUserType()?.id === 'dealer') {
+                <app-territory-summary />
+            }
+        </div>
+
+        <main class="preview-details__main">
+            <div class="preview-details__card">
+                <div class="preview-details__header">
+                    <div class="preview-details__header-left">
+                        <svg class="preview-details__header-icon">
+                            <use href="assets/icons/icons-sprite.svg#account-details" />
+                        </svg>
+                        <h1 class="preview-details__title">Account Details</h1>
+                    </div>
+                    <button class="preview-details__edit-btn" (click)="onGoToInputInformation()">
+                        <span>Edit</span>
+                        <svg class="preview-details__edit-icon">
+                            <use href="assets/icons/icons-sprite.svg#pencil-box" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="preview-details__form">
+                    @for (row of previewFieldRows(); track $index) {
+                        <div
+                            class="preview-details__form-row"
+                            [class.preview-details__form-row--full]="row.fullWidth">
+                            <div
+                                [class.preview-details__field-grid]="row.fields.length > 1"
+                                [class.preview-details__field-grid--single]="
+                                    row.fields.length === 1
+                                ">
+                                @for (field of row.fields; track field.fieldName) {
+                                    <div class="preview-details__field">
+                                        <label class="preview-details__label">{{
+                                            field.label
+                                        }}</label>
+                                        <div class="preview-details__value">
+                                            {{
+                                                getDisplayFieldValue(
+                                                    field.fieldName,
+                                                    'input-information'
+                                                )
+                                            }}
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (selectedDealers().length > 0) {
+                    <div class="preview-details__extra" data-testid="preview-dealers">
+                        <span class="preview-details__label">
+                            Dealer(s) associated with this account
+                        </span>
+                        <div class="preview-details__dealers">
+                            <div
+                                class="preview-details__dealer-row preview-details__dealer-row--head">
+                                <span>#</span>
+                                <span>Dealer Name</span>
+                                <span>Hosts</span>
+                                <span>Licenses</span>
+                            </div>
+                            @for (dealer of selectedDealers(); track dealer.value; let i = $index) {
+                                <div class="preview-details__dealer-row">
+                                    <span>{{ i + 1 }}</span>
+                                    <span class="preview-details__dealer-name">{{
+                                        dealer.label
+                                    }}</span>
+                                    <span>{{ dealer.hostCount ?? '—' }}</span>
+                                    <span>{{ dealer.licenseCount ?? '—' }}</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="preview-details__submit-section">
+                    <div class="preview-details__submit-header">
+                        <div class="preview-details__submit-icon-wrapper">
+                            <svg class="preview-details__submit-icon">
+                                <use href="assets/icons/icons-sprite.svg#check" />
+                            </svg>
+                        </div>
+                        <div class="preview-details__submit-content">
+                            <h3 class="preview-details__submit-title">Ready to Submit?</h3>
+                            <p class="preview-details__submit-description">
+                                {{ submitNotes.heading }}
+                            </p>
+                            <ul class="preview-details__submit-list">
+                                @for (note of submitNotes.notes; track note) {
+                                    <li class="preview-details__submit-list-item">
+                                        {{ note }}
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="preview-details__confirmation">
+                        <div
+                            class="preview-details__confirmation-popover"
+                            role="alert"
+                            aria-live="polite">
+                            <div class="preview-details__confirmation-alert">
+                                <svg class="preview-details__alert-icon">
+                                    <use href="assets/icons/icons-sprite.svg#info-circle" />
+                                </svg>
+                                <span>This is a required field. Please check to confirm</span>
+                            </div>
+                        </div>
+                        <div class="preview-details__confirmation-checkbox">
+                            <ntv-checkbox
+                                [(checked)]="isConfirmationChecked"
+                                label="I confirm that all the information provided is accurate and complete"
+                                size="sm"
+                                color="accent" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>

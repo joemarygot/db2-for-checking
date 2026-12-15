@@ -1,0 +1,66 @@
+<ntv-modal
+    class="add-slot-modal"
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    size="medium"
+    modalWidth="500px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="add-slot" data-testid="add-slot-modal">
+        <div class="add-slot__header">
+            <div class="add-slot__heading">
+                <h2 class="add-slot__title">Add Slot</h2>
+                <p class="add-slot__subtitle" data-testid="add-slot-subtitle">
+                    Manage how many slots to add at a time (max. {{ maxCount }} slots).
+                </p>
+            </div>
+        </div>
+
+        <div class="add-slot__field">
+            <ntv-input
+                label="Slots"
+                type="number"
+                placeholder="Number of slots"
+                [nativeAutocomplete]="false"
+                [minValue]="1"
+                [maxValue]="maxCount"
+                [ngModel]="count()"
+                (ngModelChange)="onCountChange($event)"
+                (keydown)="onCountKeyDown($event)"
+                (paste)="onCountPaste($event)"
+                data-testid="add-slot-count-input" />
+            @if (!isValid()) {
+                <p class="add-slot__error" data-testid="add-slot-error">
+                    Enter 1 to {{ maxCount }} slots.
+                </p>
+            }
+        </div>
+
+        <div class="add-slot__actions">
+            <ntv-button
+                variant="primary"
+                color="custom"
+                customColor="#e5e7eb"
+                [gradient]="false"
+                size="xl"
+                customRadius="4px"
+                (buttonClick)="onCancel()"
+                data-testid="add-slot-cancel-btn">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                variant="primary"
+                size="xl"
+                customRadius="4px"
+                [gradient]="true"
+                [disabled]="!isValid()"
+                (buttonClick)="onAdd()"
+                data-testid="add-slot-submit-btn">
+                {{ confirmLabel() }}
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

@@ -1,0 +1,20 @@
+<div class="terminal" data-testid="terminal">
+    <div class="terminal__logs" data-testid="terminal-logs">
+        <ntv-card variant="default" rounded="xl" shadow="none">
+            <div class="terminal-card" data-testid="terminal-card">
+                <app-table
+                    [columns]="activityLogColumns"
+                    [data]="activityLogData"
+                    [totalDataLength]="activityLogData.length"
+                    [tableTitle]="'Activity Log'"
+                    [tableHeight]="'510px'"
+                    [hasCheckBox]="false"
+                    [showColumnSettings]="false"
+                    [fitToWidth]="true"
+                    paddingY="12px"
+                    paddingX="15px">
+                </app-table>
+            </div>
+        </ntv-card>
+    </div>
+</div>

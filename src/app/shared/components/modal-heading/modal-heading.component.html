@@ -1,0 +1,8 @@
+<div class="modal-heading" data-testid="modal-heading">
+    <h2 class="modal-heading__title" data-testid="modal-heading-title">{{ title() }}</h2>
+    @if (description()) {
+        <p class="modal-heading__description" data-testid="modal-heading-description">
+            {{ description() }}
+        </p>
+    }
+</div>

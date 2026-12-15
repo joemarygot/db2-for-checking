@@ -1,0 +1,253 @@
+@keyframes ntv-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes ntv-slide-in-from-top {
+    from {
+        transform: translateY(-8px);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+.animate-in {
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    animation-fill-mode: forwards;
+}
+
+.fade-in {
+    animation-name: ntv-fade-in;
+}
+
+.slide-in-from-top-2 {
+    animation-name: ntv-slide-in-from-top;
+}
+
+.ntv-autocomplete {
+    @apply relative w-full flex flex-col;
+
+    &__header {
+        @apply flex items-center justify-between mb-1;
+    }
+
+    &__label {
+        @apply text-sm font-medium text-primary-main;
+    }
+
+    &__error-text {
+        @apply text-[11px] text-red-500 font-medium self-end;
+    }
+
+    &__trigger {
+        @apply flex items-center justify-between px-4 min-h-[40px] cursor-pointer;
+        @apply bg-white border border-gray-600 rounded transition-all duration-200;
+        @apply hover:border-accent-main outline-none;
+
+        &:hover:not(.ntv-autocomplete__trigger--open):not(.ntv-autocomplete__trigger--error) {
+            .ntv-autocomplete__display-value--placeholder {
+                @apply text-accent-main opacity-70;
+            }
+
+            .ntv-autocomplete__chevron {
+                @apply text-accent-main;
+            }
+        }
+
+        &--open {
+            @apply border-accent-main ring-1 ring-accent-main;
+
+            .ntv-autocomplete__chevron {
+                @apply text-accent-main;
+            }
+        }
+
+        &--error {
+            @apply border-red-500 ring-0 hover:border-red-600;
+        }
+
+        &--disabled {
+            @apply bg-slate-50 border-slate-200 cursor-not-allowed pointer-events-none opacity-60;
+            @apply hover:border-slate-200 shadow-none;
+        }
+    }
+
+    &__selection-container {
+        @apply flex-1 flex items-center overflow-hidden;
+    }
+
+    &__display-value {
+        @apply truncate text-sm font-semibold text-slate-900;
+
+        &--placeholder {
+            @apply text-gray-400 font-normal;
+        }
+    }
+
+    &__search-input {
+        @apply w-full bg-transparent border-none outline-none text-slate-900 font-medium p-0;
+        @apply placeholder:text-gray-600  text-sm;
+    }
+
+    &__icons {
+        @apply ml-2 flex items-center gap-1;
+    }
+
+    &__icon-btn {
+        @apply ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors;
+        @apply hover:bg-gray-100;
+    }
+
+    &__chevron {
+        @apply text-primary-600 transition-transform duration-200;
+        &--up {
+            @apply rotate-180;
+        }
+    }
+
+    &__dropdown {
+        @apply fixed z-[10000];
+        @apply bg-white rounded-md shadow-xl border border-slate-100 overflow-hidden;
+        @apply animate-in fade-in slide-in-from-top-2 duration-200;
+    }
+
+    &__options {
+        @apply max-h-[250px] overflow-y-auto py-1 list-none m-0;
+
+        &::-webkit-scrollbar {
+            @apply w-2;
+        }
+        &::-webkit-scrollbar-track {
+            @apply bg-transparent;
+        }
+        &::-webkit-scrollbar-thumb {
+            @apply bg-slate-400 rounded-full border-4 border-transparent bg-clip-padding;
+            @apply hover:bg-slate-500;
+        }
+    }
+
+    &__option {
+        @apply flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors;
+        @apply hover:bg-accent-50;
+        @apply border-b border-slate-200;
+
+        &--selected {
+            @apply bg-accent-50 text-accent-main hover:bg-accent-50;
+        }
+
+        &--active,
+        &--active:hover {
+            @apply bg-accent-50;
+        }
+    }
+
+    &__checkbox {
+        @apply flex items-center justify-center;
+    }
+
+    &__checkbox-inner {
+        @apply w-4 h-4 rounded border border-slate-300 bg-white transition-all;
+        @apply flex items-center justify-center;
+
+        &--checked {
+            @apply bg-accent-main border-accent-main;
+        }
+    }
+
+    &__option-label {
+        @apply text-sm font-medium;
+    }
+
+    &__loading,
+    &__empty {
+        @apply flex items-center justify-center gap-3 px-4 py-6 text-sm text-slate-500;
+    }
+
+    &__loading-more {
+        @apply sticky bottom-0 flex list-none items-center justify-center gap-2 border-t border-slate-100 bg-white px-4 py-3 text-sm font-medium text-slate-500;
+    }
+
+    &__spinner {
+        @apply h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-accent-main;
+    }
+}
+
+:host-context(.dark) .ntv-autocomplete {
+    &__label,
+    &__display-value,
+    &__search-input {
+        @apply text-theme-fg-primary;
+    }
+
+    &__error-text {
+        @apply text-red-400;
+    }
+
+    &__trigger {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &--disabled {
+            @apply border-theme-container-border bg-theme-bg-disabled hover:border-theme-container-border;
+        }
+    }
+
+    &__display-value--placeholder,
+    &__search-input::placeholder {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__icon-btn {
+        @apply text-theme-fg-secondary hover:bg-theme-bg-active;
+    }
+
+    &__chevron {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__dropdown {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    &__options {
+        &::-webkit-scrollbar-thumb {
+            @apply bg-theme-container-border;
+        }
+    }
+
+    &__option {
+        @apply border-theme-container-border text-theme-fg-primary hover:bg-theme-bg-active hover:text-theme-accent-action;
+
+        &--selected,
+        &--active,
+        &--active:hover {
+            @apply bg-theme-bg-active text-theme-accent-action;
+        }
+    }
+
+    &__checkbox-inner {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &--checked {
+            @apply border-theme-accent-action bg-theme-accent-action;
+        }
+    }
+
+    &__loading,
+    &__empty {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__loading-more {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-secondary;
+    }
+
+    &__spinner {
+        @apply border-theme-container-border border-t-theme-accent-action;
+    }
+}

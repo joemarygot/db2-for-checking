@@ -1,0 +1,22 @@
+<div class="create-host-step" data-testid="create-host-step">
+    <!-- Sub-stepper -->
+    <div class="create-host-step__substepper">
+        <ntv-stepper
+            [steps]="steps()"
+            [currentStep]="activeIndex()"
+            [config]="stepperConfig"
+            (stepClick)="onStepClick($event)" />
+    </div>
+
+    <!-- Sub-step body -->
+    <div class="create-host-step__body">
+        @switch (activeSubStep()) {
+            @case ('search-host') {
+                <app-search-host-place />
+            }
+            @case ('create-host') {
+                <app-create-host-place />
+            }
+        }
+    </div>
+</div>

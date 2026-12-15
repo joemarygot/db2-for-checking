@@ -1,0 +1,166 @@
+<div class="details-form" data-testid="details-form">
+    <div class="form-row form-row--full" data-testid="form-row">
+        @if (isDealerEditable()) {
+            <ntv-autocomplete
+                label="Dealer Business Name"
+                [options]="dealerOptions()"
+                [ngModel]="selectedDealer()"
+                (ngModelChange)="selectedDealer.set($event)"
+                [config]="dealerConfig"
+                data-testid="details-dealer-autocomplete">
+            </ntv-autocomplete>
+        } @else {
+            <ntv-input
+                [nativeAutocomplete]="false"
+                class="details-form__read-only"
+                label="Dealer Business Name"
+                placeholder="No dealer assigned"
+                [ngModel]="dealerName()"
+                [disabledInput]="true"
+                data-testid="details-dealer-input">
+                <button
+                    right-icon
+                    type="button"
+                    class="details-form__edit-btn"
+                    (click)="isDealerEditable.set(true)"
+                    data-testid="details-dealer-edit-btn">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#pencil-edit'"></use>
+                    </svg>
+                </button>
+            </ntv-input>
+        }
+    </div>
+
+    <div class="form-row form-row--2col" data-testid="form-row">
+        <ntv-input
+            [nativeAutocomplete]="false"
+            label="Host Business Name"
+            placeholder="Host name"
+            [maxLength]="maxTextLength"
+            [showCharCount]="true"
+            [error]="limitWarning(hostBusinessName(), maxTextLength)"
+            [ngModel]="hostBusinessName()"
+            (ngModelChange)="hostBusinessName.set($event)">
+        </ntv-input>
+        <app-async-autocomplete
+            label="Select Category"
+            [fetcher]="fetchCategories"
+            [resolveOption]="resolveCategory"
+            [config]="categoryConfig"
+            [ngModel]="selectedCategory()"
+            (ngModelChange)="selectedCategory.set($event)"
+            data-testid="details-category" />
+    </div>
+
+    <div class="form-row form-row--2col" data-testid="form-row">
+        <ntv-input
+            [nativeAutocomplete]="false"
+            label="Contact Person"
+            placeholder="---"
+            [maxLength]="maxTextLength"
+            [showCharCount]="true"
+            [error]="limitWarning(contactPerson(), maxTextLength)"
+            [ngModel]="contactPerson()"
+            (ngModelChange)="contactPerson.set($event)">
+        </ntv-input>
+        <ntv-input
+            [nativeAutocomplete]="false"
+            label="Contact Number"
+            placeholder="Contact number"
+            [maxLength]="contactNumberLength"
+            [showCharCount]="true"
+            [error]="contactNumberError()"
+            (beforeinput)="restrictInput($event, digitsPattern)"
+            [ngModel]="contactNumber()"
+            (ngModelChange)="contactNumber.set($event)">
+        </ntv-input>
+    </div>
+
+    <div class="form-row form-row--2col" data-testid="form-row">
+        <ntv-input
+            [nativeAutocomplete]="false"
+            label="Latitude"
+            placeholder="Latitude"
+            [error]="latitudeError()"
+            (beforeinput)="restrictInput($event, coordinatePattern)"
+            [ngModel]="latitude()"
+            (ngModelChange)="latitude.set($event)">
+        </ntv-input>
+        <ntv-input
+            [nativeAutocomplete]="false"
+            label="Longitude"
+            placeholder="Longitude"
+            [error]="longitudeError()"
+            (beforeinput)="restrictInput($event, coordinatePattern)"
+            [ngModel]="longitude()"
+            (ngModelChange)="longitude.set($event)">
+        </ntv-input>
+    </div>
+
+    <div class="form-row form-row--3col" data-testid="form-row">
+        <ntv-input
+            [nativeAutocomplete]="false"
+            label="Address"
+            placeholder="Address"
+            [maxLength]="maxTextLength"
+            [showCharCount]="true"
+            [error]="limitWarning(address(), maxTextLength)"
+            [ngModel]="address()"
+            (ngModelChange)="address.set($event)">
+        </ntv-input>
+        <app-async-autocomplete
+            label="City"
+            [fetcher]="fetchCities"
+            [resolveOption]="resolveCity"
+            [config]="cityConfig"
+            [ngModel]="selectedCity()"
+            (ngModelChange)="selectedCity.set($event)"
+            (selectionChange)="onCitySelected($event)"
+            data-testid="details-city" />
+        <ntv-input
+            [nativeAutocomplete]="false"
+            label="State"
+            placeholder="Auto-filled from city"
+            [ngModel]="state()"
+            [disabledInput]="true">
+        </ntv-input>
+    </div>
+
+    <div class="form-row form-row--3col" data-testid="form-row">
+        <ntv-input
+            [nativeAutocomplete]="false"
+            label="Region"
+            placeholder="Auto-filled from city"
+            [ngModel]="region()"
+            [disabledInput]="true">
+        </ntv-input>
+        <ntv-input
+            [nativeAutocomplete]="false"
+            label="Zip Code"
+            placeholder="Zip code"
+            [maxLength]="zipCodeLength"
+            [error]="zipCodeError()"
+            (beforeinput)="restrictInput($event, zipCodePattern)"
+            [ngModel]="zipCode()"
+            (ngModelChange)="zipCode.set($event)">
+        </ntv-input>
+        @if (timezoneOptions().length) {
+            <ntv-autocomplete
+                label="Timezone"
+                [options]="timezoneOptions()"
+                [ngModel]="selectedTimezone()"
+                (ngModelChange)="selectedTimezone.set($event)"
+                [config]="timezoneConfig"
+                data-testid="details-timezone-autocomplete">
+            </ntv-autocomplete>
+        } @else {
+            <ntv-input
+                [nativeAutocomplete]="false"
+                label="Timezone"
+                placeholder="Select timezone"
+                [disabledInput]="true"
+                data-testid="details-timezone-loading" />
+        }
+    </div>
+</div>

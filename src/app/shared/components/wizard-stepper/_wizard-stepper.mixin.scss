@@ -1,0 +1,47 @@
+@mixin wizard-stepper {
+    @apply flex items-start gap-[10px] m-0 p-0 list-none;
+
+    &__node {
+        @apply flex flex-auto items-center min-w-px;
+
+        &--first {
+            @apply flex-none;
+        }
+    }
+
+    &__line {
+        @apply flex-1 h-px min-w-px bg-primary-100;
+    }
+
+    &__step {
+        @apply flex items-center justify-center gap-2 pr-2;
+    }
+
+    &__dot {
+        @apply inline-flex flex-none items-center justify-center w-9 h-9 rounded-[30px] text-xs font-bold bg-gray-200 text-primary-500;
+
+        &--active {
+            @apply text-white bg-gradient-to-r from-sunset-orange via-sunset-red to-sunset-crimson;
+        }
+    }
+
+    &__label {
+        @apply whitespace-nowrap text-sm font-medium text-primary-main;
+    }
+
+    .dark &__line {
+        @apply bg-theme-container-border;
+    }
+
+    .dark &__dot {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    .dark &__dot--active {
+        @apply text-white bg-gradient-to-r from-sunset-orange via-sunset-red to-sunset-crimson;
+    }
+
+    .dark &__label {
+        @apply text-theme-fg-primary;
+    }
+}

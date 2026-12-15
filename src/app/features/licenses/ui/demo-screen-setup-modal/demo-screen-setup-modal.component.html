@@ -1,0 +1,193 @@
+<ntv-modal
+    [isVisible]="true"
+    (modalClose)="onClose()"
+    [modalWidth]="modalWidth"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="demo-setup" data-testid="demo-screen-setup">
+        <div class="demo-setup__header" data-testid="demo-screen-setup-header">
+            <h2>Demo Screen Setup</h2>
+        </div>
+
+        <p class="demo-setup__info" data-testid="demo-screen-setup-info">
+            This license has no content yet. Select a demo screen for now — you can add a proper
+            screen and playlist later.
+        </p>
+
+        <ol class="demo-setup__steps" data-testid="demo-screen-setup-steps">
+            <li
+                class="demo-setup__step"
+                [class.demo-setup__step--active]="step() === 1"
+                [class.demo-setup__step--done]="step() === 2">
+                <span class="demo-setup__step-number">
+                    @if (step() === 2) {
+                        <svg width="14" height="14" viewBox="0 0 24 24">
+                            <path
+                                d="M5 12.5l4.5 4.5L19 7.5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="3"
+                                stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    } @else {
+                        1
+                    }
+                </span>
+                <span class="demo-setup__step-label">Select Demo Screen Category</span>
+            </li>
+            <li class="demo-setup__line" [class.demo-setup__line--done]="step() === 2"></li>
+            <li class="demo-setup__step" [class.demo-setup__step--active]="step() === 2">
+                <span class="demo-setup__step-number">2</span>
+                <span class="demo-setup__step-label">Preview</span>
+            </li>
+        </ol>
+
+        @if (step() === 1) {
+            <div class="demo-setup__panel" data-testid="demo-screen-setup-list">
+                <div class="demo-setup__grid">
+                    @for (demo of demoScreens(); track demo.demoScreenId) {
+                        <button
+                            type="button"
+                            class="demo-setup__tile"
+                            [class.demo-setup__tile--selected]="demo.demoScreenId === selectedId()"
+                            data-testid="demo-screen-setup-tile"
+                            (click)="onSelect(demo.demoScreenId)">
+                            <span class="demo-setup__mini">
+                                @for (zone of demo.zones; track $index) {
+                                    <span
+                                        class="demo-setup__mini-zone"
+                                        [style.left.%]="zone.xPos / 19.2"
+                                        [style.top.%]="zone.yPos / 10.8"
+                                        [style.width.%]="zone.width / 19.2"
+                                        [style.height.%]="zone.height / 10.8"
+                                        [style.z-index]="zone.order"
+                                        [style.background-color]="zone.background"
+                                        [style.background-image]="
+                                            zone.contents[0]
+                                                ? 'url(' + zone.contents[0].thumbnailUrl + ')'
+                                                : 'none'
+                                        "></span>
+                                }
+                            </span>
+                            <span class="demo-setup__tile-name">{{ demo.name }}</span>
+                        </button>
+                    } @empty {
+                        <p class="demo-setup__empty" data-testid="demo-screen-setup-empty">
+                            {{ isLoading() ? 'Loading demo screens…' : 'No demo screens yet.' }}
+                        </p>
+                    }
+                </div>
+            </div>
+        } @else {
+            <div class="demo-setup__panel" data-testid="demo-screen-setup-preview">
+                <div class="demo-setup__preview">
+                    <div class="demo-setup__preview-header">
+                        <div>
+                            <h3 class="demo-setup__preview-name">{{ selectedDemo()?.name }}</h3>
+                            <p class="demo-setup__preview-description">
+                                {{ selectedDemo()?.description }}
+                            </p>
+                        </div>
+                        @if (backgroundZone(); as background) {
+                            <button
+                                type="button"
+                                class="demo-setup__bg-button"
+                                data-testid="demo-screen-setup-background"
+                                (click)="onZoneSelect(background.id)">
+                                Select Background
+                            </button>
+                        }
+                    </div>
+
+                    <div
+                        class="demo-setup__screen"
+                        [class.demo-setup__screen--framed]="backgroundZone()"
+                        [class.demo-setup__screen--selected]="
+                            selectedZoneId() === backgroundZone()?.id
+                        "
+                        [style.background-color]="backgroundZone()?.color"
+                        [style.background-image]="
+                            backgroundZone()?.image
+                                ? 'url(' + backgroundZone()?.image + ')'
+                                : 'none'
+                        "
+                        data-testid="demo-screen-setup-zone-map">
+                        <div class="demo-setup__screen-inner">
+                            @for (zone of previewZones(); track zone.id) {
+                                <button
+                                    type="button"
+                                    class="demo-setup__zone"
+                                    [class.demo-setup__zone--selected]="
+                                        selectedZoneId() === zone.id
+                                    "
+                                    [style.left.%]="zone.left"
+                                    [style.top.%]="zone.top"
+                                    [style.width.%]="zone.width"
+                                    [style.height.%]="zone.height"
+                                    [style.z-index]="zone.order"
+                                    [style.background-color]="zone.color"
+                                    [style.background-image]="
+                                        zone.image ? 'url(' + zone.image + ')' : 'none'
+                                    "
+                                    data-testid="demo-screen-setup-zone"
+                                    (click)="onZoneSelect(zone.id)"></button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-setup__contents" data-testid="demo-screen-setup-contents">
+                    <div class="demo-setup__contents-header">
+                        <h3>Content Preview</h3>
+                        <span class="demo-setup__showing">
+                            Showing
+                            <strong>{{ selectedZoneName() ?? 'All Contents' }}</strong>
+                        </span>
+                    </div>
+                    <div class="demo-setup__strip">
+                        @for (content of previewContents(); track $index) {
+                            <div
+                                class="demo-setup__content"
+                                data-testid="demo-screen-setup-content">
+                                <div class="demo-setup__content-picture">
+                                    <img
+                                        [src]="content.thumbnailUrl"
+                                        [alt]="content.name"
+                                        loading="lazy" />
+                                    <span
+                                        class="demo-setup__tag"
+                                        [class.demo-setup__tag--video]="content.type === 'video'"
+                                        [class.demo-setup__tag--widget]="content.type === 'widget'">
+                                        {{ content.type }}
+                                    </span>
+                                </div>
+                                <span class="demo-setup__content-name">{{ content.name }}</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="demo-setup__footer" data-testid="demo-screen-setup-footer">
+            <app-button
+                label="Back"
+                variant="secondary"
+                size="xl"
+                [disabled]="step() === 1"
+                data-testid="demo-screen-setup-back"
+                (buttonClick)="onBack()" />
+            <app-button
+                label="Proceed"
+                variant="primary"
+                size="xl"
+                [disabled]="!selectedId()"
+                [loading]="isSaving()"
+                data-testid="demo-screen-setup-proceed"
+                (buttonClick)="onProceed()" />
+        </div>
+    </div>
+</ntv-modal>

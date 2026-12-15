@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="64" viewBox="0 0 240 64">
+    <rect x="2" y="8" width="48" height="48" rx="12" fill="#D10334"/>
+    <path d="M26 16l-10 20h9l-3 12 12-20h-9l4-12z" fill="#FFFFFF"/>
+    <text x="60" y="30" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="800" fill="#D10334" letter-spacing="1">SAMPLE</text>
+    <text x="60" y="50" font-family="Nunito, Arial, sans-serif" font-size="14" font-weight="700" fill="#FF7900" letter-spacing="3">DEALER LOGO</text>
+</svg>

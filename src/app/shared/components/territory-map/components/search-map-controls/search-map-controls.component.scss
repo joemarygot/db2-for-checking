@@ -1,0 +1,59 @@
+.search-map-container {
+    @apply bg-white rounded-lg p-5 w-[400px] shadow-[0_4px_12px_rgba(0,0,0,0.1)] font-sans m-[10px] pointer-events-auto;
+
+    .search-map-title {
+        @apply text-[14px] font-bold text-primary-main mb-2;
+    }
+
+    .search-input-wrapper {
+        @apply relative flex items-center;
+
+        .search-icon {
+            @apply absolute flex items-center justify-center pointer-events-none;
+
+            &.left-icon {
+                @apply left-[10px];
+            }
+
+            &.right-icon {
+                @apply right-[12px];
+            }
+        }
+
+        .search-input {
+            @apply w-full border border-[#e0e0e0] rounded-md py-[10px] pr-[36px] pl-[12px] text-[13px] outline-none text-[#333] bg-white transition-all duration-200;
+
+            &::placeholder {
+                @apply text-[#a0a0a0];
+            }
+
+            &:focus {
+                @apply border-[#92c347] shadow-[0_0_0_3px_rgba(146,195,71,0.1)];
+            }
+        }
+    }
+}
+
+.pac-container {
+    @apply font-sans rounded-lg shadow-[0_4px_12px_rgba(0,0,0,0.15)] border-none mt-1;
+}
+
+:host-context(.dark) .search-map-container {
+    @apply bg-theme-bg-surface shadow-none;
+
+    .search-map-title {
+        @apply text-theme-fg-primary;
+    }
+
+    .search-input {
+        @apply border-theme-container-border bg-theme-bg-app text-theme-fg-primary;
+
+        &::placeholder {
+            @apply text-theme-fg-secondary;
+        }
+
+        &:focus {
+            @apply border-theme-accent-action shadow-none;
+        }
+    }
+}

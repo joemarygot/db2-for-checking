@@ -1,0 +1,43 @@
+<div class="territory-summary" data-testid="territory-summary">
+    <div class="territory-summary__header">
+        <h2 class="territory-summary__title">Territory Information</h2>
+        <button
+            type="button"
+            class="territory-summary__edit"
+            data-testid="territory-summary-edit"
+            (click)="goToCreateTerritoryStep()">
+            <span>Edit</span>
+            <svg class="territory-summary__edit-icon">
+                <use href="assets/icons/icons-sprite.svg#map-folded" />
+            </svg>
+        </button>
+    </div>
+
+    <div class="territory-summary__map">
+        <app-territory-map
+            variant="view"
+            [showControls]="false"
+            [coordinates]="territoryInfo()?.coordinates ?? []" />
+    </div>
+
+    <div class="territory-summary__details">
+        @for (detail of summaryDetails; track detail.field) {
+            <div class="territory-summary__detail-item">
+                <span class="territory-summary__detail-label">{{ detail.label }}</span>
+                @if (detail.format === 'date') {
+                    <span class="territory-summary__detail-value">{{
+                        $any(getDetailValue(detail.field)) | date: 'MMMM d, yyyy'
+                    }}</span>
+                } @else if (detail.format === 'fixed2') {
+                    <span class="territory-summary__detail-value"
+                        >{{ formatArea(getDetailValue(detail.field)) }} km²</span
+                    >
+                } @else {
+                    <span class="territory-summary__detail-value">{{
+                        getDetailValue(detail.field)
+                    }}</span>
+                }
+            </div>
+        }
+    </div>
+</div>

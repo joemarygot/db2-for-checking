@@ -1,0 +1,27 @@
+.screens {
+    @apply flex flex-col gap-5;
+
+    &__stats {
+        @apply flex gap-5;
+    }
+
+    &__table {
+        @apply flex flex-col gap-5;
+    }
+
+    &__content-table {
+        @apply mt-0;
+
+        ::ng-deep .checkbox-column-body > input[type='checkbox']:not(:checked) {
+            @apply border-primary-main;
+        }
+    }
+
+    .main-btn {
+        @apply flex items-center gap-2;
+    }
+}
+
+:host-context(.dark) .screens__content-table ::ng-deep .checkbox-column-body > input[type='checkbox']:not(:checked) {
+    @apply border-theme-fg-secondary;
+}

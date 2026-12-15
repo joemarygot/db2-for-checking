@@ -1,0 +1,136 @@
+<div class="hours" data-testid="hours">
+    <div class="hours__header" data-testid="hours-header">
+        <button
+            type="button"
+            class="hours__bulk-edit"
+            (click)="isBulkEditOpen.set(true)"
+            data-testid="bulk-edit-btn">
+            <span>Bulk Edit</span>
+            <svg width="14" height="14">
+                <use [attr.href]="spritePath + '#' + icons['pencilSquare']"></use>
+            </svg>
+        </button>
+    </div>
+
+    <div class="hours__rows" data-testid="hours-rows">
+        @for (row of businessHours(); track row.day; let dayIndex = $index) {
+            <div class="hours__day" [attr.data-testid]="'hours-day-' + row.day">
+                <button
+                    type="button"
+                    class="hours__chip"
+                    [class.hours__chip--closed]="!row.isOpen"
+                    (click)="toggleDay(dayIndex)"
+                    [attr.data-testid]="'hours-day-chip-' + row.day">
+                    {{ row.day }}
+                </button>
+
+                @if (!row.isOpen) {
+                    <span class="hours__status" data-testid="hours-closed-label">
+                        Closed on {{ row.name }}
+                    </span>
+                } @else if (row.is24h) {
+                    <div class="hours__range" data-testid="hours-all-day">
+                        <div class="hours__schedule">
+                            <span class="hours__status">{{ openAllDayLabel }}</span>
+                            <button
+                                type="button"
+                                class="hours__24h hours__24h--on"
+                                (click)="toggle24h(dayIndex)"
+                                data-testid="hours-24h-btn">
+                                24h
+                            </button>
+                        </div>
+                        <svg class="hours__check" width="24" height="24">
+                            <use [attr.href]="spritePath + '#' + icons['circleCheckSolid']"></use>
+                        </svg>
+                    </div>
+                } @else {
+                    <div class="hours__ranges" data-testid="hours-ranges">
+                        @for (range of row.ranges; track $index; let rangeIndex = $index) {
+                            <div class="hours__range" data-testid="hours-range">
+                                <div class="hours__schedule">
+                                    <ntv-timepicker
+                                        format="12h"
+                                        [config]="pickerConfig"
+                                        [ngModel]="range.open"
+                                        (timeChanged)="
+                                            onTimeChanged(dayIndex, rangeIndex, 'open', $event)
+                                        "
+                                        data-testid="hours-open-picker" />
+
+                                    <span class="hours__separator">-</span>
+
+                                    <ntv-timepicker
+                                        format="12h"
+                                        [config]="pickerConfig"
+                                        [ngModel]="range.close"
+                                        (timeChanged)="
+                                            onTimeChanged(dayIndex, rangeIndex, 'close', $event)
+                                        "
+                                        data-testid="hours-close-picker" />
+
+                                    <button
+                                        type="button"
+                                        class="hours__24h"
+                                        (click)="toggle24h(dayIndex)"
+                                        data-testid="hours-24h-btn">
+                                        24h
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="hours__add"
+                                        (click)="addRange(dayIndex, rangeIndex)"
+                                        data-testid="hours-add-btn">
+                                        <svg width="14" height="14">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['plus']
+                                                "></use>
+                                        </svg>
+                                    </button>
+
+                                    @if (row.ranges.length > 1) {
+                                        <button
+                                            type="button"
+                                            class="hours__remove"
+                                            (click)="removeRange(dayIndex, rangeIndex)"
+                                            data-testid="hours-remove-btn">
+                                            <svg width="10" height="10">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['close']
+                                                    "></use>
+                                            </svg>
+                                        </button>
+                                    }
+                                </div>
+
+                                @if (isValidRange(range, dayIndex, rangeIndex)) {
+                                    <svg class="hours__check" width="24" height="24">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['circleCheckSolid']
+                                            "></use>
+                                    </svg>
+                                }
+                            </div>
+                        }
+
+                        @if (dayErrors()[dayIndex]; as error) {
+                            <p class="hours__error" data-testid="hours-day-error">{{ error }}</p>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@if (isBulkEditOpen()) {
+    <app-bulk-edit-hours-modal
+        [isVisible]="isBulkEditOpen()"
+        [openDays]="openDays()"
+        (modalClose)="isBulkEditOpen.set(false)"
+        (save)="applyBulkEdit($event)" />
+}

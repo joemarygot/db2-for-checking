@@ -1,0 +1,199 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    [showHeader]="false"
+    [showFooter]="false"
+    size="xlarge">
+    <app-modal-close (closed)="onClose()" />
+    <div class="manage-templates" data-testid="manage-templates">
+        <div class="manage-templates__header" data-testid="manage-templates-header">
+            <button
+                type="button"
+                class="manage-templates__back"
+                data-testid="manage-templates-back-icon"
+                (click)="back.emit()">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path
+                        d="M10 3.5L5.5 8L10 12.5"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+            <div class="manage-templates__heading">
+                <h2>Manage templates</h2>
+                <p>Delete old templates, rename them, or pick the default for new licenses.</p>
+            </div>
+        </div>
+
+        <div class="manage-templates__toolbar" data-testid="manage-templates-toolbar">
+            <div class="manage-templates__chips">
+                @for (chip of filterChips(); track chip.key) {
+                    <button
+                        type="button"
+                        class="manage-templates__chip"
+                        [class.manage-templates__chip--active]="filter() === chip.key"
+                        data-testid="manage-templates-chip"
+                        (click)="filter.set(chip.key)">
+                        {{ chip.label }}
+                    </button>
+                }
+            </div>
+            <app-searchbar
+                class="manage-templates__search"
+                placeholder="Search templates"
+                [debounceTime]="0"
+                [minCharacters]="0"
+                (searchValueChange)="searchTerm.set($event)"
+                data-testid="manage-templates-search" />
+        </div>
+
+        <div class="manage-templates__table-wrap" data-testid="manage-templates-table">
+            <app-table
+                tableTitle="Templates"
+                [columns]="columns"
+                [data]="rows()"
+                [totalDataLength]="rows().length"
+                [hasCheckBox]="true"
+                [hasIndex]="false"
+                [tableHeight]="'18rem'"
+                [sortArrows]="true"
+                [showColumnSettings]="false"
+                [showItemCount]="false"
+                (selectionChange)="onSelectionChange($event)">
+                <ng-template ntvTableCell="name" let-row="row">
+                    @if (editingId() === row.id) {
+                        <input
+                            class="manage-templates__rename"
+                            data-testid="manage-templates-rename-input"
+                            [ngModel]="editName()"
+                            (ngModelChange)="editName.set($event)"
+                            (keydown.enter)="commitRename()"
+                            (keydown.escape)="cancelRename()"
+                            (blur)="commitRename()"
+                            autofocus />
+                    } @else {
+                        <span class="manage-templates__name">
+                            {{ row.name }}
+                            @if (row.isDefault) {
+                                <span class="manage-templates__badge">Default</span>
+                            }
+                        </span>
+                    }
+                    <span class="manage-templates__creator"
+                        >Created by {{ row.createdByName }}</span
+                    >
+                </ng-template>
+                <ng-template ntvTableCell="usedOn" let-row="row">
+                    @if (row.usedOnCount) {
+                        <strong>
+                            {{ row.usedOnCount }}
+                            {{ row.usedOnCount === 1 ? 'license' : 'licenses' }}
+                        </strong>
+                    } @else {
+                        Never used
+                    }
+                </ng-template>
+                <ng-template ntvTableCell="lastUsed" let-row="row">
+                    @if (row.lastUsedAt) {
+                        {{ row.lastUsedAt | date: 'MMM d, y' }}
+                    } @else {
+                        Never
+                    }
+                </ng-template>
+                <ng-template ntvTableCell="actions" let-row="row">
+                    <div class="manage-templates__row-actions">
+                        <button
+                            type="button"
+                            class="manage-templates__icon-btn"
+                            [class.manage-templates__icon-btn--default]="row.isDefault"
+                            data-testid="manage-templates-default"
+                            (click)="setDefault.emit(row.id)">
+                            <svg width="14" height="14" viewBox="0 0 24 24">
+                                <path
+                                    d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"
+                                    [attr.fill]="row.isDefault ? 'currentColor' : 'none'"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            class="manage-templates__icon-btn"
+                            data-testid="manage-templates-edit"
+                            (click)="startRename(row)">
+                            <svg width="13" height="13">
+                                <use [attr.href]="spritePath + '#' + icons.editPencil"></use>
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            class="manage-templates__icon-btn manage-templates__icon-btn--danger"
+                            data-testid="manage-templates-delete"
+                            (click)="onDelete(row.id)">
+                            <svg width="13" height="13">
+                                <use [attr.href]="spritePath + '#' + icons.trash"></use>
+                            </svg>
+                        </button>
+                    </div>
+                </ng-template>
+            </app-table>
+        </div>
+
+        <div class="manage-templates__footer" data-testid="manage-templates-footer">
+            @if (selectedCount() > 0) {
+                <div class="manage-templates__bulk" data-testid="manage-templates-bulk">
+                    <span>{{ selectedCount() }} selected</span>
+                    <button
+                        type="button"
+                        class="manage-templates__bulk-delete"
+                        data-testid="manage-templates-delete-selected"
+                        (click)="onDeleteSelected()">
+                        <svg width="12" height="12">
+                            <use [attr.href]="spritePath + '#' + icons.trash"></use>
+                        </svg>
+                        Delete selected
+                    </button>
+                </div>
+            } @else {
+                <p class="manage-templates__note">
+                    Only admins can delete shared templates. Deleting never changes existing
+                    checklists.
+                </p>
+            }
+            <div class="manage-templates__actions">
+                <ntv-button
+                    [config]="modalButtons.cancel"
+                    size="xl"
+                    data-testid="manage-templates-close"
+                    (buttonClick)="onClose()">
+                    Close
+                </ntv-button>
+                <ntv-button
+                    [config]="modalButtons.confirm"
+                    size="xl"
+                    data-testid="manage-templates-back"
+                    (buttonClick)="back.emit()">
+                    Back to templates
+                </ntv-button>
+            </div>
+        </div>
+    </div>
+</ntv-modal>
+
+@if (pendingDeleteIds().length) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        type="delete"
+        [title]="pendingDeleteIds().length === 1 ? 'Delete Template' : 'Delete Templates'"
+        [message]="deleteMessage()"
+        confirmText="Delete"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        data-testid="manage-templates-delete-confirm"
+        (confirm)="onConfirmDelete()"
+        (cancel)="onCancelDelete()"
+        (modalClose)="onCancelDelete()" />
+}

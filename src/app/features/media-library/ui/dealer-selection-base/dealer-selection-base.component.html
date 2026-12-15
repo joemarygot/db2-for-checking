@@ -1,0 +1,127 @@
+<div class="filter-modal__body">
+    @if (!hideDealer()) {
+        <div class="filter-field">
+            <label class="filter-field__label">Dealer Business Name</label>
+            <app-autocomplete
+                [config]="dealerConfig"
+                [(selectedOptions)]="selectedDealer"
+                valueWith="clientInformationId"
+                [options]="dealerOptions()"
+                (onSelect)="onDealerSelect($event)"
+                (onSearch)="onSearch($event)"
+                (onFocus)="onFocus('dealer')"
+                (onScrollEnd)="onDealerScrollEnd()"
+                [loading]="isLoadingDealers()"
+                [loadingMore]="isLoadingMoreDealers()"
+                size="md" />
+        </div>
+    }
+
+    @if (isCheckingDealerRelations()) {
+        <div class="filter-modal__checking" data-testid="dealer-selection-checking">
+            <img
+                class="filter-modal__spinner"
+                src="assets/icons/loading-spinner.svg"
+                alt="Checking dealer" />
+        </div>
+    } @else if (assignMode()) {
+        @if (showAssignTo()) {
+            <div class="assign-to" data-testid="dealer-selection-assign-to">
+                <span class="assign-to__label">Assign To</span>
+                @for (chip of assignToChips; track chip.value) {
+                    <button
+                        type="button"
+                        class="assign-to__chip"
+                        [class.assign-to__chip--active]="assignTo() === chip.value"
+                        [attr.data-testid]="'dealer-selection-assign-' + chip.value"
+                        (click)="onAssignToPick(chip.value)">
+                        <svg width="14" height="14">
+                            <use [attr.href]="'assets/icons/icons-sprite.svg#' + chip.icon" />
+                        </svg>
+                        {{ chip.label }}
+                    </button>
+                }
+            </div>
+
+            @if (assignTo() === 'host') {
+                @if (hostOptionsAvailable()) {
+                    <div class="filter-field">
+                        <label class="filter-field__label">Host</label>
+                        <app-autocomplete
+                            [config]="hostConfig"
+                            [options]="hostOptions() ?? []"
+                            [(selectedOptions)]="selectedHost"
+                            (onSelect)="onHostSelect($event)"
+                            (onSearch)="onSearch($event)"
+                            (onFocus)="onFocus('host')"
+                            [loading]="isLoadingDealerHosts()"
+                            size="md" />
+                    </div>
+                } @else {
+                    <div class="filter-info-box">
+                        <p>This dealer has no hosts yet.</p>
+                    </div>
+                }
+            } @else if (assignTo() === 'advertiser') {
+                @if (advertiserOptionsAvailable()) {
+                    <div class="filter-field">
+                        <label class="filter-field__label">Advertiser</label>
+                        <app-autocomplete
+                            [config]="advertiserConfig"
+                            [options]="advertiserOptions() ?? []"
+                            [(selectedOptions)]="selectedAdvertiser"
+                            (onSelect)="onAdvertiserSelect($event)"
+                            (onSearch)="onSearch($event)"
+                            (onFocus)="onFocus('advertiser')"
+                            [loading]="isLoadingDealerAdvertisers()"
+                            size="md" />
+                    </div>
+                } @else {
+                    <div class="filter-info-box">
+                        <p>This dealer has no advertisers yet.</p>
+                    </div>
+                }
+            }
+        }
+    } @else {
+        @if (hideHost()) {
+        } @else if (hostOptionsAvailable()) {
+            <div class="filter-field">
+                <label class="filter-field__label">Host</label>
+                <app-autocomplete
+                    [config]="hostConfig"
+                    [options]="hostOptions() ?? []"
+                    [(selectedOptions)]="selectedHost"
+                    (onSelect)="onHostSelect($event)"
+                    (onSearch)="onSearch($event)"
+                    (onFocus)="onFocus('host')"
+                    [loading]="isLoadingDealerHosts()"
+                    size="md" />
+            </div>
+        } @else if (!hideDealer()) {
+            <div class="filter-info-box">
+                <p>Host field will appear if Dealer has available Hosts</p>
+            </div>
+        }
+
+        @if (hideAdvertiser()) {
+        } @else if (advertiserOptionsAvailable()) {
+            <div class="filter-field">
+                <label class="filter-field__label">Advertiser</label>
+                <app-autocomplete
+                    [config]="advertiserConfig"
+                    [options]="advertiserOptions() ?? []"
+                    [(selectedOptions)]="selectedAdvertiser"
+                    (onSelect)="onAdvertiserSelect($event)"
+                    (onSearch)="onSearch($event)"
+                    (onFocus)="onFocus('advertiser')"
+                    [loading]="isLoadingDealerAdvertisers()"
+                    size="md" />
+            </div>
+        } @else if (!hideDealer()) {
+            <div class="filter-info-box">
+                <p>Advertiser field will appear if Dealer has available Advertisers</p>
+            </div>
+        }
+    }
+</div>

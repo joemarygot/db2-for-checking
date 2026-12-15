@@ -1,0 +1,42 @@
+<div class="playlists layout-spacing" data-testid="playlists-playlists-div">
+    <!-- Content to be projected into the sub-navbar component via content projection -->
+    <ng-template #subNavBarContent>
+        <div class="flex items-center gap-3" data-testid="playlists-sub-nav-actions-div">
+            <app-button
+                label="Create Playlist"
+                iconKey="plus"
+                gap="gap-3"
+                size="xl"
+                variant="primary"
+                (buttonClick)="onCreatePlaylist()" />
+        </div>
+    </ng-template>
+    <div class="playlists__stats" data-testid="playlists-playlists-stats-div">
+        @for (stat of playlistsStats(); track stat.title) {
+            <app-stats-card
+                [statsData]="stat"
+                [hasTotal]="true"
+                [groupSingleTrend]="true"
+                [isLoading]="isLoadingPlaylistStats()"
+                [showIcon]="stat.showIcon ?? true" />
+        }
+    </div>
+
+    <div class="playlists__tabs">
+        <ntv-tabs
+            [tabs]="tabs"
+            [activeIndex]="activeTabIndex()"
+            (tabChange)="onTabChange($event)" />
+    </div>
+
+    @switch (activeTabIndex()) {
+        @case (0) {
+            <app-playlist-tab
+                (playlistCreated)="loadPlaylistStats()"
+                (reloadStats)="loadPlaylistStats(false)" />
+        }
+        @case (1) {
+            <app-blocks-tab />
+        }
+    }
+</div>

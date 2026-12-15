@@ -1,0 +1,158 @@
+<div class="session-modal" (click)="close()" data-testid="impersonation-session-modal">
+    <div
+        class="session-modal__card"
+        (click)="$event.stopPropagation()"
+        data-testid="impersonation-session-card">
+        <div class="session-modal__header">
+            <h3 class="session-modal__title" data-testid="impersonation-session-title">
+                {{ session().title }}
+            </h3>
+            <button
+                type="button"
+                class="session-modal__close"
+                title="Close"
+                (click)="close()"
+                data-testid="impersonation-session-close">
+                <svg width="12" height="12">
+                    <use [attr.href]="spritePath + '#' + icons['close']"></use>
+                </svg>
+            </button>
+        </div>
+
+        <div class="session-modal__body">
+            <div class="session-modal__player" data-testid="impersonation-session-player">
+                <div class="session-modal__screen">
+                    <div class="session-modal__app-bar">
+                        <span class="session-modal__brand">NTV<span>360</span></span>
+                        <span class="session-modal__nav">
+                            @for (item of [1, 2, 3, 4]; track item) {
+                                <span></span>
+                            }
+                        </span>
+                        <span class="session-modal__role">Dealer</span>
+                    </div>
+
+                    <div class="session-modal__page">
+                        <span class="session-modal__page-title">Screens</span>
+                        <div class="session-modal__stats">
+                            @for (stat of replayStats; track stat.label) {
+                                <div class="session-modal__stat">
+                                    <b>{{ stat.value }}</b>
+                                    <span>{{ stat.label }}</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="session-modal__filters">
+                            <span class="session-modal__filter-btn">Filter by</span>
+                            @for (item of [1, 2, 3]; track item) {
+                                <span class="session-modal__filter"></span>
+                            }
+                        </div>
+                        <div class="session-modal__table">
+                            <div class="session-modal__row session-modal__row--head">
+                                <span>Screen Name</span>
+                                <span>Dealer</span>
+                                <span>Hosts</span>
+                            </div>
+                            @for (row of replayRows; track row) {
+                                <div class="session-modal__row">
+                                    <span>Screen {{ row }}</span>
+                                    <span>Dealer</span>
+                                    <span>Host {{ row }}</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="session-modal__big-play"
+                        [class.session-modal__big-play--playing]="isPlaying()"
+                        (click)="togglePlay()"
+                        data-testid="impersonation-session-big-play">
+                        @if (isPlaying()) {
+                            <span class="session-modal__pause-icon"></span>
+                        } @else {
+                            <svg width="16" height="16">
+                                <use [attr.href]="spritePath + '#' + icons['play']"></use>
+                            </svg>
+                        }
+                    </button>
+                </div>
+
+                <div class="session-modal__controls" data-testid="impersonation-session-controls">
+                    <button
+                        type="button"
+                        class="session-modal__control"
+                        [title]="isPlaying() ? 'Pause' : 'Play'"
+                        (click)="togglePlay()"
+                        data-testid="impersonation-session-play">
+                        @if (isPlaying()) {
+                            <span
+                                class="session-modal__pause-icon session-modal__pause-icon--small"></span>
+                        } @else {
+                            <svg width="11" height="11">
+                                <use [attr.href]="spritePath + '#' + icons['play']"></use>
+                            </svg>
+                        }
+                    </button>
+                    <div
+                        class="session-modal__progress"
+                        (click)="seek($event)"
+                        data-testid="impersonation-session-progress">
+                        <span
+                            class="session-modal__progress-fill"
+                            [style.width.%]="progress()"></span>
+                    </div>
+                    <span class="session-modal__time" data-testid="impersonation-session-time">{{
+                        session().duration
+                    }}</span>
+                </div>
+            </div>
+
+            <aside class="session-modal__details" data-testid="impersonation-session-details">
+                <h4 class="session-modal__details-title">Session Details</h4>
+
+                <div class="session-modal__pair">
+                    <div>
+                        <span class="session-modal__label">Session Date</span>
+                        <span class="session-modal__value">{{ session().date }}</span>
+                    </div>
+                    <div>
+                        <span class="session-modal__label">Duration</span>
+                        <span class="session-modal__value">{{ session().duration }}</span>
+                    </div>
+                </div>
+
+                <span class="session-modal__section">Time</span>
+                <div class="session-modal__pair">
+                    <div>
+                        <span class="session-modal__label">Start Time</span>
+                        <span class="session-modal__value">{{ session().startTime }}</span>
+                    </div>
+                    <div>
+                        <span class="session-modal__label">End Time</span>
+                        <span class="session-modal__value">{{ session().endTime }}</span>
+                    </div>
+                </div>
+
+                <span class="session-modal__section">Session Notes</span>
+                <p class="session-modal__notes" data-testid="impersonation-session-notes">
+                    {{ session().notes }}
+                </p>
+
+                <span class="session-modal__section">Recent Actions</span>
+                <ul class="session-modal__actions" data-testid="impersonation-session-actions">
+                    @for (action of session().actions; track $index) {
+                        <li>
+                            <span class="session-modal__action-time">{{ action.time }}</span>
+                            <span>{{ action.description }}</span>
+                        </li>
+                    } @empty {
+                        <li class="session-modal__label">No actions recorded</li>
+                    }
+                </ul>
+            </aside>
+        </div>
+    </div>
+</div>

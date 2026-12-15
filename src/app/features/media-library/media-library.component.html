@@ -1,0 +1,1109 @@
+<div class="media-library layout-spacing">
+    <ng-template #subNavBarContent>
+        <div class="media-library__subnav-actions" data-testid="media-library-subnav-actions">
+            @if (isDealerView()) {
+                <ntv-button
+                    size="xl"
+                    rounded="md"
+                    variant="secondary"
+                    data-testid="media-library-new-folder"
+                    (buttonClick)="onCreateFolder()">
+                    <div class="media-library__subnav-button-content">
+                        <span>New Folder</span>
+                        <span>
+                            <svg width="14" height="14">
+                                <use xlink:href="assets/icons/icons-sprite.svg#folder-plus"></use>
+                            </svg>
+                        </span>
+                    </div>
+                </ntv-button>
+            }
+            <ntv-button
+                size="xl"
+                rounded="md"
+                variant="primary"
+                data-testid="media-library-upload-media"
+                (buttonClick)="onUploadMedia()">
+                <div class="media-library__subnav-button-content">
+                    <span>Upload Media</span>
+                    <span>
+                        <svg width="14" height="14" color="white">
+                            <use xlink:href="assets/icons/icons-sprite.svg#upload"></use>
+                        </svg>
+                    </span>
+                </div>
+            </ntv-button>
+        </div>
+    </ng-template>
+
+    @if (!showForTM) {
+        <div
+            class="media-library__stats"
+            [class]="'media-library__stats media-library__stats--' + numberOfStatsCard()">
+            @if (isLoadingStats() && stats().length === 0) {
+                @for (i of [1, 2, 3, 4]; track i) {
+                    <app-stats-card [isLoading]="true" [hasTotal]="true" />
+                }
+            } @else {
+                @for (stat of stats(); track stat.title) {
+                    <app-stats-card [statsData]="stat" [hasTotal]="true" />
+                }
+            }
+        </div>
+    }
+
+    <div class="media-library__controls">
+        <div class="controls__left">
+            <app-filter-dropdown
+                type="grouped"
+                [groupedOptions]="mediaTypeFilterTree()"
+                data-testid="media-library-filter-by"
+                (groupedOptionsChanged)="onMediaTypeFilterChange($event)" />
+            @if (!showForTM) {
+                @for (btn of mediaLibraryButtons.leftControls; track btn.action) {
+                    <ntv-button
+                        size="xl"
+                        variant="secondary"
+                        rounded="md"
+                        (buttonClick)="stringToFnCall(btn.action)">
+                        <div class="btn--expanded">
+                            <span class="btn--expanded__text">{{
+                                resolveButtonText(btn.label ?? '', btn.id)
+                            }}</span>
+                            <span>
+                                <svg [attr.width]="btn.width" [attr.height]="btn.height">
+                                    <use
+                                        [attr.xlink:href]="
+                                            'assets/icons/icons-sprite.svg#' + btn.icon
+                                        "></use>
+                                </svg>
+                            </span>
+                        </div>
+                    </ntv-button>
+                }
+            }
+        </div>
+        <div class="controls__right">
+            <app-searchbar
+                #contentSearchbar
+                placeholder="Search Images, Videos or Widgets"
+                [debounceTime]="searchDebounceMs"
+                (searchTriggered)="onSearchContent($event)" />
+            @if (!showForTM) {
+                @for (btn of rightControls(); track btn.action) {
+                    @let isPrimary = isPrimaryBulkAction(btn.label);
+                    <ntv-button
+                        size="xl"
+                        [variant]="'primary'"
+                        [color]="isPrimary ? '' : 'custom'"
+                        [customColor]="isBulkActionActive(btn.label) ? '#e73535' : '#e5e7eb'"
+                        [gradient]="isPrimary"
+                        [textColor]="
+                            isPrimary ? '' : isBulkActionActive(btn.label) ? '#ffffff' : '#5b6478'
+                        "
+                        [disabled]="!isBulkActionActive(btn.label)"
+                        (buttonClick)="stringToFnCall(btn.action)">
+                        <div class="btn--expanded">
+                            <span class="btn--expanded__text">{{ btn.label }}</span>
+                            @if (btn.icon) {
+                                <span>
+                                    <svg [attr.width]="btn.width" [attr.height]="btn.height">
+                                        <use
+                                            [attr.xlink:href]="
+                                                'assets/icons/icons-sprite.svg#' + btn.icon
+                                            "></use>
+                                    </svg>
+                                </span>
+                            }
+                        </div>
+                    </ntv-button>
+                }
+            }
+        </div>
+    </div>
+
+    @if (activeFilterChips().length > 0) {
+        <div class="media-library__active-filters" data-testid="media-library-active-filters">
+            @for (chip of activeFilterChips(); track chip.key) {
+                <span
+                    class="filter-chip"
+                    data-testid="media-library-filter-chip"
+                    [style.--chip-color]="chipColor(chip.groupLabel)"
+                    [style.--chip-bg]="chipBackground(chip.groupLabel)">
+                    <span class="filter-chip__group">{{ chip.groupLabel }}:</span>
+                    <span>{{ chip.label }}</span>
+                    <button class="filter-chip__remove" type="button" (click)="chip.onRemove()">
+                        &times;
+                    </button>
+                </span>
+            }
+            <button
+                class="filter-chip__clear-all"
+                type="button"
+                data-testid="media-library-clear-all-filters"
+                (click)="onClearAllFilters()">
+                Clear All
+            </button>
+        </div>
+    }
+
+    <div class="media-library__workspace" data-testid="media-library-workspace">
+        <div class="media-library__library" data-testid="media-library-library">
+            @if (showFoldersSection() && isLoadingFolders() && folders().length === 0) {
+                <div class="media-library__section" data-testid="media-library-folders-loading">
+                    <div class="media-library__folders">
+                        @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track skeleton) {
+                            <ntv-skeleton width="100%" height="60px" borderRadius="10px" />
+                        }
+                    </div>
+                </div>
+            } @else if (showFoldersSection() && folders().length > 0) {
+                <div class="media-library__section" data-testid="media-library-folders">
+                    <div class="media-library__section-header-row">
+                        <button
+                            type="button"
+                            class="media-library__section-header"
+                            data-testid="media-library-folders-header"
+                            (click)="onToggleFolders()">
+                            <svg
+                                class="media-library__section-caret"
+                                [class.collapsed]="!isFoldersExpanded()"
+                                width="14"
+                                height="14">
+                                <use xlink:href="assets/icons/icons-sprite.svg#chevron-down"></use>
+                            </svg>
+                            <span class="media-library__section-title">Folders</span>
+                            <span class="media-library__section-count">
+                                ({{ foldersTotalCount() }})
+                            </span>
+                        </button>
+                        @if (foldersHasNextPage()) {
+                            <button
+                                type="button"
+                                class="media-library__section-show-more"
+                                data-testid="media-library-folders-show-more"
+                                (click)="onOpenAllFoldersModal()">
+                                View All
+                                <svg
+                                    class="media-library__section-caret"
+                                    [class.collapsed]="!isFoldersExpanded()"
+                                    width="5"
+                                    height="8">
+                                    <use
+                                        xlink:href="assets/icons/icons-sprite.svg#chevron-right"></use>
+                                </svg>
+                            </button>
+                        }
+                    </div>
+                    @if (isFoldersExpanded()) {
+                        <div
+                            class="media-library__folders"
+                            data-testid="media-library-folders-grid">
+                            @for (folder of folders(); track folder.folderId) {
+                                @let isFolderOpen = selectedFolderId() === folder.folderId;
+                                @let isFolderFocused =
+                                    focusedFolderIds().has(folder.folderId) && !isFolderOpen;
+                                <button
+                                    type="button"
+                                    class="media-library__folder"
+                                    [class.media-library__folder--selected]="isFolderOpen"
+                                    [class.media-library__folder--focused]="isFolderFocused"
+                                    [class.media-library__folder--drag-over]="
+                                        dragOverFolderId() === folder.folderId
+                                    "
+                                    data-testid="media-library-folder"
+                                    [attr.data-folder-id]="folder.folderId"
+                                    (click)="onFocusFolder(folder.folderId)"
+                                    (dblclick)="onOpenFolderPreview(folder.folderId)"
+                                    (dragleave)="onFolderDragLeave($event, folder.folderId)"
+                                    (drop)="onFolderDrop($event, folder)">
+                                    <svg class="media-library__folder-icon" width="20" height="20">
+                                        <use
+                                            [attr.xlink:href]="
+                                                'assets/icons/icons-sprite.svg#' +
+                                                (isFolderOpen || isFolderFocused
+                                                    ? 'folder-solid'
+                                                    : 'folder')
+                                            "></use>
+                                    </svg>
+                                    <p class="media-library__folder-name" [title]="folder.name">
+                                        {{ folder.name }}
+                                    </p>
+                                    @let draggedInFolder =
+                                        draggedContentCountInFolder(folder.folderId);
+                                    @if (draggedInFolder > 0) {
+                                        <span
+                                            class="media-library__folder-badge"
+                                            data-testid="media-library-folder-badge"
+                                            >{{ draggedInFolder }}</span
+                                        >
+                                    }
+                                    @if (canAccessFolders()) {
+                                        <span class="media-library__folder-actions">
+                                            <svg
+                                                class="media-library__folder-menu icon--hoverable"
+                                                width="20"
+                                                height="20"
+                                                data-testid="media-library-folder-menu"
+                                                (click)="
+                                                    onToggleFolderMenu(folder.folderId);
+                                                    $event.stopPropagation()
+                                                ">
+                                                <use
+                                                    xlink:href="assets/icons/icons-sprite.svg#ellipsis"></use>
+                                            </svg>
+                                            @if (
+                                                openFolderMenuId() === folder.folderId &&
+                                                !showAllFoldersModal()
+                                            ) {
+                                                <span
+                                                    class="media-library__folder-popover"
+                                                    data-testid="media-library-folder-popover">
+                                                    @for (
+                                                        action of folderMenuActions;
+                                                        track action.id
+                                                    ) {
+                                                        <button
+                                                            type="button"
+                                                            class="media-library__folder-popover-item"
+                                                            [class.media-library__folder-popover-item--danger]="
+                                                                action.isDanger
+                                                            "
+                                                            [attr.data-testid]="
+                                                                'media-library-folder-popover-' +
+                                                                action.id
+                                                            "
+                                                            (click)="
+                                                                onFolderMenuAction(
+                                                                    action.id,
+                                                                    folder,
+                                                                    $event
+                                                                )
+                                                            ">
+                                                            <svg width="12" height="12">
+                                                                <use
+                                                                    [attr.xlink:href]="
+                                                                        'assets/icons/icons-sprite.svg#' +
+                                                                        action.iconKey
+                                                                    "></use>
+                                                            </svg>
+                                                            {{ folderMenuLabel(action, folder) }}
+                                                        </button>
+                                                    }
+                                                </span>
+                                            }
+                                        </span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="media-library__section" data-testid="media-library-contents">
+                <button
+                    type="button"
+                    class="media-library__section-header"
+                    data-testid="media-library-contents-header"
+                    (click)="showFoldersSection() && onToggleContents()">
+                    @if (showFoldersSection()) {
+                        <svg
+                            class="media-library__section-caret"
+                            [class.collapsed]="!isContentsExpanded()"
+                            width="14"
+                            height="14">
+                            <use xlink:href="assets/icons/icons-sprite.svg#chevron-down"></use>
+                        </svg>
+                    }
+                    <span class="media-library__section-title">Media Contents</span>
+                    <span
+                        class="media-library__section-count media-library__section-count--secondary">
+                        ({{ paginationMeta().totalCount }})
+                    </span>
+                </button>
+
+                @if (isContentsExpanded() || isArchivedView()) {
+                    @if (currentViewType() === 'grid') {
+                        @if (
+                            (isLoadingContents() || isSearchingContents()) &&
+                            !isLoadingMoreContents()
+                        ) {
+                            <div
+                                class="media-library__grid grid-contents"
+                                [class.grid-contents--narrow]="selectedFolderId() !== null"
+                                data-testid="media-library-grid-skeleton">
+                                @for (skeleton of contentSkeletons; track skeleton) {
+                                    <div class="skeleton-tile" data-testid="skeleton-tile">
+                                        <div class="skeleton-tile__media">
+                                            <ntv-skeleton
+                                                class="skeleton-tile__image"
+                                                width="100%"
+                                                height="100%"
+                                                borderRadius="6px" />
+                                            <ntv-skeleton
+                                                class="skeleton-tile__tag"
+                                                width="44px"
+                                                height="18px"
+                                                borderRadius="9999px" />
+                                        </div>
+                                        <div class="skeleton-tile__info">
+                                            <ntv-skeleton
+                                                class="skeleton-tile__title"
+                                                width="100%"
+                                                height="12px"
+                                                borderRadius="4px" />
+                                            <ntv-skeleton
+                                                class="skeleton-tile__icon"
+                                                width="20px"
+                                                height="20px"
+                                                borderRadius="9999px" />
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        } @else if (contents().length > 0) {
+                            <div
+                                class="media-library__grid grid-contents"
+                                [class.grid-contents--narrow]="selectedFolderId() !== null">
+                                @for (item of contents(); track item.contentId) {
+                                    <div
+                                        class="media-library__thumb"
+                                        [class.media-library__thumb--restoring]="
+                                            processingContentIds().has(item.contentId)
+                                        "
+                                        [class.media-library__scanning]="
+                                            scrape.scanningIds().has(item.contentId) ||
+                                            processingContentIds().has(item.contentId)
+                                        "
+                                        [attr.data-scanning]="
+                                            scrape.scanningIds().has(item.contentId) || null
+                                        "
+                                        [attr.data-restoring]="
+                                            processingContentIds().has(item.contentId) || null
+                                        "
+                                        [attr.draggable]="
+                                            canAccessFolders() && !isArchivedView() ? true : null
+                                        "
+                                        (dragstart)="onGridItemDragStart($event, item)"
+                                        (dragend)="onGridItemDragEnd()">
+                                        <ntv-thumbnail-item
+                                            [disableRightClick]="true"
+                                            [menuOptionVisible]="false"
+                                            [selectable]="true"
+                                            [selectedIds]="selectedItemIds()"
+                                            [(selected)]="$any(item).selected"
+                                            [clickable]="!isArchivedView()"
+                                            [eyeIconVisible]="!isArchivedView()"
+                                            [showThumbnailInfoTag]="false"
+                                            [item]="$any(item)"
+                                            size="lg"
+                                            [customWidth]="'100%'"
+                                            [customTextSize]="'12px'"
+                                            [showActionButtons]="true"
+                                            [showDeleteButton]="false"
+                                            [showEditButton]="false"
+                                            [actions]="libraryContentActions()"
+                                            [contextMenuItemTemplate]="folderContentMenuItem"
+                                            [attr.data-content-id]="item.contentId"
+                                            [activeContextMenuId]="activeContentMenuId()"
+                                            (contextMenuRequest)="
+                                                activeContentMenuId.set($any($event).item.id)
+                                            "
+                                            (selectionToggle)="onSelectionToggle($event)"
+                                            (viewClick)="onItemClicked($any($event))"
+                                            (editClick)="onContextMenuClick($event)"
+                                            (deleteClick)="onDeleteRequested($any($event))"
+                                            (copyClick)="onCopyContentUrl($event)"
+                                            (downloadClick)="onDownloadContent($event)" />
+                                    </div>
+                                }
+                            </div>
+                        } @else {
+                            <app-empty
+                                [title]="emptyContentsTitle()"
+                                animationFilename="no-items-found-branded.json"
+                                animationWidth="300px"
+                                animationHeight="300px" />
+                        }
+                    } @else {
+                        <div class="media-library__contents-table">
+                            <app-table
+                                [columns]="tableColumns"
+                                [data]="contents()"
+                                [hasCheckBox]="true"
+                                [showColumnSettings]="false"
+                                [loading]="isLoadingContents()"
+                                [showItemCount]="false"
+                                tableHeight="auto"
+                                (actionClick)="onTableAction($event.action, $event.row)"
+                                (cellClick)="onCellClick($event)"
+                                (selectionChange)="onSelectionChange($event)">
+                                <ng-template ntvTableCell="tag" let-row="row">
+                                    <div [class]="getTagColor(row.type)">
+                                        {{ row.type.toUpperCase() }}
+                                    </div>
+                                </ng-template>
+
+                                <ng-template ntvTableCell="createdAt" let-row="row">
+                                    <div>
+                                        {{ row.createdAt | date: 'MMMM dd, yyyy' }}
+                                    </div>
+                                </ng-template>
+
+                                <ng-template ntvTableCell="dateCreated" let-row="row">
+                                    <p>{{ row.dateCreated }}</p>
+                                </ng-template>
+                            </app-table>
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="media-library__pagination">
+                @if (contents().length > 0) {
+                    <p class="media-library__pagination-text">
+                        @if (isLoadingContents() && !isLoadingMoreContents()) {
+                            Loading...
+                        } @else {
+                            Showing {{ contents().length }} of
+                            {{ paginationMeta().totalCount }} items
+                        }
+                    </p>
+                }
+                @if (paginationMeta().hasNextPage) {
+                    <ntv-button
+                        class="media-library__pagination-btn"
+                        variant="ghost"
+                        size="sm"
+                        [shadow]="false"
+                        [disabled]="isLoadingMoreContents()"
+                        (buttonClick)="onNextPage()">
+                        {{ isLoadingMoreContents() ? 'Loading...' : 'Show More...' }}
+                    </ntv-button>
+                }
+            </div>
+        </div>
+
+        @if (selectedFolder(); as folder) {
+            <aside
+                class="media-library__folder-preview"
+                [class.media-library__folder-preview--drag-over]="isFolderPanelDragOver()"
+                data-testid="media-library-folder-preview"
+                (dragleave)="onFolderPanelDragLeave()"
+                (drop)="onFolderPanelDrop($event)">
+                <div class="media-library__folder-preview-header">
+                    <div
+                        class="media-library__folder-preview-title"
+                        data-testid="media-library-folder-preview-title">
+                        <svg width="20" height="20">
+                            <use xlink:href="assets/icons/icons-sprite.svg#folder"></use>
+                        </svg>
+                        <h4
+                            #folderPreviewTitle
+                            (mouseenter)="onFolderTitleHover(folderPreviewTitle)">
+                            {{ folder.name }}
+                        </h4>
+                        @if (isFolderTitleTruncated()) {
+                            <span
+                                class="media-library__folder-preview-tooltip"
+                                data-testid="media-library-folder-preview-tooltip">
+                                {{ folder.name }}
+                            </span>
+                        }
+                    </div>
+                    <svg
+                        class="icon--hoverable media-library__folder-preview-close"
+                        width="20"
+                        height="20"
+                        data-testid="media-library-folder-preview-close"
+                        (click)="onCloseFolderPreview()">
+                        <use xlink:href="assets/icons/icons-sprite.svg#close"></use>
+                    </svg>
+                </div>
+
+                <div class="media-library__folder-preview-details">
+                    @for (row of folderPreviewDetailRows; track $index; let isFirstRow = $first) {
+                        <div
+                            [class]="
+                                isFirstRow
+                                    ? 'media-library__folder-preview-row'
+                                    : 'media-library__folder-preview-row-no-line'
+                            ">
+                            @for (detail of row; track detail.key) {
+                                @let value = folder[detail.key];
+                                <div class="media-library__folder-preview-field">
+                                    <span class="media-library__folder-preview-label">
+                                        {{ detail.label }}
+                                    </span>
+                                    @if (isLoadingFolderInfo()) {
+                                        <ntv-skeleton
+                                            width="70%"
+                                            height="16px"
+                                            borderRadius="4px"
+                                            data-testid="media-library-folder-preview-detail-skeleton" />
+                                    } @else {
+                                        <span class="media-library__folder-preview-value">
+                                            {{
+                                                !value
+                                                    ? '—'
+                                                    : detail.isDate
+                                                      ? (value | date: 'MMMM, dd, yyyy, hh:mm a')
+                                                      : value
+                                            }}
+                                        </span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="media-library__folder-preview-toolbar">
+                    <div class="media-library__folder-preview-heading">
+                        <span class="media-library__folder-preview-heading-text">
+                            Media Contents
+                        </span>
+                        <span class="media-library__folder-preview-heading-count">
+                            ({{ folderContentsMeta().totalCount }})
+                        </span>
+                    </div>
+                    <app-searchbar
+                        class="media-library__folder-preview-search"
+                        size="sm"
+                        placeholder="Search Images, Videos or Widgets"
+                        [debounceTime]="searchDebounceMs"
+                        (searchTriggered)="onSearchFolderContents($event)" />
+                </div>
+
+                @if (
+                    !isLoadingFolderContents() &&
+                    folderContents().length === 0 &&
+                    folderSearchKey().trim()
+                ) {
+                    <div
+                        class="media-library__folder-preview-empty media-library__folder-preview-empty--readonly"
+                        data-testid="media-library-folder-preview-no-results">
+                        <span class="media-library__folder-preview-empty-text">
+                            <span class="media-library__folder-preview-empty-title">
+                                No contents match your search
+                            </span>
+                        </span>
+                    </div>
+                } @else if (!isLoadingFolderContents() && folderContents().length === 0) {
+                    @if (isDealerView()) {
+                        <button
+                            type="button"
+                            class="media-library__folder-preview-empty"
+                            data-testid="media-library-folder-preview-empty"
+                            (click)="onAddFolderContent()">
+                            <span class="media-library__folder-preview-empty-icon">
+                                <svg width="24" height="24">
+                                    <use xlink:href="assets/icons/icons-sprite.svg#plus"></use>
+                                </svg>
+                            </span>
+                            <span class="media-library__folder-preview-empty-text">
+                                <span class="media-library__folder-preview-empty-title">
+                                    There’s no media contents yet
+                                </span>
+                                <span class="media-library__folder-preview-empty-description">
+                                    Upload media to get started
+                                </span>
+                            </span>
+                        </button>
+                    } @else {
+                        <div
+                            class="media-library__folder-preview-empty media-library__folder-preview-empty--readonly"
+                            data-testid="media-library-folder-preview-empty">
+                            <span class="media-library__folder-preview-empty-icon">
+                                <svg width="24" height="24">
+                                    <use
+                                        xlink:href="assets/icons/icons-sprite.svg#clapperboard-play"></use>
+                                </svg>
+                            </span>
+                            <span class="media-library__folder-preview-empty-text">
+                                <span class="media-library__folder-preview-empty-title">
+                                    There’s no media contents yet
+                                </span>
+                                <span class="media-library__folder-preview-empty-description">
+                                    This folder is currently empty. Content will appear here once
+                                    media has been added.
+                                </span>
+                            </span>
+                        </div>
+                    }
+                } @else {
+                    <div
+                        class="media-library__folder-preview-grid"
+                        data-testid="media-library-folder-preview-grid">
+                        @if (isDealerView()) {
+                            <button
+                                type="button"
+                                class="media-library__folder-preview-add"
+                                data-testid="media-library-folder-preview-add"
+                                (click)="onAddFolderContent()">
+                                <svg width="24" height="24">
+                                    <use xlink:href="assets/icons/icons-sprite.svg#plus"></use>
+                                </svg>
+                            </button>
+                        }
+                        @if (isLoadingFolderContents()) {
+                            @for (skeleton of [1, 2, 3, 4, 5, 6, 7]; track skeleton) {
+                                <ntv-skeleton
+                                    width="100%"
+                                    height="104px"
+                                    borderRadius="10px"
+                                    data-testid="media-library-folder-preview-skeleton" />
+                            }
+                        }
+                        @for (item of folderContents(); track item.contentId) {
+                            <div
+                                class="media-library__folder-preview-item"
+                                [class.media-library__scanning]="
+                                    scrape.scanningIds().has(item.contentId)
+                                ">
+                                <ntv-thumbnail-item
+                                    [disableRightClick]="true"
+                                    [menuOptionVisible]="false"
+                                    [selectable]="false"
+                                    [clickable]="true"
+                                    [item]="$any(item)"
+                                    size="sm"
+                                    [customWidth]="'100%'"
+                                    [customTextSize]="'12px'"
+                                    [showActionButtons]="true"
+                                    [showDeleteButton]="false"
+                                    [showEditButton]="false"
+                                    [actions]="folderContentActions()"
+                                    [contextMenuItemTemplate]="folderPanelContentMenuItem"
+                                    [activeContextMenuId]="activeContentMenuId()"
+                                    (contextMenuRequest)="
+                                        activeContentMenuId.set($any($event).item.id)
+                                    "
+                                    (viewClick)="onItemClicked($any($event))"
+                                    (editClick)="onContextMenuClick($event)"
+                                    (deleteClick)="onDeleteRequested($any($event))"
+                                    (copyClick)="onCopyContentUrl($event)"
+                                    (downloadClick)="onDownloadContent($event)" />
+                            </div>
+                        }
+                    </div>
+
+                    @if (folderContents().length > 0) {
+                        <div
+                            class="media-library__pagination"
+                            data-testid="media-library-folder-preview-pagination">
+                            <p class="media-library__pagination-text">
+                                Showing {{ folderContents().length }} of
+                                {{ folderContentsMeta().totalCount }} items
+                            </p>
+                            @if (folderContentsMeta().hasNextPage) {
+                                <ntv-button
+                                    class="media-library__pagination-btn"
+                                    variant="ghost"
+                                    size="sm"
+                                    [shadow]="false"
+                                    [disabled]="isLoadingMoreFolderContents()"
+                                    data-testid="media-library-folder-preview-show-more"
+                                    (buttonClick)="onShowMoreFolderContents()">
+                                    {{
+                                        isLoadingMoreFolderContents()
+                                            ? 'Loading...'
+                                            : 'Show More...'
+                                    }}
+                                </ntv-button>
+                            }
+                        </div>
+                    }
+                }
+            </aside>
+        }
+    </div>
+</div>
+
+<ng-template #folderContentMenuItem let-action let-item="item">
+    <div
+        class="folder-content-menu__item"
+        [style.color]="$any(action).textColor"
+        data-testid="media-library-folder-content-menu-item"
+        (click)="onFolderContentMenuAction($any(action), $any(item))">
+        <svg
+            class="folder-content-menu__icon"
+            width="12"
+            height="12"
+            [style.color]="$any(action).iconColor">
+            <use [attr.xlink:href]="'assets/icons/icons-sprite.svg#' + $any(action).iconKey"></use>
+        </svg>
+        <span class="folder-content-menu__label">{{ action.label }}</span>
+    </div>
+</ng-template>
+
+<ng-template #folderPanelContentMenuItem let-action let-item="item">
+    <div
+        class="folder-content-menu__item"
+        [style.color]="$any(action).textColor"
+        data-testid="media-library-folder-panel-content-menu-item"
+        (click)="onFolderContentMenuAction($any(action), $any(item), true)">
+        <svg
+            class="folder-content-menu__icon"
+            width="12"
+            height="12"
+            [style.color]="$any(action).iconColor">
+            <use [attr.xlink:href]="'assets/icons/icons-sprite.svg#' + $any(action).iconKey"></use>
+        </svg>
+        <span class="folder-content-menu__label">{{ action.label }}</span>
+    </div>
+</ng-template>
+
+@if (showDeleteConfirmationModal()) {
+    <app-confirmation-modal
+        type="warning"
+        [isVisible]="showDeleteConfirmationModal()"
+        (modalClose)="onCancelDelete()"
+        (cancel)="onCancelDelete()"
+        (confirm)="onDeleteContent()"
+        [showCancelButton]="true"
+        [isLoading]="isDeletingContents()"
+        [emphasizeConfirm]="true"
+        confirmColor="#e73535"
+        [confirmText]="isArchivedView() ? 'Permanently Delete' : 'Delete'"
+        cancelText="Cancel"
+        [title]="deleteTitle()"
+        [message]="deleteMessage()"
+        alternativePrompt="Want to keep them?"
+        [alternativeLabel]="archiveInsteadLabel()"
+        (alternative)="onArchiveSelectedInstead()"
+        disclaimerTone="danger"
+        [disclaimer]="
+            (deleteImpactWarning() ?? '') +
+            '<b class=&quot;confirmation-modal__disclaimer-line&quot;>This action is permanent and cannot be undone</b>'
+        "
+        size="medium">
+    </app-confirmation-modal>
+}
+
+@if (showArchiveConfirmationModal()) {
+    <app-confirmation-modal
+        type="warning"
+        data-testid="media-library-archive-modal"
+        [isVisible]="showArchiveConfirmationModal()"
+        (modalClose)="onCancelArchive()"
+        (cancel)="onCancelArchive()"
+        (confirm)="onArchiveContent()"
+        [showCancelButton]="true"
+        [isLoading]="isArchivingContent()"
+        [emphasizeConfirm]="true"
+        confirmColor="#d10334"
+        confirmText="Archive"
+        cancelText="Cancel"
+        title="Archive Content?"
+        [message]="archiveMessage()"
+        disclaimerTone="danger"
+        disclaimer='<b class="confirmation-modal__disclaimer-line">It will be moved to Archives and removed from your Media Library</b>You can restore it anytime from Filter by &rsaquo; View &rsaquo; Archives.'
+        size="medium">
+    </app-confirmation-modal>
+}
+
+@if (showBulkRestoreModal()) {
+    <app-confirmation-modal
+        type="warning"
+        data-testid="media-library-bulk-restore-modal"
+        [isVisible]="showBulkRestoreModal()"
+        (modalClose)="onCancelBulkRestore()"
+        (cancel)="onCancelBulkRestore()"
+        (confirm)="onConfirmBulkRestore()"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        [gradientAction]="true"
+        [compact]="true"
+        [refined]="true"
+        confirmText="Restore"
+        cancelText="Cancel"
+        title="Restore Selected Media?"
+        [message]="bulkRestoreMessage()"
+        disclaimerTone="warning"
+        disclaimer="They will be moved back to your Media Library."
+        size="medium">
+    </app-confirmation-modal>
+}
+
+@if (showFilterByUserModal()) {
+    <app-filter-by-user-modal
+        [(isVisible)]="showFilterByUserModal"
+        [lockedDealer]="isDealerView() ? lockedFilterDealer() : []"
+        [(selectedDealer)]="filterByUser().selectedDealer"
+        [(selectedHost)]="filterByUser().selectedHost"
+        [(selectedAdvertiser)]="filterByUser().selectedAdvertiser"
+        (modalClose)="showFilterByUserModal.set(false)"
+        (filter)="onFilterByUser($event)" />
+}
+
+@if (showEditContentModal()) {
+    <ntv-modal
+        class="rename-content-modal"
+        [isVisible]="showEditContentModal()"
+        [showHeader]="false"
+        backdrop="blur"
+        (modalClose)="showEditContentModal.set(false)">
+        <app-modal-close (closed)="showEditContentModal.set(false)" />
+        <div class="edit-modal">
+            <div class="edit-modal__header">
+                <div class="edit-modal__title-group">
+                    <h2>Rename Content</h2>
+                    <p>Enter a new name for this Content</p>
+                </div>
+            </div>
+
+            @if (selectedItem()) {
+                <div class="edit-modal__body">
+                    <div class="edit-modal__field">
+                        <label class="edit-modal__label">Name</label>
+                        <ntv-input
+                            [nativeAutocomplete]="false"
+                            [ngModel]="editFileName()"
+                            (ngModelChange)="onEditFileNameChange($event)"
+                            [borderColor]="isDuplicateContentName() ? '#e73535' : '#9ba0ac'"
+                            [focusBorderColor]="isDuplicateContentName() ? '#e73535' : '#091635'"
+                            placeholder="Enter content name"></ntv-input>
+                        @if (isCheckingContentName()) {
+                            <span
+                                class="edit-modal__checking"
+                                data-testid="edit-content-modal-name-checking">
+                                <span class="edit-modal__spinner"></span>
+                                Checking name availability…
+                            </span>
+                        } @else if (isDuplicateContentName()) {
+                            <span
+                                class="edit-modal__error"
+                                data-testid="edit-content-modal-duplicate-error">
+                                Content name already exists. Choose another.
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="edit-modal__footer">
+                    <ntv-button
+                        [config]="modalButtons.cancel"
+                        size="xl"
+                        (buttonClick)="showEditContentModal.set(false)">
+                        Cancel
+                    </ntv-button>
+                    <ntv-button
+                        variant="primary"
+                        size="xl"
+                        [loading]="isLoadingContents()"
+                        (buttonClick)="onSaveEdit()"
+                        [disabled]="
+                            !editFileName() || isCheckingContentName() || isDuplicateContentName()
+                        ">
+                        Save Changes
+                    </ntv-button>
+                </div>
+            }
+        </div>
+    </ntv-modal>
+}
+
+@if (showDealerSelectionModal()) {
+    <ntv-modal
+        class="upload-modal"
+        [isVisible]="showDealerSelectionModal()"
+        (modalClose)="onCloseDealerSelection()"
+        size="large"
+        modalWidth="605px"
+        [closeOnBackdrop]="false"
+        [showFooter]="true">
+        <app-modal-close (closed)="onCloseDealerSelection()" />
+        <div modal-header class="upload-modal__header">
+            <div class="header__content">
+                <h1 class="header__title">Upload Content</h1>
+                <p class="header__subtitle">
+                    {{
+                        isDealerView()
+                            ? 'Choose who this content is for.'
+                            : 'Select a Dealer, then choose who this content is for.'
+                    }}
+                </p>
+            </div>
+        </div>
+
+        <app-dealer-selection-base
+            class="upload-modal__body"
+            [hideDealer]="isDealerView()"
+            [assignMode]="true"
+            [assignTo]="uploadContentFor().assignTo"
+            (assignToChange)="onAssignToChange($event)"
+            [(selectedDealer)]="uploadContentFor().selectedDealer"
+            [(selectedHost)]="uploadContentFor().selectedHost"
+            [(selectedAdvertiser)]="uploadContentFor().selectedAdvertiser" />
+
+        <div modal-footer class="upload-modal__footer">
+            <div class="upload-modal__footer-actions">
+                <ntv-button
+                    [config]="modalButtons.confirm"
+                    class="upload-modal__action"
+                    size="xl"
+                    [disabled]="!isAssignComplete()"
+                    data-testid="media-library-upload-assign-done"
+                    (buttonClick)="onProceedToUpload()">
+                    <span>Done</span>
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (showUploader() && isBrowser) {
+    <app-uploader
+        [(showUploader)]="showUploader"
+        [acceptDocuments]="false"
+        [defaultOptimizeVideo]="uploadContentFor().optimizeVideoUpload"
+        [dealerId]="uploadContentFor().selectedDealer[0]?.value ?? null"
+        [footerStatus]="scrapeStatus()"
+        [footerStatusLoading]="scrape.scanningIds().size > 0"
+        [successMessage]="uploadSuccessMessage()"
+        [minimized]="!!scanFiles()"
+        (uploadStarted)="onUploadStarted($event)"
+        (uploadError)="onUploadFailed()"
+        (uploadCancelled)="onUploadCancelled()"
+        (onUploadSuccess)="onUploadFile($event)" />
+}
+
+@if (scanFiles(); as files) {
+    <app-content-scan-modal
+        [files]="files"
+        [dealerId]="scanDealerId()"
+        (finished)="onScanFinished($event)" />
+}
+
+@if (showFolderFormModal()) {
+    <app-folder-form-modal
+        class="media-library__stacked-modal"
+        [isVisible]="showFolderFormModal()"
+        [mode]="folderFormMode()"
+        [folder]="folderBeingEdited()"
+        [dealerId]="currentUserId ?? null"
+        [isSaving]="isSavingFolder()"
+        (save)="onSaveFolder($event)"
+        (modalClose)="showFolderFormModal.set(false)" />
+}
+
+@if (showDeleteFolderModal()) {
+    <app-confirmation-modal
+        class="media-library__stacked-modal"
+        type="delete"
+        [isVisible]="showDeleteFolderModal()"
+        [showCancelButton]="true"
+        [compact]="true"
+        [isLoading]="isDeletingFolder()"
+        [emphasizeConfirm]="true"
+        confirmColor="#e73535"
+        [title]="foldersPendingDelete().length > 1 ? 'Delete folders?' : 'Delete folder?'"
+        [message]="
+            foldersPendingDelete().length > 1
+                ? 'Are you sure you want to delete the selected <b>' +
+                  foldersPendingDelete().length +
+                  '</b> folders?'
+                : 'Are you sure you want to delete <b>' +
+                  (folderBeingEdited()?.name ?? 'this') +
+                  '</b> folder?'
+        "
+        confirmText="Delete"
+        cancelText="Cancel"
+        (confirm)="onDeleteFolder()"
+        (cancel)="onCancelDeleteFolder()"
+        (modalClose)="onCancelDeleteFolder()" />
+}
+
+@if (showDeleteFolderSuccessModal()) {
+    <app-confirmation-modal
+        class="media-library__stacked-modal"
+        type="success"
+        [isVisible]="showDeleteFolderSuccessModal()"
+        (modalClose)="onCloseDeleteFolderSuccess()"
+        (confirm)="onCloseDeleteFolderSuccess()"
+        title="Success"
+        message="Successfully deleted folder"
+        size="small">
+    </app-confirmation-modal>
+}
+
+@if (showCreateFolderSuccessModal()) {
+    <app-confirmation-modal
+        class="media-library__stacked-modal"
+        type="success"
+        [isVisible]="showCreateFolderSuccessModal()"
+        (modalClose)="onCloseCreateFolderSuccess()"
+        (confirm)="onCloseCreateFolderSuccess()"
+        title="Success"
+        message="Successfully created folder"
+        size="small"
+        data-testid="media-library-create-folder-success-modal">
+    </app-confirmation-modal>
+}
+
+@if (showMoveFilesModal()) {
+    <app-move-files-modal
+        [isVisible]="showMoveFilesModal()"
+        [mode]="moveFilesMode()"
+        [addAsMove]="moveFilesFromAddTo()"
+        [folders]="allFolders()"
+        [movingCount]="moveFilesContentIds().length"
+        [movingContentIds]="moveFilesContentIds()"
+        [currentLocationNames]="moveFilesCurrentFolderNames()"
+        [isLoadingLocation]="isLoadingMoveFilesLocation()"
+        [isLoadingFolders]="isLoadingAllFolders()"
+        [existingCounts]="addFilesExistingCounts()"
+        [isMoving]="isMovingFiles()"
+        (confirmMove)="onConfirmMoveFiles($event)"
+        (confirmAdd)="onConfirmAddFiles($event)"
+        (viewFolder)="onViewFolderFromMove($event)"
+        (modalClose)="onCancelMoveFiles()" />
+}
+
+@if (showRemoveFilesModal()) {
+    <app-move-files-modal
+        mode="remove"
+        [isVisible]="showRemoveFilesModal()"
+        [folders]="removeFilesFolders()"
+        [movingCount]="removeFilesContentIds().length"
+        [movingContentIds]="removeFilesContentIds()"
+        [currentLocationNames]="removeFilesCurrentLocation()"
+        [isLoadingFolders]="isLoadingRemoveFilesFolders()"
+        (confirmRemove)="onConfirmRemoveFiles($event)"
+        (modalClose)="onCancelRemoveFiles()" />
+}
+
+@if (showRemoveConfirmModal()) {
+    <app-confirmation-modal
+        class="media-library__stacked-modal"
+        type="warning"
+        [isVisible]="showRemoveConfirmModal()"
+        [showCancelButton]="true"
+        [compact]="true"
+        [emphasizeConfirm]="true"
+        [isLoading]="isRemovingFromFolder()"
+        confirmColor="#e73535"
+        title="Remove Media?"
+        [message]="removeConfirmMessage()"
+        confirmText="Remove"
+        cancelText="Cancel"
+        (confirm)="onRemoveConfirmed()"
+        (cancel)="onCancelRemoveConfirm()"
+        (modalClose)="onCancelRemoveConfirm()" />
+}
+
+@if (showAllFoldersModal()) {
+    <app-all-folders-modal
+        [isVisible]="showAllFoldersModal()"
+        [isDealerView]="canAccessFolders()"
+        [openFolderMenuId]="openFolderMenuId()"
+        [refreshTrigger]="allFoldersRefreshTrigger()"
+        (toggleFolderMenu)="onToggleFolderMenu($event)"
+        (renameFolder)="onRenameFolder($event)"
+        (reassignFolder)="onReassignFolder($event)"
+        (duplicateFolder)="onDuplicateFolder($event)"
+        (deleteFolder)="onDeleteFolderRequested($event)"
+        (modalClose)="onCloseAllFoldersModal()" />
+}

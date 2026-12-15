@@ -1,0 +1,111 @@
+.upload-folder {
+    @apply flex flex-col gap-2.5;
+
+    &__row {
+        @apply flex items-start gap-2.5;
+    }
+
+    &__dropdown {
+        @apply block min-w-0 flex-1;
+    }
+
+    &__new {
+        @apply flex h-10 shrink-0 items-center justify-center gap-5 rounded border border-solid border-[#586176] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#586176] transition-colors hover:bg-[#f6f7f9];
+
+        svg {
+            fill: currentColor;
+        }
+    }
+
+    &__input {
+        @apply h-10 min-w-0 flex-1 rounded border border-solid border-[#586176] bg-white px-3.5 text-sm font-normal text-[#091635] outline-none transition-colors focus:border-[#091635];
+
+        &::placeholder {
+            @apply text-[#586176];
+        }
+
+        &--error {
+            @apply border-[#e73535] focus:border-[#e73535];
+        }
+    }
+
+    &__error {
+        @apply -mt-1 text-xs text-[#e73535];
+    }
+
+    &__save {
+        @apply h-10 w-[106px] shrink-0 rounded text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+        background: linear-gradient(90deg, var(--accent-action) 0%, #fb4a1d 100%);
+    }
+
+    &__cancel {
+        @apply h-10 w-[106px] shrink-0 rounded bg-[#e5e7eb] text-sm font-semibold text-[#091635] transition-colors hover:bg-[#dcdee2];
+    }
+}
+
+:host ::ng-deep .upload-folder__dropdown {
+    .dropdown__option-text {
+        @apply w-full flex-row items-center justify-between gap-3;
+    }
+
+    .dropdown__option-description {
+        @apply shrink-0 text-[10px] leading-3 text-[#9ba0ac];
+    }
+
+    .dropdown__option.selected .dropdown__option-description {
+        color: #9ba0ac !important;
+    }
+
+    ntv-button.is-selected {
+        .ntv-button {
+            border-color: var(--accent-action) !important;
+        }
+
+        .dropdown__selection-label,
+        .dropdown__chevron {
+            color: var(--accent-action) !important;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .upload-folder {
+        &__new {
+            @apply border-theme-container-border bg-transparent text-theme-fg-primary hover:bg-theme-bg-active;
+        }
+
+        &__input {
+            @apply border-theme-container-border bg-theme-bg-app text-theme-fg-primary focus:border-theme-accent-action;
+
+            &::placeholder {
+                @apply text-theme-fg-secondary;
+            }
+
+            &--error {
+                @apply border-danger-400 focus:border-danger-400;
+            }
+        }
+
+        &__error {
+            @apply text-danger-400;
+        }
+
+        &__cancel {
+            @apply bg-theme-bg-active text-theme-fg-primary hover:bg-theme-bg-disabled;
+        }
+
+        &__save {
+            background: var(--accent-action);
+        }
+    }
+
+    ::ng-deep .upload-folder__dropdown {
+        .dropdown__option-description {
+            @apply text-theme-fg-secondary;
+        }
+
+        .dropdown__option.selected .dropdown__option-description {
+            color: var(--fg-secondary) !important;
+        }
+    }
+}

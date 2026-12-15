@@ -1,0 +1,85 @@
+%widget-surface {
+    @apply rounded-[10px] border border-solid bg-white border-primary-100 text-primary-main dark:bg-dark-bg-surface dark:border-theme-container-border dark:text-white;
+}
+
+%widget-heading {
+    @apply m-0 text-base font-bold text-primary-main dark:text-white;
+}
+
+%widget-hint {
+    @apply m-0 text-xs leading-5 text-primary-600 dark:text-dark-text-muted;
+}
+
+%widget-field {
+    @apply w-full h-10 px-3 text-sm rounded border border-solid bg-white border-primary-200 text-primary-main outline-none dark:bg-dark-bg-app dark:border-theme-container-border dark:text-white;
+
+    &:focus {
+        @apply border-accent-main;
+    }
+}
+
+.widget-tone {
+    &--teal {
+        @apply bg-teal-50 text-teal-600 dark:bg-teal-600/20 dark:text-teal-400;
+    }
+
+    &--info {
+        @apply bg-information-50 text-information-600 dark:bg-information-600/20 dark:text-information-400;
+    }
+
+    &--purple {
+        @apply bg-purple-50 text-purple-600 dark:bg-purple-600/20 dark:text-purple-400;
+    }
+
+    &--warning {
+        @apply bg-warning-50 text-warning-600 dark:bg-warning-600/20 dark:text-warning-300;
+    }
+
+    &--orange {
+        @apply bg-red_orange-50 text-red_orange-600 dark:bg-red_orange-600/20 dark:text-red_orange-400;
+    }
+
+    &--danger {
+        @apply bg-danger-50 text-danger-600 dark:bg-danger-600/20 dark:text-danger-400;
+    }
+
+    &--neutral {
+        @apply bg-primary-50 text-primary-600 dark:bg-primary-800 dark:text-primary-300;
+    }
+}
+
+.widget-tag {
+    @apply inline-flex items-center px-2 text-[11px] font-semibold leading-5 rounded-md whitespace-nowrap;
+}
+
+.widget-views {
+    @apply flex gap-1;
+
+    &__button {
+        @apply inline-flex items-center justify-center w-10 h-10 p-0 rounded border-0 cursor-pointer bg-accent-50 text-accent-main dark:bg-primary-800 dark:text-primary-300;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &--active {
+            @apply bg-primary-main text-white dark:bg-dark-accent-action dark:text-white;
+        }
+    }
+}
+
+.widget-icon-button {
+    @apply inline-flex items-center justify-center w-8 h-8 p-0 rounded border-0 cursor-pointer bg-primary-50 text-primary-600 dark:bg-primary-800 dark:text-primary-300;
+
+    &:hover {
+        @apply bg-accent-50 text-accent-main;
+    }
+
+    svg {
+        @apply fill-current;
+    }
+}
+
+:host-context(.dark) ::ng-deep app-tabs .tab.active {
+    @apply border-theme-fg-primary text-theme-fg-primary;
+}

@@ -1,0 +1,16 @@
+:host {
+    display: block;
+}
+
+.table-panel {
+    &__toolbar {
+        margin-bottom: 20px;
+    }
+
+    // Collapses the wrapper box so each projected child participates
+    // directly in the toolbar's flex row — preserving the original layout
+    // where every leftActions element is a sibling flex item.
+    .toolbar-actions-wrapper {
+        display: contents;
+    }
+}

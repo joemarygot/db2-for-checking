@@ -1,0 +1,23 @@
+.impersonate-modal {
+    &__ack {
+        @apply flex w-full cursor-pointer items-start justify-center gap-3 rounded-md bg-warning-main/10 px-4 py-3;
+    }
+
+    &__check {
+        @apply flex shrink-0 items-start;
+    }
+
+    &__ack-text {
+        @apply flex-1 text-center text-xs font-semibold leading-4 text-warning-500;
+    }
+}
+
+:host ::ng-deep .impersonate-modal__check {
+    .ntv-checkbox-custom {
+        @apply border-warning-500 !important;
+    }
+
+    .ntv-checkbox-input:checked + .ntv-checkbox-custom {
+        @apply border-warning-500 bg-warning-500 !important;
+    }
+}

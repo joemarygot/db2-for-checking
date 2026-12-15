@@ -1,0 +1,63 @@
+<ntv-modal
+    class="playlist-edit-info-modal"
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    size="medium"
+    modalWidth="500px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="playlist-edit-info" data-testid="playlist-edit-info-modal">
+        <div class="playlist-edit-info__header" data-testid="playlist-edit-info-header">
+            <div class="playlist-edit-info__heading" data-testid="playlist-edit-info-heading">
+                <h2 class="playlist-edit-info__title">Playlist Edit Info</h2>
+                <p class="playlist-edit-info__subtitle">
+                    Edit playlist name and playlist description
+                </p>
+            </div>
+        </div>
+
+        @if (saveError()) {
+            <p class="playlist-edit-info__error" role="alert" data-testid="playlist-edit-info-error">
+                {{ saveError() }}
+            </p>
+        }
+
+        <div class="playlist-edit-info__body" data-testid="playlist-edit-info-body">
+            @for (field of fields; track field.key) {
+                <div class="playlist-edit-info__field" [attr.data-testid]="field.fieldTestId">
+                    <ntv-input
+                        [nativeAutocomplete]="false"
+                        [label]="field.label"
+                        [placeholder]="field.placeholder"
+                        type="text"
+                        [maxLength]="field.maxLength"
+                        [ngModel]="getValue(field.key)"
+                        (ngModelChange)="setValue(field.key, $event)"
+                        [disabledInput]="isSaving()"
+                        [attr.data-testid]="field.inputTestId"></ntv-input>
+                </div>
+            }
+        </div>
+
+        <div class="playlist-edit-info__actions" data-testid="playlist-edit-info-actions">
+            @for (action of actions; track action.id) {
+                <ntv-button
+                    [class]="action.className"
+                    variant="primary"
+                    [color]="action.color"
+                    [customColor]="action.customColor"
+                    size="xl"
+                    customRadius="4px"
+                    [gradient]="action.gradient"
+                    [disabled]="isActionDisabled(action.id)"
+                    (buttonClick)="onAction(action.id)"
+                    [attr.data-testid]="action.testId">
+                    {{ actionLabel(action) }}
+                </ntv-button>
+            }
+        </div>
+    </div>
+</ntv-modal>

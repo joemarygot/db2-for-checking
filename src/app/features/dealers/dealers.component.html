@@ -1,0 +1,189 @@
+<div class="dealers layout-spacing" data-testid="dealers-dealers-div">
+    <ng-template #subNavBarContent>
+        <div class="dealers__actions" data-testid="dealers-dealers-actions-div">
+            <ntv-button
+                class="dealers__analytics-btn"
+                variant="primary"
+                [fullWidth]="true"
+                [size]="'xl'"
+                (buttonClick)="toggleAnalytics()"
+                data-testid="show-analytics-btn">
+                <div
+                    class="dealers__analytics-btn-content main-btn"
+                    data-testid="dealers-dealers-analytics-btn-content-div">
+                    <div
+                        class="dealers__analytics-btn-label main-btn"
+                        data-testid="dealers-dealers-analytics-btn-label-div">
+                        <svg width="14" height="14">
+                            <use
+                                [attr.xlink:href]="
+                                    'assets/icons/icons-sprite.svg#' + icons['reports']
+                                "></use>
+                        </svg>
+                        <span>Show Analytics</span>
+                    </div>
+
+                    <svg
+                        class="dealers__analytics-btn-chevron"
+                        [class.dealers__analytics-btn-chevron--open]="showAnalytics()"
+                        width="12"
+                        height="12">
+                        <use
+                            [attr.xlink:href]="
+                                'assets/icons/icons-sprite.svg#' + icons['chevronDown']
+                            "></use>
+                    </svg>
+                </div>
+            </ntv-button>
+        </div>
+    </ng-template>
+    <div class="dealers__stats" data-testid="dealers-dealers-stats-div">
+        @if (isPageLoading()) {
+            @for (index of [1, 2, 3]; track $index) {
+                <app-stats-card [isLoading]="true" [hasTotal]="true" width="100%" />
+            }
+        } @else {
+            @for (dealer of statsData(); track dealer.title + $index) {
+                <app-stats-card [statsData]="dealer" [hasTotal]="true" width="100%" />
+            }
+        }
+    </div>
+
+    <div
+        class="dealers__analytics"
+        [class.dealers__analytics--visible]="showAnalytics()"
+        data-testid="dealers-analytics-panel">
+        <div class="dealers__analytics-inner" data-testid="dealers-analytics-inner-div">
+            @if (isBrowser()) {
+                <app-dealer-analytics-chart
+                    title="Dealer Setup Progress Overview"
+                    type="line"
+                    [series]="setupProgressSeries"
+                    [years]="setupProgressYears()"
+                    [isLoading]="isSetupProgressLoading()"
+                    data-testid="dealers-analytics-setup-chart" />
+
+                <app-dealer-analytics-chart
+                    title="Risk Status Overview"
+                    type="bar"
+                    [series]="riskStatusSeries"
+                    [years]="riskStatusYears()"
+                    [isLoading]="isRiskStatusLoading()"
+                    data-testid="dealers-analytics-risk-chart" />
+            }
+        </div>
+    </div>
+
+    <div class="dealers__table" data-testid="dealers-dealers-table-div">
+        <app-table-toolbar
+            [placeholder]="'Search by dealer alias or business name'"
+            [buttons]="toolbarButtons()"
+            (searchValueChange)="searchTerm.set($event)"
+            (actionClick)="onToolbarAction($event)">
+            <app-filter-dropdown
+                leftActions
+                type="grouped"
+                [groupedOptions]="filterOptions()"
+                (groupedOptionsChanged)="onFilterOptionClick($event)">
+            </app-filter-dropdown>
+        </app-table-toolbar>
+
+        <div
+            class="dealers__table-content main-table-container"
+            data-testid="dealers-dealers-table-content-div">
+            <app-table
+                [columns]="dealerTableColumns"
+                [headerDividers]="true"
+                supportColumnWidth="70px"
+                [filterEnabled]="true"
+                newColumnSortOrder="desc"
+                [stickySortOrder]="true"
+                [tableTags]="dealerRiskTags"
+                rowAccentField="riskStatus"
+                [rowAccentColors]="dealerRiskAccentColors"
+                tableTitle="Dealers Data"
+                [showColumnSettings]="true"
+                tableHeight="680px"
+                [data]="dealerData()"
+                [filteredFields]="filteredColumnFields()"
+                [loading]="isLoading() || (tableLoading() && !loadingMore())"
+                [loadingOverlay]="loadingMore() || isFiltering()"
+                [totalDataLength]="dealerTotalCount()"
+                (actionClick)="onActionClick($event)"
+                (showMoreRequested)="loadMoreDealers()"
+                (cellClick)="onCellClick($event)"
+                (selectionChange)="onSelectionChange($event)"
+                [showItemCount]="false"
+                (tableStateChange)="onTableStateChange($event)"
+                (resetClick)="onTableReset($event)">
+            </app-table>
+        </div>
+        <app-pagination-info
+            [shownCount]="dealerData().length"
+            [totalCount]="dealerTotalCount()"
+            [disabled]="loadingMore() || tableLoading()"
+            (showMore)="loadMoreDealers()" />
+    </div>
+</div>
+
+<!-- Edit Dealer Modal -->
+@if (showEditDealerModal()) {
+    <app-edit-dealer-modal
+        [isVisible]="showEditDealerModal()"
+        [dealer]="editDealerHydration()"
+        [saveError]="editDealerError()"
+        (modalClose)="closeEditDealerModal()"
+        (update)="onUpdateDealer($event)"
+        (cancel)="closeEditDealerModal()" />
+}
+
+<!-- Dealer Save Modal (blocking: no close affordance while the save runs) -->
+@if (isSavingDealer()) {
+    <ntv-modal
+        class="dealers__saving-modal"
+        [isVisible]="isSavingDealer()"
+        variant="loading"
+        size="small"
+        modalWidth="420px"
+        modalHeight="auto"
+        loadingTitle="Saving dealer changes"
+        loadingMessage="Applying your updates. Please keep this window open until it finishes."
+        [closable]="false"
+        [closeOnBackdrop]="false"
+        [closeOnEscape]="false"
+        [preventClose]="true"
+        [showHeader]="false"
+        [showFooter]="false" />
+}
+
+@if (showDeleteConfirmationModal()) {
+    <app-confirmation-modal
+        [isVisible]="showDeleteConfirmationModal()"
+        [showCancelButton]="true"
+        [isLoading]="isDeletingDealer()"
+        [type]="'warning'"
+        [size]="'medium'"
+        [title]="deleteConfirmationTitle()"
+        [message]="deleteConfirmationMessage()"
+        [confirmText]="'Delete'"
+        cancelText="Cancel"
+        [emphasizeConfirm]="true"
+        (confirm)="onConfirmDelete()"
+        (cancel)="closeDeleteConfirmationModal()"
+        (modalClose)="closeDeleteConfirmationModal()" />
+}
+
+@if (showStatusModal()) {
+    <app-confirmation-modal
+        [isVisible]="showStatusModal()"
+        [showCancelButton]="false"
+        [type]="statusModalType()"
+        [size]="'medium'"
+        [title]="statusModalTitle()"
+        [message]="statusModalMessage()"
+        [closeOnBackdrop]="false"
+        [confirmText]="'Ok'"
+        [primaryConfirm]="true"
+        (confirm)="closeStatusModal()"
+        (modalClose)="closeStatusModal()" />
+}

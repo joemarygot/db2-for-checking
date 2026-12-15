@@ -1,0 +1,198 @@
+:host {
+    @apply block;
+
+    flex: 1 0 0;
+}
+
+.stats-card {
+    @apply flex h-full min-h-full flex-col items-start justify-between gap-[14px] overflow-hidden rounded-[10px] border border-[#e5e7eb] bg-white p-5;
+
+    &:is(.dark) {
+        @apply border-theme-bg-surface bg-theme-bg-surface;
+
+        .stats-card__title {
+            @apply text-theme-fg-primary;
+        }
+
+        .stats-card__number {
+            @apply text-theme-fg-primary;
+        }
+
+        .normal__label {
+            @apply text-theme-fg-primary;
+        }
+
+        .stats-card__content--stats {
+            @apply justify-normal gap-4;
+        }
+    }
+
+    &--clickable {
+        @apply cursor-pointer transition-all duration-300;
+
+        &:hover {
+            @apply shadow-lg -translate-y-1;
+        }
+
+        &:active {
+            @apply translate-y-0 scale-[0.98];
+        }
+    }
+
+    &__top {
+        @apply flex w-full items-start justify-between;
+    }
+
+    &__header {
+        @apply flex min-w-0 items-center gap-4;
+    }
+
+    &__icon {
+        color: inherit;
+    }
+
+    &__icon-container {
+        @apply flex h-10 w-10 items-center justify-center gap-[10px] rounded-md p-[10px];
+
+        color: var(--stat-icon-color, var(--accent-action));
+        background-color: color-mix(
+            in srgb,
+            var(--stat-icon-color, var(--accent-action)) 12%,
+            transparent
+        );
+    }
+
+    &__info {
+        @apply flex min-w-0 flex-col;
+    }
+
+    &__title {
+        @apply m-0 text-[20px] font-bold leading-[32px] text-[#091635];
+    }
+
+    &__description {
+        @apply m-0 mt-1 text-xs font-medium leading-5 text-primary-600;
+    }
+
+    &__total {
+        @apply flex flex-shrink-0 items-center pl-2;
+    }
+
+    &__number {
+        @apply text-[28px] font-bold leading-[42px] text-[#091635];
+    }
+    &__content {
+        @apply flex w-full items-center justify-between;
+
+        &--bottom-left {
+            @apply flex-col items-start gap-1;
+
+            .stats-card__content--stats {
+                @apply w-full justify-start;
+            }
+        }
+
+        .bottom-left {
+            @apply mb-4;
+        }
+        &--stats {
+            @apply flex flex-wrap gap-5 items-center justify-between;
+
+            &.stats-card__content--grid {
+                @apply grid items-start justify-items-start;
+            }
+
+            &.stats-card__content--inline {
+                @apply justify-start gap-4;
+
+                .normal__label::after {
+                    content: ':';
+                }
+            }
+
+            &.fullWidth {
+                @apply flex-1;
+            }
+
+            .trend {
+                @apply flex items-center gap-3;
+
+                &--vertical {
+                    @apply flex-col items-start gap-0;
+
+                    .trend__label {
+                        @apply mb-1;
+                    }
+                }
+                &--single {
+                    @apply justify-between w-full;
+                }
+
+                &__label {
+                    @apply text-xs font-normal leading-5 text-primary-main;
+                }
+
+                &__badge {
+                    @apply flex items-center gap-[3px] px-2 py-1 rounded-[5px] text-xs font-normal leading-5;
+                }
+
+                &__icon {
+                    @apply w-2 h-2 flex-shrink-0;
+                }
+                &__value {
+                    @apply leading-5;
+                }
+            }
+
+            .normal {
+                @apply flex h-7 items-center gap-2.5;
+
+                &--vertical {
+                    @apply flex-col items-start gap-0;
+
+                    .normal__label {
+                        @apply mb-0;
+                    }
+                }
+
+                &__icon {
+                    @apply w-3 h-3 flex-shrink-0 text-primary-main;
+                }
+
+                &__label {
+                    @apply text-xs font-normal leading-5 tracking-normal text-primary-main;
+                }
+
+                &__value {
+                    @apply text-xs font-bold leading-5;
+                }
+            }
+        }
+    }
+}
+
+.stats-card-skeleton {
+    @apply w-full;
+}
+
+:host-context(.dark) .stats-card {
+    @apply shadow-none border border-solid border-theme-container-border bg-theme-bg-surface;
+
+    .stats-card__title {
+        @apply text-theme-fg-primary;
+    }
+
+    .stats-card__number,
+    .stats-card__content .bottom-left {
+        @apply text-theme-fg-primary;
+    }
+
+    .stats-card__description {
+        @apply text-theme-fg-secondary;
+    }
+
+    .normal__label,
+    .trend__label {
+        @apply text-theme-fg-primary;
+    }
+}

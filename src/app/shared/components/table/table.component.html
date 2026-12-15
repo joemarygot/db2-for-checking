@@ -1,0 +1,924 @@
+<div
+    class="table"
+    [class.table--fixed]="useFixedLayout()"
+    [class.table--shrink]="shrinkToContent()"
+    [style.--table-max-height]="tableHeight()"
+    [style.--padding-y]="paddingY()"
+    [style.--padding-x]="paddingX()"
+    [style.--support-column-width]="supportColumnWidth()">
+    <!-- Filters still apply to columns the user has hidden, so their effect on the rows is
+         invisible without this. -->
+    <!-- `@for ... track` rather than `@if`: the key changes with the set of hidden columns, so
+         the toast is recreated and its auto-close timer restarts on each new warning. -->
+    @for (key of hiddenFilterToastKeys(); track key) {
+        <ntv-toast
+            variant="warning"
+            [message]="hiddenFilterMessage()"
+            (closed)="dismissHiddenFilterWarning()"
+            data-testid="table-hidden-filter-toast" />
+    }
+
+    @if (isBrowser() && !showSkeleton()) {
+        <div
+            class="table__ntv-wrapper"
+            [class.table__ntv-wrapper--refreshing]="resolvedLoadingOverlay()">
+            <ntv-table
+                [columns]="columns()"
+                [data]="data()"
+                [totalDataLength]="totalDataLength()"
+                [hasCheckBox]="hasCheckBox"
+                [hasIndex]="hasIndex()"
+                [tableHeight]="resolvedTableHeight()"
+                [showColumnSettings]="showColumnSettings()"
+                [minColumnHide]="minColumnHide()"
+                [filterEnabled]="filterEnabled()"
+                [tableTags]="tableTags()"
+                [rowAccentField]="rowAccentField()"
+                [rowAccentColors]="rowAccentColors()"
+                [defaultMinWidth]="resolvedDefaultMinWidth()"
+                [lockPinnedColumns]="lockPinnedColumns()"
+                [showSupportColumnsInSettings]="false"
+                lockIdentifierField="id"
+                [showItemCount]="showItemCount()"
+                [rowChevron]="rowChevron()"
+                [headerDividers]="headerDividers()"
+                (selectedRowsChange)="onSelectionChange($event)"
+                (showMoreRequested)="onShowMoreRequest()"
+                (tableStateChange)="onTableStateChange($event)"
+                (resetClick)="onResetClick($event)"
+                [tableTitle]="tableTitle()">
+                <!-- Withheld when the header should carry pantry's inline sort arrows — see
+                     `sortArrows`. Declared inside the block on purpose: pantry reads this through
+                     a non-static `@ContentChild('header')`, which resolves the template when the
+                     block is live and leaves it undefined when it is not. -->
+                @if (!sortArrows()) {
+                    <ng-template #header let-column>
+                        <span>{{ column.header }}</span>
+                    </ng-template>
+                }
+                <ng-template
+                    #body
+                    let-rowData
+                    let-columns="columns"
+                    let-hasIndex="hasIndex"
+                    let-rowIndex="rowIndex"
+                    let-isLocked="isLocked"
+                    let-onLockRow="onLockRow"
+                    let-hasCheckBox="hasCheckBox"
+                    let-onUnlockRow="onUnlockRow"
+                    let-isRowSelected="isRowSelected"
+                    let-onToggleRowSelection="onToggleRowSelection">
+                    <tr
+                        [class.locked-row]="isLocked"
+                        [class.table_cell--selected]="isRowSelected(rowData)"
+                        [style.--row-accent]="getRowAccentColor(rowData)">
+                        @if (hasCheckBox) {
+                            <td class="checkbox-column-body">
+                                <input
+                                    type="checkbox"
+                                    class="checkbox-input row-checkbox"
+                                    [checked]="isRowSelected(rowData)"
+                                    (change)="onToggleRowSelection(rowData)"
+                                    [title]="
+                                        isRowSelected(rowData) ? 'Deselect row' : 'Select row'
+                                    " />
+                            </td>
+                        }
+                        @if (hasIndex) {
+                            <td class="index-column">{{ rowIndex }}</td>
+                        }
+                        @for (col of columns; track col.field) {
+                            <td
+                                class="group"
+                                [class.table__cell--no-capitalize]="isNoCapitalizeColumn(col)"
+                                [class.table__cell--title-case]="isTitleCaseColumn(col)"
+                                [style.width]="getColProp(col, 'width')"
+                                [style.min-width]="getColProp(col, 'minWidth')"
+                                [style.max-width]="getColProp(col, 'maxWidth')">
+                                @if (isTextTruncated(rowData, col)) {
+                                    <span class="table__cell-tooltip">
+                                        {{ getTooltipText(rowData, col) }}
+                                    </span>
+                                }
+                                <div
+                                    class="truncate"
+                                    [style.max-width]="getCellContentMaxWidth(col)">
+                                    @if (getCustomTemplate(col.field)) {
+                                        <ng-container
+                                            [ngTemplateOutlet]="getCustomTemplate(col.field)!"
+                                            [ngTemplateOutletContext]="{
+                                                $implicit: getCellValue(rowData, col),
+                                                row: rowData,
+                                            }">
+                                        </ng-container>
+                                    } @else {
+                                        @switch (getColumnType(col)) {
+                                            @case ('status') {
+                                                @if (hasValue(getCellValue(rowData, col))) {
+                                                    <div
+                                                        class="table__status"
+                                                        [class.table__clickable-cell]="
+                                                            getColProp(col, 'hasRedirect')
+                                                        "
+                                                        (click)="
+                                                            getColProp(col, 'hasRedirect') &&
+                                                                onCellClick(
+                                                                    col.field,
+                                                                    getCellValue(rowData, col),
+                                                                    rowData
+                                                                )
+                                                        ">
+                                                        <span
+                                                            class="status-dot"
+                                                            [style.background-color]="
+                                                                getColProp(col, 'colorMap')?.[
+                                                                    getCellValue(rowData, col)
+                                                                ] ||
+                                                                getColProp(col, 'color') ||
+                                                                (getCellValue(rowData, col) === 'ON'
+                                                                    ? '#8DCB2C'
+                                                                    : '#94A3B8')
+                                                            "></span>
+                                                        {{
+                                                            truncateText(getCellValue(rowData, col))
+                                                        }}
+                                                    </div>
+                                                } @else {
+                                                    --
+                                                }
+                                            }
+                                            @case ('badge') {
+                                                @if (hasValue(getCellValue(rowData, col))) {
+                                                    <span
+                                                        class="table__badge"
+                                                        [style.color]="getBadgeColor(rowData, col)"
+                                                        [style.background-color]="
+                                                            getBadgeBackground(rowData, col)
+                                                        ">
+                                                        {{
+                                                            truncateText(getCellValue(rowData, col))
+                                                        }}
+                                                    </span>
+                                                } @else {
+                                                    --
+                                                }
+                                            }
+                                            @case ('image') {
+                                                <div
+                                                    class="table__image"
+                                                    [class.table__clickable-cell]="
+                                                        getColProp(col, 'hasRedirect')
+                                                    "
+                                                    (click)="
+                                                        getColProp(col, 'hasRedirect') &&
+                                                            onCellClick(
+                                                                col.field,
+                                                                getCellValue(rowData, col),
+                                                                rowData
+                                                            )
+                                                    ">
+                                                    <img
+                                                        [src]="getCellValue(rowData, col)"
+                                                        alt="Screenshot" />
+                                                </div>
+                                            }
+                                            @case ('copy') {
+                                                @if (!hasValue(getCellValue(rowData, col))) {
+                                                    --
+                                                } @else {
+                                                    <div class="table__copy">
+                                                        @if (getColProp(col, 'hasRedirect')) {
+                                                            <span
+                                                                class="text-truncate table__clickable-cell"
+                                                                (click)="
+                                                                    onCellClick(
+                                                                        col.field,
+                                                                        getCellValue(rowData, col),
+                                                                        rowData
+                                                                    )
+                                                                ">
+                                                                @if (
+                                                                    isArray(
+                                                                        getCellValue(rowData, col)
+                                                                    )
+                                                                ) {
+                                                                    <div class="array-cell__list">
+                                                                        @for (
+                                                                            item of getCellValue(
+                                                                                rowData,
+                                                                                col
+                                                                            );
+                                                                            track $index
+                                                                        ) {
+                                                                            <span>
+                                                                                @if (
+                                                                                    item.label &&
+                                                                                    item.value
+                                                                                ) {
+                                                                                    <span
+                                                                                        class="array-cell__item"
+                                                                                        >{{
+                                                                                            item.label
+                                                                                        }}:</span
+                                                                                    >
+                                                                                    <span>{{
+                                                                                        truncateText(
+                                                                                            item.value
+                                                                                        )
+                                                                                    }}</span>
+                                                                                } @else {
+                                                                                    {{
+                                                                                        truncateText(
+                                                                                            item
+                                                                                        )
+                                                                                    }}
+                                                                                }
+                                                                                @if (
+                                                                                    !$last &&
+                                                                                    !item.label
+                                                                                ) {
+                                                                                    ,
+                                                                                }
+                                                                            </span>
+                                                                        }
+                                                                    </div>
+                                                                } @else if (
+                                                                    isObject(
+                                                                        getCellValue(rowData, col)
+                                                                    )
+                                                                ) {
+                                                                    {{
+                                                                        truncateText(
+                                                                            getCellValue(
+                                                                                rowData,
+                                                                                col
+                                                                            )?.label ||
+                                                                                getCellValue(
+                                                                                    rowData,
+                                                                                    col
+                                                                                )?.name ||
+                                                                                getCellValue(
+                                                                                    rowData,
+                                                                                    col
+                                                                                )?.id ||
+                                                                                '---'
+                                                                        )
+                                                                    }}
+                                                                } @else {
+                                                                    {{
+                                                                        truncateText(
+                                                                            getCellValue(
+                                                                                rowData,
+                                                                                col
+                                                                            ) || '---'
+                                                                        )
+                                                                    }}
+                                                                }
+                                                            </span>
+                                                        } @else {
+                                                            <span class="text-truncate">
+                                                                @if (
+                                                                    isArray(
+                                                                        getCellValue(rowData, col)
+                                                                    )
+                                                                ) {
+                                                                    <div class="array-cell__list">
+                                                                        @for (
+                                                                            item of getCellValue(
+                                                                                rowData,
+                                                                                col
+                                                                            );
+                                                                            track $index
+                                                                        ) {
+                                                                            <span>
+                                                                                @if (
+                                                                                    item.label &&
+                                                                                    item.value
+                                                                                ) {
+                                                                                    <span
+                                                                                        class="array-cell__item"
+                                                                                        >{{
+                                                                                            item.label
+                                                                                        }}:</span
+                                                                                    >
+                                                                                    <span>{{
+                                                                                        truncateText(
+                                                                                            item.value
+                                                                                        )
+                                                                                    }}</span>
+                                                                                } @else {
+                                                                                    {{
+                                                                                        truncateText(
+                                                                                            item
+                                                                                        )
+                                                                                    }}
+                                                                                }
+                                                                                @if (
+                                                                                    !$last &&
+                                                                                    !item.label
+                                                                                ) {
+                                                                                    ,
+                                                                                }
+                                                                            </span>
+                                                                        }
+                                                                    </div>
+                                                                } @else {
+                                                                    {{
+                                                                        truncateText(
+                                                                            getCellValue(
+                                                                                rowData,
+                                                                                col
+                                                                            )
+                                                                        )
+                                                                    }}
+                                                                }
+                                                            </span>
+                                                        }
+                                                        <button
+                                                            class="icon-btn"
+                                                            [appCopy]="getCellValue(rowData, col)">
+                                                            <svg width="12" height="12">
+                                                                <use
+                                                                    [attr.href]="
+                                                                        spritePath +
+                                                                        '#' +
+                                                                        icons['copy']
+                                                                    "></use>
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                }
+                                            }
+                                            @case ('status-copy') {
+                                                @if (!hasValue(getCellValue(rowData, col))) {
+                                                    --
+                                                } @else {
+                                                    <div class="table__status-copy">
+                                                        <span
+                                                            class="status-dot"
+                                                            [style.background-color]="
+                                                                getColProp(col, 'colorMap')?.[
+                                                                    rowData[col.field + 'Status']
+                                                                ] ||
+                                                                getColProp(col, 'colorMap')?.[
+                                                                    getCellValue(rowData, col)
+                                                                        ?.status
+                                                                ] ||
+                                                                getColProp(col, 'color') ||
+                                                                (rowData[col.field + 'Status'] ===
+                                                                    'ON' ||
+                                                                getCellValue(rowData, col)
+                                                                    ?.status === 'ON'
+                                                                    ? '#8DCB2C'
+                                                                    : '#94A3B8')
+                                                            "></span>
+                                                        @if (getColProp(col, 'hasRedirect')) {
+                                                            <span
+                                                                class="text-truncate table__clickable-cell"
+                                                                (click)="
+                                                                    onCellClick(
+                                                                        col.field,
+                                                                        getCellValue(rowData, col),
+                                                                        rowData
+                                                                    )
+                                                                ">
+                                                                @if (
+                                                                    isArray(
+                                                                        getCellValue(rowData, col)
+                                                                    )
+                                                                ) {
+                                                                    <div class="array-cell__list">
+                                                                        @for (
+                                                                            item of getCellValue(
+                                                                                rowData,
+                                                                                col
+                                                                            );
+                                                                            track $index
+                                                                        ) {
+                                                                            <span>
+                                                                                @if (
+                                                                                    item.label &&
+                                                                                    item.value
+                                                                                ) {
+                                                                                    <span
+                                                                                        class="array-cell__item"
+                                                                                        >{{
+                                                                                            item.label
+                                                                                        }}:</span
+                                                                                    >
+                                                                                    <span>{{
+                                                                                        truncateText(
+                                                                                            item.value,
+                                                                                            getColProp(
+                                                                                                col,
+                                                                                                'truncateLimit'
+                                                                                            )
+                                                                                        )
+                                                                                    }}</span>
+                                                                                } @else {
+                                                                                    {{
+                                                                                        truncateText(
+                                                                                            item,
+                                                                                            getColProp(
+                                                                                                col,
+                                                                                                'truncateLimit'
+                                                                                            )
+                                                                                        )
+                                                                                    }}
+                                                                                }
+                                                                                @if (
+                                                                                    !$last &&
+                                                                                    !item.label
+                                                                                ) {
+                                                                                    ,
+                                                                                }
+                                                                            </span>
+                                                                        }
+                                                                    </div>
+                                                                } @else if (
+                                                                    isObject(
+                                                                        getCellValue(rowData, col)
+                                                                    )
+                                                                ) {
+                                                                    {{
+                                                                        truncateText(
+                                                                            getCellValue(
+                                                                                rowData,
+                                                                                col
+                                                                            )?.label ||
+                                                                                getCellValue(
+                                                                                    rowData,
+                                                                                    col
+                                                                                )?.name ||
+                                                                                getCellValue(
+                                                                                    rowData,
+                                                                                    col
+                                                                                )?.id ||
+                                                                                '---',
+                                                                            getColProp(
+                                                                                col,
+                                                                                'truncateLimit'
+                                                                            )
+                                                                        )
+                                                                    }}
+                                                                } @else {
+                                                                    {{
+                                                                        truncateText(
+                                                                            getCellValue(
+                                                                                rowData,
+                                                                                col
+                                                                            ) || '---',
+                                                                            getColProp(
+                                                                                col,
+                                                                                'truncateLimit'
+                                                                            )
+                                                                        )
+                                                                    }}
+                                                                }
+                                                            </span>
+                                                        } @else {
+                                                            <span class="text-truncate">
+                                                                @if (
+                                                                    isArray(
+                                                                        getCellValue(rowData, col)
+                                                                    )
+                                                                ) {
+                                                                    <div class="array-cell__list">
+                                                                        @for (
+                                                                            item of getCellValue(
+                                                                                rowData,
+                                                                                col
+                                                                            );
+                                                                            track $index
+                                                                        ) {
+                                                                            <span>
+                                                                                @if (
+                                                                                    item.label &&
+                                                                                    item.value
+                                                                                ) {
+                                                                                    <span
+                                                                                        class="array-cell__item"
+                                                                                        >{{
+                                                                                            item.label
+                                                                                        }}:</span
+                                                                                    >
+                                                                                    <span>{{
+                                                                                        truncateText(
+                                                                                            item.value
+                                                                                        )
+                                                                                    }}</span>
+                                                                                } @else {
+                                                                                    {{
+                                                                                        truncateText(
+                                                                                            item
+                                                                                        )
+                                                                                    }}
+                                                                                }
+                                                                                @if (
+                                                                                    !$last &&
+                                                                                    !item.label
+                                                                                ) {
+                                                                                    ,
+                                                                                }
+                                                                            </span>
+                                                                        }
+                                                                    </div>
+                                                                } @else {
+                                                                    {{
+                                                                        truncateText(
+                                                                            getCellValue(
+                                                                                rowData,
+                                                                                col
+                                                                            )
+                                                                        )
+                                                                    }}
+                                                                }
+                                                            </span>
+                                                        }
+                                                        <button
+                                                            class="icon-btn"
+                                                            [appCopy]="getCellValue(rowData, col)">
+                                                            <svg
+                                                                width="12"
+                                                                height="12"
+                                                                class="text-[#8DCB2C]">
+                                                                <use
+                                                                    [attr.href]="
+                                                                        spritePath +
+                                                                        '#' +
+                                                                        icons['copy']
+                                                                    "></use>
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                }
+                                            }
+                                            @case ('actions') {
+                                                <div class="table__actions">
+                                                    @for (
+                                                        action of resolveTableActionsCount(
+                                                            getColProp(col, 'actions')
+                                                        );
+                                                        track action.icon + $index
+                                                    ) {
+                                                        <button
+                                                            class="icon-btn"
+                                                            [disabled]="
+                                                                isActionDisabled(action, rowData)
+                                                            "
+                                                            [attr.title]="
+                                                                getActionTooltip(action, rowData)
+                                                            "
+                                                            [attr.aria-label]="action.name"
+                                                            [style.backgroundColor]="
+                                                                action.bgColor || null
+                                                            "
+                                                            [class.text-red-500]="
+                                                                !action.color &&
+                                                                action.icon === 'delete'
+                                                            "
+                                                            [class.text-accent-main]="
+                                                                !action.color &&
+                                                                (action.icon === 'export' ||
+                                                                    action.icon === 'screens')
+                                                            "
+                                                            (click)="
+                                                                $event.stopPropagation();
+                                                                onActionClick(action.name, rowData)
+                                                            ">
+                                                            <svg
+                                                                [attr.width]="action.size || 14"
+                                                                [attr.height]="action.size || 14"
+                                                                [style.color]="
+                                                                    action.color || null
+                                                                ">
+                                                                <use
+                                                                    [attr.href]="
+                                                                        spritePath +
+                                                                        '#' +
+                                                                        (icons[action.icon] ||
+                                                                            action.icon)
+                                                                    "></use>
+                                                            </svg>
+                                                        </button>
+                                                    }
+                                                    @if (
+                                                        getColProp(col, 'actions').length >
+                                                        maxVisibleActions()
+                                                    ) {
+                                                        <app-table-actions
+                                                            [actions]="
+                                                                getColProp(col, 'actions').slice(
+                                                                    maxVisibleActions()
+                                                                )
+                                                            "
+                                                            [rowData]="rowData" />
+                                                    }
+                                                </div>
+                                            }
+                                            @default {
+                                                @if (getColProp(col, 'hasRedirect')) {
+                                                    <span
+                                                        class="table__clickable-cell"
+                                                        (click)="
+                                                            onCellClick(
+                                                                col.field,
+                                                                getCellValue(rowData, col),
+                                                                rowData
+                                                            )
+                                                        ">
+                                                        @if (isArray(getCellValue(rowData, col))) {
+                                                            @if (
+                                                                getCellValue(rowData, col)
+                                                                    .length === 0
+                                                            ) {
+                                                                --
+                                                            } @else {
+                                                                <div class="array-cell__list">
+                                                                    @for (
+                                                                        item of getCellValue(
+                                                                            rowData,
+                                                                            col
+                                                                        );
+                                                                        track $index
+                                                                    ) {
+                                                                        <span>
+                                                                            @if (
+                                                                                item.label &&
+                                                                                item.value
+                                                                            ) {
+                                                                                <span
+                                                                                    class="array-cell__item"
+                                                                                    >{{
+                                                                                        item.label
+                                                                                    }}:</span
+                                                                                >
+                                                                                <span>{{
+                                                                                    truncateText(
+                                                                                        item.value,
+                                                                                        getColProp(
+                                                                                            col,
+                                                                                            'truncateLimit'
+                                                                                        )
+                                                                                    )
+                                                                                }}</span>
+                                                                            } @else {
+                                                                                {{
+                                                                                    truncateText(
+                                                                                        item,
+                                                                                        getColProp(
+                                                                                            col,
+                                                                                            'truncateLimit'
+                                                                                        )
+                                                                                    )
+                                                                                }}
+                                                                            }
+                                                                            @if (
+                                                                                !$last &&
+                                                                                !item.label
+                                                                            ) {
+                                                                                ,
+                                                                            }
+                                                                        </span>
+                                                                    }
+                                                                </div>
+                                                            }
+                                                        } @else if (
+                                                            isObject(getCellValue(rowData, col))
+                                                        ) {
+                                                            {{
+                                                                truncateText(
+                                                                    getCellValue(rowData, col)
+                                                                        ?.label ||
+                                                                        getCellValue(rowData, col)
+                                                                            ?.name ||
+                                                                        getCellValue(rowData, col)
+                                                                            ?.id ||
+                                                                        '--',
+                                                                    getColProp(col, 'truncateLimit')
+                                                                )
+                                                            }}
+                                                        } @else {
+                                                            {{
+                                                                truncateText(
+                                                                    getCellValue(rowData, col),
+                                                                    getColProp(col, 'truncateLimit')
+                                                                )
+                                                            }}
+                                                        }
+                                                    </span>
+                                                } @else {
+                                                    @if (isArray(getCellValue(rowData, col))) {
+                                                        @if (
+                                                            getCellValue(rowData, col).length === 0
+                                                        ) {
+                                                            --
+                                                        } @else {
+                                                            <div class="array-cell__list">
+                                                                @for (
+                                                                    item of getCellValue(
+                                                                        rowData,
+                                                                        col
+                                                                    );
+                                                                    track $index
+                                                                ) {
+                                                                    <span>
+                                                                        @if (
+                                                                            item.label && item.value
+                                                                        ) {
+                                                                            <span
+                                                                                class="array-cell__item"
+                                                                                >{{
+                                                                                    item.label
+                                                                                }}:</span
+                                                                            >
+                                                                            <span>{{
+                                                                                truncateText(
+                                                                                    item.value,
+                                                                                    getColProp(
+                                                                                        col,
+                                                                                        'truncateLimit'
+                                                                                    )
+                                                                                )
+                                                                            }}</span>
+                                                                        } @else {
+                                                                            {{
+                                                                                truncateText(
+                                                                                    item,
+                                                                                    getColProp(
+                                                                                        col,
+                                                                                        'truncateLimit'
+                                                                                    )
+                                                                                )
+                                                                            }}
+                                                                        }
+                                                                        @if (
+                                                                            !$last && !item.label
+                                                                        ) {
+                                                                            ,
+                                                                        }
+                                                                    </span>
+                                                                }
+                                                            </div>
+                                                        }
+                                                    } @else if (
+                                                        isObject(getCellValue(rowData, col))
+                                                    ) {
+                                                        {{
+                                                            truncateText(
+                                                                getCellValue(rowData, col)?.label ||
+                                                                    getCellValue(rowData, col)
+                                                                        ?.name ||
+                                                                    getCellValue(rowData, col)
+                                                                        ?.id ||
+                                                                    '--',
+                                                                getColProp(col, 'truncateLimit')
+                                                            )
+                                                        }}
+                                                    } @else {
+                                                        {{
+                                                            truncateText(
+                                                                getCellValue(rowData, col),
+                                                                getColProp(col, 'truncateLimit')
+                                                            )
+                                                        }}
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                </div>
+                            </td>
+                        }
+                        @if (rowChevron()) {
+                            <td class="table__chevron-cell" data-testid="table-chevron-cell">
+                                <button
+                                    type="button"
+                                    class="table__chevron"
+                                    [class.table__chevron--open]="isRowExpanded(rowData)"
+                                    data-testid="table-row-chevron"
+                                    (click)="onRowChevronClick(rowData)">
+                                    <svg width="14" height="14">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['chevronDown']
+                                            "></use>
+                                    </svg>
+                                </button>
+                            </td>
+                        }
+                    </tr>
+                    @if (rowDetailTemplate(); as detailTemplate) {
+                        @if (isRowExpanded(rowData)) {
+                            <tr class="table__detail-row" data-testid="table-detail-row">
+                                <td
+                                    class="table__detail-cell"
+                                    [attr.colspan]="
+                                        columns.length +
+                                        (hasIndex ? 1 : 0) +
+                                        (hasCheckBox ? 1 : 0) +
+                                        (rowChevron() ? 1 : 0)
+                                    ">
+                                    <ng-container
+                                        [ngTemplateOutlet]="detailTemplate"
+                                        [ngTemplateOutletContext]="{
+                                            $implicit: rowData,
+                                            row: rowData,
+                                        }" />
+                                </td>
+                            </tr>
+                        }
+                    }
+                </ng-template>
+            </ntv-table>
+
+            @if (resolvedLoadingOverlay()) {
+                <div class="table__loading-overlay">
+                    <div class="table__loading-backdrop">
+                        <div class="table__loading-spinner"></div>
+                        <span class="table__loading-text">Loading...</span>
+                    </div>
+                </div>
+            }
+        </div>
+    } @else {
+        <div
+            class="bg-white rounded-lg border border-slate-100 overflow-hidden w-full"
+            [style.max-height]="resolvedTableHeight()">
+            <table class="w-full border-collapse table-auto">
+                <thead class="bg-slate-50/50">
+                    <tr class="border-b border-slate-100">
+                        @if (hasCheckBox) {
+                            <th
+                                class="text-center"
+                                [style.width]="supportColumnWidth()"
+                                [style.padding]="paddingY() + ' ' + paddingX()">
+                                <ntv-skeleton width="18px" height="18px"></ntv-skeleton>
+                            </th>
+                        }
+                        @if (hasIndex()) {
+                            <th
+                                class="w-[50px] text-center"
+                                [style.padding]="paddingY() + ' ' + paddingX()">
+                                <ntv-skeleton width="20px" height="18px"></ntv-skeleton>
+                            </th>
+                        }
+                        @for (col of columns(); track col.field) {
+                            <th
+                                class="text-left"
+                                [style.padding]="paddingY() + ' ' + paddingX()"
+                                [style.width]="col.width || '150px'">
+                                <ntv-skeleton variant="title" width="60%"></ntv-skeleton>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (rowIndex of skeletonRowIndices(); track rowIndex) {
+                        <tr class="border-b border-slate-50">
+                            @if (hasCheckBox) {
+                                <td
+                                    class="text-center"
+                                    [style.padding]="paddingY() + ' ' + paddingX()">
+                                    <ntv-skeleton
+                                        variant="thumbnail"
+                                        width="18px"
+                                        height="18px"
+                                        borderRadius="4px"></ntv-skeleton>
+                                </td>
+                            }
+                            @if (hasIndex()) {
+                                <td
+                                    class="text-center"
+                                    [style.padding]="paddingY() + ' ' + paddingX()">
+                                    <ntv-skeleton
+                                        variant="text"
+                                        width="20px"
+                                        height="18px"></ntv-skeleton>
+                                </td>
+                            }
+                            @for (col of columns(); track col.field) {
+                                <td
+                                    [style.padding]="paddingY() + ' ' + paddingX()"
+                                    [style.width]="col.width || '150px'">
+                                    @if (getColumnType(col) === 'image') {
+                                        <ntv-skeleton
+                                            variant="thumbnail"
+                                            width="80px"
+                                            height="40px"
+                                            borderRadius="4px"></ntv-skeleton>
+                                    } @else {
+                                        <ntv-skeleton
+                                            variant="text"
+                                            width="80%"
+                                            height="18px"></ntv-skeleton>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

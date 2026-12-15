@@ -1,0 +1,388 @@
+<ntv-modal
+    class="advertiser-form-modal"
+    [isVisible]="true"
+    (modalClose)="closed.emit()"
+    size="medium"
+    [modalWidth]="wizardSteps().length ? '960px' : '760px'"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="closed.emit()" />
+    <div class="advertiser-dialog advertiser-form" data-testid="advertiser-form-modal">
+        <div class="advertiser-form__heading" data-testid="advertiser-form-heading">
+            <div class="advertiser-dialog__heading">
+                <h2 class="advertiser-dialog__title">
+                    {{
+                        wizardSteps().length
+                            ? 'Create Advertiser Profile'
+                            : isEdit()
+                              ? 'Modify Advertiser'
+                              : 'Advertisers Information'
+                    }}
+                </h2>
+                <p class="advertiser-dialog__hint">
+                    {{
+                        wizardSteps().length
+                            ? 'Create an advertiser profile from your ad content. Review the details below and fill in anything missing.'
+                            : isEdit()
+                              ? 'Update the advertiser details. Changes from approved ads remain in History.'
+                              : 'Fill in the details below to create a new advertiser profile. Fields marked * are required.'
+                    }}
+                </p>
+            </div>
+        </div>
+
+        @if (wizardSteps().length) {
+            <app-wizard-stepper [steps]="wizardSteps()" [current]="wizardStep()" />
+        }
+
+        <div
+            class="advertiser-dialog__scroll advertiser-form__scroll"
+            [class.advertiser-form__scroll--contained]="wizardSteps().length"
+            data-testid="advertiser-form-fields">
+            <section class="advertiser-form__section">
+                <div class="advertiser-form__identity">
+                    <div class="advertiser-form__logo" data-testid="advertiser-business-logo">
+                        <div class="advertiser-form__avatar-wrap">
+                            <button
+                                type="button"
+                                class="advertiser-form__avatar"
+                                data-testid="advertiser-business-logo-btn"
+                                (click)="toggleLogoMenu()">
+                                @if (form().logoUrl) {
+                                    <img
+                                        class="advertiser-form__avatar-img"
+                                        [src]="form().logoUrl"
+                                        alt="" />
+                                } @else {
+                                    <svg class="advertiser-form__avatar-placeholder">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['profilePlaceholder']
+                                            "></use>
+                                    </svg>
+                                }
+                                <span class="advertiser-form__avatar-overlay">
+                                    <svg width="32" height="32">
+                                        <use
+                                            [attr.href]="spritePath + '#' + icons['pencilBox']"></use>
+                                    </svg>
+                                </span>
+                            </button>
+
+                            @if (isLogoMenuOpen()) {
+                                <div
+                                    class="advertiser-form__logo-menu"
+                                    data-testid="advertiser-business-logo-menu">
+                                    <button
+                                        type="button"
+                                        class="advertiser-form__logo-menu-item"
+                                        data-testid="advertiser-business-logo-upload"
+                                        (click)="onPickLogo(logoInput)">
+                                        <svg width="14" height="14">
+                                            <use
+                                                [attr.href]="spritePath + '#' + icons['upload']"></use>
+                                        </svg>
+                                        <span>Upload logo</span>
+                                    </button>
+                                    @if (form().logoUrl) {
+                                        <button
+                                            type="button"
+                                            class="advertiser-form__logo-menu-item"
+                                            data-testid="advertiser-business-logo-remove"
+                                            (click)="onRemoveLogo()">
+                                            <svg width="14" height="14">
+                                                <use
+                                                    [attr.href]="spritePath + '#' + icons['close']"></use>
+                                            </svg>
+                                            <span>Remove logo</span>
+                                        </button>
+                                    }
+                                    <button
+                                        type="button"
+                                        class="advertiser-form__logo-menu-item"
+                                        data-testid="advertiser-business-logo-menu-close"
+                                        (click)="closeLogoMenu()">
+                                        <svg width="14" height="14">
+                                            <use
+                                                [attr.href]="spritePath + '#' + icons['close']"></use>
+                                        </svg>
+                                        <span>Close</span>
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                        <div class="advertiser-form__logo-captions">
+                            <span class="advertiser-form__logo-label">Business Logo</span>
+                            <span class="advertiser-form__logo-hint">PNG or JPG, 5 MB</span>
+                            @if (imageError()) {
+                                <span class="advertiser-form__logo-error" role="alert">
+                                    {{ imageError() }}
+                                </span>
+                            }
+                        </div>
+                        <input
+                            #logoInput
+                            class="hidden"
+                            type="file"
+                            accept="image/png,image/jpeg"
+                            (change)="onProfileImage($event)" />
+                    </div>
+                    <div class="advertiser-dialog__grid advertiser-form__two-column-grid">
+                        <ntv-input
+                            class="advertiser-dialog__wide"
+                            label="Advertiser Name *"
+                            placeholder="Ex. Vulcan Ridge Coffee"
+                            type="text"
+                            [nativeAutocomplete]="false"
+                            [ngModel]="form().businessName"
+                            (ngModelChange)="set('businessName', $event)" />
+                        <label class="advertiser-dialog__field">
+                            Category *
+                            <ntv-dropdown
+                                [options]="categoryOptions"
+                                placeholder="Select a category"
+                                [fullWidth]="true"
+                                minWidth="0"
+                                maxWidth="100%"
+                                [value]="form().category || null"
+                                (selectionChange)="set('category', $any($event?.value) ?? '')" />
+                        </label>
+                        <ntv-input
+                            label="General Category"
+                            placeholder="Filled from the category"
+                            type="text"
+                            [readonly]="true"
+                            [ngModel]="generalCategory()" />
+                        @if (isAdminView()) {
+                            <div
+                                #dealersField
+                                class="advertiser-dialog__field advertiser-dialog__wide"
+                                data-testid="advertiser-form-dealers">
+                                <span>Assigned Dealer *</span>
+                                <app-dealer-dropdown
+                                    [ngModel]="initialDealers()"
+                                    (dealerSelectionChange)="onDealerChange($event)"
+                                    [autocompleteConfig]="{
+                                        multiple: false,
+                                        showLabel: false,
+                                        showError: false,
+                                        usingCVA: false,
+                                        placeholder: 'Search dealer alias, or name',
+                                    }" />
+                            </div>
+                        }
+                    </div>
+                </div>
+            </section>
+
+            <section class="advertiser-form__section">
+                <h3 class="advertiser-dialog__section">Location</h3>
+                <p class="advertiser-form__section-hint">
+                    Enter the address and optional coordinates. Region fills from the state.
+                </p>
+                <div class="advertiser-form__location-grid">
+                    <ntv-input
+                        #addressField
+                        class="advertiser-form__full"
+                        label="Address"
+                        placeholder="Ex. 2010 2nd Ave N"
+                        type="text"
+                        [nativeAutocomplete]="false"
+                        [ngModel]="form().address"
+                        (ngModelChange)="set('address', $event)" />
+                    <ntv-input
+                        class="advertiser-form__double"
+                        label="City"
+                        placeholder="Ex. Birmingham"
+                        type="text"
+                        [nativeAutocomplete]="false"
+                        [ngModel]="form().city"
+                        (ngModelChange)="set('city', $event)" />
+                    <label class="advertiser-dialog__field">
+                        State
+                        <ntv-dropdown
+                            [options]="stateOptions"
+                            placeholder="State"
+                            [fullWidth]="true"
+                            minWidth="0"
+                            maxWidth="100%"
+                            [value]="form().state || null"
+                            (selectionChange)="set('state', $any($event?.value) ?? '')" />
+                    </label>
+                    <div class="advertiser-dialog__field" data-testid="advertiser-form-zip">
+                        <ntv-input
+                            label="Zipcode"
+                            placeholder="Ex. 35203"
+                            type="text"
+                            [nativeAutocomplete]="false"
+                            [ngModel]="form().zip"
+                            (ngModelChange)="set('zip', $event)" />
+                        @if (errors().zip) {
+                            <p class="advertiser-dialog__error">{{ errors().zip }}</p>
+                        }
+                    </div>
+                    <div
+                        class="advertiser-dialog__field advertiser-form__double"
+                        data-testid="advertiser-form-region">
+                        <div class="advertiser-form__field-heading">
+                            <span>Region</span>
+                            <small>From state</small>
+                        </div>
+                        <ntv-input type="text" [readonly]="true" [ngModel]="region()" />
+                    </div>
+                    <div class="advertiser-dialog__field">
+                        <ntv-input
+                            label="Latitude"
+                            placeholder="Ex. 33.5154"
+                            type="text"
+                            [nativeAutocomplete]="false"
+                            [ngModel]="form().latitude"
+                            (ngModelChange)="set('latitude', $event)" />
+                        @if (errors().latitude) {
+                            <p class="advertiser-dialog__error">{{ errors().latitude }}</p>
+                        }
+                    </div>
+                    <div class="advertiser-dialog__field">
+                        <ntv-input
+                            label="Longitude"
+                            placeholder="Ex. -86.8073"
+                            type="text"
+                            [nativeAutocomplete]="false"
+                            [ngModel]="form().longitude"
+                            (ngModelChange)="set('longitude', $event)" />
+                        @if (errors().longitude) {
+                            <p class="advertiser-dialog__error">{{ errors().longitude }}</p>
+                        }
+                    </div>
+                </div>
+            </section>
+
+            <section class="advertiser-form__section">
+                <h3 class="advertiser-dialog__section">Contact &amp; online</h3>
+                <p class="advertiser-form__section-hint">
+                    Optional details that may also be found in the advertiser’s ad content.
+                </p>
+                <div class="advertiser-dialog__grid advertiser-form__two-column-grid">
+                    <div class="advertiser-dialog__field" data-testid="advertiser-form-email">
+                        <ntv-input
+                            label="Email Address"
+                            placeholder="Ex. hello@example.com"
+                            type="email"
+                            [nativeAutocomplete]="false"
+                            [ngModel]="form().email"
+                            (ngModelChange)="set('email', $event)" />
+                        @if (errors().email) {
+                            <p class="advertiser-dialog__error">{{ errors().email }}</p>
+                        }
+                    </div>
+                    <ntv-input
+                        label="Phone"
+                        placeholder="Ex. (205) 555-0100"
+                        type="text"
+                        [nativeAutocomplete]="false"
+                        [ngModel]="form().phone"
+                        (ngModelChange)="set('phone', $event)" />
+                    <div
+                        class="advertiser-dialog__field advertiser-dialog__wide"
+                        data-testid="advertiser-form-website">
+                        <ntv-input
+                            label="Website"
+                            placeholder="example.com"
+                            type="text"
+                            [nativeAutocomplete]="false"
+                            [ngModel]="form().website"
+                            (ngModelChange)="set('website', $event)" />
+                        @if (errors().website) {
+                            <p class="advertiser-dialog__error">{{ errors().website }}</p>
+                        }
+                    </div>
+                </div>
+
+                <div class="advertiser-form__social" data-testid="advertiser-form-links">
+                    <div class="advertiser-form__social-heading">
+                        <strong>Social Media Links</strong>
+                        <span>{{ form().socialLinks?.length ?? 0 }} added</span>
+                    </div>
+                    @for (link of form().socialLinks; track link; let index = $index) {
+                        <div class="advertiser-form__social-row">
+                            <span class="advertiser-form__platform">{{
+                                socialInitials(link)
+                            }}</span>
+                            @if (editingLinkIndex() === index) {
+                                <input
+                                    class="advertiser-form__social-input"
+                                    type="text"
+                                    [ngModel]="editingLinkValue()"
+                                    (ngModelChange)="editingLinkValue.set($event)" />
+                                <button type="button" (click)="saveLink(index)">Save</button>
+                                <button type="button" (click)="cancelLinkEdit()">Cancel</button>
+                            } @else {
+                                <span class="advertiser-form__social-copy">
+                                    <strong>{{ socialPlatform(link) }}</strong>
+                                    <small>{{ link }}</small>
+                                </span>
+                                <button
+                                    type="button"
+                                    class="advertiser-form__icon-btn"
+                                    title="Edit link"
+                                    (click)="editLink(index)">
+                                    <svg width="14" height="14">
+                                        <use href="assets/icons/icons-sprite.svg#pencil-box"></use>
+                                    </svg>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="advertiser-form__icon-btn advertiser-form__icon-btn--danger"
+                                    title="Remove link"
+                                    (click)="removeLink(index)">
+                                    <svg width="14" height="14">
+                                        <use href="assets/icons/icons-sprite.svg#delete"></use>
+                                    </svg>
+                                </button>
+                            }
+                        </div>
+                    }
+                    @if ((form().socialLinks?.length ?? 0) < 5) {
+                        <div class="advertiser-form__social-add">
+                            <svg><use href="assets/icons/icons-sprite.svg#link"></use></svg>
+                            <input
+                                type="text"
+                                placeholder="Paste another link"
+                                [ngModel]="pendingSocialLink()"
+                                (ngModelChange)="pendingSocialLink.set($event)"
+                                (keydown.enter)="addLink()" />
+                            <button type="button" [disabled]="!canAddLink()" (click)="addLink()">
+                                Add link
+                            </button>
+                        </div>
+                    }
+                    @if (pendingSocialError() || errors().socialLinks) {
+                        <p class="advertiser-dialog__error">
+                            {{ pendingSocialError() || errors().socialLinks }}
+                        </p>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <div
+            class="advertiser-dialog__actions advertiser-form__actions"
+            data-testid="advertiser-form-actions">
+            <ntv-button
+                [config]="modalButtons.cancel"
+                size="xl"
+                (buttonClick)="showBack() ? back.emit() : closed.emit()">
+                {{ showBack() ? 'Back' : 'Cancel' }}
+            </ntv-button>
+            <ntv-button
+                variant="primary"
+                size="xl"
+                [disabled]="!canSave() || isSaving()"
+                (buttonClick)="save()">
+                {{ saveLabel() || (isEdit() ? 'Save Changes' : 'Save Advertiser Profile') }}
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

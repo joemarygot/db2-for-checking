@@ -1,0 +1,43 @@
+@use '../../../../../../../_dark-shared' as dark;
+
+.single-channel {
+    @apply flex max-w-full flex-col gap-5 overflow-hidden px-5 pb-5 pt-0;
+
+    &__header {
+        @apply flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4 mt-5;
+
+        ::ng-deep app-button {
+            @apply w-full sm:w-auto;
+        }
+    }
+
+    &__title {
+        @apply text-xl font-bold leading-7 text-primary-main;
+    }
+
+    &__description {
+        @apply max-w-2xl break-words text-xs font-medium leading-4 text-primary-600 line-clamp-2;
+    }
+
+    &__description-skeleton {
+        @apply mt-2 block;
+    }
+
+    &__tabs {
+        @apply w-full;
+    }
+}
+
+@include dark.dark-shared;
+
+:host-context(.dark) {
+    .single-channel {
+        &__title {
+            @apply text-theme-fg-primary;
+        }
+
+        &__description {
+            @apply text-theme-fg-secondary;
+        }
+    }
+}

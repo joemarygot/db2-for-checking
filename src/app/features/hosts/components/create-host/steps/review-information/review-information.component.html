@@ -1,0 +1,103 @@
+<div class="review-information" data-testid="review-information-step">
+    <section class="review-information__card" data-testid="review-host-details">
+        <div class="review-information__head" data-testid="review-host-details-head">
+            <h2 class="review-information__title">Host Details</h2>
+            <ntv-button
+                variant="secondary"
+                size="lg"
+                rounded="md"
+                (buttonClick)="editHostDetails()"
+                data-testid="edit-host-details-btn">
+                <span class="review-information__btn-label">
+                    Edit
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['editPencil']" />
+                    </svg>
+                </span>
+            </ntv-button>
+        </div>
+        <div class="review-information__kv" data-testid="review-host-details-fields">
+            @for (field of hostFields(); track field.label) {
+                <div class="review-information__field">
+                    <small>{{ field.label }}</small>
+                    <span>{{ field.value }}</span>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="review-information__card" data-testid="review-screen-details">
+        <div class="review-information__head" data-testid="review-screen-details-head">
+            <h2 class="review-information__title">Screen Details</h2>
+            <ntv-button
+                variant="secondary"
+                size="lg"
+                rounded="md"
+                (buttonClick)="editScreenDetails()"
+                data-testid="edit-screen-details-btn">
+                <span class="review-information__btn-label">
+                    Edit
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['editPencil']" />
+                    </svg>
+                </span>
+            </ntv-button>
+        </div>
+        <div class="review-information__kv" data-testid="review-screen-details-fields">
+            @for (field of screenFields(); track field.label) {
+                <div class="review-information__field">
+                    <small>{{ field.label }}</small>
+                    <span>{{ field.value }}</span>
+                </div>
+            }
+        </div>
+        <div class="review-information__table" data-testid="review-zone-playlists">
+            <div class="review-information__row review-information__row--head">
+                <div>Zone</div>
+                <div>Playlist</div>
+            </div>
+            @for (zone of zoneAssignments(); track zone.zoneName) {
+                <div class="review-information__row" data-testid="review-zone-row">
+                    <div>{{ zone.zoneName }}</div>
+                    <div>{{ zone.playlistName || 'No playlist' }}</div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="review-information__card" data-testid="review-installation-details">
+        <div class="review-information__head" data-testid="review-installation-details-head">
+            <h2 class="review-information__title">Installation</h2>
+            <ntv-button
+                variant="secondary"
+                size="lg"
+                rounded="md"
+                (buttonClick)="editInstallationDetails()"
+                data-testid="edit-installation-details-btn">
+                <span class="review-information__btn-label">
+                    Edit
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['editPencil']" />
+                    </svg>
+                </span>
+            </ntv-button>
+        </div>
+        <div class="review-information__table" data-testid="review-installation-dates">
+            <div class="review-information__row review-information__row--head">
+                <div>License</div>
+                <div>Installation Date</div>
+            </div>
+            @for (entry of installationDates(); track entry.licenseId) {
+                <div class="review-information__row" data-testid="review-installation-row">
+                    <div>{{ entry.licenseName }}</div>
+                    <div>{{ entry.installDate | date: 'MMM d, y' }}</div>
+                </div>
+            } @empty {
+                <div class="review-information__row" data-testid="review-no-installation-dates">
+                    <div>—</div>
+                    <div>Not scheduled</div>
+                </div>
+            }
+        </div>
+    </section>
+</div>

@@ -1,0 +1,87 @@
+<div class="donut-breakdown" data-testid="donut-breakdown">
+    @if (title() || headerNote()) {
+        <div class="donut-breakdown__header" data-testid="donut-breakdown-header">
+            <h3 class="donut-breakdown__title" data-testid="donut-breakdown-title">
+                {{ title() }}
+            </h3>
+            <div class="donut-breakdown__header-end" data-testid="donut-breakdown-header-end">
+                @if (headerNote()) {
+                    <span class="donut-breakdown__note" data-testid="donut-breakdown-note">
+                        {{ headerNote() }}
+                    </span>
+                }
+                <ng-content select="[donutHeaderEnd]" />
+            </div>
+        </div>
+    }
+
+    <div class="donut-breakdown__body" [class]="bodyModifier()" data-testid="donut-breakdown-body">
+        <div
+            class="donut-breakdown__chart"
+            data-testid="donut-breakdown-chart"
+            [style.width.px]="chartSize()"
+            [style.height.px]="chartSize()">
+            <apx-chart
+                [series]="series()"
+                [chart]="chart()"
+                [labels]="labels()"
+                [colors]="chartColors()"
+                [dataLabels]="dataLabels"
+                [legend]="legend"
+                [plotOptions]="plotOptions()"
+                [stroke]="stroke"
+                [tooltip]="tooltip()"
+                [states]="states" />
+            <div class="donut-breakdown__center" data-testid="donut-breakdown-center">
+                <span
+                    class="donut-breakdown__center-value"
+                    data-testid="donut-breakdown-center-value">
+                    {{ centerText() }}
+                </span>
+                @if (centerLabel()) {
+                    <span
+                        class="donut-breakdown__center-label"
+                        data-testid="donut-breakdown-center-label">
+                        {{ centerLabel() }}
+                    </span>
+                }
+                <ng-content select="[donutCenter]" />
+            </div>
+        </div>
+
+        <div
+            class="donut-breakdown__legend"
+            data-testid="donut-breakdown-legend"
+            [style.grid-template-columns]="legendColumns()">
+            @for (row of legendRows(); track row.key; let i = $index) {
+                <div
+                    class="donut-breakdown__row"
+                    data-testid="donut-breakdown-row"
+                    [class.donut-breakdown__row--hovered]="isHovered(i)"
+                    [class.donut-breakdown__row--dimmed]="isDimmed(i)"
+                    (mouseenter)="onItemHover(i, true)"
+                    (mouseleave)="onItemHover(i, false)">
+                    <span
+                        class="donut-breakdown__marker"
+                        data-testid="donut-breakdown-marker"
+                        [style.background-color]="row.color"></span>
+                    <span class="donut-breakdown__label" data-testid="donut-breakdown-label">
+                        {{ row.label }}
+                    </span>
+                    @if (showValue()) {
+                        <span class="donut-breakdown__value" data-testid="donut-breakdown-value">
+                            {{ row.value }}
+                        </span>
+                    }
+                    @if (showPercent()) {
+                        <span
+                            class="donut-breakdown__percent"
+                            data-testid="donut-breakdown-percent">
+                            {{ row.percent }}
+                        </span>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

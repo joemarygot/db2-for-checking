@@ -1,0 +1,162 @@
+<div
+    #workspace
+    class="editor-canvas"
+    data-testid="editor-canvas"
+    (pointerdown)="onBackgroundPointerDown($event)">
+    @if (showOverlapWarning()) {
+        <div
+            class="editor-canvas__warning"
+            data-testid="editor-canvas-overlap-warning"
+            (pointerdown)="$event.stopPropagation()">
+            <svg width="16" height="16"><use [attr.href]="spritePath + '#' + icons.warning" /></svg>
+            <span>
+                <b>{{ labels.overlapWarning }}</b> {{ overlapSummary() }}
+            </span>
+            <button
+                type="button"
+                class="editor-canvas__warning-close"
+                [title]="labels.overlapDismiss"
+                [attr.aria-label]="labels.overlapDismiss"
+                data-testid="editor-canvas-overlap-dismiss"
+                (click)="dismissOverlapWarning()">
+                <svg width="12" height="12">
+                    <use [attr.href]="spritePath + '#' + icons.close" />
+                </svg>
+            </button>
+        </div>
+    }
+    @if (scale()) {
+        <div
+            class="editor-canvas__screen"
+            [style.width.px]="templateEditorStateService.template().width * scale()"
+            [style.height.px]="templateEditorStateService.template().height * scale()">
+            <div
+                class="editor-canvas__stage"
+                [class.editor-canvas__stage--grid]="templateEditorStateService.showGrid()"
+                [style.background-color]="templateEditorStateService.template().backgroundColor"
+                [style.background-size]="
+                    templateEditorStateService.showGrid()
+                        ? gridStep() + 'px ' + gridStep() + 'px'
+                        : null
+                "
+                data-testid="editor-canvas-stage"
+                (pointerdown)="onBackgroundPointerDown($event)"
+                (pointermove)="onPointerMove($event)"
+                (pointerup)="onPointerUp()"
+                (pointercancel)="onPointerUp()">
+                @for (zone of templateEditorStateService.template().zones; track zone.id) {
+                    <div
+                        class="editor-canvas__zone"
+                        [class.editor-canvas__zone--selected]="
+                            zone.id === templateEditorStateService.selectedZoneId()
+                        "
+                        [class.editor-canvas__zone--locked]="zone.isLocked"
+                        [class.editor-canvas__zone--overlap]="
+                            templateEditorStateService.overlappingZoneIds().has(zone.id)
+                        "
+                        [class.editor-canvas__zone--dark]="tone(zone) === 'dark'"
+                        [style.left.px]="zone.x * scale()"
+                        [style.top.px]="zone.y * scale()"
+                        [style.width.px]="zone.width * scale()"
+                        [style.height.px]="zone.height * scale()"
+                        [style.background-color]="zone.color"
+                        tabindex="0"
+                        role="button"
+                        [attr.aria-label]="zone.name"
+                        data-testid="editor-canvas-zone"
+                        (focus)="templateEditorStateService.select(zone.id)"
+                        (pointerdown)="onZonePointerDown($event, zone)">
+                        <div class="editor-canvas__label">
+                            {{ zone.name }}
+                            <small>{{ zone.width }} × {{ zone.height }}</small>
+                        </div>
+                        @if (zone.isLocked) {
+                            <svg class="editor-canvas__lock" width="14" height="14">
+                                <use [attr.href]="spritePath + '#' + icons.lockClosed" />
+                            </svg>
+                        }
+                    </div>
+                }
+
+                @if (templateEditorStateService.selectedZone(); as zone) {
+                    <span
+                        class="editor-canvas__frame"
+                        [style.left.px]="zone.x * scale()"
+                        [style.top.px]="zone.y * scale()"
+                        [style.width.px]="zone.width * scale()"
+                        [style.height.px]="zone.height * scale()"
+                        data-testid="editor-canvas-frame"></span>
+
+                    @if (!zone.isLocked) {
+                        @for (handle of handles; track handle) {
+                            <span
+                                class="editor-canvas__handle"
+                                [class]="'editor-canvas__handle--' + handle"
+                                [style.left.px]="handlePosition(zone, handle).left"
+                                [style.top.px]="handlePosition(zone, handle).top"
+                                [attr.data-testid]="'editor-canvas-handle-' + handle"
+                                (pointerdown)="onZonePointerDown($event, zone, handle)"></span>
+                        }
+                    }
+
+                    @if (dragMode()) {
+                        <span
+                            class="editor-canvas__tip"
+                            [style.left.px]="(zone.x + zone.width / 2) * scale()"
+                            [style.top.px]="(zone.y + zone.height) * scale()"
+                            data-testid="editor-canvas-tip">
+                            @if (dragMode() === 'move') {
+                                X {{ zone.x }} · Y {{ zone.y }}
+                            } @else {
+                                {{ zone.width }} × {{ zone.height }}
+                            }
+                        </span>
+                    }
+                }
+
+                @for (guide of guides(); track guide.axis + guide.position) {
+                    <span
+                        class="editor-canvas__guide"
+                        [class]="'editor-canvas__guide--' + guide.axis"
+                        [style.left.px]="guide.axis === 'x' ? guide.position * scale() : null"
+                        [style.top.px]="
+                            guide.axis === 'y' ? guide.position * scale() : null
+                        "></span>
+                }
+            </div>
+
+            @if (floatbar(); as bar) {
+                <div
+                    class="editor-canvas__floatbar"
+                    [class.editor-canvas__floatbar--below]="bar.below"
+                    [style.left.px]="bar.left"
+                    [style.top.px]="bar.top"
+                    data-testid="editor-canvas-floatbar"
+                    (pointerdown)="$event.stopPropagation()">
+                    @for (option of quickActions; track option.action) {
+                        @let isLocked =
+                            option.action === 'lock' &&
+                            !!templateEditorStateService.selectedZone()?.isLocked;
+                        <button
+                            type="button"
+                            class="editor-canvas__quick"
+                            [class.editor-canvas__quick--on]="isLocked"
+                            [class.editor-canvas__quick--danger]="option.isDanger"
+                            [title]="isLocked ? labels.unlock : option.label"
+                            [attr.aria-label]="isLocked ? labels.unlock : option.label"
+                            (click)="onQuickAction($event, option.action)">
+                            <svg width="16" height="16">
+                                <use
+                                    [attr.href]="
+                                        spritePath +
+                                        '#' +
+                                        (isLocked ? icons.lockClosed : option.icon)
+                                    " />
+                            </svg>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

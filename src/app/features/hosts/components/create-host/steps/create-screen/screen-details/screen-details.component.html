@@ -1,0 +1,244 @@
+@if (isDemoPickerOpen()) {
+    <div class="demo-picker" data-testid="demo-picker">
+        <section class="demo-picker__card" data-testid="demo-picker-categories">
+            <div class="demo-picker__head">
+                <h2 class="demo-picker__title">Select a Demo Category</h2>
+                <label class="demo-picker__search">
+                    <svg class="demo-picker__search-icon" width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['search']" />
+                    </svg>
+                    <input
+                        type="text"
+                        placeholder="Search by category"
+                        [value]="demoSearch()"
+                        data-testid="demo-picker-search"
+                        (input)="demoSearch.set($any($event.target).value)" />
+                </label>
+            </div>
+            <div class="demo-picker__grid">
+                @for (demo of visibleDemoCategories(); track demo.id) {
+                    @if (demoTemplate(demo); as template) {
+                        <app-template-card
+                            [title]="demo.name"
+                            [description]="
+                                demo.templateName + ' • ' + demo.playlistCount + ' Playlists'
+                            "
+                            [zones]="template.previewZones"
+                            [selected]="selectedDemoId() === demo.id"
+                            (picked)="pickDemo(demo.id)"
+                            data-testid="demo-picker-card" />
+                    }
+                } @empty {
+                    <p class="demo-picker__none">No category matches “{{ demoSearch() }}”.</p>
+                }
+            </div>
+            <button
+                type="button"
+                class="demo-picker__own"
+                data-testid="demo-picker-own"
+                (click)="closeDemoPicker()">
+                Create my own screen instead
+            </button>
+            @if (showDemoError() && !selectedDemo()) {
+                <div class="screen-alert" data-testid="demo-picker-error">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['warning']" />
+                    </svg>
+                    Pick a demo category to continue.
+                </div>
+            }
+        </section>
+
+        <section class="demo-picker__card" data-testid="demo-picker-preview">
+            <h2 class="demo-picker__title">Demo Preview</h2>
+            @if (selectedDemo(); as demo) {
+                <div class="demo-picker__media">
+                    <img [src]="demo.imageUrl" alt="" />
+                    <span class="demo-picker__badge">DEMO</span>
+                    <span class="demo-picker__time">
+                        <svg width="10" height="10">
+                            <use [attr.href]="spritePath + '#' + icons['clock']" />
+                        </svg>
+                        {{ demo.durationMinutes }} mins
+                    </span>
+                </div>
+                <div class="demo-picker__about">
+                    <b class="demo-picker__demo-name">{{ demo.name }} Demo</b>
+                    <p class="demo-picker__demo-text">{{ demo.description }}</p>
+                </div>
+                <div class="demo-picker__facts">
+                    <span class="demo-picker__fact">
+                        <small>
+                            <svg width="10" height="10">
+                                <use [attr.href]="spritePath + '#' + icons['gridView']" />
+                            </svg>
+                            Template
+                        </small>
+                        {{ demo.templateName }}
+                    </span>
+                    <span class="demo-picker__fact">
+                        <small>
+                            <svg width="10" height="10">
+                                <use [attr.href]="spritePath + '#' + icons['listView']" />
+                            </svg>
+                            Playlists
+                        </small>
+                        {{ demo.playlistCount }} Playlists
+                    </span>
+                    <span class="demo-picker__fact">
+                        <small>
+                            <svg width="10" height="10">
+                                <use [attr.href]="spritePath + '#' + icons['clock']" />
+                            </svg>
+                            Screen Duration
+                        </small>
+                        {{ demo.durationMinutes }} mins
+                    </span>
+                    <span class="demo-picker__fact">
+                        <small>
+                            <svg width="10" height="10">
+                                <use [attr.href]="spritePath + '#' + icons['images']" />
+                            </svg>
+                            Contents
+                        </small>
+                        {{ demo.contentCount }} items
+                    </span>
+                </div>
+            } @else {
+                <div class="demo-picker__empty" data-testid="demo-picker-empty">
+                    <svg width="32" height="32">
+                        <use [attr.href]="spritePath + '#' + icons['directory']" />
+                    </svg>
+                    <span class="demo-picker__empty-title">Pick a category</span>
+                    <span class="demo-picker__empty-text">Its demo plays here</span>
+                </div>
+            }
+        </section>
+    </div>
+} @else {
+    <div class="screen-page" data-testid="create-screen-details">
+        <button
+            type="button"
+            class="demo-banner"
+            data-testid="demo-banner"
+            (click)="openDemoPicker()">
+            <svg class="demo-banner__icon" width="24" height="24">
+                <use [attr.href]="spritePath + '#' + icons['checkCircle']" />
+            </svg>
+            <span class="demo-banner__text">
+                <b class="demo-banner__title">Want to get started quickly?</b>
+                <span class="demo-banner__desc">
+                    <span>Use a ready-made demo screen with pre-configured content.</span>
+                    <span class="demo-banner__link" data-testid="demo-banner-use">
+                        Use Demo Screen
+                    </span>
+                </span>
+            </span>
+        </button>
+
+        <form class="screen-form" data-testid="screen-form">
+            <div class="screen-form__heading">
+                <h2 class="screen-form__title">Screen Details</h2>
+            </div>
+
+            <div class="screen-form__grid">
+                <div class="screen-form__field">
+                    <div class="screen-form__label-row">
+                        <label class="screen-form__label">
+                            Screen Name
+                            <span class="screen-form__required">*</span>
+                        </label>
+                        @if (fieldError(screenForm.screenName()); as error) {
+                            <p class="screen-form__error" data-testid="screen-name-error">
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons['warning']" />
+                                </svg>
+                                {{ error }}
+                            </p>
+                        }
+                    </div>
+                    <div
+                        class="screen-form__input"
+                        [class.screen-form__input--error]="fieldError(screenForm.screenName())">
+                        <app-input-field
+                            type="text"
+                            placeholder="Enter screen name"
+                            [formField]="screenForm.screenName"
+                            data-testid="screen-name" />
+                    </div>
+                </div>
+
+                <div class="screen-form__field">
+                    <div class="screen-form__label-row">
+                        <label class="screen-form__label">Description (Optional)</label>
+                    </div>
+                    <div class="screen-form__input">
+                        <app-input-field
+                            type="text"
+                            placeholder="Input description"
+                            [formField]="screenForm.description"
+                            data-testid="screen-description" />
+                    </div>
+                </div>
+
+                <div class="screen-form__field">
+                    <div class="screen-form__label-row">
+                        <label class="screen-form__label">
+                            Screen Type
+                            <span class="screen-form__required">*</span>
+                        </label>
+                        @if (fieldError(screenForm.screenType()); as error) {
+                            <p class="screen-form__error" data-testid="screen-type-error">
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons['warning']" />
+                                </svg>
+                                {{ error }}
+                            </p>
+                        }
+                    </div>
+                    <ntv-dropdown
+                        class="screen-form__dropdown"
+                        [class.screen-form__dropdown--error]="fieldError(screenForm.screenType())"
+                        [options]="screenTypeOptions()"
+                        [config]="screenTypeConfig"
+                        [value]="screenForm.screenType().value()"
+                        (valueChange)="onScreenTypeChange($event)"
+                        data-testid="screen-type" />
+                </div>
+            </div>
+
+            <hr class="screen-form__divider" />
+
+            <div class="screen-form__heading">
+                <h2 class="screen-form__title">Choose a Template</h2>
+                @if (fieldError(screenForm.templateId()); as error) {
+                    <span class="screen-form__meta screen-form__meta--error">{{ error }}</span>
+                } @else if (!isTemplatesLoading()) {
+                    <span class="screen-form__meta">{{ templates().length }} templates available</span>
+                }
+            </div>
+
+            <div class="screen-form__templates" data-testid="screen-templates">
+                @if (isTemplatesLoading()) {
+                    @for (skeleton of [1, 2, 3, 4]; track skeleton) {
+                        <div class="screen-form__skeleton" data-testid="screen-template-skeleton"></div>
+                    }
+                } @else {
+                    @for (template of templates(); track template.id) {
+                        <app-template-card
+                            class="screen-form__template"
+                            [title]="template.name"
+                            [zones]="template.previewZones"
+                            [selected]="isSelected(template)"
+                            (picked)="selectTemplate(template)"
+                            [attr.data-testid]="'screen-template-' + template.id" />
+                    } @empty {
+                        <p class="screen-form__empty" data-testid="screen-templates-empty">
+                            No templates available.
+                        </p>
+                    }
+                }
+            </div>
+        </form>
+    </div>
+}

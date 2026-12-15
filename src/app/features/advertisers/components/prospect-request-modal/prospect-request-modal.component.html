@@ -1,0 +1,37 @@
+<ntv-modal
+    [isVisible]="true"
+    (modalClose)="closed.emit()"
+    size="medium"
+    modalWidth="520px"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="closed.emit()" />
+    <div class="advertiser-dialog" data-testid="prospect-request-modal">
+        <div class="advertiser-dialog__heading">
+            <h2 class="advertiser-dialog__title">Request Prospect Analysis</h2>
+            <p class="advertiser-dialog__hint">
+                Our marketing team will receive an email and run {{ advertiserName() }} through the
+                Prospect Analyzer.
+            </p>
+        </div>
+        <ntv-input
+            label="Note for marketing (optional)"
+            placeholder="Anything they should look at"
+            [nativeAutocomplete]="false"
+            [ngModel]="note()"
+            (ngModelChange)="note.set($event)" />
+        <div class="advertiser-dialog__actions" data-testid="prospect-request-actions">
+            <ntv-button [config]="modalButtons.cancel" size="lg" (buttonClick)="closed.emit()">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                variant="primary"
+                size="lg"
+                [disabled]="isSending()"
+                (buttonClick)="sent.emit(note().trim())">
+                Send request
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

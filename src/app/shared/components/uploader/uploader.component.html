@@ -1,0 +1,68 @@
+@if (showUploader()) {
+    <div
+        class="overlay"
+        [class.overlay--minimized]="minimized()"
+        [class.overlay--background]="backgroundMode()"
+        (click)="requestClose()">
+        <ntv-uploader
+            #uploader
+            [class.uploader--folder-required]="isFolderPickRequired()"
+            (click)="$event.stopPropagation()"
+            [showProviders]="false"
+            [isCheckingDuplicates]="isCheckingDuplicates()"
+            [uploadConfig]="uploadConfig() ?? defaultUploadConfig"
+            [acceptImages]="true"
+            [imageTypes]="restrictToImages() ? IMAGE_ONLY_TYPES : IMAGE_TYPES"
+            [acceptVideos]="!restrictToImages()"
+            [acceptDocuments]="!restrictToImages() && acceptDocuments()"
+            [maxFiles]="maxFilesToUpload()"
+            [disableAnimations]="disableAnimations()"
+            [blacklistedVideoCodecs]="blacklistedVideoCodecs()"
+            [blacklistedAudioCodecs]="blacklistedAudioCodecs()"
+            [videoPreviewMode]="videoPreviewMode()"
+            [duplicateResults]="duplicateFiles()"
+            [existingLibraryNames]="existingLibraryNames()"
+            [imageTypes]="['png', 'jpg', 'jpeg']"
+            [videoTypes]="['mp4', 'webm']"
+            [showSpecificFolderTab]="showSpecificFolderTab()"
+            [enableVideoOptimization]="defaultOptimizeVideo()"
+            [showMinimizeButton]="showMinimizeButton()"
+            (filesSelected)="onFilesSelected($event)"
+            (fileRenamed)="onFileRenamed($event)"
+            (uploadConfirmed)="onUploadFiles($event)"
+            (uploadCancelled)="onCancelUpload()"
+            (close)="onUploaderClose()">
+            <ng-content select="[uploaderSpecificFolder]" ngProjectAs="[uploaderSpecificFolder]" />
+        </ntv-uploader>
+    </div>
+
+    @if (closeConfirmCopy(); as copy) {
+        <app-confirmation-modal
+            class="uploader__close-confirm"
+            [isVisible]="true"
+            type="warning"
+            [title]="copy.title"
+            [message]="copy.message"
+            [confirmText]="copy.confirmText"
+            [cancelText]="copy.cancelText"
+            [showCancelButton]="true"
+            (confirm)="onConfirmClose()"
+            (cancel)="closeConfirmMode.set(null)"
+            (modalClose)="closeConfirmMode.set(null)"
+            data-testid="uploader-close-confirm-modal" />
+    }
+}
+
+@if (uploadResultModal(); as result) {
+    <app-confirmation-modal
+        [type]="result.type"
+        [isVisible]="true"
+        [primaryConfirm]="true"
+        [closeOnBackdrop]="false"
+        [title]="result.title"
+        [message]="result.message"
+        [confirmText]="result.confirmText"
+        (confirm)="closeUploadResultModal()"
+        (modalClose)="closeUploadResultModal()"
+        data-testid="uploader-result-modal" />
+}

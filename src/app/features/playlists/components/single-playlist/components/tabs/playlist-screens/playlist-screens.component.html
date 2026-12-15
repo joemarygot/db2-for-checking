@@ -1,0 +1,252 @@
+<div class="screens">
+    <div class="screens__toolbar">
+        @if (viewMode() === 'grid') {
+            <div class="screens__heading">
+                <h3 class="screens__title">Hosts</h3>
+                <p class="screens__subtitle">Select screens or individual licenses.</p>
+            </div>
+        } @else {
+            <app-filter-dropdown type="grouped" [groupedOptions]="filterGroups" />
+        }
+
+        <div class="screens__actions">
+            <app-searchbar
+                class="screens__search"
+                [placeholder]="searchPlaceholder"
+                [minCharacters]="0"
+                [rightIcon]="viewMode() === 'list'"
+                (searchValueChange)="onSearchChange($event)" />
+            <div class="screens__view-toggle">
+                <button
+                    type="button"
+                    class="screens__view-button"
+                    title="Grid view"
+                    aria-label="Grid view"
+                    data-testid="screens-view-grid"
+                    [class.screens__view-button--active]="viewMode() === 'grid'"
+                    [attr.aria-pressed]="viewMode() === 'grid'"
+                    (click)="onViewModeChange('grid')">
+                    <svg width="12" height="12">
+                        <use href="assets/icons/icons-sprite.svg#grid-view-glyph"></use>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    class="screens__view-button"
+                    title="List view"
+                    aria-label="List view"
+                    data-testid="screens-view-list"
+                    [class.screens__view-button--active]="viewMode() === 'list'"
+                    [attr.aria-pressed]="viewMode() === 'list'"
+                    (click)="onViewModeChange('list')">
+                    <svg width="12" height="12">
+                        <use href="assets/icons/icons-sprite.svg#list-view-glyph"></use>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (viewMode() === 'grid') {
+        <div class="screens__grid">
+            <div class="screens__hosts">
+                @if (isHostsFirstLoad()) {
+                    @for (skeleton of [1, 2, 3, 4, 5]; track skeleton) {
+                        <div class="screens__host-skeleton"></div>
+                    }
+                } @else {
+                    @for (group of hostGroups(); track group.hostId) {
+                        @let isOpen = openHostIds().includes(group.hostId);
+                        <div class="screens__host">
+                            <div
+                                class="screens__host-header"
+                                role="button"
+                                tabindex="0"
+                                (click)="onHostToggle(group.hostId)"
+                                (keydown.enter)="onHostToggle(group.hostId)">
+                                <svg class="screens__host-icon" width="14" height="14">
+                                    <use href="assets/icons/icons-sprite.svg#map-regular"></use>
+                                </svg>
+                                <span class="screens__host-name">{{ group.hostName }}</span>
+                                <span class="screens__host-count">{{ hostSummary(group) }}</span>
+                                <svg
+                                    class="screens__chevron"
+                                    [class.screens__chevron--open]="isOpen"
+                                    width="14"
+                                    height="14">
+                                    <use href="assets/icons/icons-sprite.svg#angle-down"></use>
+                                </svg>
+                            </div>
+
+                            @if (isOpen) {
+                                <div class="screens__screens">
+                                    @for (screen of group.screens; track screen.id) {
+                                        @let licenses = licensesOfScreen(group, screen);
+                                        <div class="screens__screen-group">
+                                            <div
+                                                class="screens__screen-row"
+                                                [class.screens__screen-row--active]="
+                                                    activeScreen()?.id === screen.id
+                                                "
+                                                (click)="onScreenRowClick(screen)">
+                                                <ntv-checkbox
+                                                    size="sm"
+                                                    color="accent"
+                                                    [checked]="isScreenChecked(licenses)"
+                                                    [indeterminate]="
+                                                        isScreenPartiallyChecked(licenses)
+                                                    "
+                                                    (click)="$event.stopPropagation()"
+                                                    (checkedChange)="onToggleScreen(licenses)" />
+                                                <svg
+                                                    class="screens__tv-icon"
+                                                    width="14"
+                                                    height="14">
+                                                    <use
+                                                        href="assets/icons/icons-sprite.svg#tv-regular"></use>
+                                                </svg>
+                                                <span class="screens__screen-name">{{
+                                                    screen.screenName
+                                                }}</span>
+                                                <span class="screens__screen-pill"
+                                                    >{{ licenses.length }}
+                                                    {{
+                                                        licenses.length === 1
+                                                            ? 'license'
+                                                            : 'licenses'
+                                                    }}</span
+                                                >
+                                                <span class="screens__screen-template">{{
+                                                    screen.template
+                                                }}</span>
+                                                <button
+                                                    type="button"
+                                                    class="screens__screen-toggle"
+                                                    data-testid="screens-screen-toggle"
+                                                    (click)="
+                                                        $event.stopPropagation();
+                                                        onScreenToggle(screen.id)
+                                                    ">
+                                                    <svg
+                                                        class="screens__chevron"
+                                                        [class.screens__chevron--open]="
+                                                            !collapsedScreenIds().includes(
+                                                                screen.id
+                                                            )
+                                                        "
+                                                        width="14"
+                                                        height="14">
+                                                        <use
+                                                            href="assets/icons/icons-sprite.svg#angle-down"></use>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            @for (
+                                                license of collapsedScreenIds().includes(screen.id)
+                                                    ? []
+                                                    : licenses;
+                                                track license.id
+                                            ) {
+                                                <div
+                                                    class="screens__license"
+                                                    [class.screens__license--active]="
+                                                        activeScreen()?.id === license.id
+                                                    "
+                                                    [class.screens__license--checked]="
+                                                        checkedScreenIds().includes(license.id)
+                                                    "
+                                                    (click)="onScreenRowClick(license)">
+                                                    <ntv-checkbox
+                                                        size="sm"
+                                                        color="accent"
+                                                        [checked]="
+                                                            checkedScreenIds().includes(license.id)
+                                                        "
+                                                        (click)="$event.stopPropagation()"
+                                                        (checkedChange)="
+                                                            onToggleChecked(license)
+                                                        " />
+                                                    <span
+                                                        class="screens__license-dot"
+                                                        [class.screens__license-dot--on]="
+                                                            license.isActive
+                                                        "></span>
+                                                    <span class="screens__license-name">{{
+                                                        license.alias || 'License'
+                                                    }}</span>
+                                                    <span class="screens__license-key">{{
+                                                        license.licenseKey
+                                                    }}</span>
+                                                    <span class="screens__license-status">{{
+                                                        license.isActive ? 'Online' : 'Offline'
+                                                    }}</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    } @empty {
+                        <ntv-empty-state title="No Screens Found" size="md" />
+                    }
+                }
+                <app-pagination-info
+                    class="screens__pagination"
+                    [shownCount]="hostGroups().length"
+                    [totalCount]="hostsTotal()"
+                    [disabled]="isHostsFirstLoad() || isHostsReloading()"
+                    (showMore)="onShowMoreHosts()" />
+            </div>
+
+            <app-screen-preview
+                class="screens__preview"
+                [preview]="preview()"
+                [isLoading]="isPreviewLoading()" />
+        </div>
+    } @else {
+        <div class="screens__table main-table-container main-table-container--no-margin">
+            @if (!isTableSkeletonVisible()) {
+                <ntv-button
+                    class="screens__refresh"
+                    variant="secondary"
+                    size="xs"
+                    title="Refresh"
+                    [noFocusRing]="true"
+                    (buttonClick)="onRefresh()">
+                    <svg width="12" height="12">
+                        <use href="assets/icons/icons-sprite.svg#refresh"></use>
+                    </svg>
+                </ntv-button>
+            }
+
+            <app-table
+                tableTitle="Assigned Licenses"
+                tableHeight="603px"
+                tableHeaderHeight="md"
+                [hasCheckBox]="true"
+                [columns]="columns"
+                [data]="listRows()"
+                [totalDataLength]="listTotal()"
+                [showItemCount]="false"
+                [filterEnabled]="true"
+                [sortArrows]="true"
+                [stickySortOrder]="true"
+                newColumnSortOrder="desc"
+                [showColumnSettings]="true"
+                [minColumnHide]="minVisibleColumns"
+                [loading]="isListFirstLoad()"
+                [loadingOverlay]="isListReloading()"
+                (selectionChange)="onTableSelection($event)"
+                (tableStateChange)="onTableStateChange($event)"
+                (showMoreRequested)="onShowMore()"
+                (cellClick)="onCellClick($event)" />
+        </div>
+        <app-pagination-info
+            class="screens__pagination"
+            [shownCount]="listRows().length"
+            [totalCount]="listTotal()"
+            [disabled]="isListFirstLoad() || isListReloading()"
+            (showMore)="onShowMore()" />
+    }
+</div>

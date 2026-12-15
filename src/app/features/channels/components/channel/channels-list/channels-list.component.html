@@ -1,0 +1,116 @@
+<div class="channels-list main-table-container" data-testid="channels-list">
+    <app-table
+        [columns]="columns()"
+        [data]="tableData()"
+        [totalDataLength]="totalItems()"
+        [loading]="isLoading()"
+        [loadingOverlay]="isLoadingMore()"
+        [fillHeight]="true"
+        [showColumnSettings]="false"
+        [showItemCount]="false"
+        [filterEnabled]="true"
+        [hasCheckBox]="false"
+        [hasIndex]="false"
+        [headerDividers]="true"
+        (actionClick)="onTableAction($event)"
+        (cellClick)="onCellClick($event)"
+        (showMoreRequested)="onShowMoreRequested()">
+        <ng-template ntvTableCell="thumbnail" let-row="row">
+            <div
+                class="channels-list__thumbnail"
+                (click)="onThumbnailClick(row)"
+                data-testid="channels-list-thumbnail">
+                @if (hasThumbnail(row)) {
+                    <img [src]="row.thumbnail" alt="" (error)="onThumbnailError(row.id)" />
+                } @else {
+                    <span
+                        class="channels-list__thumbnail-fallback"
+                        title="Thumbnail unavailable"
+                        data-testid="channels-list-thumbnail-fallback">
+                        <svg width="20" height="20">
+                            <use [attr.href]="spritePath + '#' + icons['imageUnavailable']"></use>
+                        </svg>
+                    </span>
+                }
+            </div>
+        </ng-template>
+
+        <ng-template ntvTableCell="genre" let-row="row">
+            <div class="channels-list__genre-container" data-testid="channels-list-genre-container">
+                <div class="channels-list__genre-tags" data-testid="channels-list-genre-tags">
+                    @for (genreObj of row.genreRowDisplay.visible; track genreObj.genreId) {
+                        <span
+                            class="genre-list-tag"
+                            [style.backgroundColor]="genreObj.bgColor"
+                            [style.color]="genreObj.textColor"
+                            >{{ genreObj.genreName }}</span
+                        >
+                    }
+                </div>
+                @if (row.genreRowDisplay.overflow.length > 0) {
+                    <div
+                        class="channels-list__genre-overflow-wrapper"
+                        data-testid="channels-list-genre-overflow-wrapper">
+                        <button
+                            type="button"
+                            class="channels-list__genre-overflow-trigger"
+                            [class.channels-list__genre-overflow-trigger--active]="
+                                activePopoverChannelId() === row.id
+                            "
+                            (click)="$event.stopPropagation(); toggleGenrePopover(row.id, $event)"
+                            [attr.aria-expanded]="activePopoverChannelId() === row.id"
+                            aria-haspopup="true"
+                            data-testid="channels-list-genre-overflow-trigger">
+                            +{{ row.genreRowDisplay.overflow.length }}
+                        </button>
+                        @if (activePopoverChannelId() === row.id) {
+                            <div
+                                class="channels-list__genre-popover"
+                                [class.channels-list__genre-popover--top]="
+                                    genrePopoverAnchor()?.placement === 'top'
+                                "
+                                [style.left.px]="genrePopoverAnchor()?.left"
+                                [style.top.px]="genrePopoverAnchor()?.top"
+                                [style.bottom.px]="genrePopoverAnchor()?.bottom"
+                                (click)="$event.stopPropagation()"
+                                role="dialog"
+                                aria-label="Tags"
+                                data-testid="channels-list-genre-popover">
+                                <div
+                                    class="channels-list__genre-popover-header"
+                                    data-testid="channels-list-genre-popover-header">
+                                    <span class="channels-list__genre-popover-title"
+                                        >Tags ({{ row.genreObjects.length }})</span
+                                    >
+                                </div>
+                                <div
+                                    class="channels-list__genre-popover-body"
+                                    data-testid="channels-list-genre-popover-body">
+                                    @for (genreObj of row.genreObjects; track genreObj.genreId) {
+                                        <span
+                                            class="genre-pill"
+                                            [style.backgroundColor]="genreObj.bgColor"
+                                            [style.color]="genreObj.textColor">
+                                            {{ genreObj.genreName }}
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </ng-template>
+    </app-table>
+
+    <app-confirmation-modal
+        [isVisible]="showDeleteModal"
+        type="delete"
+        [title]="deleteCopy().title"
+        [message]="deleteMessage()"
+        [confirmText]="deleteCopy().confirmText"
+        [isLoading]="isDeleting()"
+        (confirm)="onConfirmDelete()"
+        (cancel)="closeDeleteModal()"
+        (modalClose)="closeDeleteModal()" />
+</div>

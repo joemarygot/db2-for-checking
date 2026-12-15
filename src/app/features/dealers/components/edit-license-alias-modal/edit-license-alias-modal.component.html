@@ -1,0 +1,59 @@
+<ntv-modal
+    class="edit-license-alias-modal-shell"
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    size="small"
+    modalWidth="500px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="edit-license-alias-modal" data-testid="edit-license-alias-modal">
+        <div class="edit-license-alias-modal__header">
+            <h2 class="edit-license-alias-modal__title">Edit License Alias</h2>
+        </div>
+
+        <div class="edit-license-alias-modal__field" data-testid="edit-license-alias-modal-field">
+            <ntv-input
+                [nativeAutocomplete]="false"
+                type="text"
+                size="md"
+                borderRadius="md"
+                placeholder="Enter License Alias"
+                [formControl]="aliasControl" />
+        </div>
+
+        @if (errorMessage()) {
+            <p class="edit-license-alias-modal__error" data-testid="edit-license-alias-modal-error">
+                {{ errorMessage() }}
+            </p>
+        }
+
+        <div class="edit-license-alias-modal__actions">
+            <ntv-button
+                class="edit-license-alias-modal__cancel"
+                size="xl"
+                rounded="md"
+                variant="primary"
+                color="custom"
+                customColor="#F3F3F5"
+                textColor="#9BA0AC"
+                [gradient]="false"
+                [disabled]="isSaving()"
+                (buttonClick)="onCancel()">
+                <span data-testid="edit-license-alias-modal-cancel">Cancel</span>
+            </ntv-button>
+
+            <ntv-button [config]="modalButtons.confirm"
+                size="xl"
+                rounded="md"
+                [disabled]="!canSave()"
+                (buttonClick)="onSave()">
+                <span data-testid="edit-license-alias-modal-save">
+                    {{ isSaving() ? 'Saving...' : 'Save' }}
+                </span>
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

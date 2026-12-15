@@ -1,0 +1,388 @@
+:host {
+    @apply block;
+}
+
+.settings {
+    &__tab-content {
+        @apply mt-4;
+    }
+
+    &__set-fullscreen {
+        @apply flex items-center justify-between mt-4;
+
+        &--stacked {
+            @apply mt-5 gap-3;
+        }
+    }
+
+    &__fullscreen-copy {
+        @apply flex min-w-0 flex-1 flex-col gap-1;
+    }
+
+    &__fullscreen-label {
+        @apply text-sm font-bold leading-6 text-primary-main;
+    }
+
+    &__fullscreen-hint {
+        @apply text-xs leading-4 text-primary-600;
+    }
+
+    &__mixed-note {
+        @apply mt-1 text-xs italic leading-4 text-accent-main;
+    }
+
+    &__locked-note {
+        @apply mt-1 text-xs italic leading-4 text-primary-400;
+    }
+
+    &__blank-note {
+        @apply mt-1 text-xs italic text-information-main;
+    }
+
+    &__duration {
+        @apply w-full border-b-[0.5px] border-gray-200 pb-[10px];
+    }
+
+    &__block {
+        @apply flex w-full flex-col gap-5;
+    }
+
+    &__block-section {
+        @apply flex w-full flex-col gap-4;
+    }
+
+    &__block-heading {
+        @apply flex w-full flex-col gap-[10px];
+    }
+
+    &__block-title {
+        @apply text-base font-bold leading-[11px] text-primary-main;
+    }
+
+    &__block-subtitle {
+        @apply text-xs leading-4 text-primary-600;
+    }
+
+    &__block-grid {
+        @apply flex w-full flex-col items-start gap-4 sm:flex-row;
+    }
+
+    &__block-column {
+        @apply flex w-full min-w-0 flex-1 flex-col gap-4;
+
+        .settings__set-fullscreen {
+            @apply mt-0;
+        }
+
+        .settings__fullscreen-label {
+            @apply leading-5;
+        }
+    }
+
+    &__block-description {
+        @apply block w-full min-w-0 flex-1;
+
+        ::ng-deep .textarea__header {
+            @apply mb-1;
+        }
+
+        ::ng-deep .textarea__wrapper {
+            @apply py-3 pr-3;
+
+            textarea {
+                @apply py-0;
+            }
+        }
+    }
+
+    &__channel {
+        @apply flex w-full flex-col gap-3 rounded-[6px] border border-gray-200 bg-primary-30 p-5;
+    }
+
+    &__channel ::ng-deep ntv-input {
+        --input-border-color: theme('colors.gray.200');
+        --input-label-color: theme('colors.primary.600');
+        --input-variant-color: theme('colors.primary.600');
+
+        .input__header label {
+            @apply font-bold leading-6;
+        }
+
+        .input__wrapper input:not(:placeholder-shown) {
+            @apply font-normal;
+        }
+    }
+
+    &__channel-title {
+        @apply text-base font-bold leading-[11px] text-primary-main;
+    }
+
+    &__channel-row {
+        @apply flex w-full items-center justify-between gap-3;
+    }
+
+    &__channel-stats {
+        @apply flex w-full flex-col gap-2;
+    }
+
+    &__channel-label {
+        @apply text-xs leading-4 text-primary-600;
+    }
+
+    &__channel-value {
+        @apply text-xs font-semibold leading-4 text-primary-main;
+    }
+
+    &__channel-link {
+        @apply flex items-center gap-[10px] text-xs font-bold leading-4 text-primary-main;
+
+        svg {
+            @apply text-accent-main;
+        }
+    }
+
+    &__play-where {
+        @apply flex items-center justify-between;
+    }
+
+    &__licenses {
+        @apply mt-3 flex flex-col gap-2;
+    }
+
+    .license {
+        @apply flex flex-col gap-0.5;
+        &__header {
+            @apply flex items-center justify-between;
+        }
+    }
+
+    .control-group {
+        @apply pt-3.5 border-t border-gray-200;
+    }
+}
+
+.content-schedule {
+    @apply mt-5 flex w-full flex-col gap-2.5 border-t-[0.5px] border-gray-200 pt-4;
+
+    &__field {
+        @apply flex w-full min-w-0 flex-col gap-1;
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-6 text-primary-main;
+    }
+}
+
+.new-schedule {
+    @apply flex flex-col gap-2.5 rounded-md border border-theme-container-border bg-theme-bg-app p-2.5;
+
+    &__row {
+        @apply grid grid-cols-1 gap-x-5 gap-y-2.5 sm:grid-cols-2;
+    }
+
+    &__datetime {
+        @apply grid items-center gap-2.5;
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        ntv-date-picker {
+            @apply block min-w-0;
+        }
+
+        ntv-timepicker {
+            @apply block w-[152px];
+        }
+
+        ::ng-deep .timepicker__minimal-container {
+            @apply w-full pr-8;
+        }
+    }
+
+    &__error {
+        @apply text-xs leading-4 text-danger-main;
+    }
+
+    &__footer {
+        @apply flex justify-end gap-2.5;
+    }
+}
+
+.whitelist {
+    @apply mt-4 flex flex-col gap-3;
+
+    &__host {
+        @apply rounded-lg border border-primary-50 bg-primary-30;
+    }
+
+    &__host-header {
+        @apply flex cursor-pointer items-center gap-4 p-4;
+    }
+
+    &__host-info {
+        @apply flex min-w-0 flex-1 flex-col gap-1;
+    }
+
+    &__host-name {
+        @apply truncate text-sm font-bold text-primary-main;
+    }
+
+    &__host-status {
+        @apply flex gap-6;
+    }
+
+    &__status {
+        @apply text-xs;
+
+        &--active {
+            @apply text-default-primary;
+        }
+
+        &--inactive {
+            @apply text-default-danger;
+        }
+    }
+
+    &__host-meta {
+        @apply flex flex-col items-end gap-2;
+    }
+
+    &__chevron {
+        @apply h-4 w-4 text-primary-main transition-transform duration-200;
+
+        &--expanded {
+            @apply rotate-180;
+        }
+    }
+
+    &__count {
+        @apply text-xs text-primary-600;
+    }
+
+    &__licenses {
+        @apply grid transition-[grid-template-rows] duration-200;
+        grid-template-rows: 0fr;
+
+        &--expanded {
+            grid-template-rows: 1fr;
+        }
+    }
+
+    &__licenses-inner {
+        @apply flex min-h-0 flex-col gap-2 overflow-hidden px-4;
+    }
+
+    &__licenses--expanded &__licenses-inner {
+        @apply pb-4;
+    }
+
+    &__license {
+        @apply flex items-center gap-4 rounded-lg bg-primary-50 p-4;
+    }
+
+    &__license-name {
+        @apply truncate text-sm font-semibold text-primary-main;
+    }
+
+    &__empty {
+        @apply py-6 text-center text-sm text-primary-500;
+    }
+
+    &__skeleton {
+        @apply h-[76px] animate-pulse rounded-lg bg-primary-50;
+    }
+}
+
+:host-context(.dark) {
+    .settings {
+        &__fullscreen-label,
+        &__block-title,
+        &__channel-title,
+        &__channel-value,
+        &__channel-link {
+            @apply text-theme-fg-primary;
+        }
+
+        &__fullscreen-hint,
+        &__block-subtitle,
+        &__channel-label {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__mixed-note {
+            @apply text-theme-accent-action;
+        }
+
+        &__locked-note {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__blank-note {
+            @apply text-information-400;
+        }
+
+        &__duration {
+            @apply border-theme-container-border;
+        }
+
+        &__channel {
+            @apply border-theme-container-border bg-theme-bg-app;
+
+            ::ng-deep ntv-input {
+                --input-border-color: var(--container-border);
+                --input-label-color: var(--fg-secondary);
+                --input-variant-color: var(--fg-secondary);
+            }
+        }
+
+        &__channel-link svg {
+            @apply text-theme-accent-action;
+        }
+
+        .control-group {
+            @apply border-theme-container-border;
+        }
+    }
+
+    .content-schedule {
+        @apply border-theme-container-border;
+
+        &__label {
+            @apply text-theme-fg-primary;
+        }
+    }
+
+    .whitelist {
+        &__host {
+            @apply border-theme-container-border bg-theme-bg-app;
+        }
+
+        &__host-name,
+        &__chevron,
+        &__license-name {
+            @apply text-theme-fg-primary;
+        }
+
+        &__count {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__status--active {
+            @apply text-success-main;
+        }
+
+        &__status--inactive {
+            @apply text-danger-400;
+        }
+
+        &__license {
+            @apply bg-theme-bg-active;
+        }
+
+        &__empty {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__skeleton {
+            @apply bg-theme-bg-active;
+        }
+    }
+}

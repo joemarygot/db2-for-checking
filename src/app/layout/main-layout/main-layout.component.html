@@ -1,0 +1,81 @@
+<div class="main-layout">
+    <div class="main-layout__navbar">
+        <app-navbar (selectionChange)="onSelectionChange($event)"></app-navbar>
+
+        @if (showSubNavbar()) {
+            <app-sub-navbar
+                [title]="selectedModule().label"
+                [parent]="selectedModule().parent"
+                [url]="selectedModule().url">
+            </app-sub-navbar>
+        }
+    </div>
+
+    <main class="main-layout__content" [class.overflow-hidden]="overflowHidden()">
+        <router-outlet></router-outlet>
+    </main>
+
+    <app-impersonation-banner />
+
+    <app-advertiser-changes-modal />
+
+    @if (channelLibraryUploads.isUploaderMounted()) {
+        @for (session of [channelLibraryUploads.sessionKey()]; track session) {
+            <app-uploader
+                [showUploader]="true"
+                [backgroundMode]="true"
+                [minimized]="channelLibraryUploads.view() === 'dock'"
+                [closeRequest]="channelLibraryUploads.closeRequest()"
+                [externallyUploading]="channelLibraryUploads.isSessionBusy()"
+                [suggestNameSource]="'channel-library'"
+                [uploadHandler]="channelLibraryUploadHandler"
+                [showMinimizeButton]="true"
+                (minimizeRequested)="channelLibraryUploads.minimizeUploader()"
+                (selectionChange)="channelLibraryUploads.reportSelection($event)"
+                (cancelledWithKept)="channelLibraryUploads.markCancelled($event)"
+                (uploadMore)="channelLibraryUploads.startNewSession()"
+                (batchCleared)="channelLibraryUploads.clearFinishedBatch()"
+                (closeUploader)="channelLibraryUploads.onUploaderClosed()" />
+        }
+    }
+
+    @if (channelLibraryUploads.view() === 'dock') {
+        <app-upload-toast
+            [card]="channelLibraryUploads.card()"
+            (restore)="channelLibraryUploads.restoreUploader()"
+            (dismiss)="channelLibraryUploads.requestClose()"
+            (action)="onUploadCardAction($event)" />
+    }
+
+    @if (showReloadWarning()) {
+        <app-confirmation-modal
+            data-testid="reload-upload-warning"
+            [isVisible]="true"
+            type="warning"
+            title="Upload in progress"
+            message="Reloading the page will cancel the uploads still in progress. Do you want to reload anyway?"
+            confirmText="Reload"
+            cancelText="Keep uploading"
+            [showCancelButton]="true"
+            (confirm)="confirmReload()"
+            (cancel)="cancelReload()"
+            (modalClose)="cancelReload()" />
+    }
+
+    @if (authService.isSigningOut()) {
+        <app-auth-loader [overlay]="true" caption="Signing you out..." label="Signing you out" />
+    }
+
+    @if (authService.showLogoutNoticeModal()) {
+        <app-confirmation-modal
+            data-testid="cross-tab-logout-notice"
+            [isVisible]="true"
+            type="warning"
+            title="You've been logged out"
+            message="Your session ended in another tab or window. Click continue to return to the login page."
+            confirmText="Continue to login"
+            [showCancelButton]="false"
+            (confirm)="authService.dismissLogoutNotice()"
+            (modalClose)="authService.dismissLogoutNotice()" />
+    }
+</div>

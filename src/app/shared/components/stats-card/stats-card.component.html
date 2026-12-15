@@ -1,0 +1,137 @@
+@if (!isLoading()) {
+    <div class="stats-card" [class.dark]="variant() === 'dark'" [style.min-height]="height()">
+        <div class="stats-card__top">
+            <div class="stats-card__header">
+                @if (showIcon() && statsData()?.iconKey) {
+                    <div
+                        class="stats-card__icon-container"
+                        [style.--stat-icon-color]="statsData()?.customColor?.iconColor">
+                        <svg class="stats-card__icon" width="14" height="14">
+                            <use [attr.href]="spritePath + '#' + statsData()?.iconKey"></use>
+                        </svg>
+                    </div>
+                }
+                <div class="stats-card__info">
+                    <h3 class="stats-card__title">{{ statsData()?.title }}</h3>
+                    <p class="stats-card__description">{{ statsData()?.description }}</p>
+                </div>
+            </div>
+            @if (statsData()?.total && hasTotal() && totalPosition() === 'top-right') {
+                <div class="stats-card__total">
+                    <span class="stats-card__number">{{ statsData()?.total }}</span>
+                </div>
+            }
+        </div>
+
+        <div
+            class="stats-card__content"
+            [class.stats-card__content--bottom-left]="
+                hasTotal() && totalPosition() === 'bottom-left'
+            ">
+            @if (hasTotal() && totalPosition() === 'bottom-left') {
+                <p class="stats-card__number bottom-left">{{ statsData()?.total }}</p>
+            }
+            <div
+                class="stats-card__content--stats"
+                [class.stats-card__content--grid]="statsGrid()"
+                [class.stats-card__content--inline]="!showsTotal()"
+                [style.grid-template-columns]="
+                    statsGrid() ? 'repeat(' + statsColumns() + ', 1fr)' : 'none'
+                "
+                [class.fullWidth]="
+                    (hasTotal() && totalPosition() === 'top-right') ||
+                    !hasTotal() ||
+                    totalPosition() === 'bottom-left' ||
+                    statsData()?.stats?.length === 1
+                "
+                [class.dark]="variant() === 'dark'">
+                @for (stat of statsData()?.stats; track $index) {
+                    @if (stat.variant === 'trend') {
+                        <div
+                            class="trend"
+                            [class.trend--vertical]="verticalStats()"
+                            [class.trend--single]="
+                                statsData()?.stats?.length === 1 && !groupSingleTrend()
+                            ">
+                            @if (effectiveReverseStatPosition()) {
+                                <div
+                                    class="trend__badge"
+                                    [class]="
+                                        hasColorClass(stat)
+                                            ? stat.trend?.colorClass
+                                            : ($safeNavigationMigration(stat.trend?.value)!
+                                              | colorClass)
+                                    ">
+                                    @if (stat.trend?.value === 'up') {
+                                        <svg class="trend__icon" width="24" height="24">
+                                            <use [attr.href]="spritePath + '#trend-up'"></use>
+                                        </svg>
+                                    } @else {
+                                        <svg class="trend__icon" width="24" height="24">
+                                            <use [attr.href]="spritePath + '#trend-down'"></use>
+                                        </svg>
+                                    }
+                                    <span class="trend__value">{{
+                                        formatValue(stat.value, stat.trend?.value)
+                                    }}</span>
+                                </div>
+                                <span class="trend__label">{{ stat.label }}</span>
+                            } @else {
+                                <span class="trend__label">{{ stat.label }}</span>
+                                <div
+                                    class="trend__badge"
+                                    [class]="
+                                        hasColorClass(stat)
+                                            ? stat.trend?.colorClass
+                                            : ($safeNavigationMigration(stat.trend?.value)!
+                                              | colorClass)
+                                    ">
+                                    @if (stat.trend?.value === 'up') {
+                                        <svg class="trend__icon" width="24" height="24">
+                                            <use [attr.href]="spritePath + '#trend-up'"></use>
+                                        </svg>
+                                    } @else {
+                                        <svg class="trend__icon" width="24" height="24">
+                                            <use [attr.href]="spritePath + '#trend-down'"></use>
+                                        </svg>
+                                    }
+                                    <span class="trend__value">{{
+                                        formatValue(stat.value, stat.trend?.value)
+                                    }}</span>
+                                </div>
+                            }
+                        </div>
+                    } @else {
+                        <div class="normal" [class.normal--vertical]="verticalStats()">
+                            @if (stat.iconKey) {
+                                <svg class="normal__icon" width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + stat.iconKey"></use>
+                                </svg>
+                            }
+                            @if (effectiveReverseStatPosition()) {
+                                <span class="normal__value" [class]="stat.colorClass">{{
+                                    stat.value
+                                }}</span>
+                                <span class="normal__label" [style.color]="stat.labelColor">{{
+                                    stat.label
+                                }}</span>
+                            } @else {
+                                <span class="normal__label" [style.color]="stat.labelColor">{{
+                                    stat.label
+                                }}</span>
+                                <span class="normal__value" [class]="stat.colorClass">{{
+                                    stat.value
+                                }}</span>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+} @else {
+    <!-- Skeleton indicator -->
+    <div class="stats-card-skeleton">
+        <ntv-skeleton width="100%" [height]="height()" borderRadius="10px" />
+    </div>
+}

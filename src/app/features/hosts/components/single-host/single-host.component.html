@@ -1,0 +1,496 @@
+@if (loadErrorVariant(); as variant) {
+    <div class="single-host-error" data-testid="single-host-error">
+        <ntv-error-states
+            [config]="errorStates[variant]"
+            [goHomePath]="homePath"
+            (goBack)="onErrorGoBack()"
+            (retry)="onErrorRetry()" />
+    </div>
+}
+
+<div class="single-host layout-spacing" data-testid="single-host">
+    @if (isLoading()) {
+        <div class="single-host__profile" data-testid="single-host-profile-skeleton">
+            <div class="profile-skeleton" data-testid="single-host-profile-skeleton-div">
+                <div
+                    class="profile-skeleton__avatar"
+                    data-testid="single-host-profile-skeleton-avatar-div"></div>
+                <div
+                    class="profile-skeleton__info"
+                    data-testid="single-host-profile-skeleton-info-div">
+                    <div
+                        class="profile-skeleton__bar profile-skeleton__bar--title"
+                        data-testid="single-host-profile-skeleton-bar-div"></div>
+                    <div
+                        class="profile-skeleton__bar profile-skeleton__bar--status"
+                        data-testid="single-host-profile-skeleton-bar-div-2"></div>
+                    <div
+                        class="profile-skeleton__grid"
+                        data-testid="single-host-profile-skeleton-grid-div">
+                        @for (column of [1, 2, 3]; track column) {
+                            <div
+                                class="profile-skeleton__column"
+                                data-testid="single-host-profile-skeleton-column-div">
+                                <div
+                                    class="profile-skeleton__bar"
+                                    data-testid="single-host-profile-skeleton-bar-div-3"></div>
+                                <div
+                                    class="profile-skeleton__bar"
+                                    data-testid="single-host-profile-skeleton-bar-div-4"></div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    } @else if (hostData(); as host) {
+        <div class="single-host__profile" data-testid="single-host-profile">
+            <ntv-card
+                variant="outlined"
+                customRadius="10px"
+                borderColor="var(--single-host-card-border)"
+                shadow="none"
+                [fullWidth]="true">
+                <div class="profile" data-testid="single-host-profile-card">
+                    <div class="profile__avatar-wrap" data-testid="single-host-profile-avatar-wrap">
+                        <div
+                            class="profile__avatar"
+                            [class.profile__avatar--saving]="isHostImageSaving()"
+                            data-testid="single-host-profile-avatar">
+                            <img
+                                alt="Host Image"
+                                data-testid="single-host-img"
+                                [src]="host.image"
+                                (error)="onHostImageError()" />
+                        </div>
+                        <ntv-button
+                            class="profile__avatar-edit"
+                            variant="ghost"
+                            rounded="full"
+                            customHeight="100%"
+                            title="Change image"
+                            data-testid="single-host-avatar-edit"
+                            [fullWidth]="true"
+                            [disabled]="isHostImageSaving()"
+                            (buttonClick)="showHostImageUploader.set(true)">
+                            <svg width="40" height="40">
+                                <use [attr.href]="spritePath + '#' + icons['editImage']"></use>
+                            </svg>
+                        </ntv-button>
+                        @if (hostImageError()) {
+                            <p class="profile__avatar-error" data-testid="single-host-avatar-error">
+                                {{ hostImageError() }}
+                            </p>
+                        }
+                    </div>
+
+                    <div class="profile__info" data-testid="single-host-profile-info">
+                        <div class="profile__header" data-testid="single-host-profile-header">
+                            <div class="profile__title" data-testid="single-host-profile-title">
+                                <h3>{{ host.name.value }}</h3>
+                                <div
+                                    class="profile__status"
+                                    [class.profile__status--inactive]="host.status !== 'Active'"
+                                    data-testid="single-host-profile-status">
+                                    <span class="profile__status-dot"></span>
+                                    <span>{{ host.status }}</span>
+                                </div>
+                            </div>
+
+                            <div class="profile__header-actions">
+                                <ntv-button
+                                    rounded="md"
+                                    variant="secondary"
+                                    size="xl"
+                                    data-testid="single-host-assign-license-btn"
+                                    (buttonClick)="openAssignModal()">
+                                    <div class="main-btn" data-testid="main-btn-assign">
+                                        Assign License
+
+                                        <svg width="14" height="14">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['barcode']
+                                                "></use>
+                                        </svg>
+                                    </div>
+                                </ntv-button>
+
+                                <ntv-button
+                                    rounded="md"
+                                    variant="primary"
+                                    size="xl"
+                                    (buttonClick)="isEditModalVisible.set(true)">
+                                    <div class="main-btn" data-testid="main-btn">
+                                        Modify
+
+                                        <svg width="14" height="14">
+                                            <use
+                                                [attr.href]="spritePath + '#' + icons['gear']"></use>
+                                        </svg>
+                                    </div>
+                                </ntv-button>
+                            </div>
+                        </div>
+
+                        <div class="profile__details" data-testid="single-host-profile-details">
+                            <div class="profile__column" data-testid="single-host-dealer-column">
+                                <div class="profile__pair" data-testid="single-host-dealer-pair">
+                                    @for (
+                                        field of [host.assignedDealer, host.createdBy];
+                                        track field.label
+                                    ) {
+                                        <div class="profile__field" data-testid="single-host-field">
+                                            <p class="profile__label">{{ field.label }}</p>
+                                            <span class="profile__value">{{ field.value }}</span>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="profile__field" data-testid="single-host-field-2">
+                                    <p class="profile__label">{{ host.category.label }}</p>
+                                    <span class="profile__value">{{ host.category.value }}</span>
+                                </div>
+                            </div>
+
+                            <div class="profile__column" data-testid="single-host-address-column">
+                                @for (field of [host.address, host.notes]; track field.label) {
+                                    <div class="profile__field" data-testid="single-host-field-3">
+                                        <p class="profile__label">{{ field.label }}</p>
+                                        <span class="profile__value">{{ field.value }}</span>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="profile__column" data-testid="single-host-hours-column">
+                                <div class="profile__field" data-testid="single-host-field-4">
+                                    <p class="profile__label">{{ host.businessHours.label }}</p>
+                                    @if (host.businessHours.schedule.length) {
+                                        <app-business-hours-popover
+                                            [summary]="host.businessHours.value"
+                                            [schedule]="host.businessHours.schedule" />
+                                    } @else {
+                                        <span class="profile__value">{{
+                                            host.businessHours.value
+                                        }}</span>
+                                    }
+                                </div>
+                                <div class="profile__field" data-testid="single-host-tags-field">
+                                    <p class="profile__label profile__label--muted">
+                                        {{ host.tags.label }}
+                                    </p>
+                                    <div class="profile__tags" data-testid="single-host-tags">
+                                        @for (tag of host.tags.value; track $index) {
+                                            <span
+                                                class="profile__tag"
+                                                [style.backgroundColor]="
+                                                    tagColors[$index % tagColors.length]
+                                                "
+                                                data-testid="single-host-tag"
+                                                >{{ tag }}</span
+                                            >
+                                        } @empty {
+                                            <span class="profile__value">—</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ntv-card>
+        </div>
+    }
+
+    <div class="single-host__stats" data-testid="single-host-stats">
+        @if (isStatsLoading()) {
+            @for (card of [1, 2, 3]; track card) {
+                <app-stats-card width="100%" [isLoading]="true" />
+            }
+        } @else {
+            @for (host of statsData(); track host.title + $index) {
+                <app-stats-card width="100%" height="140px" [statsData]="host" [hasTotal]="true" />
+            }
+        }
+    </div>
+    <div class="single-host__tabs" data-testid="single-host-tabs">
+        <ntv-tabs [tabs]="tabs" [activeIndex]="activeTab()" (tabChange)="onTabChange($event)" />
+
+        <div class="tab-content-container" data-testid="single-host-tab-content-container-div">
+            @if (activeTab() === 0) {
+                <div class="tab-content" data-testid="single-host-tab-content-div">
+                    <app-table-panel
+                        [columns]="licenseColumns"
+                        [data]="licenseRows()"
+                        [totalDataLength]="pagination().totalCount"
+                        [loading]="isLicensesLoading()"
+                        [loadingOverlay]="isTableOverlayLoading()"
+                        [toolbarButtons]="toolbarButtons()"
+                        [placeholder]="'Search License Key or Alias'"
+                        [tableTitle]="'License Data'"
+                        [tableTags]="licenseStatusTags"
+                        [hasCheckBox]="true"
+                        paddingY="9px"
+                        [headerDividers]="true"
+                        rowAccentField="licenseKeyStatus"
+                        [rowAccentColors]="licenseStatusColors"
+                        [filterDropdownRef]="licenseFilterDropdown()"
+                        [tableHeight]="'auto'"
+                        [filterEnabled]="true"
+                        (actionClick)="onActionClick($event)"
+                        (searchValueChange)="onSearch($event)"
+                        (selectionChange)="onSelectionChange($event)"
+                        (cellClick)="onCellClick($event)"
+                        (showMoreRequested)="onShowMore()"
+                        (toolbarAction)="onToolbarAction($event)">
+                        <app-filter-dropdown
+                            toolbar-actions
+                            type="grouped"
+                            [groupedOptions]="licenseFilterTree()"
+                            [panelWidth]="280"
+                            (groupedOptionsChanged)="onLicenseFilterChange($event)"
+                            (treeExpandedChange)="onLicenseFilterExpandToggle($event)" />
+
+                        <span toolbar-actions class="single-host__unassign-hint">{{
+                            unassignHint
+                        }}</span>
+
+                        <ng-template ntvTableCell="alias" let-row="row">
+                            <div class="date-cell" data-testid="single-host-alias-cell">
+                                <span class="date-cell__value">{{ row.alias || '—' }}</span>
+                                <ntv-button
+                                    class="date-cell__edit"
+                                    variant="ghost"
+                                    size="xs"
+                                    title="Edit Alias"
+                                    (click)="$event.stopPropagation()"
+                                    (buttonClick)="onEditAliasClick(row)">
+                                    <svg width="11" height="11">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['editPencil']
+                                            "></use>
+                                    </svg>
+                                </ntv-button>
+                            </div>
+                        </ng-template>
+
+                        <ng-template ntvTableCell="screen" let-row="row">
+                            @if (row.screenId) {
+                                <button
+                                    type="button"
+                                    class="screen-link"
+                                    data-testid="single-host-screen-link"
+                                    (click)="$event.stopPropagation(); onScreenClick(row)">
+                                    {{ row.screen }}
+                                </button>
+                            } @else {
+                                <span>{{ row.screen || '—' }}</span>
+                            }
+                        </ng-template>
+
+                        <ng-template ntvTableCell="installationDate" let-row="row">
+                            <div class="date-cell" data-testid="single-host-date-cell-div">
+                                <span class="date-cell__value">{{ row.installationDate }}</span>
+                                <ntv-button
+                                    class="date-cell__edit"
+                                    variant="ghost"
+                                    size="xs"
+                                    title="Edit Installation Date"
+                                    (click)="$event.stopPropagation()"
+                                    (buttonClick)="onEditDateClick(row, 'installationDate')">
+                                    <svg width="11" height="11">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['editPencil']
+                                            "></use>
+                                    </svg>
+                                </ntv-button>
+                            </div>
+                        </ng-template>
+
+                        <ng-template ntvTableCell="installRequestDate" let-row="row">
+                            <div class="date-cell" data-testid="single-host-date-cell-div-2">
+                                <span class="date-cell__value">{{ row.installRequestDate }}</span>
+                                <ntv-button
+                                    class="date-cell__edit"
+                                    variant="ghost"
+                                    size="xs"
+                                    title="Edit Install Request Date"
+                                    (click)="$event.stopPropagation()"
+                                    (buttonClick)="onEditDateClick(row, 'installRequestDate')">
+                                    <svg width="11" height="11">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['editPencil']
+                                            "></use>
+                                    </svg>
+                                </ntv-button>
+                            </div>
+                        </ng-template>
+                    </app-table-panel>
+                </div>
+            }
+
+            @if (activeTab() === 1) {
+                <div class="tab-content" data-testid="tab-content">
+                    @if (rawHostData(); as host) {
+                        <app-contents [hostId]="host.hostLocationId" />
+                    }
+                </div>
+            }
+
+            @if (activeTab() === 2) {
+                <div class="tab-content" data-testid="single-host-advertisers-tab-content">
+                    @if (rawHostData(); as host) {
+                        <app-host-advertisers [hostId]="host.hostLocationId" />
+                    }
+                </div>
+            }
+
+            @if (activeTab() === 3) {
+                <div class="tab-content" data-testid="tab-content">
+                    @if (rawHostData(); as host) {
+                        <app-activity [hostId]="host.hostLocationId" />
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (isEditModalVisible()) {
+    <app-edit-host-modal
+        [isVisible]="isEditModalVisible()"
+        [host]="rawHostData()"
+        (modalClose)="isEditModalVisible.set(false)"
+        (updated)="onHostUpdated($event)"
+        (delete)="isEditModalVisible.set(false)" />
+}
+
+@if (isAssignModalVisible()) {
+    <app-license-picker-modal
+        title="Assign License"
+        subtitle="Check the licenses you wish to assign."
+        submitText="Assign Licenses"
+        submittingText="Assigning..."
+        emptyText="No unassigned licenses available."
+        data-testid="single-host-assign-license-modal"
+        [licenses]="assignableLicenses()"
+        [isLoading]="isAssignableLoading()"
+        [isSubmitting]="isAssigning()"
+        [errorMessage]="assignError()"
+        (submitted)="onAssignLicenses($event)"
+        (modalClose)="closeAssignModal()" />
+}
+
+@if (isUnassignModalVisible()) {
+    <app-license-picker-modal
+        title="Unassign License"
+        subtitle="Check the license you wish to unassign from this host."
+        submitText="Unassign Licenses"
+        submittingText="Unassigning..."
+        emptyText="No licenses are assigned to this host."
+        data-testid="single-host-unassign-license-modal"
+        [licenses]="unassignableLicenses()"
+        [isLoading]="isUnassignableLoading()"
+        [isSubmitting]="isUnassigning()"
+        [errorMessage]="unassignError()"
+        (submitted)="onUnassignLicenses($event)"
+        (modalClose)="closeUnassignModal()" />
+}
+
+@if (showAssignSuccessModal()) {
+    <app-confirmation-modal
+        class="assign-success-modal"
+        type="success"
+        title="License assignment successful!"
+        message=""
+        confirmText="Ok"
+        [isVisible]="showAssignSuccessModal()"
+        [showCancelButton]="false"
+        [closeOnBackdrop]="false"
+        [gradientAction]="true"
+        (confirm)="onAssignSuccessClose()"
+        (modalClose)="onAssignSuccessClose()" />
+}
+
+@if (showUnassignSuccessModal()) {
+    <app-confirmation-modal
+        class="assign-success-modal"
+        type="success"
+        title="License unassignment successful!"
+        message=""
+        confirmText="Ok"
+        data-testid="single-host-unassign-success-modal"
+        [isVisible]="showUnassignSuccessModal()"
+        [showCancelButton]="false"
+        [closeOnBackdrop]="false"
+        [gradientAction]="true"
+        (confirm)="onUnassignSuccessClose()"
+        (modalClose)="onUnassignSuccessClose()" />
+}
+
+@if (pendingDeviceAction()) {
+    <app-confirmation-modal
+        type="warning"
+        size="small"
+        cancelText="Cancel"
+        data-testid="single-host-device-action-modal"
+        [title]="deviceActionTitle()"
+        [message]="deviceActionMessage()"
+        [confirmText]="deviceActionConfirmText()"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isVisible]="true"
+        [isLoading]="isSendingDeviceAction()"
+        (confirm)="onConfirmDeviceAction()"
+        (cancel)="closeDeviceActionConfirm()"
+        (modalClose)="closeDeviceActionConfirm()" />
+}
+
+@if (actionResultModal(); as result) {
+    <app-confirmation-modal
+        confirmText="Close"
+        data-testid="single-host-action-result-modal"
+        [isVisible]="true"
+        [type]="result.type"
+        [accentIcon]="result.type === 'success'"
+        [title]="result.title"
+        [message]="result.message"
+        (confirm)="actionResultModal.set(null)"
+        (modalClose)="actionResultModal.set(null)" />
+}
+
+<app-uploader
+    [(showUploader)]="showHostImageUploader"
+    [maxFilesToUpload]="1"
+    [restrictToImages]="true"
+    (onUploadSuccess)="onHostImageUploadSuccess($event)"
+    data-testid="single-host-image-uploader" />
+
+@if (editingAliasRow(); as aliasRow) {
+    <app-edit-license-alias-modal
+        [isVisible]="true"
+        [currentAlias]="aliasRow.alias ?? ''"
+        [isSaving]="isSavingAlias()"
+        [errorMessage]="aliasSaveError()"
+        data-testid="single-host-alias-modal"
+        (save)="onAliasSave($event)"
+        (cancel)="closeAliasModal()"
+        (modalClose)="closeAliasModal()" />
+}
+
+@if (editingDateCell(); as editing) {
+    <app-edit-install-date-modal
+        [isVisible]="true"
+        [label]="editing.label"
+        [currentDate]="editing.currentDate"
+        [minDate]="editing.minDate"
+        [maxDate]="editing.maxDate"
+        [boundsMessage]="editing.boundsMessage"
+        [isSaving]="isSavingDate()"
+        [errorMessage]="dateSaveError()"
+        (save)="onDateSave($event)"
+        (cancel)="closeDateModal()"
+        (modalClose)="closeDateModal()" />
+}

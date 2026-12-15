@@ -1,0 +1,135 @@
+<ntv-modal [grayBackground]="false" [isVisible]="isVisible()" (modalClose)="onClose()" size="large">
+    <app-modal-close (closed)="onClose()" />
+    <div modal-header class="modal__header">
+        <h1 class="media-item__title">Media Details</h1>
+    </div>
+
+    @if (item(); as item) {
+        <div class="modal__body">
+            <div class="media-item__preview">
+                @if (item.type === 'video') {
+                    <video
+                        [src]="item.src || item.url"
+                        [poster]="item.thumbnail"
+                        preload="auto"
+                        autoplay
+                        controls
+                        [muted]="true"
+                        loop
+                        playsinline></video>
+                } @else {
+                    <img
+                        [src]="item.src || item.thumbnail"
+                        alt="Media Preview"
+                        (error)="onPreviewError($event, item)" />
+                }
+            </div>
+            <div class="item__controls">
+                <p class="item__controls--page-info">
+                    {{ currentIndex() + 1 }} / {{ totalItems() }}
+                </p>
+                <div class="item__controls--nav">
+                    @for (nav of modalNavIcons; track nav.icon + $index) {
+                        @if (techmagicHide() && visibleNavIcons.includes(nav.icon)) {
+                            <svg
+                                class="icon"
+                                [class.disabled]="isNavDisabled(nav.checkDisabled)"
+                                width="14"
+                                height="14"
+                                [style.transform]="
+                                    nav.rotate ? 'rotate(' + nav.rotate + 'deg)' : ''
+                                "
+                                (click)="handleNavAction(nav.action)">
+                                <use
+                                    [attr.xlink:href]="
+                                        'assets/icons/icons-sprite.svg#' + nav.icon
+                                    "></use>
+                            </svg>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="media-item__info">
+                <div class="info__left">
+                    @for (detail of mediaDetailsLeft; track detail.label) {
+                        <div class="tech-item tech-item--flex-col">
+                            <p class="label">{{ detail.label }}</p>
+                            <p
+                                class="value value--truncate"
+                                [title]="
+                                    resolveDetailValue(
+                                        item,
+                                        detail.key,
+                                        detail.pipe,
+                                        detail.fallback,
+                                        detail.pipeFormat
+                                    )
+                                ">
+                                {{
+                                    resolveDetailValue(
+                                        item,
+                                        detail.key,
+                                        detail.pipe,
+                                        detail.fallback,
+                                        detail.pipeFormat
+                                    )
+                                }}
+                            </p>
+                        </div>
+                    }
+                </div>
+
+                <div class="info__right">
+                    <h3 class="info__right--title">Technical Details</h3>
+                    @for (detail of mediaDetailsRight; track detail.label) {
+                        <div class="tech-item">
+                            <svg class="icon" width="12" height="12">
+                                <use
+                                    [attr.xlink:href]="
+                                        'assets/icons/icons-sprite.svg#' + detail.icon
+                                    "></use>
+                            </svg>
+                            <span class="label">{{ detail.label }}</span>
+                            <span class="value">
+                                {{
+                                    resolveDetailValue(
+                                        item,
+                                        detail.key,
+                                        detail.pipe,
+                                        detail.fallback,
+                                        detail.pipeFormat
+                                    )
+                                }}
+                            </span>
+                        </div>
+                    }
+                    @if (!techmagicHide()) {
+                        <div class="toggle-switch">
+                            <span class="info__right--title">Set as Filler</span>
+                            <ntv-toggle-button
+                                [checked]="isContentFiller()"
+                                color="accent_color"
+                                (checkedChange)="setContentToFilter($event)" />
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</ntv-modal>
+
+<!-- Delete Confirmation Modal -->
+<!-- Delete Confirmation Modal -->
+@if (showDeleteConfirmation()) {
+    <app-confirmation-modal
+        [isVisible]="showDeleteConfirmation()"
+        type="delete"
+        title="Delete Media?"
+        message="Are you sure you want to delete this media? This action cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
+        (confirm)="confirmDelete()"
+        (cancel)="cancelDelete()"
+        (modalClose)="cancelDelete()" />
+}

@@ -1,0 +1,4 @@
+// Portrait, square, and narrow viewports — stack step content (vertical monitors, mobile).
+$step-stacked: '(orientation: portrait), (max-aspect-ratio: 1/1), (max-width: 1023px)';
+// Wide landscape — side-by-side headers and multi-column grids.
+$step-split: '(min-width: 1024px) and (orientation: landscape) and (min-aspect-ratio: 1/1)';

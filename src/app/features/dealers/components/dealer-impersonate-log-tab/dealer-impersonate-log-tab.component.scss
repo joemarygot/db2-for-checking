@@ -1,0 +1,40 @@
+:host {
+    @apply block;
+}
+
+.impersonate-log {
+    @apply flex flex-col;
+
+    ::ng-deep .table-panel__toolbar {
+        @apply mb-0;
+    }
+
+    ::ng-deep .table-panel__table {
+        @apply mt-4;
+    }
+
+    &__filters {
+        @apply flex items-center;
+    }
+
+    &__dates {
+        @apply block w-full sm:w-[236px];
+    }
+
+    &__actions {
+        @apply flex items-center justify-start gap-1;
+    }
+
+    &__action {
+        @apply flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 text-information-main transition-colors;
+        @apply hover:bg-slate-50 dark:hover:bg-theme-bg-active;
+
+        svg {
+            @apply block h-3.5 w-3.5 shrink-0;
+        }
+
+        &--delete {
+            @apply text-danger-main;
+        }
+    }
+}

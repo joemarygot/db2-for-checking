@@ -1,0 +1,293 @@
+<aside class="territory-panel" data-testid="locator-territory-panel">
+    <div class="territory-panel__head" data-testid="locator-territory-panel-head">
+        <button
+            type="button"
+            class="locator-fab locator-fab--right"
+            title="Close territory panel"
+            (click)="closed.emit()">
+            <svg class="locator-icon">
+                <use [attr.href]="spritePath + '#angle-down'"></use>
+            </svg>
+        </button>
+        <div class="territory-panel__id" data-testid="locator-territory-panel-id">
+            <span class="locator-muted">{{ overline() }}</span>
+            <h2 class="territory-panel__name" [title]="territory().name">{{ territory().name }}</h2>
+            <div class="territory-panel__meta" data-testid="locator-territory-panel-meta">
+                @for (dealer of dealers(); track dealer.name) {
+                    <span class="territory-panel__dealer">
+                        <i [style.background]="dealer.color"></i>{{ dealer.name }}
+                    </span>
+                }
+                @if (isUnassigned()) {
+                    <span class="territory-panel__dealer territory-panel__dealer--none"
+                        >Unassigned</span
+                    >
+                }
+                <span class="locator-muted">{{ meta() }}</span>
+            </div>
+        </div>
+        @if (menuItems().length) {
+            <span class="territory-panel__more-wrap">
+                <button
+                    type="button"
+                    class="territory-panel__more"
+                    title="Territory actions"
+                    data-testid="locator-territory-panel-menu-button"
+                    (click)="isMenuOpen.set(!isMenuOpen())">
+                    <svg class="locator-icon locator-icon--md">
+                        <use [attr.href]="spritePath + '#ellipsis'"></use>
+                    </svg>
+                </button>
+                @if (isMenuOpen()) {
+                    <div class="locator-backdrop" (click)="isMenuOpen.set(false)"></div>
+                    <div class="locator-menu" data-testid="locator-territory-panel-menu">
+                        @for (item of menuItems(); track item.action) {
+                            <button
+                                type="button"
+                                class="locator-menu__item"
+                                [class.locator-menu__item--danger]="item.isDanger"
+                                (click)="runMenu(item.action)">
+                                <svg class="locator-icon">
+                                    <use [attr.href]="spritePath + '#' + item.icon"></use>
+                                </svg>
+                                {{ item.label }}
+                            </button>
+                        }
+                    </div>
+                }
+            </span>
+        }
+    </div>
+
+    <div class="territory-panel__scroll" data-testid="locator-territory-panel-scroll">
+        <section class="locator-card" data-testid="locator-territory-details">
+            <button
+                type="button"
+                class="territory-panel__toggle"
+                (click)="isDetailsOpen.set(!isDetailsOpen())">
+                Territory details
+                <svg class="locator-icon">
+                    <use
+                        [attr.href]="
+                            spritePath + (isDetailsOpen() ? '#chevron-up' : '#chevron-down')
+                        "></use>
+                </svg>
+            </button>
+            @if (isDetailsOpen()) {
+                @for (row of detailRows(); track row.label) {
+                    <div class="territory-panel__row">
+                        <span class="locator-muted">{{ row.label }}</span>
+                        <span>{{ row.value }}</span>
+                    </div>
+                }
+            }
+        </section>
+
+        @if (isUnassigned()) {
+            <section
+                class="locator-card territory-panel__unassigned"
+                data-testid="locator-territory-unassigned">
+                <strong>Unassigned Territory</strong>
+                <p class="locator-muted">
+                    This territory has no dealer assigned yet. It won’t behave like a normal
+                    territory until you assign one.
+                </p>
+                <ntv-button variant="primary" size="xl" (buttonClick)="assignDealer.emit()">
+                    Assign Dealer
+                </ntv-button>
+            </section>
+        }
+
+        @if (!allRows().length) {
+            @if (!isUnassigned()) {
+                <section class="locator-card" data-testid="locator-territory-empty">
+                    <p class="locator-empty">
+                        <strong>No hosts yet</strong><br />
+                        Hosts inside this territory will show up here with their license status.
+                    </p>
+                </section>
+            }
+        } @else {
+            <section class="locator-card" data-testid="locator-territory-health">
+                <div class="territory-panel__cardhead">
+                    <h3 class="locator-card__title">License Status</h3>
+                    <span class="locator-muted"
+                        >As of {{ territory().healthCheckedAt | date: 'h:mm a' }} · player
+                        check-ins</span
+                    >
+                </div>
+                <p class="territory-panel__big">
+                    <strong>{{ health().playing }}</strong>
+                    <span>of {{ health().total }} licenses playing</span>
+                </p>
+                <div class="territory-panel__bar" data-testid="locator-territory-bar">
+                    @for (state of health().states; track state.key) {
+                        <span
+                            [class]="'locator-state--' + state.key"
+                            [style.width]="state.width"></span>
+                    }
+                </div>
+                <div class="territory-panel__counts" data-testid="locator-territory-counts">
+                    @for (state of health().states; track state.key) {
+                        <button
+                            type="button"
+                            class="territory-panel__count"
+                            [class.territory-panel__count--active]="filters().health === state.key"
+                            (click)="toggleHealth(state.key)">
+                            <span class="territory-panel__number">
+                                <i [class]="'locator-dot locator-state--' + state.key"></i>
+                                {{ state.count }}
+                            </span>
+                            <span class="locator-muted">{{ state.label }}</span>
+                        </button>
+                    }
+                </div>
+            </section>
+
+            <section
+                class="locator-card territory-panel__hosts"
+                data-testid="locator-territory-hosts">
+                <h3 class="locator-card__title">
+                    Hosts <span class="locator-muted">{{ hostCountLabel() }}</span>
+                </h3>
+                <div class="territory-panel__search" data-testid="locator-territory-search">
+                    <label class="territory-panel__field">
+                        <input
+                            type="search"
+                            placeholder="Search Host or License"
+                            [value]="filters().search"
+                            (input)="onSearch($event)" />
+                        <svg class="locator-icon">
+                            <use [attr.href]="spritePath + '#search'"></use>
+                        </svg>
+                    </label>
+                    <app-filter-dropdown
+                        class="territory-panel__filter"
+                        type="grouped"
+                        [showLabel]="false"
+                        popoverPlacement="bottom-end"
+                        data-testid="locator-territory-filter-button"
+                        [groupedOptions]="filterOptions()"
+                        (groupedOptionsChanged)="onFilterChange($event)" />
+                </div>
+
+                <div class="territory-panel__list" data-testid="locator-territory-host-list">
+                    @for (row of rows(); track row.host.hostKey) {
+                        <article
+                            class="territory-host"
+                            [class.territory-host--selected]="expandedKey() === row.host.hostKey"
+                            data-testid="locator-territory-host"
+                            [attr.data-host-key]="row.host.hostKey">
+                            <button
+                                type="button"
+                                class="territory-host__summary"
+                                (click)="toggleHost(row.host.hostKey)">
+                                <svg
+                                    [attr.class]="
+                                        'territory-host__pin territory-host__pin--' + row.status
+                                    ">
+                                    <use [attr.href]="spritePath + '#location-pin'"></use>
+                                </svg>
+                                <span class="territory-host__text">
+                                    <span class="territory-host__name">
+                                        <span class="territory-host__label">{{
+                                            row.host.name
+                                        }}</span>
+                                        <span
+                                            class="locator-badge"
+                                            [class.locator-badge--inactive]="!row.host.isActive"
+                                            >{{ row.host.isActive ? 'Active' : 'Inactive' }}</span
+                                        >
+                                    </span>
+                                    <span class="locator-muted">{{ row.cityLine }}</span>
+                                </span>
+                                <span class="territory-host__licenses"
+                                    ><strong>{{ row.host.licenses.length }}</strong>
+                                    {{
+                                        row.host.licenses.length === 1 ? 'License' : 'Licenses'
+                                    }}</span
+                                >
+                                <svg
+                                    class="locator-icon territory-host__chevron"
+                                    [class.territory-host__chevron--open]="
+                                        expandedKey() === row.host.hostKey
+                                    ">
+                                    <use [attr.href]="spritePath + '#chevron-down'"></use>
+                                </svg>
+                            </button>
+                            <div
+                                class="territory-host__collapse"
+                                [class.territory-host__collapse--open]="
+                                    expandedKey() === row.host.hostKey
+                                ">
+                                <div class="territory-host__clip">
+                                    <div
+                                        class="territory-host__more"
+                                        data-testid="locator-territory-host-details">
+                                        <div class="territory-host__column">
+                                            <strong>Category:</strong>
+                                            <span>{{ row.host.category }}</span>
+                                            <strong>Licenses:</strong>
+                                            @for (
+                                                license of row.host.licenses;
+                                                track license.licenseId
+                                            ) {
+                                                <span class="territory-host__license">
+                                                    <i
+                                                        [class]="
+                                                            'locator-dot locator-state--' +
+                                                            license.state
+                                                        "></i>
+                                                    {{ license.alias }}
+                                                </span>
+                                            } @empty {
+                                                <span>None assigned</span>
+                                            }
+                                            <button
+                                                type="button"
+                                                class="locator-link territory-host__page"
+                                                (click)="openHostPage(row.host.hostLocationId)">
+                                                Open host page
+                                            </button>
+                                        </div>
+                                        <div class="territory-host__column">
+                                            <strong>Operation Hours:</strong>
+                                            <div class="territory-host__hours">
+                                                @for (
+                                                    day of row.host.businessHours;
+                                                    track day.day
+                                                ) {
+                                                    <span>{{ day.day.slice(0, 3) }}</span>
+                                                    <span>{{ day.hours }}</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="territory-host__foot">
+                                @if (canLocate()) {
+                                    <button
+                                        type="button"
+                                        class="territory-host__locate"
+                                        [title]="'Navigate to ' + row.host.name + ' on the map'"
+                                        (click)="locate.emit(row)">
+                                        <svg class="locator-icon">
+                                            <use [attr.href]="spritePath + '#arrow-left'"></use>
+                                        </svg>
+                                        <span>navigate to area</span>
+                                    </button>
+                                } @else {
+                                    <span></span>
+                                }
+                                <span>{{ row.coordinates }}</span>
+                            </div>
+                        </article>
+                    } @empty {
+                        <p class="locator-empty">No hosts match these filters.</p>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</aside>

@@ -1,0 +1,76 @@
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# Environment variables
+.env
+.env.local
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Local reference docs
+/COMPONENT_PANTRY_SKILL.mdv
+/angular-standards.md
+.history/*
+.cursor/
+
+# Miscellaneous
+/.agents
+/.angular/cache
+/.agents/skills
+/.claude/skills/*
+# Shared with the team: the UI handoff skill
+!/.claude/skills/ui-handoff/
+!/.claude/skills/ui-pr/
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+__screenshots__/
+
+# System files
+.DS_Store
+Thumbs.db
+ssl/
+
+# Terraform files
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform/
+.terraform.lock.hcl
+terraform.tfplan
+crash.log
+crash.*.log
+
+# /uac-test:run marker (checked by .husky/pre-push)
+/.uac-test
+
+# Vitest browser-mode failure screenshots
+/.vitest

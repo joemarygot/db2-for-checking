@@ -1,0 +1,150 @@
+<div
+    class="create-channel create-channel--viewport-fill layout-spacing max-screen-width"
+    data-testid="create-channel">
+    <div class="create-channel-head" data-testid="create-channel-head">
+        <div class="create-channel-head__text" data-testid="create-channel-head-text">
+            <p>Channel Information</p>
+            <span>Simply enter the channel details to get started</span>
+        </div>
+        <div class="create-channel-head__actions" data-testid="create-channel-head-actions">
+            <ntv-button size="xl" variant="primary" (click)="goBackToChannels()">
+                Go Back to Channel
+            </ntv-button>
+        </div>
+    </div>
+
+    <div class="create-channel-steps" data-testid="create-channel-steps">
+        <div class="channel-card" data-testid="channel-card">
+            <ntv-stepper
+                [clickable]="true"
+                [steps]="steps"
+                [currentStep]="currentStep()"
+                (stepClick)="onStepClick($event)"></ntv-stepper>
+        </div>
+    </div>
+
+    <div class="create-channel-step__content" data-testid="create-channel-step-content">
+        <div class="step-content" data-testid="step-content">
+            <div class="step-content-main" data-testid="step-content-main">
+                <div [class.hidden]="currentStep() !== 0" data-testid="div-9">
+                    <app-channel-information [isActive]="currentStep() === 0" />
+                </div>
+                <div [class.hidden]="currentStep() !== 1" data-testid="div-10">
+                    <app-select-content [isActive]="currentStep() === 1" />
+                </div>
+                <div
+                    class="step-content-main__preview-step"
+                    [class.hidden]="currentStep() !== 2"
+                    data-testid="div-11">
+                    <app-channel-preview [isActive]="currentStep() === 2" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="create-channel-btn" data-testid="create-channel-btn">
+        @if (!isFirstStep()) {
+            <ntv-button
+                variant="primary"
+                color="custom"
+                customColor="#E6E7EA"
+                textColor="#091635"
+                [gradient]="false"
+                size="xl"
+                (click)="onPreviousStep()">
+                <span class="create-channel-btn__label">
+                    <svg class="create-channel-btn__chevron create-channel-btn__chevron--back">
+                        <use href="assets/icons/icons-sprite.svg#chevron-right"></use>
+                    </svg>
+                    Previous
+                </span>
+            </ntv-button>
+        }
+        @if (isLastStep()) {
+            <ntv-button
+                variant="primary"
+                size="xl"
+                [disabled]="isSubmitDisabled()"
+                (click)="onSubmit()">
+                <span>Create Channel</span>
+            </ntv-button>
+        } @else {
+            <ntv-button
+                variant="primary"
+                size="xl"
+                [disabled]="!isCurrentStepValid()"
+                [loading]="isNextLoading()"
+                (click)="onNextStep()">
+                <span class="create-channel-btn__label">
+                    Next
+                    <svg class="create-channel-btn__chevron">
+                        <use href="assets/icons/icons-sprite.svg#chevron-right"></use>
+                    </svg>
+                </span>
+            </ntv-button>
+        }
+    </div>
+</div>
+
+@if (showSubmittingModal()) {
+    <div class="success-overlay" data-testid="success-overlay">
+        <div class="success-modal submitting-modal" data-testid="success-modal">
+            @if (submittingModalErrorMessage()) {
+                <div
+                    class="submitting-modal__icon"
+                    [innerHTML]="errorIcon"
+                    data-testid="submitting-modal-error-icon"></div>
+                <h2 class="success-modal__title">Something Went Wrong</h2>
+                <p class="success-modal__message">{{ submittingModalErrorMessage() }}</p>
+                <div class="success-modal__button">
+                    <ntv-button variant="primary" size="xl" (click)="onSubmittingModalDismiss()">
+                        <span>Close</span>
+                    </ntv-button>
+                </div>
+            } @else {
+                <div class="submitting-spinner" data-testid="submitting-spinner"></div>
+                <h2 class="success-modal__title">Creating Channel</h2>
+                <p class="success-modal__message">Please wait while we create your channel...</p>
+
+                @if (isStillUploading()) {
+                    <div class="submitting-modal__progress" data-testid="submitting-modal-progress">
+                        <div class="submitting-modal__progress-track">
+                            <div
+                                class="submitting-modal__progress-fill"
+                                [style.width.%]="submissionProgress()"></div>
+                        </div>
+                        <span class="submitting-modal__progress-value">
+                            {{ submissionProgress() }}%
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        class="submitting-modal__cancel"
+                        data-testid="submitting-modal-cancel"
+                        (click)="onSubmittingModalCancel()">
+                        Cancel Upload
+                    </button>
+                }
+            }
+        </div>
+    </div>
+}
+
+@if (showSuccessModal()) {
+    <div class="success-overlay" data-testid="success-overlay">
+        <div class="success-modal" (click)="$event.stopPropagation()" data-testid="success-modal">
+            <div
+                class="success-modal__icon"
+                [innerHTML]="successIcon"
+                data-testid="success-modal-icon"></div>
+            <h2 class="success-modal__title">Success!</h2>
+            <p class="success-modal__message">{{ successModalMessage() }}</p>
+        </div>
+    </div>
+}
+
+<app-unsaved-modal
+    [isVisible]="showUnsavedModal()"
+    [message]="unsavedModalMessage()"
+    [confirmLabel]="unsavedModalConfirmLabel()"
+    [cancelLabel]="unsavedModalCancelLabel()"
+    (confirm)="onUnsavedModalConfirm($event)"></app-unsaved-modal>

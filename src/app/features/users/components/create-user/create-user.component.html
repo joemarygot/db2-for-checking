@@ -1,0 +1,183 @@
+<section class="create-user__layout">
+    <div class="sidebar">
+        <div class="sidebar-container">
+            <div class="sidebar-logo">
+                <img src="ntv-main-logo.png" alt="N-Compass TV" />
+            </div>
+            <div class="stepper-container">
+                <ntv-stepper
+                    [steps]="createUserSteps()"
+                    [currentStep]="currentStepIndex()"
+                    [config]="stepperConfig()"
+                    (stepClick)="handleStepClick($event)"
+                    class="create-user-stepper"></ntv-stepper>
+            </div>
+
+            <div class="sidebar-button">
+                <ntv-button
+                    variant="secondary"
+                    rounded="md"
+                    size="xl"
+                    (buttonClick)="backToUsers()">
+                    <span class="px-2">Back to Users Page</span>
+                </ntv-button>
+            </div>
+        </div>
+    </div>
+    <main class="main">
+        <div class="main__header">
+            <div>
+                <h1>{{ headerTitle() }}</h1>
+                <p>Create a new account by filling out the required information below</p>
+            </div>
+        </div>
+
+        @let stepSubSteps = getCurrentStepSubSteps();
+        @if (stepSubSteps) {
+            @if (stepSubSteps.length > 0) {
+                <div class="main__sub-stepper" data-testid="create-user-sub-stepper">
+                    <ntv-stepper
+                        [steps]="stepSubSteps"
+                        (stepClick)="handleSubStepClick()"
+                        [currentStep]="currentSubStepIndex()"
+                        [config]="currentStepSubStepConfig" />
+                </div>
+            }
+        }
+
+        <div
+            class="main__content"
+            [class.main__content--plain]="
+                currentStepId() === 'preview-details' ||
+                (currentStepId() === 'create-territory' && currentSubStepIndex() === 1)
+            ">
+            @if (submitError()) {
+                <div class="main__alert main__alert--error main__alert--floating">
+                    <svg class="main__alert-icon">
+                        <use href="assets/icons/icons-sprite.svg#info-circle" />
+                    </svg>
+                    <span class="main__alert-message">{{ submitError() }}</span>
+                    <button class="main__alert-close" (click)="submitError.set(null)" type="button">
+                        <svg class="w-4 h-4">
+                            <use href="assets/icons/icons-sprite.svg#close" />
+                        </svg>
+                    </button>
+                </div>
+            }
+            @switch (currentStepId()) {
+                @case ('create-new-user') {
+                    <app-create-new-user></app-create-new-user>
+                }
+                @case ('input-information') {
+                    <app-input-information></app-input-information>
+                }
+                @case ('create-territory') {
+                    <app-create-territory></app-create-territory>
+                }
+                @case ('select-dealer') {
+                    <app-select-dealer></app-select-dealer>
+                }
+                @case ('preview-details') {
+                    <app-preview-details></app-preview-details>
+                }
+            }
+        </div>
+        <div class="main__navigation-container">
+            <div class="main__navigation">
+                <ntv-button
+                    variant="primary"
+                    color="custom"
+                    customColor="#E6E7EA"
+                    textColor="#091635"
+                    [gradient]="false"
+                    size="xl"
+                    (buttonClick)="goPrev()"
+                    [disabled]="isDraftApiLoading() || isLoading()">
+                    <span>Previous</span>
+                </ntv-button>
+                @if (currentStepIndex() > 0) {
+                    <ntv-button
+                        variant="accent"
+                        size="xl"
+                        [loading]="isDraftApiLoading() || isLoading() || isCheckingEmail()"
+                        (buttonClick)="goNext()"
+                        [disabled]="
+                            isDraftApiLoading() ||
+                            isLoading() ||
+                            isCheckingEmail() ||
+                            isAssignDealerEmpty() ||
+                            isTerritoryIncomplete() ||
+                            (currentStepIndex() === createUserSteps().length - 1 &&
+                                !isConfirmationChecked())
+                        ">
+                        <span>{{
+                            currentStepIndex() === createUserSteps().length - 1
+                                ? 'Create Account'
+                                : 'Next'
+                        }}</span>
+                    </ntv-button>
+                }
+            </div>
+        </div>
+    </main>
+</section>
+
+@if (showBackToStepOneModal()) {
+    <ntv-modal
+        class="create-user__back-step-modal"
+        [isVisible]="showBackToStepOneModal()"
+        (modalClose)="cancelBackToStepOneNavigation()"
+        [grayBackground]="true">
+        <div class="create-user__confirm-modal">
+            <h3 class="create-user__confirm-title">Go back to Step 1?</h3>
+            <p class="create-user__confirm-message">
+                Changes in your current progress may not be saved. Do you still want to continue?
+            </p>
+
+            <div class="create-user__confirm-actions">
+                <ntv-button
+                    variant="secondary"
+                    size="lg"
+                    (buttonClick)="cancelBackToStepOneNavigation()">
+                    <span class="px-4">Cancel</span>
+                </ntv-button>
+                <ntv-button
+                    variant="accent"
+                    size="lg"
+                    (buttonClick)="confirmBackToStepOneNavigation()">
+                    <span class="px-4">Continue</span>
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+@if (showVerificationLinkModal()) {
+    <ntv-modal
+        class="create-user__verify-modal"
+        [isVisible]="showVerificationLinkModal()"
+        (modalClose)="closeSuccessModal()"
+        [grayBackground]="true">
+        <div class="create-user__success-modal">
+            <div class="create-user__success-mark" aria-hidden="true">
+                <svg class="create-user__success-mark-svg">
+                    <use href="assets/icons/icons-sprite.svg#success-mark" />
+                </svg>
+            </div>
+
+            <h3 id="create-user-verify-title" class="create-user__success-title">
+                Account created
+            </h3>
+            <p class="create-user__success-lead">A verification link was sent to</p>
+            <p class="create-user__success-email">{{ verificationEmail() }}</p>
+            <p class="create-user__success-hint">
+                Check the inbox (and spam) for that address to finish setup.
+            </p>
+
+            <div class="create-user__success-actions">
+                <ntv-button variant="accent" size="lg" (buttonClick)="closeSuccessModal()">
+                    <span class="px-6">Got it</span>
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}

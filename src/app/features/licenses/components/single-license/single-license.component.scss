@@ -1,0 +1,255 @@
+.single-license-not-found {
+    @apply fixed inset-0 z-[1000] flex items-center justify-center bg-white;
+}
+
+:host {
+    @apply flex min-h-0 flex-1 flex-col;
+}
+
+.single-license {
+    @apply flex h-full min-h-0 w-full flex-col overflow-hidden;
+
+    &__heading {
+        @apply flex shrink-0 items-center justify-between;
+
+        &--primary {
+            @apply flex items-center gap-[10px] mb-4;
+        }
+    }
+
+    h3 {
+        @apply text-xl font-bold text-black;
+    }
+
+    &__alias-input {
+        @apply text-xl font-bold text-black bg-transparent border-b border-accent-main outline-none;
+        @apply w-auto min-w-[280px] max-w-full pb-[2px] disabled:opacity-60;
+    }
+
+    &__alias-action {
+        @apply cursor-pointer transition-opacity hover:opacity-70;
+    }
+
+    &__tag-item {
+        @apply text-white text-xs bg-accent-main rounded-md px-3 py-1;
+    }
+
+    .skeleton {
+        @apply inline-block animate-pulse rounded-md bg-primary-100;
+
+        &--alias {
+            @apply h-6 w-96;
+        }
+
+        &--tag {
+            @apply h-6 w-32;
+        }
+
+        &--label {
+            @apply h-3 w-28;
+        }
+
+        &--value {
+            @apply h-3 w-48;
+        }
+    }
+
+    &__upper {
+        @apply flex shrink-0 gap-6 mb-4 justify-between;
+
+        .license-info {
+            @apply grid grid-cols-[repeat(3,max-content)] grid-rows-2 gap-x-8 gap-y-[5px];
+
+            &__item {
+                @apply flex items-center gap-3;
+
+                .copy-icon {
+                    @apply -ml-2 flex items-center justify-center border-none bg-transparent p-0 text-v2-primary transition-opacity cursor-pointer;
+
+                    &:hover {
+                        @apply opacity-70;
+                    }
+                }
+            }
+
+            &__label {
+                @apply text-xs text-slate-700;
+            }
+
+            &__info-icon {
+                @apply flex items-center text-v2-primary cursor-pointer;
+            }
+
+            &__value {
+                @apply text-xs text-slate-900 font-bold flex items-center gap-3;
+                .icon {
+                    @apply cursor-pointer;
+                }
+
+                &--clickable {
+                    @apply cursor-pointer transition-colors hover:text-accent-main;
+                }
+            }
+        }
+
+        &-right {
+            @apply flex;
+
+            .btn {
+                @apply flex gap-5 items-center;
+            }
+        }
+    }
+
+    .tab-content-container {
+        @apply min-h-0 flex-1 overflow-y-auto pt-5;
+    }
+
+    .tab-content {
+        @apply h-full;
+    }
+
+    &__unpaired {
+        @apply flex h-full min-h-[30rem] items-center justify-center rounded-[10px] border border-solid border-gray-200 bg-white;
+    }
+
+    ::ng-deep .licenses-tab__table {
+        @apply bg-white rounded-[20px] shadow-main p-5 overflow-hidden min-w-0;
+    }
+
+    .filter-container {
+        @apply relative flex items-center;
+    }
+
+    ::ng-deep {
+        .date-range--wrapper {
+            @apply text-[13px];
+        }
+
+        .date__picker--trigger {
+            @apply py-2.5 text-gray-400;
+        }
+
+        .ntv-dropdown {
+            @apply min-w-[200px];
+        }
+    }
+
+    &__tabs {
+        @apply flex min-h-0 flex-1 flex-col;
+
+        ::ng-deep {
+            ntv-tabs {
+                @apply shrink-0;
+            }
+
+            .ntv-tabs {
+                @apply gap-5;
+                border: none;
+            }
+
+            .ntv-tabs__tab {
+                @apply text-nowrap;
+            }
+        }
+    }
+}
+
+::ng-deep {
+    .popover {
+        @apply flex flex-col min-w-[180px];
+
+        &--menu {
+            @apply flex flex-col gap-1 px-1  bg-white rounded-2xl;
+        }
+
+        &__item {
+            @apply flex items-center gap-4 rounded-lg cursor-pointer transition-colors;
+            @apply hover:bg-[#F8FAFC];
+
+            span {
+                @apply text-sm font-bold text-[#1a2b4b];
+            }
+        }
+
+        &--menu &__item {
+            @apply gap-3 p-2;
+
+            span {
+                @apply text-xs font-semibold whitespace-nowrap;
+            }
+        }
+
+        &__icon {
+            @apply flex-shrink-0 text-v2-primary;
+
+            fill: currentColor;
+        }
+    }
+}
+
+::ng-deep {
+    .business-hours-tooltip {
+        @apply flex flex-col gap-1 min-w-[220px];
+
+        &__row {
+            @apply flex items-center justify-between gap-4;
+        }
+
+        &__day {
+            @apply text-xs font-semibold text-[#1a2b4b];
+        }
+
+        &__hours {
+            @apply text-xs text-slate-700 whitespace-nowrap;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .single-license-not-found {
+        @apply bg-theme-bg-app;
+    }
+
+    .single-license {
+        h3,
+        &__alias-input {
+            @apply text-theme-fg-primary;
+        }
+
+        .skeleton {
+            @apply bg-theme-bg-active;
+        }
+
+        .license-info__label {
+            @apply text-theme-fg-secondary;
+        }
+
+        .license-info__value {
+            @apply text-theme-fg-primary;
+        }
+
+        .license-info__value--clickable:hover {
+            @apply text-theme-accent-action;
+        }
+    }
+}
+
+::ng-deep html.dark {
+    .popover--menu {
+        @apply bg-theme-bg-surface;
+    }
+
+    .popover__item:hover {
+        @apply bg-theme-bg-active;
+    }
+
+    .popover__item span,
+    .business-hours-tooltip__day {
+        @apply text-theme-fg-primary;
+    }
+
+    .business-hours-tooltip__hours {
+        @apply text-theme-fg-secondary;
+    }
+}

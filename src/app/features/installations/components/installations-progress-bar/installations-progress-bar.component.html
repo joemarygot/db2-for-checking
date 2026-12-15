@@ -1,0 +1,10 @@
+<div class="progress-bar" data-testid="installations-progress-bar">
+    <span class="progress-bar__track" [class.progress-bar__track--regular]="size() === 'regular'">
+        <span class="progress-bar__fill" [style.width]="width() + '%'"></span>
+    </span>
+    @if (showLabel()) {
+        <span class="progress-bar__label" data-testid="installations-progress-bar-label"
+            >{{ width() }}%</span
+        >
+    }
+</div>

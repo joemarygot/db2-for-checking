@@ -1,0 +1,238 @@
+<div class="license-overview" data-testid="license-content-overview">
+    <ntv-card variant="default" rounded="xl" shadow="none" data-testid="license-content-zones">
+        <div class="zone-map">
+            <div class="zone-map__header">
+                <h3>{{ screenTemplateName() }}</h3>
+                @if (selectedPlaylistId(); as playlistId) {
+                    <a
+                        class="zone-map__playlist-link"
+                        [routerLink]="['/playlists', playlistId]"
+                        data-testid="license-content-playlist-link">
+                        <span>{{ selectedPlaylistName() }}</span>
+                        <svg width="11" height="11">
+                            <use [attr.href]="spritePath + '#' + icons.externalLink"></use>
+                        </svg>
+                    </a>
+                } @else {
+                    <span class="zone-map__hint">Click a zone to filter the playlist</span>
+                }
+            </div>
+            <div class="zone-map__canvas">
+                <ntv-screen-template
+                    mode="edit"
+                    [zones]="zoneData()"
+                    [availablePlaylists]="zonePlaylists()"
+                    [canvasWidth]="1920"
+                    [canvasHeight]="1080"
+                    [showLabels]="false"
+                    [selectedZone]="selectedZone()"
+                    (selectedZoneChange)="onZoneSelect($event)"
+                    data-testid="license-content-zone-map" />
+                @for (label of zoneLabels(); track label.id) {
+                    <div
+                        class="zone-map__label"
+                        [style.left.%]="label.left"
+                        [style.top.%]="label.top"
+                        [style.width.%]="label.width"
+                        [style.height.%]="label.height"
+                        data-testid="license-content-zone-label">
+                        <span class="zone-map__title">{{ label.title }}</span>
+                        @if (label.subtitle) {
+                            <span class="zone-map__count">{{ label.subtitle }}</span>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="zone-map__footer">
+                <ntv-button
+                    variant="primary"
+                    size="xl"
+                    rounded="md"
+                    data-testid="license-content-preview"
+                    (click)="onPreviewOpen()">
+                    <div class="zone-map__preview">
+                        Preview
+                        <svg width="12" height="12">
+                            <use [attr.href]="spritePath + '#' + icons['playSolid']"></use>
+                        </svg>
+                    </div>
+                </ntv-button>
+                <button
+                    type="button"
+                    class="zone-map__background"
+                    [class.zone-map__background--active]="showBackground()"
+                    [disabled]="!hasBackground()"
+                    data-testid="license-content-select-background"
+                    (click)="onBackgroundSelect()">
+                    Background
+                </button>
+            </div>
+        </div>
+    </ntv-card>
+
+    <ntv-card variant="default" rounded="xl" shadow="none" data-testid="license-content-assets">
+        <app-donut-breakdown
+            class="license-overview__chart"
+            title="Assets Breakdown"
+            centerLabel="Total Assets"
+            [items]="assetItems()"
+            [headerNote]="breakdownZoneName()" />
+    </ntv-card>
+
+    <ntv-card variant="default" rounded="xl" shadow="none" data-testid="license-content-play-time">
+        <app-donut-breakdown
+            class="license-overview__chart"
+            title="Duration Breakdown"
+            centerLabel="Total Play Time"
+            [items]="durationItems()"
+            [headerNote]="breakdownZoneName()"
+            [valueFormatter]="formatDuration" />
+    </ntv-card>
+</div>
+
+<ntv-card variant="default" rounded="xl" shadow="none">
+    <div class="license-content" data-testid="license-content">
+        <div class="license-content__header">
+            <h3>Playlist Content</h3>
+            <div class="license-content__header-controls">
+                <div class="license-content__playing-btn">
+                    <span>See what's playing</span>
+                    <ntv-toggle-button />
+                </div>
+                <app-searchbar
+                    [debounceTime]="searchDebounceMs"
+                    (searchTriggered)="onSearchValueChange($event)"
+                    data-testid="license-content-search" />
+                <app-filter-dropdown
+                    popoverPlacement="bottom-end"
+                    type="grouped"
+                    [groupedOptions]="contentFiltersGroup"
+                    (groupedOptionsChanged)="onFilterChange($event)"
+                    data-testid="license-content-filter" />
+            </div>
+        </div>
+
+        <div class="license-content__grid-wrap" data-testid="playlist-content-wrap">
+            <div
+                #contentGrid
+                class="playlist-content"
+                [style.--grid-columns]="gridColumns()"
+                data-testid="playlist-content">
+                @if (isLoadingContent()) {
+                    @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+                        <ntv-skeleton width="100%" height="var(--card-height)" borderRadius="6px" />
+                    }
+                } @else {
+                    @for (cell of gridCells(); track cell.key) {
+                        @if (cell.kind === 'block') {
+                            <app-block-card
+                                [items]="cell.items"
+                                [name]="cell.card.name"
+                                [color]="scheduleColorOf(cell.card)"
+                                [part]="cell.part"
+                                [columns]="cell.span"
+                                [totalItems]="cell.card.totalContent ?? cell.card.items.length"
+                                [totalDuration]="cell.card.totalDuration"
+                                [selectable]="false"
+                                [showMenu]="false"
+                                [showView]="canPreviewBlock(cell.card)"
+                                (viewClick)="onBlockView(cell.card)"
+                                [active]="hoveredBlockIndex() === cell.index"
+                                [showDetails]="blockDetailsKey(cell) === cell.key"
+                                (hoverChange)="onBlockHover($event, cell)"
+                                data-testid="playlist-content-block" />
+                        } @else {
+                            <div
+                                class="content-card"
+                                [attr.data-schedule]="scheduleColorOf(cell.card)"
+                                data-testid="playlist-content-card">
+                                <ntv-thumbnail-item
+                                    [item]="thumbnailOf(cell.card, cell.key)"
+                                    size="sm"
+                                    customWidth="100%"
+                                    customHeight="var(--card-height)"
+                                    customTextSize="12px"
+                                    [showThumbnailTag]="true"
+                                    [showThumbnailInfoTag]="false"
+                                    [showMetadata]="false"
+                                    [showDuration]="false"
+                                    [showActionButtons]="false"
+                                    [menuOptionVisible]="false"
+                                    [clickable]="false"
+                                    [disableRightClick]="true"
+                                    [eyeIconVisible]="true"
+                                    (viewClick)="onEyeIconClick(cell.card, cell.key)" />
+                            </div>
+                        }
+                    } @empty {
+                        <div class="playlist-content__empty" data-testid="playlist-content-empty">
+                            <svg class="playlist-content__empty-icon">
+                                <use
+                                    [attr.href]="
+                                        spritePath + '#' + icons.emptyPlaylistContent
+                                    "></use>
+                            </svg>
+                            @if (isNarrowed()) {
+                                <p class="playlist-content__empty-title">No contents found</p>
+                                <p class="playlist-content__empty-text">
+                                    No contents match your search or filter.
+                                </p>
+                            } @else {
+                                <p class="playlist-content__empty-title">No playlist content yet</p>
+                                <p class="playlist-content__empty-text">
+                                    Content added to this license's playlists will show up here.
+                                </p>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+            @if (isDemoScreen()) {
+                <div class="license-content__demo" data-testid="license-content-demo">
+                    <ntv-button
+                        variant="primary"
+                        size="xl"
+                        rounded="md"
+                        data-testid="license-content-switch-demo"
+                        (click)="showDemoSetup.set(true)">
+                        Switch Demo Screen
+                    </ntv-button>
+                    <p class="license-content__demo-text">
+                        This player is currently using a Demo Screen. Assign a Screen to this
+                        License to showcase real content.
+                    </p>
+                </div>
+            }
+        </div>
+        <app-pagination-info
+            itemLabel="contents"
+            [shownCount]="playlistContentShown()"
+            [totalCount]="playlistContentTotal()"
+            [isLoading]="isLoadingMoreContent()"
+            (showMore)="loadMorePlaylistContent()" />
+    </div>
+</ntv-card>
+
+@if (showPreviewModal()) {
+    <app-content-preview-modal
+        [templateName]="screenTemplateName()"
+        [zones]="previewZones()"
+        [playlists]="zonePlaylists()"
+        (modalClose)="onPreviewClose()" />
+}
+
+@if (showMediaDetailsModal() && selectedItem()) {
+    <app-media-details-modal
+        [isVisible]="showMediaDetailsModal()"
+        [item]="selectedItem()"
+        [contents]="$any(mediaDetailsContents())"
+        (modalClose)="onMediaDetailsClose()"
+        (navigate)="selectedItem.set($event)" />
+}
+
+@if (showDemoSetup()) {
+    <app-demo-screen-setup-modal
+        [licenseId]="licenseId()"
+        (applied)="onDemoScreenApplied()"
+        (closed)="showDemoSetup.set(false)" />
+}

@@ -1,0 +1,16 @@
+.main-layout {
+    @apply h-dvh flex flex-col overflow-hidden;
+
+    &__navbar {
+        @apply w-full sticky top-0 z-[100];
+    }
+
+    &__content {
+        @apply flex-1 w-full flex flex-col min-h-0 overflow-y-auto;
+        scrollbar-gutter: stable;
+
+        &.overflow-hidden {
+            overflow: hidden;
+        }
+    }
+}

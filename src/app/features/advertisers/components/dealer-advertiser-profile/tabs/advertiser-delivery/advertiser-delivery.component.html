@@ -1,0 +1,196 @@
+<div class="advertiser-delivery" data-testid="advertiser-delivery">
+    <div class="advertiser-delivery__stats" data-testid="advertiser-delivery-stats">
+        @for (card of statCards(); track card.title) {
+            <app-stats-card [statsData]="card" [hasTotal]="true" />
+        }
+    </div>
+
+    <div
+        class="advertiser-delivery__analytics"
+        [class.advertiser-delivery__analytics--visible]="showAnalytics()"
+        data-testid="advertiser-delivery-analytics">
+        <div class="advertiser-delivery__analytics-inner">
+            <div class="advertiser-delivery__analytics-chart">
+                <div
+                    class="advertiser-delivery__analytics-menus chart-menus"
+                    data-testid="advertiser-delivery-chart-menus">
+                    <ntv-dropdown
+                        [options]="chartMonths"
+                        [value]="chartMonth()"
+                        [fullWidth]="false"
+                        minWidth="120px"
+                        (selectionChange)="onChartMonth($event)" />
+                    <ntv-dropdown
+                        [options]="chartYears"
+                        [value]="chartYear()"
+                        [fullWidth]="false"
+                        minWidth="84px"
+                        (selectionChange)="onChartYear($event)" />
+                    <ntv-dropdown
+                        [options]="chartTypes"
+                        [value]="chartType()"
+                        [fullWidth]="false"
+                        minWidth="110px"
+                        (selectionChange)="onChartType($event)" />
+                </div>
+                <ntv-graph
+                    [config]="playCountChart()"
+                    [hideBackgroundCard]="true"
+                    [showSwitchGraphButton]="false"
+                    [showDetailedView]="false"></ntv-graph>
+            </div>
+        </div>
+    </div>
+
+    <div class="advertiser-delivery__main" data-testid="advertiser-delivery-main">
+        <div
+            class="advertiser-delivery__toolbar toolbar-outlined"
+            data-testid="advertiser-delivery-toolbar">
+            <app-table-toolbar
+                [placeholder]="searchPlaceholder()"
+                [buttons]="toolbarButtons"
+                [filterDropdownRef]="filterDropdown()"
+                (actionClick)="onToolbarAction($event)"
+                (searchValueChange)="onSearch($event)">
+                <ng-container leftActions>
+                    <app-filter-dropdown
+                        type="grouped"
+                        [groupedOptions]="filterOptions()"
+                        (groupedOptionsChanged)="onFilterChange($event)" />
+                    <app-report-date-range-picker
+                        [start]="range().start"
+                        [end]="range().end"
+                        data-testid="advertiser-delivery-date-range"
+                        (dates)="onDates($event)" />
+                </ng-container>
+            </app-table-toolbar>
+        </div>
+
+        <div
+            #card
+            class="main-table-container main-table-container--no-margin"
+            data-testid="advertiser-delivery-table">
+            <div #chips class="advertiser-delivery__views" data-testid="advertiser-delivery-views">
+                @for (option of viewOptions; track option.key) {
+                    <button
+                        type="button"
+                        class="advertiser-delivery__chip"
+                        [class.advertiser-delivery__chip--active]="view() === option.key"
+                        (click)="setView(option.key)">
+                        {{ option.label }}
+                    </button>
+                }
+            </div>
+            @if (view() === 'host') {
+                <app-table
+                    [tableHeight]="tableHeight"
+                    [tableTitle]="tableTitle()"
+                    [columns]="hostColumns()"
+                    [data]="hostRows()"
+                    [totalDataLength]="hostRows().length"
+                    [loading]="isLoading()"
+                    [headerDividers]="true"
+                    [filterEnabled]="true"
+                    [sortArrows]="true"
+                    [showColumnSettings]="true"
+                    [showItemCount]="false"
+                    [tableTags]="hostLegend"
+                    rowAccentField="state"
+                    [rowAccentColors]="hostAccents"
+                    (tableStateChange)="onSortChange($event)"
+                    (resetClick)="onTableReset()">
+                    <ng-template ntvTableCell="location" let-row="row">
+                        <a class="advertiser-delivery__link" [routerLink]="['/hosts', row.id]">{{
+                            row.location
+                        }}</a>
+                    </ng-template>
+                    <ng-template ntvTableCell="plays" let-row="row">
+                        {{ row.plays.toLocaleString('en-US') }}
+                    </ng-template>
+                    <ng-template ntvTableCell="scheduled" let-row="row">
+                        {{ row.scheduled.toLocaleString('en-US') }}
+                    </ng-template>
+                    <ng-template ntvTableCell="percent" let-row="row">
+                        <span class="advertiser-delivery__meter">
+                            <span class="advertiser-delivery__meter-track">
+                                <i [style.width.%]="row.percent > 100 ? 100 : row.percent"></i>
+                            </span>
+                            {{ row.percent }}%
+                        </span>
+                    </ng-template>
+                    <ng-template ntvTableCell="status" let-row="row">
+                        <span
+                            class="advertiser-delivery__tag"
+                            [class.advertiser-delivery__tag--down]="row.state === 'down'"
+                            >{{ row.status }}</span
+                        >
+                    </ng-template>
+                </app-table>
+            } @else {
+                <app-table
+                    [tableHeight]="tableHeight"
+                    [tableTitle]="tableTitle()"
+                    [columns]="contentColumns()"
+                    [data]="contentRows()"
+                    [totalDataLength]="contentRows().length"
+                    [loading]="isLoading()"
+                    [headerDividers]="true"
+                    [filterEnabled]="true"
+                    [sortArrows]="true"
+                    [showColumnSettings]="true"
+                    [showItemCount]="false"
+                    [tableTags]="contentLegend"
+                    rowAccentField="state"
+                    [rowAccentColors]="contentAccents"
+                    (tableStateChange)="onSortChange($event)"
+                    (resetClick)="onTableReset()">
+                    <ng-template ntvTableCell="hostNames" let-row="row">
+                        <app-name-list-cell [items]="row.hosts" />
+                    </ng-template>
+                    <ng-template ntvTableCell="dealerNames" let-row="row">
+                        <app-name-list-cell [items]="row.dealers" />
+                    </ng-template>
+                    <ng-template ntvTableCell="title" let-row="row">
+                        <span class="advertiser-delivery__file">
+                            <img [src]="row.thumbnail" alt="" loading="lazy" />
+                            {{ row.title }}
+                        </span>
+                    </ng-template>
+                    <ng-template ntvTableCell="plays" let-row="row">
+                        {{ row.plays.toLocaleString('en-US') }}
+                    </ng-template>
+                    <ng-template ntvTableCell="scheduled" let-row="row">
+                        {{ row.scheduled.toLocaleString('en-US') }}
+                    </ng-template>
+                    <ng-template ntvTableCell="percent" let-row="row">
+                        @if (row.scheduled) {
+                            <span class="advertiser-delivery__meter">
+                                <span class="advertiser-delivery__meter-track">
+                                    <i [style.width.%]="row.percent > 100 ? 100 : row.percent"></i>
+                                </span>
+                                {{ row.percent }}%
+                            </span>
+                        } @else {
+                            —
+                        }
+                    </ng-template>
+                    <ng-template ntvTableCell="status" let-row="row">
+                        <span
+                            class="advertiser-delivery__tag"
+                            [class.advertiser-delivery__tag--down]="row.state === 'down'"
+                            [class.advertiser-delivery__tag--idle]="row.state === 'idle'"
+                            >{{ row.status }}</span
+                        >
+                    </ng-template>
+                </app-table>
+            }
+        </div>
+        <p class="advertiser-delivery__count">
+            @if (view() === 'host') {
+                Showing {{ hostRows().length }} of {{ locationTotal() }} items
+            } @else {
+                Showing {{ contentRows().length }} of {{ contentTotal() }} items
+            }
+        </p>
+    </div>
+</div>

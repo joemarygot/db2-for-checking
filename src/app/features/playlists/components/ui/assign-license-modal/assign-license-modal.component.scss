@@ -1,0 +1,45 @@
+.assign-modal {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between;
+    }
+
+    &__title {
+        @apply text-primary-main m-0 text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-slate-400 m-0 text-xs font-normal leading-4;
+    }
+    &__body {
+        @apply flex flex-col gap-3;
+    }
+
+    &__field {
+        @apply flex flex-col gap-2;
+    }
+
+    &__label {
+        @apply text-sm font-semibold text-primary-main;
+    }
+
+    &__footer {
+        @apply flex justify-end;
+    }
+
+    &__btn-content {
+        @apply flex items-center gap-2;
+    }
+}
+
+:host-context(.dark) .assign-modal {
+    &__title,
+    &__label {
+        @apply text-theme-fg-primary;
+    }
+
+    &__subtitle {
+        @apply text-theme-fg-secondary;
+    }
+}

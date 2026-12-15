@@ -1,0 +1,9 @@
+<div class="flex gap-2">
+    <div class="flex flex-col gap-2">
+        <button (click)="showCustomControls.set(true)">Show</button>
+        <button (click)="showCustomControls.set(false)">Hide</button>
+    </div>
+    @if (showCustomControls()) {
+        <app-base-custom-control></app-base-custom-control>
+    }
+</div>

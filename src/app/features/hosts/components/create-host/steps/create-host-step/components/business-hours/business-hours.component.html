@@ -1,0 +1,285 @@
+<div class="business-hours" data-testid="business-hours">
+    <div class="business-hours__header">
+        <div class="business-hours__heading">
+            <h2 class="business-hours__title">Business Hours</h2>
+            <span class="business-hours__subtitle" data-testid="business-hours-open-count">
+                {{ openCount() }} of {{ days().length }} days open
+            </span>
+        </div>
+        <ntv-button
+            class="business-hours__bulk"
+            variant="secondary"
+            size="lg"
+            rounded="md"
+            (click)="bulkAdd()"
+            data-testid="business-hours-bulk-add">
+            <span class="business-hours__bulk-label">
+                Bulk Add
+                <svg width="16" height="16">
+                    <use xlink:href="assets/icons/icons-sprite.svg#clock"></use>
+                </svg>
+            </span>
+        </ntv-button>
+    </div>
+
+    <div class="business-hours__columns">
+        <span>Day</span>
+        <span>Status</span>
+        <span>Opening</span>
+        <span>Closing</span>
+        <span></span>
+    </div>
+
+    <div class="business-hours__body">
+        @for (day of days(); track day.day; let i = $index) {
+            @let error = day.enabled ? errorTooltip(day) : null;
+            @let timesOff = !day.enabled || day.is24Hours;
+
+            <div class="business-hours__day">
+                @for (p of day.periods; track $index; let pi = $index; let first = $first) {
+                    <div class="business-hours__row">
+                        <div class="business-hours__cell">
+                            @if (first) {
+                                <button
+                                    type="button"
+                                    class="business-hours__avatar"
+                                    [class.business-hours__avatar--on]="day.enabled"
+                                    (click)="toggleDay(i)"
+                                    [attr.data-testid]="'business-hours-avatar-' + i">
+                                    {{ day.abbr }}
+                                </button>
+                            }
+                        </div>
+
+                        <div class="business-hours__cell">
+                            @if (first) {
+                                <span
+                                    class="business-hours__status"
+                                    [class.business-hours__status--on]="day.enabled"
+                                    [attr.data-testid]="'business-hours-status-' + i">
+                                    {{ day.enabled ? 'Open' : 'Closed' }}
+                                </span>
+                            }
+                        </div>
+
+                        <ntv-timepicker
+                            class="business-hours__picker"
+                            format="12h"
+                            size="sm"
+                            [disabledInput]="timesOff"
+                            [config]="error ? pickerConfigError : pickerConfig"
+                            [ngModel]="toTimeValue(p.open)"
+                            (timeChanged)="onTimeChanged(i, pi, 'open', $event)"
+                            [attr.data-testid]="'business-hours-open-' + i + '-' + pi" />
+
+                        <ntv-timepicker
+                            class="business-hours__picker"
+                            format="12h"
+                            size="sm"
+                            [disabledInput]="timesOff"
+                            [config]="error ? pickerConfigError : pickerConfig"
+                            [ngModel]="toTimeValue(p.close)"
+                            (timeChanged)="onTimeChanged(i, pi, 'close', $event)"
+                            [attr.data-testid]="'business-hours-close-' + i + '-' + pi" />
+
+                        <div class="business-hours__actions">
+                            @if (first) {
+                                <button
+                                    type="button"
+                                    class="business-hours__24h"
+                                    [class.business-hours__24h--on]="day.is24Hours"
+                                    [disabled]="!day.enabled"
+                                    (click)="toggle24(i)"
+                                    [attr.data-testid]="'business-hours-24h-' + i + '-' + pi">
+                                    24h
+                                </button>
+                                <button
+                                    type="button"
+                                    class="business-hours__periodbtn"
+                                    [disabled]="
+                                        !day.enabled ||
+                                        day.is24Hours ||
+                                        day.periods.length >= maxPeriods
+                                    "
+                                    (click)="addPeriod(i)"
+                                    [attr.data-testid]="'business-hours-add-' + i">
+                                    +
+                                </button>
+                                @if (error) {
+                                    <div
+                                        class="business-hours__info"
+                                        [attr.data-testid]="'business-hours-error-' + i + '-' + pi">
+                                        <span
+                                            class="business-hours__info-icon"
+                                            (mouseenter)="errPop.show($any($event.currentTarget))"
+                                            (mouseleave)="errPop.hide()"
+                                            >!</span
+                                        >
+                                        <ntv-popover #errPop [config]="popoverConfig">
+                                            <span class="business-hours__tooltip-text">{{
+                                                error
+                                            }}</span>
+                                        </ntv-popover>
+                                    </div>
+                                }
+                            } @else {
+                                <span class="business-hours__ghost"></span>
+                                <button
+                                    type="button"
+                                    class="business-hours__periodbtn"
+                                    (click)="removePeriod(i, pi)"
+                                    [attr.data-testid]="'business-hours-remove-' + i + '-' + pi">
+                                    −
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <p class="business-hours__tip" data-testid="business-hours-tip">
+        Tip: tap a day to open it, then set opening &amp; closing times. Use Bulk Add to apply one
+        schedule to every day.
+    </p>
+</div>
+
+@if (bulkOpen()) {
+    <ntv-modal
+        class="bulk-modal-shell"
+        [isVisible]="bulkOpen()"
+        (modalClose)="closeBulk()"
+        size="small"
+        modalWidth="520px"
+        [grayBackground]="false"
+        [showFooter]="true">
+        <app-modal-close (closed)="closeBulk()" />
+        <div modal-header class="bulk-modal__header" data-testid="bulk-modal-header">
+            <h2 class="bulk-modal__title">Bulk Add Hours</h2>
+        </div>
+
+        <div class="bulk-modal__body" data-testid="bulk-modal-body">
+            <div class="bulk-modal__section">
+                <div class="bulk-modal__row">
+                    <span class="bulk-modal__label">Select days</span>
+                    <div class="bulk-modal__select-all">
+                        <span>Select all</span>
+                        <ntv-toggle-button
+                            [checked]="bulkAllSelected()"
+                            (checkedChange)="toggleBulkAll($event)"
+                            color="accent_color"
+                            data-testid="bulk-modal-select-all" />
+                    </div>
+                </div>
+
+                <div class="bulk-modal__days">
+                    @for (label of bulkDayLabels; track $index; let i = $index) {
+                        <button
+                            type="button"
+                            class="bulk-modal__day"
+                            [class.bulk-modal__day--on]="bulkSelectedDays().has(i)"
+                            (click)="toggleBulkDay(i)"
+                            [attr.data-testid]="'bulk-modal-day-' + i">
+                            {{ label }}
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="bulk-modal__section">
+                <div class="bulk-modal__row">
+                    <span class="bulk-modal__label">Select hours</span>
+                    <div class="bulk-modal__modes">
+                        <button
+                            type="button"
+                            class="bulk-modal__mode"
+                            [class.bulk-modal__mode--on]="bulkMode() === 'open24'"
+                            (click)="setBulkMode('open24')"
+                            data-testid="bulk-modal-open24">
+                            Open 24h
+                            <svg width="14" height="14">
+                                <use xlink:href="assets/icons/icons-sprite.svg#clock"></use>
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            class="bulk-modal__mode"
+                            [class.bulk-modal__mode--on]="bulkMode() === 'closed'"
+                            (click)="setBulkMode('closed')"
+                            data-testid="bulk-modal-closed">
+                            Closed
+                            <svg width="14" height="14">
+                                <use xlink:href="assets/icons/icons-sprite.svg#lock"></use>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bulk-modal__hours">
+                    <div class="bulk-modal__field">
+                        <span class="bulk-modal__caption">Opening Hours</span>
+                        <ntv-timepicker
+                            class="bulk-modal__picker"
+                            format="12h"
+                            size="sm"
+                            [disabledInput]="bulkMode() !== 'custom'"
+                            [config]="bulkTimeError() ? pickerConfigError : pickerConfig"
+                            [ngModel]="toTimeValue(bulkDisplayOpen())"
+                            (timeChanged)="onBulkTimeChanged('open', $event)"
+                            data-testid="bulk-modal-open" />
+                    </div>
+                    <div class="bulk-modal__field">
+                        <span class="bulk-modal__caption">Closing Hours</span>
+                        <ntv-timepicker
+                            class="bulk-modal__picker"
+                            format="12h"
+                            size="sm"
+                            [disabledInput]="bulkMode() !== 'custom'"
+                            [config]="bulkTimeError() ? pickerConfigError : pickerConfig"
+                            [ngModel]="toTimeValue(bulkDisplayClose())"
+                            (timeChanged)="onBulkTimeChanged('close', $event)"
+                            data-testid="bulk-modal-close" />
+                    </div>
+                </div>
+
+                @if (bulkTimeError()) {
+                    <p class="bulk-modal__error-text" data-testid="bulk-modal-error">
+                        {{ bulkTimeError() }}
+                    </p>
+                }
+            </div>
+
+            <div class="bulk-modal__preview" data-testid="bulk-modal-preview">
+                <span class="bulk-modal__preview-label">Preview</span>
+                <span class="bulk-modal__preview-text">
+                    {{ bulkPreviewDays() }}
+                    <span class="bulk-modal__preview-dot">•</span>
+                    {{ bulkPreviewHours() }}
+                </span>
+            </div>
+        </div>
+
+        <div modal-footer class="bulk-modal__footer" data-testid="bulk-modal-footer">
+            <ntv-button
+                [config]="modalButtons.cancel"
+                class="bulk-modal__cancel"
+                size="lg"
+                rounded="md"
+                (buttonClick)="closeBulk()"
+                data-testid="bulk-modal-cancel">
+                <span class="bulk-modal__btn-label">Cancel</span>
+            </ntv-button>
+            <ntv-button
+                [config]="modalButtons.confirm"
+                class="bulk-modal__save"
+                size="lg"
+                rounded="md"
+                [disabled]="!bulkSelectedDays().size || !!bulkTimeError()"
+                (buttonClick)="applyBulk()"
+                data-testid="bulk-modal-save">
+                <span class="bulk-modal__btn-label text-white">Save</span>
+            </ntv-button>
+        </div>
+    </ntv-modal>
+}

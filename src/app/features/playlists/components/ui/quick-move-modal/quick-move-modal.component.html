@@ -1,0 +1,72 @@
+<ntv-modal
+    class="quick-move-modal"
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    size="medium"
+    modalWidth="500px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="quick-move" data-testid="quick-move-modal">
+        <div class="quick-move__header" data-testid="quick-move-header">
+            <div class="quick-move__heading" data-testid="quick-move-heading">
+                <h2 class="quick-move__title">Quick Move Playlist Content</h2>
+                <p class="quick-move__subtitle" data-testid="quick-move-subtitle">
+                    Moving position for <strong>{{ contentName() }}</strong>. Current position is:
+                    <strong>{{ currentPosition() }}</strong>
+                </p>
+            </div>
+        </div>
+
+        @if (moveError()) {
+            <p class="quick-move__error" data-testid="quick-move-error">{{ moveError() }}</p>
+        }
+
+        <div class="quick-move__field" data-testid="quick-move-field">
+            <ntv-input
+                label="Set Position #"
+                type="number"
+                placeholder="Position"
+                [nativeAutocomplete]="false"
+                [minValue]="1"
+                [maxValue]="positionLimit()"
+                [disabledInput]="isMoving()"
+                [ngModel]="position()"
+                (ngModelChange)="onPositionChange($event)"
+                (keydown)="onPositionKeyDown($event)"
+                (paste)="onPositionPaste($event)"
+                data-testid="quick-move-position-input" />
+            <p class="quick-move__limit" data-testid="quick-move-limit">
+                Position limit is <strong>{{ positionLimit() }}</strong>
+            </p>
+        </div>
+
+        <div class="quick-move__actions" data-testid="quick-move-actions">
+            <ntv-button
+                variant="primary"
+                color="custom"
+                customColor="#e5e7eb"
+                [gradient]="false"
+                size="xl"
+                customRadius="4px"
+                [disabled]="isMoving()"
+                (buttonClick)="onCancel()"
+                data-testid="quick-move-cancel-btn">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                variant="primary"
+                size="xl"
+                customRadius="4px"
+                [gradient]="true"
+                [disabled]="!canMove()"
+                [loading]="isMoving()"
+                (buttonClick)="onMove()"
+                data-testid="quick-move-submit-btn">
+                Move
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

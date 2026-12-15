@@ -1,0 +1,350 @@
+<div class="channel-info" data-testid="channel-info">
+    <div class="channel-info__grid" data-testid="channel-info-grid">
+        <ntv-card
+            class="channel-info__card channel-info__card--form"
+            variant="outlined"
+            customRadius="10px"
+            shadow="none"
+            [fullWidth]="true"
+            data-testid="channel-card-about">
+            <div class="channel-info__head" data-testid="channel-about-head">
+                <p class="channel-info__title">Tell us about your channel</p>
+                <span class="channel-info__subtitle">
+                    Start with the basics to get your channel set up.
+                </span>
+            </div>
+
+            <form class="channel-form" [formGroup]="channelForm" data-testid="channel-form">
+                @for (field of channelFormFields; track field.name) {
+                    @if (field.name === 'genre') {
+                        <div
+                            #genreFieldWrap
+                            class="channel-form__genre-wrap"
+                            appOverlayPopover
+                            [appOverlayPopoverContent]="genreChipsOverflowPanel"
+                            [appOverlayPopoverOpen]="genreChipsPopoverOpen()"
+                            appOverlayPopoverPanelClass="channel-preview__genre-overlay-panel"
+                            appOverlayPopoverMaxWidth="260px"
+                            (appOverlayPopoverClosed)="closeGenreChipsPopover()">
+                            <ntv-autocomplete
+                                class="channel-form__genre"
+                                [options]="genreOptions()"
+                                [config]="{
+                                    placeholder: field.placeholder,
+                                    searchable: true,
+                                    clearable: true,
+                                    multiple: true,
+                                    optionCheckbox: true,
+                                    maxDisplayItems: genreOptions().length,
+                                }"
+                                [size]="'sm'"
+                                [variant]="getInputVariant(field.name)"
+                                [error]="
+                                    getInputVariant(field.name) === 'danger'
+                                        ? 'This field is required'
+                                        : ''
+                                "
+                                [label]="field.label"
+                                (selectionChange)="onGenreChange($event)">
+                            </ntv-autocomplete>
+
+                            <ng-template #genreChipsOverflowPanel>
+                                <div
+                                    class="channel-preview__genre-tooltip"
+                                    data-testid="channel-form-genre-chips-overflow">
+                                    @for (
+                                        genre of previewGenres();
+                                        track trackGenreForRow($index, genre)
+                                    ) {
+                                        <ntv-tag
+                                            class="genre-tag"
+                                            size="md"
+                                            borderRadius="md"
+                                            variant="custom"
+                                            [backgroundColor]="genre.bgColor || '#eef4fe'"
+                                            [textColor]="genre.textColor || '#0854e3'"
+                                            [style.--genre-tag-color]="genre.textColor || '#0854e3'"
+                                            [label]="genrePillLabel(genre)">
+                                        </ntv-tag>
+                                    }
+                                </div>
+                            </ng-template>
+                        </div>
+                    } @else {
+                        <div class="channel-form__field">
+                            <div class="channel-form__field-header">
+                                <span class="channel-form__field-label">{{ field.label }}</span>
+
+                                @if (getFieldErrorMessage(field.name)) {
+                                    <span class="channel-form__field-error">
+                                        {{ getFieldErrorMessage(field.name) }}
+                                    </span>
+                                }
+                            </div>
+
+                            <ntv-input
+                                [nativeAutocomplete]="false"
+                                [id]="field.name"
+                                [type]="field.inputType"
+                                label=""
+                                [placeholder]="field.placeholder"
+                                [formControlName]="field.name"
+                                [maxLength]="field.maxLength ?? null"
+                                [showCharCount]="false"
+                                [error]="getFieldErrorMessage(field.name)"
+                                [variant]="
+                                    (field.name === 'channelName' &&
+                                        (channelNameLength() >= 80 ||
+                                            channelForm.get('channelName')?.hasError('maxlength') ||
+                                            channelForm.get('channelName')?.hasError('duplicate') ||
+                                            channelForm
+                                                .get('channelName')
+                                                ?.hasError('invalidChars'))) ||
+                                    (field.name === 'description' && descriptionLength() >= 80)
+                                        ? 'danger'
+                                        : getInputVariant(field.name)
+                                ">
+                            </ntv-input>
+
+                            @if (field.name === 'channelName') {
+                                <div
+                                    class="channel-form__field-footer"
+                                    data-testid="channel-name-footer">
+                                    <span
+                                        class="channel-form__counter"
+                                        [class.channel-form__counter--limit]="
+                                            channelNameLength() >= (field.maxLength ?? 80)
+                                        "
+                                        data-testid="channel-name-counter"
+                                        >{{ channelNameLength() }}/{{ field.maxLength ?? 80 }}</span
+                                    >
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </form>
+
+            <div
+                class="channel-info__dropzone"
+                [class.channel-info__dropzone--active]="thumbnailDragTarget() === 'dropzone'"
+                data-testid="channel-about-upload"
+                (click)="thumbnailFileInput.click()"
+                (dragover)="onThumbnailDragOver($event, 'dropzone')"
+                (dragleave)="onThumbnailDragLeave($event)"
+                (drop)="onThumbnailDropped($event)">
+                <input
+                    type="file"
+                    class="channel-info__file-input"
+                    #thumbnailFileInput
+                    accept=".png,.jpg,.jpeg"
+                    (click)="$event.stopPropagation()"
+                    (change)="onThumbnailFileSelected($event)"
+                    data-testid="thumbnail-file-input" />
+
+                <span class="channel-info__dropzone-icon" data-testid="upload-icon-wrapper">
+                    <svg width="24" height="24">
+                        <use href="assets/icons/icons-sprite.svg#upload"></use>
+                    </svg>
+                </span>
+
+                <div class="channel-info__dropzone-copy" data-testid="upload-content">
+                    <p class="channel-info__dropzone-title">Drop files here or click to browse</p>
+                    <span class="channel-info__dropzone-hint">
+                        Supported Format: PNG, JPEG, JPG
+                    </span>
+                </div>
+
+                <div class="channel-info__dropzone-actions" data-testid="upload-btn">
+                    @for (action of dropzoneActions; track action.key) {
+                        <ntv-button
+                            [variant]="action.variant"
+                            (buttonClick)="
+                                $event.stopPropagation();
+                                onDropzoneAction(action.key, thumbnailFileInput)
+                            ">
+                            <span class="channel-info__btn-inner">
+                                {{ action.label }}
+                                <svg width="14" height="14">
+                                    <use
+                                        [attr.href]="
+                                            'assets/icons/icons-sprite.svg#' + action.icon
+                                        "></use>
+                                </svg>
+                            </span>
+                        </ntv-button>
+                    }
+                </div>
+
+                @if (thumbnailError()) {
+                    <p class="channel-info__dropzone-error" data-testid="thumbnail-error">
+                        {{ thumbnailError() }}
+                    </p>
+                }
+            </div>
+        </ntv-card>
+
+        <ntv-card
+            class="channel-info__card channel-info__card--preview"
+            variant="outlined"
+            customRadius="10px"
+            shadow="none"
+            [fullWidth]="true"
+            data-testid="channel-card-thumbnail">
+            <div class="channel-info__head" data-testid="channel-preview-head">
+                <p class="channel-info__title">Preview thumbnail</p>
+                <span class="channel-info__subtitle">
+                    A quick look at how your channel thumbnail will appear.
+                </span>
+            </div>
+
+            <div
+                class="channel-preview"
+                [class.channel-preview--drag-over]="thumbnailDragTarget() === 'preview'"
+                data-testid="channel-card-thumbnail-preview"
+                (dragover)="onThumbnailDragOver($event, 'preview')"
+                (dragleave)="onThumbnailDragLeave($event)"
+                (drop)="onThumbnailDropped($event)">
+                <div class="channel-preview__cover">
+                    @if (!isDefaultThumbnail()) {
+                        <button
+                            type="button"
+                            class="channel-preview__remove"
+                            aria-label="Remove selected thumbnail"
+                            (click)="resetThumbnailToDefault()">
+                            ×
+                        </button>
+                    }
+
+                    <img
+                        class="channel-preview__image"
+                        [class.channel-preview__image--contain]="isDefaultThumbnail()"
+                        [src]="thumbnailDisplaySrc()"
+                        [alt]="uploadedImageName() || 'Channel thumbnail'" />
+                </div>
+
+                <div class="channel-preview__info">
+                    <div class="channel-preview__info-row">
+                        <p
+                            class="channel-preview__name"
+                            [class.channel-preview__name--with-tags]="previewGenres().length > 0">
+                            {{ uploadedImageName() }}
+                        </p>
+
+                        @if (previewGenres().length > 0) {
+                            <div
+                                class="channel-preview__tags"
+                                #genreRow
+                                data-testid="channel-info-genre-tags">
+                                @for (
+                                    genre of visibleGenres();
+                                    track trackGenreForRow($index, genre)
+                                ) {
+                                    <ntv-tag
+                                        class="genre-tag"
+                                        size="md"
+                                        borderRadius="md"
+                                        variant="custom"
+                                        [backgroundColor]="genre.bgColor || '#eef4fe'"
+                                        [textColor]="genre.textColor || '#0854e3'"
+                                        [style.--genre-tag-color]="genre.textColor || '#0854e3'"
+                                        [label]="genrePillLabel(genre)">
+                                    </ntv-tag>
+                                }
+
+                                @if (overflowGenres().length > 0) {
+                                    <div
+                                        class="channel-preview__genre-overflow"
+                                        data-testid="channel-info-genre-overflow">
+                                        <button
+                                            type="button"
+                                            class="channel-preview__genre-more"
+                                            appOverlayPopover
+                                            [appOverlayPopoverContent]="genreOverflowPanel"
+                                            [appOverlayPopoverOpen]="genrePopoverOpen()"
+                                            appOverlayPopoverPanelClass="channel-preview__genre-overlay-panel"
+                                            appOverlayPopoverMaxWidth="260px"
+                                            (appOverlayPopoverClosed)="closeGenrePopover()"
+                                            (click)="toggleGenrePopover($event)"
+                                            data-testid="channel-info-genre-more">
+                                            +{{ overflowGenres().length }} More
+                                            <svg class="channel-preview__genre-more-icon">
+                                                <use
+                                                    href="assets/icons/icons-sprite.svg#chevron-right"></use>
+                                            </svg>
+                                        </button>
+
+                                        <ng-template #genreOverflowPanel>
+                                            <div
+                                                class="channel-preview__genre-tooltip"
+                                                data-testid="channel-info-genre-tooltip">
+                                                @for (
+                                                    genre of overflowGenres();
+                                                    track trackGenreForRow($index, genre)
+                                                ) {
+                                                    <ntv-tag
+                                                        class="genre-tag"
+                                                        size="md"
+                                                        borderRadius="md"
+                                                        variant="custom"
+                                                        [backgroundColor]="
+                                                            genre.bgColor || '#eef4fe'
+                                                        "
+                                                        [textColor]="genre.textColor || '#0854e3'"
+                                                        [style.--genre-tag-color]="
+                                                            genre.textColor || '#0854e3'
+                                                        "
+                                                        [label]="genrePillLabel(genre)">
+                                                    </ntv-tag>
+                                                }
+                                            </div>
+                                        </ng-template>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        @if (previewGenres().length > 0) {
+                            <div
+                                class="channel-preview__tags channel-preview__tags--measure"
+                                aria-hidden="true"
+                                data-testid="channel-info-genre-measure">
+                                @for (
+                                    genre of previewGenres();
+                                    track trackGenreForRow($index, genre)
+                                ) {
+                                    <ntv-tag
+                                        class="genre-tag"
+                                        #measureTag
+                                        size="md"
+                                        borderRadius="md"
+                                        variant="custom"
+                                        [backgroundColor]="genre.bgColor || '#eef4fe'"
+                                        [textColor]="genre.textColor || '#0854e3'"
+                                        [style.--genre-tag-color]="genre.textColor || '#0854e3'"
+                                        [label]="genrePillLabel(genre)">
+                                    </ntv-tag>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </ntv-card>
+    </div>
+
+    <app-ai-image-modal #aiImageModalRef (imageGenerated)="onAiImageGenerated($event)">
+    </app-ai-image-modal>
+
+    @for (toast of toasts; track toast.key) {
+        @if (isToastVisible(toast.key)) {
+            <ntv-toast
+                variant="error"
+                [message]="toast.message"
+                [duration]="toast.duration"
+                [dismissible]="true"
+                (close)="onToastClosed(toast.key)">
+            </ntv-toast>
+        }
+    }
+</div>

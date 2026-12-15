@@ -1,0 +1,179 @@
+:host {
+    @apply block aspect-[var(--canvas-ratio)] max-h-[70dvh] min-h-0 min-w-0 xl:aspect-auto xl:max-h-none xl:flex-1;
+}
+
+.editor-canvas {
+    @apply relative flex h-full w-full items-start justify-center overflow-auto bg-primary-30;
+
+    &__screen {
+        @apply relative mt-3 flex-none shadow-editor-canvas;
+    }
+
+    &__stage {
+        @apply relative h-full w-full touch-none select-none overflow-hidden;
+
+        &--grid {
+            background-image:
+                linear-gradient(theme('colors.primary.main / 7%') 1px, transparent 1px),
+                linear-gradient(90deg, theme('colors.primary.main / 7%') 1px, transparent 1px);
+        }
+    }
+
+    &__zone {
+        @apply absolute flex cursor-move items-center justify-center overflow-hidden text-white outline-none shadow-zone-edge [container-type:size];
+
+        &:hover:not(&--selected) {
+            @apply outline outline-2 -outline-offset-1 outline-accent-main/50;
+        }
+
+        &--locked {
+            @apply cursor-pointer;
+        }
+
+        &--overlap::after {
+            @apply pointer-events-none absolute inset-0 border-2 border-dashed border-warning-main content-[''];
+        }
+
+        &--dark {
+            @apply text-primary-main;
+        }
+    }
+
+    &__warning {
+        @apply absolute left-1/2 top-3 z-20 flex max-w-[calc(100%-32px)] -translate-x-1/2 items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-[13px] text-warning-700 shadow-main;
+
+        svg {
+            @apply flex-none fill-current;
+        }
+
+        span {
+            @apply min-w-0;
+        }
+    }
+
+    &__warning-close {
+        @apply grid h-6 w-6 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-warning-700;
+
+        &:hover {
+            @apply bg-warning-100;
+        }
+    }
+
+    &__label {
+        @apply pointer-events-none whitespace-nowrap p-0.5 text-center text-[clamp(7px,13cqmin,42px)] font-bold leading-tight;
+
+        small {
+            @apply block text-[0.55em] font-semibold opacity-75;
+        }
+    }
+
+    &__lock {
+        @apply pointer-events-none absolute right-2 top-2 fill-current;
+    }
+
+    &__frame {
+        @apply pointer-events-none absolute z-[5] outline outline-2 -outline-offset-1 outline-accent-main;
+    }
+
+    &__handle {
+        @apply absolute z-[6] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-[3px] border-2 border-accent-main bg-white;
+
+        &--nw,
+        &--se {
+            @apply cursor-nwse-resize;
+        }
+
+        &--ne,
+        &--sw {
+            @apply cursor-nesw-resize;
+        }
+
+        &--n,
+        &--s {
+            @apply cursor-ns-resize;
+        }
+
+        &--e,
+        &--w {
+            @apply cursor-ew-resize;
+        }
+    }
+
+    &__guide {
+        @apply pointer-events-none absolute z-[8] bg-pink-500;
+
+        &--x {
+            @apply inset-y-0 w-px;
+        }
+
+        &--y {
+            @apply inset-x-0 h-px;
+        }
+    }
+
+    &__tip {
+        @apply pointer-events-none absolute z-[9] -translate-x-1/2 translate-y-2 whitespace-nowrap rounded-[5px] bg-primary-main px-[7px] py-[3px] text-[11px] font-bold text-white;
+    }
+
+    &__floatbar {
+        @apply absolute z-10 flex -translate-x-1/2 -translate-y-[calc(100%+10px)] gap-px rounded-[10px] bg-white p-[3px] shadow-editor-floatbar;
+
+        &--below {
+            @apply translate-y-2.5;
+        }
+    }
+
+    &__quick {
+        @apply grid h-[30px] w-[30px] cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-primary-600;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &:hover {
+            @apply bg-primary-main/[0.07];
+        }
+
+        &--on {
+            @apply bg-accent-50 text-accent-main;
+        }
+
+        &--danger:hover {
+            @apply text-red-500;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .editor-canvas {
+        @apply bg-theme-bg-app;
+
+        &__warning {
+            @apply border-warning-main/30 bg-warning-main/[.12] text-warning-main;
+        }
+
+        &__warning-close {
+            @apply text-warning-main hover:bg-warning-main/20;
+        }
+
+        &__floatbar {
+            @apply border border-theme-container-border bg-theme-bg-surface;
+        }
+
+        &__quick {
+            @apply text-theme-fg-secondary hover:bg-theme-bg-active;
+
+            &--on {
+                @apply bg-theme-accent-action/[.12] text-theme-accent-action;
+            }
+
+            &--danger:hover {
+                @apply text-danger-400;
+            }
+        }
+
+        &__tip {
+            @apply bg-theme-bg-active text-theme-fg-primary;
+        }
+    }
+}

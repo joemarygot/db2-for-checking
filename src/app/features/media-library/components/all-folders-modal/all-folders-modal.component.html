@@ -1,0 +1,270 @@
+<ntv-modal
+    class="all-folders-modal-host"
+    [isVisible]="isVisible()"
+    (modalClose)="onCancel()"
+    size="xlarge"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onCancel()" />
+    <div class="all-folders" data-testid="all-folders-modal">
+        <div class="all-folders__header">
+            <div class="all-folders__title-text">
+                <h4 class="all-folders__title">All Folders</h4>
+                <p class="all-folders__subtitle">Select a folder to view its contents</p>
+            </div>
+        </div>
+
+        @if (openFolder(); as folder) {
+            <div class="all-folders__breadcrumb" data-testid="all-folders-modal-breadcrumb">
+                <svg class="all-folders__breadcrumb-icon" width="14" height="14">
+                    <use xlink:href="assets/icons/icons-sprite.svg#folder-solid"></use>
+                </svg>
+                <button
+                    type="button"
+                    class="all-folders__breadcrumb-link"
+                    data-testid="all-folders-modal-breadcrumb-back"
+                    (click)="onBackToFolders()">
+                    Folders
+                </button>
+                <svg class="all-folders__breadcrumb-arrow" width="14" height="14">
+                    <use xlink:href="assets/icons/icons-sprite.svg#chevron-right"></use>
+                </svg>
+                <span class="all-folders__breadcrumb-current">{{ folder.name }}</span>
+            </div>
+
+            <div class="all-folders__contents" data-testid="all-folders-modal-contents">
+                @if (isLoadingContents() || contentsMeta().totalCount > 0 || contentSearchTerm()) {
+                    <div class="all-folders__contents-header">
+                        <span class="all-folders__contents-heading">
+                            Media Contents
+                            @if (isLoadingContents()) {
+                                <ntv-skeleton
+                                    class="all-folders__skeleton-count"
+                                    width="24px"
+                                    height="14px"
+                                    borderRadius="4px" />
+                            } @else {
+                                <span class="all-folders__contents-count">
+                                    ({{ contentsMeta().totalCount }})
+                                </span>
+                            }
+                        </span>
+                        <app-searchbar
+                            class="all-folders__searchbar"
+                            size="sm"
+                            placeholder="Search Images, Videos or Widgets"
+                            [debounceTime]="0"
+                            data-testid="all-folders-modal-contents-search"
+                            (searchTriggered)="onContentSearch($event)" />
+                    </div>
+                }
+
+                <div class="all-folders__contents-scroll">
+                    @if (isLoadingContents()) {
+                        <div
+                            class="all-folders__contents-grid"
+                            data-testid="all-folders-modal-contents-skeleton">
+                            @for (card of contentSkeletons; track card) {
+                                <div class="all-folders__content-card">
+                                    <ntv-skeleton
+                                        class="all-folders__skeleton-block"
+                                        width="100%"
+                                        height="82px"
+                                        borderRadius="0" />
+                                    <div class="all-folders__content-details">
+                                        <ntv-skeleton
+                                            class="all-folders__skeleton-fill"
+                                            width="100%"
+                                            height="12px"
+                                            borderRadius="4px" />
+                                        <ntv-skeleton
+                                            width="20px"
+                                            height="20px"
+                                            borderRadius="50px" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    } @else if (folderContents().length === 0) {
+                        <span class="all-folders__empty">
+                            {{
+                                contentSearchTerm().trim()
+                                    ? 'No contents match your search'
+                                    : 'This folder has no contents yet'
+                            }}
+                        </span>
+                    } @else {
+                        <div class="all-folders__contents-grid">
+                            @for (item of folderContents(); track item.contentId) {
+                                <ntv-thumbnail-item
+                                    class="all-folders__thumbnail"
+                                    data-testid="all-folders-modal-content-card"
+                                    [disableRightClick]="true"
+                                    [menuOptionVisible]="false"
+                                    [selectable]="false"
+                                    [clickable]="true"
+                                    [item]="item"
+                                    size="sm"
+                                    [customWidth]="'100%'"
+                                    [customTextSize]="'12px'"
+                                    [showActionButtons]="true"
+                                    [showDeleteButton]="false"
+                                    [showEditButton]="false"
+                                    (viewClick)="onViewContent($any($event))" />
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (!isLoadingContents() && folderContents().length > 0) {
+                <div class="all-folders__pagination">
+                    <p class="all-folders__pagination-text">
+                        Showing {{ folderContents().length }} of
+                        {{ contentsMeta().totalCount }} items
+                    </p>
+                    @if (contentsMeta().hasNextPage) {
+                        <button
+                            type="button"
+                            class="all-folders__pagination-more all-folders__pagination-more--navy"
+                            data-testid="all-folders-modal-contents-show-more"
+                            [disabled]="isLoadingMoreContents()"
+                            (click)="onLoadMoreContents()">
+                            {{ isLoadingMoreContents() ? 'Loading...' : 'Show More...' }}
+                        </button>
+                    }
+                </div>
+            }
+        } @else {
+            <div class="all-folders__toolbar">
+                <app-filter-dropdown
+                    type="grouped"
+                    label="Sort by"
+                    icon="filter"
+                    panelClass="popover--flat-type"
+                    data-testid="all-folders-modal-sort"
+                    [maxHeight]="300"
+                    [minWidth]="170"
+                    [groupedOptions]="sortTree()"
+                    (treeCheckedChange)="onSortChange($event)"
+                    (treeExpandedChange)="onSortExpandToggle($event)" />
+                <app-searchbar
+                    class="all-folders__searchbar"
+                    size="sm"
+                    placeholder="Search Folders..."
+                    [debounceTime]="0"
+                    data-testid="all-folders-modal-search"
+                    (searchTriggered)="onSearch($event)" />
+            </div>
+
+            <div class="all-folders__body" data-testid="all-folders-modal-body">
+                @if (isLoading()) {
+                    <div class="all-folders__grid" data-testid="all-folders-modal-skeleton">
+                        @for (card of folderSkeletons; track card) {
+                            <div class="all-folders__card all-folders__card--skeleton">
+                                <ntv-skeleton width="20px" height="20px" borderRadius="4px" />
+                                <ntv-skeleton
+                                    class="all-folders__skeleton-fill"
+                                    [width]="45 + ((card * 23) % 40) + '%'"
+                                    height="12px"
+                                    borderRadius="4px" />
+                                @if (isDealerView()) {
+                                    <ntv-skeleton width="4px" height="16px" borderRadius="2px" />
+                                }
+                            </div>
+                        }
+                    </div>
+                } @else if (filteredFolders().length === 0) {
+                    <span class="all-folders__empty">No folders found</span>
+                } @else {
+                    <div class="all-folders__grid">
+                        @for (folder of filteredFolders(); track folder.folderId) {
+                            <button
+                                type="button"
+                                class="all-folders__card"
+                                data-testid="all-folders-modal-card"
+                                (click)="onOpenFolder(folder)">
+                                <svg class="all-folders__card-icon" width="20" height="20">
+                                    <use xlink:href="assets/icons/icons-sprite.svg#folder"></use>
+                                </svg>
+                                <span class="all-folders__card-name" [title]="folder.name">
+                                    {{ folder.name }}
+                                </span>
+                                @if (isDealerView()) {
+                                    <span class="all-folders__card-actions">
+                                        <svg
+                                            class="all-folders__card-menu icon--hoverable"
+                                            width="20"
+                                            height="20"
+                                            data-testid="all-folders-modal-card-menu"
+                                            (click)="
+                                                toggleFolderMenu.emit(folder.folderId);
+                                                $event.stopPropagation()
+                                            ">
+                                            <use
+                                                xlink:href="assets/icons/icons-sprite.svg#ellipsis"></use>
+                                        </svg>
+                                        @if (openFolderMenuId() === folder.folderId) {
+                                            <span
+                                                class="all-folders__popover"
+                                                data-testid="all-folders-modal-popover">
+                                                @for (
+                                                    action of folderMenuActions;
+                                                    track action.id
+                                                ) {
+                                                    <button
+                                                        type="button"
+                                                        class="all-folders__popover-item"
+                                                        [class.all-folders__popover-item--danger]="
+                                                            action.isDanger
+                                                        "
+                                                        [attr.data-testid]="
+                                                            'all-folders-modal-popover-' + action.id
+                                                        "
+                                                        (click)="
+                                                            onFolderMenuAction(
+                                                                action.id,
+                                                                folder,
+                                                                $event
+                                                            )
+                                                        ">
+                                                        <svg width="12" height="12">
+                                                            <use
+                                                                [attr.xlink:href]="
+                                                                    'assets/icons/icons-sprite.svg#' +
+                                                                    action.iconKey
+                                                                "></use>
+                                                        </svg>
+                                                        {{ folderMenuLabel(action, folder) }}
+                                                    </button>
+                                                }
+                                            </span>
+                                        }
+                                    </span>
+                                }
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (folders().length > 0) {
+                <div class="all-folders__pagination">
+                    <p class="all-folders__pagination-text">
+                        Showing {{ folders().length }} of {{ paginationMeta().totalCount }} items
+                    </p>
+                    @if (paginationMeta().hasNextPage) {
+                        <button
+                            type="button"
+                            class="all-folders__pagination-more"
+                            data-testid="all-folders-modal-show-more"
+                            [disabled]="isLoadingMore()"
+                            (click)="onLoadMore()">
+                            {{ isLoadingMore() ? 'Loading...' : 'Show More...' }}
+                        </button>
+                    }
+                </div>
+            }
+        }
+    </div>
+</ntv-modal>

@@ -1,0 +1,49 @@
+@use '../../styles/locator';
+
+:host {
+    @apply flex flex-col flex-1 w-full min-h-0;
+}
+
+.dealer-locator {
+    @apply flex flex-col flex-1 gap-4 w-full;
+    color: var(--loc-fg);
+
+    &__card {
+        @apply relative isolate flex-1 min-h-[420px] overflow-hidden rounded-[10px] border border-solid;
+        background: var(--loc-surface);
+        border-color: var(--loc-border);
+    }
+
+    &__map {
+        @apply absolute inset-0 z-0;
+    }
+
+    &__controls {
+        @apply absolute right-3 bottom-6 z-[500] flex flex-col gap-2;
+
+        &--shifted {
+            @apply max-md:hidden md:right-[464px];
+        }
+
+        button {
+            @apply inline-flex items-center justify-center w-8 h-8 rounded border border-solid cursor-pointer transition-[border-color] duration-150 hover:border-accent-main;
+            background: var(--loc-surface);
+            border-color: var(--loc-border);
+            color: var(--loc-fg);
+        }
+    }
+
+    &__status {
+        @apply absolute left-1/2 top-3 z-[500] m-0 px-4 py-2 text-sm -translate-x-1/2 rounded-lg shadow-main;
+        background: var(--loc-surface);
+        color: var(--loc-fg);
+    }
+}
+
+:host ::ng-deep {
+    @include locator.pins;
+}
+
+:host-context(.dark) ::ng-deep {
+    @include locator.dark-tiles;
+}

@@ -1,0 +1,11 @@
+<ntv-input
+    [nativeAutocomplete]="nativeAutocomplete()"
+    [type]="type()"
+    [label]="label()"
+    [placeholder]="placeholder()"
+    [showCharCount]="showCharCount()"
+    [maxLength]="charLimit()"
+    [disabledInput]="isDisabled()"
+    [error]="displayError()"
+    (inputCleared)="onChange('')"
+    data-testid="input-field" />

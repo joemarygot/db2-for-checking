@@ -1,0 +1,162 @@
+@use '../../widgets-shared';
+
+.widget-feeds {
+    @apply flex flex-col gap-5;
+
+    &__head {
+        @extend %widget-surface;
+        @apply flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between;
+    }
+
+    &__head-main {
+        @apply flex items-start gap-4 min-w-0;
+    }
+
+    &__icon {
+        @apply inline-flex items-center justify-center flex-none w-14 h-14 rounded-[10px];
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__head-text {
+        @apply flex flex-col gap-1 min-w-0;
+    }
+
+    &__title {
+        @apply flex items-center gap-2 m-0 text-xl font-bold;
+    }
+
+    &__hint {
+        @extend %widget-hint;
+    }
+
+    &__meta {
+        @apply flex flex-wrap gap-4 m-0 mt-1 text-xs text-primary-600 dark:text-dark-text-muted;
+
+        b {
+            @apply ml-1 text-primary-main dark:text-white;
+        }
+    }
+
+    &__toolbar {
+        @apply flex items-center gap-4;
+
+        app-table-toolbar {
+            @apply flex-1 min-w-0;
+        }
+    }
+
+    &__feed {
+        @apply flex flex-col min-w-0;
+
+        b,
+        small {
+            @apply truncate;
+        }
+
+        small {
+            @apply text-xs text-primary-500 dark:text-dark-text-muted;
+        }
+    }
+
+    &__type {
+        @apply inline-flex items-center gap-2;
+    }
+
+    &__type-icon {
+        @apply inline-flex items-center justify-center flex-none w-7 h-7 rounded-md;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__template {
+        @apply inline-flex items-center gap-2 min-w-0;
+
+        img {
+            @apply flex-none w-14 h-8 rounded object-cover;
+        }
+
+        span {
+            @apply truncate;
+        }
+    }
+
+    &__actions {
+        @apply inline-flex gap-2;
+    }
+
+    &__panel {
+        @extend %widget-surface;
+        @apply flex flex-col gap-4 p-5;
+    }
+
+    &__heading {
+        @extend %widget-heading;
+    }
+
+    &__cards {
+        @apply grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1800px]:grid-cols-6;
+    }
+
+    &__card {
+        @extend %widget-surface;
+        @apply flex flex-col overflow-hidden;
+    }
+
+    &__card-img {
+        @apply block w-full aspect-video object-cover;
+    }
+
+    &__card-banner {
+        @apply flex items-center justify-center w-full aspect-video;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__card-body {
+        @apply flex flex-col flex-1 gap-2 p-4 min-w-0;
+    }
+
+    &__card-title {
+        @apply m-0 text-sm font-bold truncate;
+    }
+
+    &__info {
+        @apply grid grid-cols-[72px_minmax(0,1fr)] gap-x-2 gap-y-1 m-0 text-xs;
+
+        dt {
+            @apply text-primary-500 dark:text-dark-text-muted;
+        }
+
+        dd {
+            @apply m-0 truncate;
+        }
+    }
+
+    &__card-foot {
+        @apply flex items-center justify-between gap-2 px-4 py-3 text-xs border-0 border-t border-solid border-primary-100 text-primary-600 dark:border-theme-container-border dark:text-dark-text-muted;
+    }
+
+    &__empty {
+        @extend %widget-surface;
+        @apply flex flex-col items-center gap-1 p-8 text-sm text-center;
+
+        svg {
+            @apply mb-1 fill-current text-primary-400;
+        }
+
+        span {
+            @apply text-xs text-primary-500 dark:text-dark-text-muted;
+        }
+    }
+}
+
+:host ::ng-deep app-pagination-info .pagination-info {
+    @apply mt-0;
+}

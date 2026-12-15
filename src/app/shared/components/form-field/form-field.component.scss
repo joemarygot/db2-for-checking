@@ -1,0 +1,30 @@
+.form-field {
+    @apply flex w-full flex-col gap-1;
+
+    &__label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+
+        &--required::after {
+            content: ' *';
+        }
+    }
+
+    &__hint {
+        @apply m-0 text-xs font-normal leading-4 text-primary-600;
+    }
+
+    &__error {
+        @apply m-0 text-xs font-normal leading-4 text-danger-550;
+    }
+}
+
+:host-context(.dark) .form-field {
+    &__label,
+    &__hint {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__error {
+        @apply text-danger-400;
+    }
+}

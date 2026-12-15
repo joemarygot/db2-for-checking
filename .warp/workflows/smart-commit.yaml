@@ -1,0 +1,182 @@
+name: Smart Commitizen Commit
+description: Analyzes staged changes and generates a commitizen-compliant commit message, then commits and pushes
+author: AI Assistant
+tags: [git, commitizen, conventional-commits, automation]
+
+steps:
+  - name: Check for staged changes
+    command: git diff --cached --name-only
+    capture_output: staged_files
+
+  - name: Analyze staged changes
+    command: |
+      if [ -z "$staged_files" ]; then
+        echo "No staged changes found. Please stage your changes first with 'git add'."
+        exit 1
+      fi
+      
+      echo "Staged files:"
+      echo "$staged_files"
+      
+      # Get detailed diff for analysis
+      git diff --cached --stat
+      echo ""
+      echo "Detailed changes:"
+      git diff --cached
+    capture_output: diff_analysis
+
+  - name: Generate commit message based on changes
+    command: |
+      # Analyze the staged changes and generate appropriate commit type and scope
+      diff_output=$(git diff --cached)
+      staged_files=$(git diff --cached --name-only)
+      
+      # Initialize variables
+      commit_type=""
+      scope=""
+      breaking_change=""
+      
+      # Analyze file patterns and changes to determine commit type
+      if echo "$staged_files" | grep -E "(package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml)"; then
+        if echo "$diff_output" | grep -E "^\+.*\"version\""; then
+          commit_type="release"
+        else
+          commit_type="build"
+          scope="deps"
+        fi
+      elif echo "$staged_files" | grep -E "\.(spec|test)\.(ts|js|tsx|jsx)$"; then
+        commit_type="test"
+      elif echo "$staged_files" | grep -E "\.(md|txt|README)$"; then
+        commit_type="docs"
+      elif echo "$staged_files" | grep -E "^(\.github|\.vscode|\.husky|config|\.config)"; then
+        commit_type="ci"
+      elif echo "$staged_files" | grep -E "\.(css|scss|sass|less|html)$"; then
+        commit_type="style"
+      else
+        # Check for new files vs modifications
+        new_files=$(git diff --cached --name-status | grep "^A" | wc -l)
+        modified_files=$(git diff --cached --name-status | grep "^M" | wc -l)
+        deleted_files=$(git diff --cached --name-status | grep "^D" | wc -l)
+        
+        if [ "$new_files" -gt 0 ] && [ "$modified_files" -eq 0 ]; then
+          commit_type="feat"
+        elif [ "$deleted_files" -gt 0 ]; then
+          commit_type="refactor"
+        else
+          # Analyze diff content for more context
+          if echo "$diff_output" | grep -E "^\+.*console\.(log|error|warn|debug)"; then
+            commit_type="debug"
+          elif echo "$diff_output" | grep -E "^\+.*TODO|FIXME|XXX"; then
+            commit_type="chore"
+          elif echo "$diff_output" | grep -E "^\+.*function|^\+.*class|^\+.*interface"; then
+            commit_type="feat"
+          else
+            commit_type="fix"
+          fi
+        fi
+      fi
+      
+      # Determine scope based on file paths
+      if echo "$staged_files" | grep -E "^src/app/"; then
+        if echo "$staged_files" | grep -E "component|service|module"; then
+          scope=$(echo "$staged_files" | grep -E "^src/app/" | head -1 | cut -d'/' -f3)
+        else
+          scope="app"
+        fi
+      elif echo "$staged_files" | grep -E "^src/"; then
+        scope="core"
+      elif echo "$staged_files" | grep -E "^public/"; then
+        scope="assets"
+      fi
+      
+      # Check for breaking changes
+      if echo "$diff_output" | grep -E "BREAKING CHANGE|breaking change"; then
+        breaking_change="!"
+      fi
+      
+      # Generate description based on changes
+      description=""
+      if [ "$commit_type" = "feat" ]; then
+        if echo "$staged_files" | grep -E "component"; then
+          description="add new component functionality"
+        elif echo "$staged_files" | grep -E "service"; then
+          description="implement new service methods"
+        else
+          description="add new feature"
+        fi
+      elif [ "$commit_type" = "fix" ]; then
+        description="resolve issues and improve functionality"
+      elif [ "$commit_type" = "style" ]; then
+        description="update styling and visual improvements"
+      elif [ "$commit_type" = "refactor" ]; then
+        description="restructure code without changing functionality"
+      elif [ "$commit_type" = "test" ]; then
+        description="add or update tests"
+      elif [ "$commit_type" = "docs" ]; then
+        description="update documentation"
+      elif [ "$commit_type" = "build" ]; then
+        description="update build configuration or dependencies"
+      elif [ "$commit_type" = "ci" ]; then
+        description="update CI/CD configuration"
+      else
+        description="update codebase"
+      fi
+      
+      # Build the commit message
+      if [ -n "$scope" ]; then
+        commit_msg="${commit_type}${breaking_change}(${scope}): ${description}"
+      else
+        commit_msg="${commit_type}${breaking_change}: ${description}"
+      fi
+      
+      echo "Generated commit message: $commit_msg"
+      echo "$commit_msg" > .warp_commit_msg
+      
+      # Show what will be committed
+      echo ""
+      echo "Files to be committed:"
+      git diff --cached --name-status
+      echo ""
+      echo "Generated commit message:"
+      echo "$commit_msg"
+    capture_output: commit_message_generation
+
+  - name: Confirm and commit
+    command: |
+      commit_msg=$(cat .warp_commit_msg)
+      echo "About to commit with message: $commit_msg"
+      echo ""
+      echo "Staged changes summary:"
+      git diff --cached --stat
+      echo ""
+      
+      # Commit the changes
+      git commit -m "$commit_msg"
+      
+      # Clean up temp file
+      rm -f .warp_commit_msg
+      
+      echo "Successfully committed changes!"
+    capture_output: commit_result
+
+  - name: Push to remote
+    command: |
+      current_branch=$(git branch --show-current)
+      echo "Pushing to remote branch: $current_branch"
+      
+      # Check if remote exists
+      if git remote | grep -q "origin"; then
+        git push origin "$current_branch"
+        echo "Successfully pushed to origin/$current_branch"
+      else
+        echo "No remote 'origin' found. Please set up a remote repository first."
+        echo "You can do this with: git remote add origin <your-repo-url>"
+      fi
+    capture_output: push_result
+
+variables:
+  staged_files: ""
+  diff_analysis: ""
+  commit_message_generation: ""
+  commit_result: ""
+  push_result: ""

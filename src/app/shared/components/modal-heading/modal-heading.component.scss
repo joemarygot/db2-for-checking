@@ -1,0 +1,21 @@
+.modal-heading {
+    @apply flex shrink-0 flex-col gap-1;
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-6 text-primary-main;
+    }
+
+    &__description {
+        @apply m-0 text-xs font-normal leading-4 text-primary-600;
+    }
+}
+
+:host-context(.dark) .modal-heading {
+    &__title {
+        @apply text-theme-fg-primary;
+    }
+
+    &__description {
+        @apply text-theme-fg-secondary;
+    }
+}

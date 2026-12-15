@@ -1,0 +1,87 @@
+.edit-duration-modal {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between gap-5;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-primary-600 text-xs font-normal leading-4;
+    }
+
+    &__notice {
+        @apply flex items-center gap-[10px] rounded-[10px] border border-gray-200 bg-primary-30 px-5 py-[10px] text-center text-xs leading-4 text-primary-600;
+
+        svg {
+            @apply flex-shrink-0 text-primary-600;
+        }
+    }
+
+    &__field {
+        @apply flex flex-col gap-1;
+
+        ::ng-deep ntv-input {
+            @apply block w-full;
+        }
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+    }
+
+    &__error {
+        @apply text-sm text-red-main;
+    }
+
+    &__actions {
+        @apply flex items-center justify-end gap-[10px];
+
+        ::ng-deep ntv-button button {
+            @apply min-w-[106px];
+        }
+    }
+}
+
+:host ::ng-deep ntv-modal.edit-duration-modal-shell .modal__content {
+    padding: 0 !important;
+}
+
+:host ::ng-deep ntv-modal.edit-duration-modal-shell .modal__body,
+:host ::ng-deep ntv-modal.edit-duration-modal-shell section.modal__body {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+:host-context(.dark) .edit-duration-modal {
+    &__title,
+    &__close:hover {
+        @apply text-theme-accent-action;
+    }
+
+    &__subtitle,
+    &__label,
+    &__notice,
+    &__notice svg {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__notice {
+        @apply border-theme-container-border bg-theme-bg-active;
+    }
+
+    &__error {
+        @apply text-danger-400;
+    }
+
+    ::ng-deep ntv-input .input__wrapper input {
+        @apply text-theme-fg-primary;
+    }
+}

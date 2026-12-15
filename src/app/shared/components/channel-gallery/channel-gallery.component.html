@@ -1,0 +1,180 @@
+<section
+    class="channel-gallery"
+    [class.channel-gallery--responsive]="responsiveLayout()"
+    [class.channel-gallery--reordering]="isReordering()">
+    <div class="channel-gallery__content" data-testid="channel-gallery-content">
+        @if (isLoading()) {
+            <div
+                class="channel-gallery__skeleton-grid gap-2"
+                [style.grid-template-columns]="
+                    'repeat(' +
+                    columns() +
+                    ', minmax(min(100%, var(--channels-thumbnail-tile-width, 8.5rem)), 1fr))'
+                "
+                data-testid="channel-gallery-skeleton-grid">
+                @for (item of getSkeletonArray(getSkeletonCount()); track item) {
+                    <div class="channel-gallery__skeleton-tile">
+                        <div class="channel-gallery__skeleton-media">
+                            <ntv-skeleton variant="image"></ntv-skeleton>
+                        </div>
+                        <div class="channel-gallery__skeleton-label">
+                            <ntv-skeleton variant="text" width="85%"></ntv-skeleton>
+                        </div>
+                    </div>
+                }
+            </div>
+        } @else {
+            @if (!useThumbnailGallery()) {
+                <div
+                    class="channel-gallery__grid"
+                    [style.grid-template-columns]="
+                        'repeat(' +
+                        columns() +
+                        ', minmax(min(100%, var(--channels-thumbnail-tile-width, 8.5rem)), 1fr))'
+                    "
+                    [style.gap]="config().gap ?? '0.5rem'"
+                    data-testid="channel-gallery-grid">
+                    @for (item of formattedItems(); track item.id) {
+                        <ntv-thumbnail-item
+                            [item]="item"
+                            [index]="$index"
+                            [selectedIds]="selectedIdSet()"
+                            [selectable]="selectable()"
+                            [layout]="config().layout || 'grid'"
+                            [size]="'sm'"
+                            [variant]="config().variant || 'default'"
+                            [showLabels]="config().showLabels ?? true"
+                            [showMetadata]="config().showMetadata ?? true"
+                            [showFileSize]="config().showFileSize ?? true"
+                            [showModified]="config().showModified ?? true"
+                            [showDuration]="showDuration() ?? true"
+                            [showTotalMins]="showTotalMins()"
+                            [showTotalContents]="showTotalContents()"
+                            [totalMins]="item.totalMins ?? ''"
+                            [totalContents]="item.totalContents ?? ''"
+                            [showThumbnailTag]="config().showThumbnailTag ?? false"
+                            [showThumbnailInfoTag]="config().showThumbnailInfoTag ?? true"
+                            [hoverEffects]="config().hoverEffects ?? true"
+                            [clickable]="config().clickable ?? true"
+                            [showActionButtons]="showActionButtons()"
+                            [showEditButton]="showEditButton() && !isDealerScopedRole()"
+                            [showDeleteButton]="showDeleteButton()"
+                            [disableRightClick]="config().disableRightClick ?? true"
+                            [eyeIconVisible]="eyeIconVisible()"
+                            [customWidth]="thumbnailWidth() || '197px'"
+                            [customHeight]="thumbnailHeight() || '172px'"
+                            [infoTagTextColor]="infoTagTextColor()"
+                            [infoTagBackgroundColor]="infoTagBackgroundColor()"
+                            [actions]="thumbnailContextMenuActions"
+                            [activeContextMenuId]="activeContextMenuId()"
+                            [isInsideGallery]="false"
+                            (itemClick)="onItemClick($event)"
+                            (selectionToggle)="onSelectionToggle($event)"
+                            (editClick)="onEdit($event)"
+                            (deleteClick)="onDeleteClick($event)"
+                            (contextMenuRequest)="onContextMenuRequest($event)" />
+                    }
+                </div>
+            } @else {
+                <ntv-thumbnail-gallery
+                    #thumbnailGallery
+                    [items]="formattedItems()"
+                    [gap]="config().gap ?? '0.5rem'"
+                    [selectable]="selectable()"
+                    [multiSelect]="multiSelect()"
+                    [draggable]="draggable()"
+                    [layout]="config().layout || 'grid'"
+                    [size]="'sm'"
+                    [variant]="config().variant || 'default'"
+                    [columns]="columns()"
+                    [showLabels]="config().showLabels ?? true"
+                    [showMetadata]="config().showMetadata ?? true"
+                    [showFileSize]="config().showFileSize ?? true"
+                    [showModified]="config().showModified ?? true"
+                    [showDuration]="showDuration() ?? true"
+                    [showTotalMins]="showTotalMins()"
+                    [showTotalContents]="showTotalContents()"
+                    [showThumbnailTag]="config().showThumbnailTag ?? false"
+                    [showThumbnailInfoTag]="config().showThumbnailInfoTag ?? true"
+                    [hoverEffects]="config().hoverEffects ?? true"
+                    [clickable]="config().clickable ?? true"
+                    [showActionButtons]="showActionButtons()"
+                    [contextMenuActions]="thumbnailContextMenuActions"
+                    [showEditButton]="showEditButton() && !isDealerScopedRole()"
+                    [showDeleteButton]="showDeleteButton()"
+                    [disableRightClick]="config().disableRightClick ?? true"
+                    [eyeIconVisible]="eyeIconVisible()"
+                    [thumbnailWidth]="thumbnailWidth() || '197px'"
+                    [thumbnailHeight]="thumbnailHeight() || '172px'"
+                    [infoTagTextColor]="infoTagTextColor()"
+                    [infoTagBackgroundColor]="infoTagBackgroundColor()"
+                    (itemClick)="onItemClick($event)"
+                    (selectionChange)="onSelectionChange($event)"
+                    (actionClick)="onActionClick($event)"
+                    (itemsReorder)="itemsReorder.emit($event)">
+                </ntv-thumbnail-gallery>
+            }
+        }
+    </div>
+
+    @if (showFooter() && totalItems() > 0) {
+        <div class="pagination-footer" data-testid="pagination-footer">
+            <div class="pagination-footer__info" data-testid="pagination-footer-info">
+                {{ getPaginationText() }}
+            </div>
+            @if (hasMore()) {
+                <div
+                    class="pagination-footer__link"
+                    [class.loading]="isLoadingMore()"
+                    (click)="loadMore.emit()"
+                    data-testid="pagination-footer-link">
+                    @if (isLoadingMore()) {
+                        <span class="loading-spinner"></span>
+                        Loading...
+                    } @else {
+                        See More...
+                    }
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@if (deleteModal) {
+    <app-confirmation-modal
+        [isVisible]="deleteModal"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        size="small"
+        type="warning"
+        [title]="deleteCopy().title"
+        [message]="deleteMessage()"
+        [confirmText]="deleteCopy().confirmText"
+        cancelText="Cancel"
+        confirmColor="#e73535"
+        [isLoading]="isDeleteLoading"
+        (confirm)="confirmDelete()"
+        (cancel)="closeDeleteModal()"
+        (modalClose)="closeDeleteModal()" />
+}
+
+@if (showSuccessModal) {
+    <div class="success-overlay" (click)="toggleSuccessModal()" data-testid="success-overlay">
+        <div class="success-modal" (click)="$event.stopPropagation()" data-testid="success-modal">
+            <div class="success-modal__icon" data-testid="success-modal-icon">
+                <svg>
+                    <use [attr.href]="spritePath + '#' + svgIcons['check']"></use>
+                </svg>
+            </div>
+            <h2 class="success-modal__title">Success!</h2>
+            <p class="success-modal__message">Your changes have been saved successfully.</p>
+            <ntv-button
+                variant="accent"
+                size="xl"
+                (buttonClick)="toggleSuccessModal()"
+                class="success-modal__button">
+                Continue
+            </ntv-button>
+        </div>
+    </div>
+}

@@ -1,0 +1,58 @@
+@if (coordinates().length > 0) {
+    <div class="territory-info-panel" [class.is-expanded]="isExpanded()">
+        <button class="territory-info-panel__header" (click)="toggleExpand()">
+            <h3 class="territory-info-panel__title">Territory Coordinates</h3>
+            <svg class="territory-info-panel__toggle-icon">
+                <use xlink:href="assets/icons/icons-sprite.svg#chevron-down" />
+            </svg>
+        </button>
+
+        <div class="territory-info-panel__body-wrapper">
+            <div class="territory-info-panel__body-inner">
+                <div class="territory-info-panel__body">
+                    @if ((showArea() && area() > 0) || state()) {
+                        <div class="territory-info-panel__summary">
+                            @if (area() > 0) {
+                                <div class="territory-info-panel__detail">
+                                    <span class="territory-info-panel__label">Area:</span>
+                                    <span class="territory-info-panel__value"
+                                        >{{ area() | number: '1.2-2' }} km²</span
+                                    >
+                                </div>
+                            }
+                            @if (state()) {
+                                <div class="territory-info-panel__detail">
+                                    <span class="territory-info-panel__label">State:</span>
+                                    <span class="territory-info-panel__value">{{ state() }}</span>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="territory-info-panel__coords">
+                        <div class="territory-info-panel__coords-col">
+                            <span class="territory-info-panel__coords-label">Latitudes</span>
+                            <div class="territory-info-panel__coord-list">
+                                @for (coord of coordinates(); track $index) {
+                                    <span class="territory-info-panel__coord-item">{{
+                                        coord[0]
+                                    }}</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="territory-info-panel__coords-col">
+                            <span class="territory-info-panel__coords-label">Longitudes</span>
+                            <div class="territory-info-panel__coord-list">
+                                @for (coord of coordinates(); track $index) {
+                                    <span class="territory-info-panel__coord-item">{{
+                                        coord[1]
+                                    }}</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

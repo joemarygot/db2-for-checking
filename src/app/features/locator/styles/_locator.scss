@@ -1,0 +1,276 @@
+:host {
+    --loc-surface: theme('colors.white');
+    --loc-app: theme('colors.primary.30');
+    --loc-border: theme('colors.primary.100');
+    --loc-fg: theme('colors.primary.main');
+    --loc-muted: theme('colors.primary.600');
+    --loc-selected: theme('colors.accent.30');
+}
+
+:host-context(.dark) {
+    --loc-surface: var(--bg-surface);
+    --loc-app: var(--bg-app);
+    --loc-border: var(--container-border);
+    --loc-fg: var(--fg-primary);
+    --loc-muted: var(--fg-secondary);
+    --loc-selected: var(--bg-app);
+}
+
+.locator-icon {
+    @apply w-3 h-3 flex-none fill-current;
+
+    &--md {
+        @apply w-4 h-4;
+    }
+}
+
+.locator-muted {
+    @apply text-xs font-normal leading-4;
+    color: var(--loc-muted);
+}
+
+.locator-link {
+    @apply inline-flex items-center gap-1 self-start p-0 text-xs font-bold bg-transparent border-0 cursor-pointer text-accent-main transition-opacity duration-150;
+}
+
+.locator-btn-content {
+    @apply inline-flex items-center gap-2;
+}
+
+.locator-badge {
+    @apply flex-none px-2 text-[10px] font-semibold leading-4 rounded border border-solid border-success-main bg-success-50 text-success-500;
+
+    &--inactive {
+        @apply border-primary-300 bg-primary-50 text-primary-600;
+    }
+
+    &--merged {
+        @apply border-purple-300 bg-purple-50 text-purple-600;
+    }
+
+    &--unassigned {
+        @apply border-alert bg-info_alert-50 text-alert;
+    }
+}
+
+.locator-dot {
+    @apply inline-block w-[6px] h-[6px] flex-none rounded-full;
+}
+
+.locator-state {
+    &--playing,
+    &--online {
+        @apply bg-success-main;
+    }
+
+    &--pending {
+        @apply bg-warning-main;
+    }
+
+    &--offline {
+        @apply bg-danger-main;
+    }
+
+    &--not-installed,
+    &--inactive {
+        @apply bg-primary-200;
+    }
+}
+
+.locator-empty {
+    @apply m-0 py-4 text-sm text-center;
+    color: var(--loc-muted);
+}
+
+.locator-card {
+    @apply flex flex-col flex-none gap-3 p-3 rounded-lg border border-solid;
+    background: var(--loc-surface);
+    border-color: var(--loc-border);
+
+    &__title {
+        @apply m-0 text-sm font-bold;
+        color: var(--loc-fg);
+    }
+}
+
+.locator-fab {
+    @apply inline-flex items-center justify-center flex-none w-7 h-7 p-2 aspect-square text-white rounded-[30px] border-0 cursor-pointer;
+    background: linear-gradient(
+        74deg,
+        var(--sunset-start) -4.31%,
+        var(--sunset-mid) 72.15%,
+        var(--sunset-end) 122.85%
+    );
+
+    .locator-icon {
+        @apply w-full h-full;
+    }
+
+    &--right .locator-icon {
+        @apply -rotate-90;
+    }
+}
+
+.locator-menu {
+    animation: locator-pop 0.15s ease-out;
+    @apply absolute right-0 top-9 z-20 flex flex-col min-w-[200px] p-2 rounded-lg border border-solid shadow-main;
+    background: var(--loc-surface);
+    border-color: var(--loc-border);
+
+    &__item {
+        @apply flex items-center gap-2 px-2 py-2 text-left text-xs font-semibold bg-transparent border-0 rounded cursor-pointer transition-colors duration-150;
+        color: var(--loc-fg);
+
+        &:hover {
+            background: var(--loc-app);
+        }
+
+        &--danger {
+            @apply text-danger-main;
+        }
+    }
+}
+
+.locator-backdrop {
+    @apply fixed inset-0 z-10;
+}
+
+.locator-av {
+    @apply relative inline-flex items-center justify-center flex-none text-white font-bold rounded-full bg-cover bg-center;
+
+    &--photo {
+        @apply text-transparent;
+    }
+
+    &__dot {
+        @apply absolute right-0 bottom-0 w-[9px] h-[9px] rounded-full border-2 border-solid border-white bg-primary-300;
+
+        &--on {
+            @apply bg-success-main;
+        }
+    }
+}
+
+@mixin pins {
+    .locator-tooltip {
+        @apply px-3 py-2 font-sans text-sm font-semibold leading-5 text-white rounded-lg border-0 shadow-main bg-primary-main;
+
+        &.leaflet-tooltip-top::before {
+            border-top-color: theme('colors.primary.main');
+        }
+    }
+
+    .locator-marker {
+        @apply bg-transparent border-0;
+    }
+
+    .locator-pin {
+        @apply relative block w-[30px] h-[40px] transition-transform origin-bottom;
+
+        svg {
+            @apply block w-full h-full;
+            stroke: theme('colors.white');
+            stroke-width: 1;
+            fill: currentColor;
+        }
+
+        img {
+            @apply absolute left-1/2 top-[7px] w-[14px] h-[14px] -translate-x-1/2;
+        }
+
+        &--online {
+            @apply text-success-main;
+        }
+
+        &--pending {
+            @apply text-warning-main;
+        }
+
+        &--offline {
+            @apply text-danger-main;
+        }
+
+        &--inactive {
+            @apply text-primary-400;
+        }
+
+        &:hover {
+            transform: scale(1.12);
+        }
+
+        &--selected,
+        &--selected:hover {
+            transform: scale(1.25);
+            filter: drop-shadow(0 0 6px currentColor);
+            animation: locator-pin-pop 0.3s ease-out;
+        }
+    }
+}
+
+@keyframes locator-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes locator-pop {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes locator-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes locator-popup-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, calc(-100% - 42px));
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, calc(-100% - 48px));
+    }
+}
+
+@keyframes locator-pin-pop {
+    0% {
+        transform: scale(1);
+    }
+
+    60% {
+        transform: scale(1.3);
+    }
+
+    100% {
+        transform: scale(1.25);
+    }
+}
+
+@mixin dark-tiles {
+    .leaflet-tile-pane {
+        filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.7);
+    }
+}

@@ -1,0 +1,72 @@
+.playlist-edit-info {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex shrink-0 items-start justify-between gap-4;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-xl font-bold leading-6 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply text-primary-600 text-xs font-normal leading-4;
+    }
+
+        &__error {
+        @apply rounded-md bg-red-50 px-3 py-2 text-xs font-medium text-red-600;
+    }
+
+    &__body {
+        @apply flex flex-col gap-4;
+    }
+
+    &__field {
+        @apply flex flex-col gap-2;
+    }
+
+    &__actions {
+        @apply flex items-center justify-end gap-3;
+
+        ::ng-deep .btn {
+            @apply w-[100px];
+        }
+    }
+}
+
+:host ::ng-deep ntv-modal.playlist-edit-info-modal .modal__content {
+    padding: 0 !important;
+}
+
+:host ::ng-deep ntv-modal.playlist-edit-info-modal .modal__body,
+:host ::ng-deep ntv-modal.playlist-edit-info-modal section.modal__body {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+:host-context(.dark) .playlist-edit-info {
+    &__title,
+    &__close,
+    &__label,
+    &__subtitle strong,
+    &__limit strong {
+        @apply text-theme-fg-primary;
+    }
+
+    &__close:hover {
+        @apply text-theme-accent-action;
+    }
+
+    &__subtitle,
+    &__limit {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__error {
+        @apply bg-theme-bg-active text-danger-400;
+    }
+}

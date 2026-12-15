@@ -1,0 +1,371 @@
+.screens {
+    @apply mt-5 flex flex-col gap-5;
+
+    &__toolbar {
+        @apply flex items-start justify-between gap-4;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-base font-bold leading-6 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply text-xs font-normal leading-4 text-primary-600;
+    }
+
+    &__actions {
+        @apply flex w-[772px] max-w-full items-start justify-end gap-4;
+    }
+
+    &__search {
+        @apply min-w-0 flex-1;
+    }
+
+    &__view-toggle {
+        @apply flex shrink-0 items-center rounded-[6px] bg-toggle-view-bg p-1;
+    }
+
+    &__view-button {
+        @apply flex h-8 w-8 items-center justify-center rounded-[4px] bg-transparent text-accent-main transition-colors;
+
+        &:hover:not(&--active) {
+            @apply bg-accent-100;
+        }
+
+        &--active {
+            @apply bg-primary-main text-white;
+        }
+    }
+
+    &__grid {
+        @apply grid grid-cols-1 items-start gap-5 lg:grid-cols-2;
+    }
+
+    &__hosts {
+        @apply flex flex-col gap-4;
+    }
+
+    &__host-skeleton {
+        @apply h-[46px] animate-pulse rounded-[6px] bg-primary-50;
+    }
+
+    &__host {
+        @apply flex w-full flex-col overflow-hidden rounded-[6px] border border-solid border-gray-200 bg-white;
+    }
+
+    &__host-header {
+        @apply flex w-full cursor-pointer items-center gap-[10px] bg-transparent p-3 text-left;
+    }
+
+    &__host-icon,
+    &__tv-icon {
+        @apply shrink-0 text-accent-main;
+    }
+
+    &__host-name {
+        @apply text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__host-count {
+        @apply ml-auto mr-[10px] text-sm font-normal leading-5 text-primary-600;
+    }
+
+    &__chevron {
+        @apply shrink-0 text-primary-600 transition-transform;
+
+        &--open {
+            @apply -scale-y-100;
+        }
+    }
+
+    &__screens {
+        @apply flex max-h-[360px] flex-col overflow-y-auto border-0 border-t border-solid border-gray-200 bg-primary-30;
+    }
+
+    &__screen-group {
+        @apply flex flex-col;
+    }
+
+    &__screen-row {
+        @apply flex cursor-pointer items-center gap-[10px] bg-white px-3 py-3 transition-colors;
+
+        &:hover {
+            @apply bg-primary-30;
+        }
+
+        &--active {
+            @apply shadow-[inset_3px_0_0_0_theme(colors.accent.main)];
+        }
+
+        ntv-checkbox {
+            @apply flex;
+        }
+
+        ::ng-deep .ntv-checkbox-input:checked + .ntv-checkbox-custom,
+        ::ng-deep .ntv-checkbox-input:indeterminate + .ntv-checkbox-custom {
+            @apply border-primary-main bg-primary-main !important;
+        }
+    }
+
+    &__screen-toggle {
+        @apply flex shrink-0 cursor-pointer items-center bg-transparent p-1;
+    }
+
+    &__screen-pill {
+        @apply ml-2 rounded-[6px] bg-primary-50 px-3 py-2 text-xs font-normal leading-4 text-primary-600;
+    }
+
+    &__license {
+        @apply flex cursor-pointer items-center gap-[10px] border-0 border-t border-solid border-gray-200 bg-white py-3 pl-12 pr-3 transition-colors;
+
+        &:hover {
+            @apply bg-primary-30;
+        }
+
+        &--active {
+            @apply shadow-[inset_3px_0_0_0_theme(colors.accent.main)];
+        }
+
+        &--checked {
+            @apply bg-accent-50;
+        }
+
+        ntv-checkbox {
+            @apply flex;
+        }
+
+        ::ng-deep .ntv-checkbox-input:checked + .ntv-checkbox-custom,
+        ::ng-deep .ntv-checkbox-input:indeterminate + .ntv-checkbox-custom {
+            @apply border-primary-main bg-primary-main !important;
+        }
+    }
+
+    &__license-dot {
+        @apply h-2 w-2 shrink-0 rounded-full bg-primary-300;
+
+        &--on {
+            @apply bg-success-main;
+        }
+    }
+
+    &__license-name {
+        @apply text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__license-key {
+        @apply text-sm font-normal leading-5 text-primary-600;
+    }
+
+    &__license-status {
+        @apply ml-auto text-sm font-normal leading-5 text-primary-600;
+    }
+
+    &__screen-name {
+        @apply text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__screen-template {
+        @apply ml-auto text-sm font-normal leading-5 text-primary-main;
+    }
+
+    &__table {
+        @apply relative;
+    }
+
+    &__refresh {
+        @apply absolute right-[79px] top-[20px] z-10 block w-8;
+    }
+}
+
+:host ::ng-deep .screens__refresh .btn {
+    @apply h-8 w-8 p-0;
+}
+
+:host ::ng-deep .screens__table .column-settings ntv-button[title='Reset column filters'] {
+    @apply hidden;
+}
+
+:host ::ng-deep .screens__pagination .pagination-info {
+    @apply mt-0;
+}
+
+.screens__screens,
+:host ::ng-deep .screens__table .table-wrapper {
+    @apply [scrollbar-color:auto] [scrollbar-width:auto];
+
+    &::-webkit-scrollbar {
+        @apply h-2 w-2 bg-[#fafafa];
+    }
+
+    &::-webkit-scrollbar-track {
+        @apply bg-transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        @apply rounded-full border-2 border-solid border-transparent bg-gray-200 bg-clip-padding;
+    }
+
+    &::-webkit-scrollbar-corner {
+        @apply bg-transparent;
+    }
+}
+
+:host-context(.dark) {
+    .screens__title,
+    .screens__host-name,
+    .screens__screen-name,
+    .screens__screen-template,
+    .screens__license-name {
+        @apply text-theme-fg-primary;
+    }
+
+    .screens__subtitle,
+    .screens__host-count,
+    .screens__license-key,
+    .screens__license-status {
+        @apply text-theme-fg-secondary;
+    }
+
+    .screens__screen-pill {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    .screens__license-dot {
+        @apply bg-theme-fg-disabled;
+
+        &--on {
+            @apply bg-success-main;
+        }
+    }
+
+    .screens__view-toggle {
+        @apply bg-theme-bg-active;
+    }
+
+    .screens__view-button {
+        @apply text-primary-600;
+
+        &:hover:not(.screens__view-button--active) {
+            @apply bg-primary-700 text-theme-fg-secondary;
+        }
+
+        &--active {
+            @apply bg-[#FF6A3D] text-white;
+        }
+    }
+
+    .screens__search ::ng-deep ntv-input {
+        @apply [--input-hover-border-color:#ff6a3d] !important;
+    }
+
+    .screens__search ::ng-deep .input__wrapper:hover:not(:focus-within) {
+        @apply border-[#ff6a3d] !important;
+    }
+
+    .screens__toolbar ::ng-deep .btn--secondary,
+    .screens__table ::ng-deep .btn--secondary {
+        @apply border-theme-container-border text-theme-fg-secondary !important;
+
+        svg,
+        span {
+            @apply text-inherit !important;
+        }
+
+        &:hover:not(:disabled),
+        &.btn--active {
+            @apply border-[#ff6a3d] text-[#ff6a3d] !important;
+        }
+    }
+
+    .screens__table ::ng-deep table.table,
+    .screens__table ::ng-deep .column-settings-showing {
+        @apply border-theme-container-border !important;
+    }
+
+    .screens__table ::ng-deep .checkbox-input:not(:checked):not(:indeterminate),
+    .screens__table
+        ::ng-deep
+        .ntv-checkbox-input:not(:checked):not(:indeterminate)
+        + .ntv-checkbox-custom,
+    .screens__screens ::ng-deep .ntv-checkbox-input:not(:checked) + .ntv-checkbox-custom {
+        @apply border-theme-container-border bg-theme-bg-surface !important;
+    }
+
+    .screens__table ::ng-deep .checkbox-input:checked {
+        @apply border-[#ff6a3d] bg-[#ff6a3d] !important;
+    }
+
+    .screens__screens ::ng-deep .ntv-checkbox-input:checked + .ntv-checkbox-custom {
+        @apply border-white bg-white !important;
+
+        .ntv-checkbox-checkmark svg {
+            @apply stroke-primary-main;
+        }
+    }
+
+    .screens__table ::ng-deep thead .ntv-checkbox-input:checked + .ntv-checkbox-custom {
+        @apply border-primary-500 bg-primary-500 !important;
+    }
+
+    .screens__table ::ng-deep thead .ntv-checkbox-input:indeterminate + .ntv-checkbox-custom {
+        @apply border-theme-container-border bg-primary-700 !important;
+    }
+
+    .screens__host-skeleton {
+        @apply bg-theme-bg-active;
+    }
+
+    .screens__host {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .screens__chevron {
+        @apply text-theme-fg-secondary;
+    }
+
+    .screens__host-icon,
+    .screens__tv-icon {
+        @apply text-[#ff6a3d];
+    }
+
+    .screens__table ::ng-deep .table__clickable-cell:hover,
+    .screens__pagination ::ng-deep .pagination-info__show-more:hover:not(:disabled) {
+        @apply text-[#ff6a3d] !important;
+    }
+
+    .screens__screens {
+        @apply border-theme-container-border bg-theme-bg-app;
+    }
+
+    .screens__screens,
+    .screens__table ::ng-deep .table-wrapper {
+        &::-webkit-scrollbar {
+            @apply bg-theme-bg-app;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            @apply bg-theme-bg-active;
+        }
+    }
+
+    .screens__screen-row,
+    .screens__license {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &:hover {
+            @apply bg-theme-bg-active;
+        }
+
+        &--active {
+            @apply shadow-[inset_3px_0_0_0_#FF6A3D];
+        }
+
+        &--checked {
+            @apply bg-[#FF6A3D]/15;
+        }
+    }
+}

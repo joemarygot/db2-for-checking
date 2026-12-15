@@ -1,0 +1,72 @@
+:host {
+    @apply block w-full;
+}
+
+.schedule-preview {
+    @apply flex w-full flex-col gap-2.5 rounded-md border border-theme-container-border bg-theme-bg-surface p-2.5;
+
+    &__head {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply flex items-center gap-1 text-sm font-bold leading-6 text-theme-fg-primary;
+    }
+
+    &__title-icon {
+        @apply h-3 w-3;
+    }
+
+    &__summary {
+        @apply text-xs leading-4 text-theme-fg-secondary;
+    }
+
+    &__grid {
+        @apply grid gap-1;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    &__dow {
+        @apply text-center text-xs font-medium leading-[18px] text-theme-fg-secondary;
+    }
+
+    &__day {
+        @apply flex min-h-[46px] flex-col items-center justify-center rounded border border-transparent bg-theme-bg-disabled px-2 py-1 text-sm font-bold leading-6 text-theme-fg-secondary;
+
+        &--before {
+            @apply bg-theme-bg-app text-theme-fg-faint;
+        }
+
+        &--today {
+            @apply border-theme-fg-primary;
+        }
+    }
+
+    &__time {
+        @apply text-[10px] font-normal leading-3;
+    }
+
+    &--active &__day--on {
+        @apply border-success-main bg-success-main/[.12] text-success-400;
+    }
+
+    &--upcoming &__day--on {
+        @apply border-warning-main bg-warning-main/[.12] text-warning-400;
+    }
+
+    &--expired &__day--on {
+        @apply border-danger-main bg-danger-main/[.12] text-danger-main;
+    }
+
+    &__next {
+        @apply flex flex-wrap items-center gap-1 text-xs leading-[18px] text-theme-fg-secondary;
+
+        b {
+            @apply font-bold;
+        }
+    }
+
+    &__next-icon {
+        @apply h-2.5 w-2.5;
+    }
+}

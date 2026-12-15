@@ -1,0 +1,747 @@
+@use './styles/locator';
+
+:host {
+    @apply flex flex-col flex-1 w-full min-h-0;
+}
+
+.locator {
+    @apply flex flex-col flex-1 gap-4 w-full;
+    color: var(--loc-fg);
+
+    &__card {
+        @apply relative isolate flex-1 min-h-[420px] overflow-hidden rounded-[10px] border border-solid;
+        background: var(--loc-surface);
+        border-color: var(--loc-border);
+    }
+
+    &__map {
+        @apply absolute inset-0 z-0;
+    }
+
+    &__controls {
+        @apply absolute right-3 bottom-6 z-[500] flex flex-col gap-2;
+
+        &--shifted {
+            @apply max-md:hidden md:right-[464px];
+        }
+
+        button {
+            @apply inline-flex items-center justify-center w-8 h-8 rounded border border-solid cursor-pointer transition-[border-color] duration-150 hover:border-accent-main;
+            background: var(--loc-surface);
+            border-color: var(--loc-border);
+            color: var(--loc-fg);
+        }
+    }
+}
+
+.locator__visibility {
+    @apply flex flex-wrap items-center gap-3;
+}
+
+.locator__visibility-label {
+    @apply text-xs font-bold tracking-wide uppercase text-primary-main;
+
+    .dark & {
+        @apply text-white;
+    }
+}
+
+.locator-vis {
+    &__content {
+        @apply inline-flex items-center gap-1 text-xs font-semibold;
+    }
+
+    &--merged.locator-vis--on ::ng-deep button {
+        @apply border-primary-main bg-primary-main text-white;
+    }
+
+    &--individual.locator-vis--on ::ng-deep button {
+        @apply border-brand-orange bg-brand-orange text-white;
+    }
+}
+
+.locator-left {
+    @apply absolute left-3 top-3 z-[600] flex flex-col w-[440px] max-w-[calc(100%-1.5rem)] h-[calc(100%-1.5rem)] p-3 rounded-[10px] border border-solid shadow-main transition-[height] duration-300 ease-in-out;
+    background: var(--loc-surface);
+    border-color: var(--loc-border);
+
+    &--collapsed {
+        @apply h-[66px];
+    }
+
+    &__body {
+        @apply flex flex-col flex-1 gap-3 min-h-0 mt-3 overflow-hidden transition-[opacity,margin] duration-300 ease-in-out;
+
+        &--hidden {
+            @apply mt-0 opacity-0 pointer-events-none;
+        }
+    }
+
+    &__chevron {
+        @apply transition-transform duration-300 ease-in-out;
+
+        &--flipped {
+            @apply rotate-180;
+        }
+    }
+
+    &__search {
+        @apply relative z-30 flex items-center gap-2;
+    }
+
+    &__field {
+        @apply flex items-center gap-2 flex-1 h-10 px-3 rounded border border-solid transition-colors duration-150 focus-within:border-sunset-crimson;
+        background: var(--loc-surface);
+        border-color: var(--loc-border);
+
+        input {
+            @apply flex-1 min-w-0 text-sm bg-transparent border-0 outline-none;
+            color: var(--loc-fg);
+
+            &::placeholder {
+                color: var(--loc-muted);
+            }
+        }
+
+        .locator-icon {
+            color: var(--loc-fg);
+        }
+    }
+
+    &__head {
+        @apply flex items-center justify-between gap-2;
+
+        &--tight {
+            @apply -mb-2;
+        }
+    }
+
+    &__title {
+        @apply m-0 text-sunset-crimson text-xl font-bold leading-6;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__add {
+        @apply block w-full;
+
+        ::ng-deep .btn {
+            @apply w-full;
+        }
+    }
+
+    &__list {
+        @apply flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto;
+    }
+
+    &__empty {
+        @apply flex flex-col flex-1 items-center justify-center gap-1 px-6 text-center text-sm rounded-lg border border-solid;
+        background: var(--loc-surface);
+        border-color: var(--loc-border);
+
+        strong {
+            @apply text-xs font-bold;
+        }
+
+        .locator-muted {
+            @apply text-[11px] leading-4;
+        }
+    }
+
+    &__empty-icon {
+        @apply inline-block w-9 h-9 mb-2;
+        background-color: var(--loc-fg);
+        mask: url('/assets/locator/host-empty.svg') center / contain no-repeat;
+    }
+}
+
+.locator-picker {
+    @apply absolute left-3 right-3 top-[64px] z-30 flex flex-col max-h-[420px] overflow-hidden rounded-lg border border-solid shadow-main invisible opacity-0 pointer-events-none -translate-y-2 transition-[opacity,transform,visibility] duration-200 ease-out;
+    background: var(--loc-surface);
+    border-color: var(--loc-border);
+
+    &--open {
+        @apply visible opacity-100 pointer-events-auto translate-y-0;
+    }
+
+    &__head {
+        @apply flex items-center justify-between flex-none h-12 px-4 text-sm border-0 border-b border-solid;
+        border-color: var(--loc-border);
+        color: var(--loc-muted);
+    }
+
+    &__count {
+        @apply font-medium;
+    }
+
+    &__filter-wrap {
+        @apply relative;
+    }
+
+    &__filter {
+        @apply inline-flex items-center justify-center w-8 h-8 p-0 bg-transparent border-0 cursor-pointer;
+        color: var(--loc-muted);
+
+        &--on {
+            @apply text-sunset-crimson;
+        }
+    }
+
+    &__badge {
+        @apply absolute -top-[2px] -right-[2px] min-w-4 h-4 px-1 text-[10px] font-bold leading-4 text-center text-white rounded-full pointer-events-none bg-sunset-crimson;
+    }
+
+    &__body {
+        @apply flex flex-col flex-1 min-h-0 py-2 overflow-y-auto;
+    }
+
+    &__back {
+        @apply inline-flex items-center gap-3 p-0 text-sm font-medium bg-transparent border-0 cursor-pointer;
+        color: var(--loc-muted);
+    }
+
+    &__filters {
+        @apply gap-3 px-4 py-3;
+    }
+
+    &__group {
+        @apply flex flex-col gap-2;
+    }
+
+    &__group-title {
+        @apply text-sm font-medium;
+        color: var(--loc-fg);
+    }
+
+    &__chips {
+        @apply flex flex-wrap gap-2;
+    }
+
+    &__foot {
+        @apply flex items-center justify-between flex-none p-3 border-0 border-t border-solid;
+        border-color: var(--loc-border);
+    }
+}
+
+.locator-chip {
+    @apply inline-flex items-center gap-1.5 h-8 px-4 text-sm bg-transparent rounded-full border border-solid cursor-pointer transition-[background-color,border-color,color] duration-150;
+    border-color: var(--loc-muted);
+    color: var(--loc-muted);
+
+    &--on {
+        @apply border-primary-main bg-primary-main text-white;
+    }
+}
+
+.locator-option {
+    @apply flex items-center gap-3 px-4 py-[10px] text-left text-sm bg-transparent border-0 cursor-pointer transition-colors duration-150;
+    color: var(--loc-muted);
+
+    &:hover {
+        background: var(--loc-app);
+    }
+
+    &__box {
+        @apply inline-flex items-center justify-center flex-none w-4 h-4 rounded-[3px] border border-solid;
+        border-color: var(--loc-fg);
+    }
+
+    &--on &__box {
+        @apply border-sunset-crimson bg-sunset-crimson text-white;
+    }
+
+    &__name {
+        @apply truncate;
+    }
+}
+
+.locator-dealer {
+    @apply flex flex-col gap-2 p-3 rounded-lg border border-solid transition-[border-color] duration-200;
+    animation: locator-fade-up 0.22s ease-out both;
+    background: var(--loc-surface);
+    border-color: var(--loc-border);
+
+    &--on {
+        @apply border-accent-main;
+    }
+
+    &__top {
+        @apply flex items-start gap-3;
+    }
+
+    &__avatar {
+        @apply w-[46px] h-[46px] text-sm;
+    }
+
+    &__info {
+        @apply flex flex-col flex-1 gap-1 min-w-0;
+    }
+
+    &__name {
+        @apply text-sm font-bold truncate;
+    }
+
+    &__meta {
+        @apply flex flex-wrap items-center gap-x-3 gap-y-1 text-xs;
+        color: var(--loc-muted);
+    }
+
+    &__stat b {
+        color: var(--loc-fg);
+    }
+
+    &__ok {
+        @apply text-success-main;
+    }
+
+    &__off {
+        @apply text-primary-500;
+    }
+
+    &__pend {
+        @apply text-warning-main;
+    }
+
+    &__bad {
+        @apply text-danger-main;
+    }
+
+    &__x {
+        @apply inline-flex p-1 bg-transparent border-0 cursor-pointer;
+        color: var(--loc-muted);
+    }
+
+    &__foot {
+        @apply flex items-center justify-between gap-2 pt-2 text-xs border-0 border-t border-solid;
+        border-color: var(--loc-border);
+    }
+
+    &__counts {
+        @apply flex gap-3;
+
+        b {
+            @apply mr-1;
+        }
+    }
+
+    &__go {
+        @apply inline-flex items-center gap-1 p-0 text-xs bg-transparent border-0 cursor-pointer transition-colors duration-150;
+        color: var(--loc-muted);
+
+        span {
+            @apply opacity-0 transition-opacity duration-150;
+        }
+
+        &:hover,
+        &:focus-visible {
+            @apply text-accent-main;
+
+            span {
+                @apply opacity-100;
+            }
+        }
+    }
+}
+
+.locator-switch {
+    @apply relative inline-flex items-center gap-2 cursor-pointer;
+
+    input {
+        @apply absolute opacity-0 w-0 h-0;
+    }
+
+    &__track {
+        @apply relative inline-block w-9 h-5 rounded-full transition-colors bg-primary-200;
+
+        &::after {
+            content: '';
+            @apply absolute left-[2px] top-[2px] w-4 h-4 rounded-full bg-white transition-transform;
+        }
+    }
+
+    input:checked + &__track {
+        @apply bg-success-main;
+
+        &::after {
+            @apply translate-x-4;
+        }
+    }
+}
+
+.locator-merge {
+    @apply inline-flex items-center justify-center gap-2 w-full h-10 text-sm font-bold rounded border-0 cursor-pointer text-white bg-primary-main transition-colors duration-150;
+}
+
+.locator-terr {
+    @apply flex items-center gap-2 px-3 rounded-lg border border-solid transition-[border-color,background-color] duration-200;
+    animation: locator-fade-up 0.22s ease-out both;
+    background: var(--loc-surface);
+    border-color: var(--loc-border);
+
+    &--on {
+        @apply border-accent-main;
+        background: var(--loc-selected);
+    }
+
+    &__check {
+        @apply relative flex-none w-4 h-4 mr-2 m-0 rounded-[3px] border border-solid appearance-none cursor-pointer transition-colors duration-150;
+        background: var(--loc-surface);
+        border-color: var(--loc-muted);
+
+        &:checked {
+            @apply border-sunset-crimson bg-sunset-crimson;
+        }
+
+        &:checked::after {
+            content: '';
+            @apply absolute left-[4px] top-[1px] w-[5px] h-[9px] border-0 border-b-2 border-r-2 border-solid border-white rotate-45;
+        }
+    }
+
+    &__btn {
+        @apply flex items-center flex-1 gap-2 min-w-0 py-3 text-left bg-transparent border-0 outline-none cursor-pointer focus:outline-none focus:ring-0 focus-visible:outline-none;
+        color: var(--loc-fg);
+    }
+
+    &__body {
+        @apply flex flex-col flex-1 gap-1 min-w-0 text-sm;
+    }
+
+    &__meta {
+        @apply flex flex-wrap items-center gap-2 text-xs;
+        color: var(--loc-muted);
+    }
+
+    &__owner {
+        @apply inline-flex items-center gap-1;
+    }
+
+    &__av {
+        @apply w-4 h-4 text-[7px];
+    }
+}
+
+.locator-modes {
+    @apply absolute right-3 top-3 z-[500] flex gap-2 transition-[right];
+
+    &--shifted {
+        @apply max-md:hidden md:right-[464px];
+    }
+
+    &__content {
+        @apply inline-flex items-center gap-2;
+    }
+}
+
+.locator-multi {
+    @apply absolute top-3 right-3 bottom-3 z-[600] flex flex-col gap-3 w-[440px] max-w-[calc(100%-1.5rem)] p-3 rounded-[10px] border border-solid shadow-main;
+    animation: locator-slide-in 0.22s ease-out;
+    background: var(--loc-surface);
+    border-color: var(--loc-border);
+
+    &__head {
+        @apply flex items-start gap-3;
+    }
+
+    &__id {
+        @apply flex flex-col flex-1 min-w-0;
+    }
+
+    &__name {
+        @apply m-0 text-lg font-bold;
+    }
+
+    &__more-wrap {
+        @apply relative flex-none;
+    }
+
+    &__more {
+        @apply inline-flex items-center justify-center w-8 h-8 bg-transparent rounded border border-solid cursor-pointer;
+        border-color: var(--loc-border);
+        color: var(--loc-fg);
+    }
+
+    &__scroll {
+        @apply flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto;
+    }
+
+    &__stats {
+        @apply grid grid-cols-3 gap-2;
+
+        div {
+            @apply flex flex-col;
+        }
+
+        strong {
+            @apply text-lg font-extrabold;
+        }
+    }
+
+    &__warn {
+        @apply flex items-start gap-2 m-0 p-2 text-xs rounded bg-warning-50 text-warning-700;
+    }
+}
+
+.locator-compare {
+    @apply w-full text-xs border-collapse;
+
+    th {
+        @apply py-1 text-left font-semibold;
+        color: var(--loc-muted);
+    }
+
+    td {
+        @apply py-2 align-top border-0 border-t border-solid;
+        border-color: var(--loc-border);
+    }
+
+    strong {
+        @apply block;
+    }
+
+    &__dealer {
+        @apply inline-flex items-center gap-1;
+        color: var(--loc-muted);
+
+        i {
+            @apply inline-block w-2 h-2 rounded-full;
+        }
+    }
+
+    &__playing {
+        @apply inline-flex items-center gap-1;
+    }
+
+    &__remove {
+        @apply inline-flex p-1 bg-transparent border-0 cursor-pointer;
+        color: var(--loc-muted);
+    }
+}
+
+.locator-hint {
+    @apply absolute left-3 bottom-6 z-[500] inline-flex items-center gap-2 px-3 py-2 text-xs rounded-full shadow-main;
+    animation: locator-fade-up 0.22s ease-out both;
+    background: var(--loc-surface);
+    color: var(--loc-fg);
+
+    &--shifted {
+        @apply max-md:hidden md:left-[468px];
+    }
+}
+
+.locator-drawbar {
+    @apply absolute inset-x-0 bottom-6 z-[600] flex items-center gap-3 w-fit mx-auto px-4 py-3 rounded-[10px] border border-solid shadow-main;
+    animation: locator-pop 0.15s ease-out both;
+    background: var(--loc-surface);
+    border-color: var(--loc-border);
+
+    &__text {
+        @apply flex flex-col text-xs font-normal leading-4;
+    }
+}
+
+.locator-overlay {
+    @apply absolute inset-0 z-[700] flex items-center justify-center bg-primary-main/20;
+
+    &__box {
+        @apply flex flex-col items-center justify-center gap-5 w-[500px] max-w-[calc(100%-2rem)] h-[300px] p-5 text-center rounded-[10px] border border-solid shadow-main;
+        background: var(--loc-surface);
+        border-color: var(--loc-border);
+
+        strong {
+            @apply text-2xl font-bold;
+            color: var(--loc-fg);
+        }
+    }
+
+    &__spin {
+        @apply w-16 h-16 rounded-full border-[6px] border-solid border-primary-100 border-t-accent-main animate-spin;
+    }
+}
+
+.locator-dialog {
+    @apply flex flex-col gap-5 p-5;
+    color: var(--loc-fg);
+
+    &--center {
+        @apply items-center text-center;
+    }
+
+    &__title {
+        @apply m-0 text-lg font-bold;
+    }
+
+    &__warn {
+        @apply w-14 h-14 text-warning-main;
+    }
+
+    &__text {
+        @apply m-0 text-sm;
+    }
+
+    &__label {
+        @apply mt-2 text-sm font-bold leading-6 text-primary-600;
+    }
+
+    &__input {
+        @apply w-full h-11 px-3 text-sm rounded border border-solid outline-none;
+        background: var(--loc-surface);
+        border-color: var(--loc-border);
+        color: var(--loc-fg);
+
+        &--error {
+            @apply border-danger-main;
+        }
+    }
+
+    &__error {
+        @apply m-0 text-xs text-danger-main;
+    }
+
+    &__keep-group {
+        @apply flex flex-col items-center gap-2;
+    }
+
+    &__keep {
+        @apply self-center text-xs font-medium underline;
+    }
+
+    &__alert {
+        @apply flex flex-col gap-1 w-full p-3 text-sm rounded bg-warning-50;
+    }
+
+    &__review {
+        @apply grid grid-cols-2 gap-x-4 gap-y-2 text-sm;
+
+        span:nth-child(odd) {
+            color: var(--loc-muted);
+        }
+    }
+
+    &__row {
+        @apply flex items-stretch gap-2;
+    }
+
+    &__thumbs {
+        @apply grid grid-flow-col auto-cols-fr h-[300px] rounded-lg border border-solid overflow-hidden;
+        border-color: var(--loc-border);
+
+        figure {
+            @apply m-0 p-4 min-w-0 border-0 border-l border-solid;
+            border-color: var(--loc-border);
+
+            &:first-child {
+                @apply border-l-0;
+            }
+        }
+    }
+
+    &__head {
+        @apply flex items-center justify-between;
+    }
+
+    &__note {
+        @apply m-0 mt-2 p-4 text-sm rounded bg-warning-50 text-sunset-crimson;
+    }
+
+    &--merge {
+        @apply gap-3 p-6;
+
+        .locator-dialog__input {
+            border-color: var(--loc-muted);
+        }
+    }
+
+    &__dealers {
+        @apply flex flex-col gap-2 max-h-[320px] mt-2 overflow-y-auto;
+    }
+
+    &__foot {
+        @apply flex justify-end gap-2;
+
+        &--center {
+            @apply justify-center;
+        }
+    }
+}
+
+.locator-swatches {
+    @apply flex items-center justify-between gap-2 w-full;
+}
+
+.locator-swatch {
+    @apply relative flex-none w-8 h-8 p-0 rounded-full border-2 border-solid border-transparent cursor-pointer;
+
+    &--on {
+        @apply border-primary-main;
+    }
+
+    &--custom {
+        background: conic-gradient(
+            theme('colors.red.500'),
+            theme('colors.yellow.400'),
+            theme('colors.green.500'),
+            theme('colors.cyan.500'),
+            theme('colors.blue.500'),
+            theme('colors.purple.500'),
+            theme('colors.red.500')
+        );
+
+        input {
+            @apply absolute inset-0 w-full h-full p-0 m-0 border-0 opacity-0 cursor-pointer;
+        }
+    }
+}
+
+.locator-assign {
+    @apply flex items-center gap-3 p-3 text-left bg-transparent rounded-lg border border-solid cursor-pointer transition-[border-color,background-color] duration-150;
+    border-color: var(--loc-border);
+    color: var(--loc-fg);
+
+    &--on {
+        @apply border-accent-main;
+        background: var(--loc-selected);
+    }
+
+    &__av {
+        @apply w-9 h-9 text-xs;
+    }
+
+    &__body {
+        @apply flex flex-col flex-1 min-w-0 text-sm;
+    }
+}
+
+:host ::ng-deep {
+    @include locator.pins;
+
+    .locator-vertex {
+        @apply rounded-full border-2 border-solid bg-white cursor-move border-brand-orange;
+    }
+
+    .locator-midpoint {
+        @apply rounded-full border-2 border-dashed bg-white cursor-copy border-brand-orange opacity-80;
+    }
+
+    .locator-map--drawing {
+        @apply cursor-crosshair;
+    }
+}
+
+:host-context(.dark) ::ng-deep {
+    @include locator.dark-tiles;
+}
+
+:host ::ng-deep .locator-dialog .ntv-autocomplete__label {
+    @apply text-sm font-bold leading-6 text-primary-600;
+}
+
+:host ::ng-deep .locator-dialog ntv-input .input__header label {
+    @apply text-sm font-bold leading-6 text-primary-600;
+}
+
+:host-context(.dark) .locator-dialog__label {
+    @apply text-theme-fg-secondary;
+}

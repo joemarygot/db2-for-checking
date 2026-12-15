@@ -1,0 +1,76 @@
+<button
+    #trigger
+    cdkOverlayOrigin
+    #origin="cdkOverlayOrigin"
+    type="button"
+    class="schedule-picker__button"
+    [class.schedule-picker__button--open]="isOpen()"
+    [attr.data-testid]="testId() + '-button'"
+    (click)="toggle()">
+    <span class="schedule-picker__value">{{ picked()?.name ?? placeholder() }}</span>
+    <svg class="schedule-picker__chevron" [class.schedule-picker__chevron--open]="isOpen()">
+        <use [attr.href]="spritePath + '#' + icons['chevronDown']" />
+    </svg>
+</button>
+
+<ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="origin"
+    [cdkConnectedOverlayOpen]="isOpen()"
+    [cdkConnectedOverlayPositions]="positions"
+    [cdkConnectedOverlayWidth]="menuWidth()"
+    (overlayOutsideClick)="onOutsideClick($event)"
+    (overlayKeydown)="onKeydown($event)"
+    (detach)="close()">
+    <div
+        class="schedule-picker__menu"
+        [class.schedule-picker__menu--tight]="!searchable()"
+        [attr.data-testid]="testId() + '-menu'">
+        @if (searchable()) {
+            <label class="schedule-picker__search">
+                <svg class="schedule-picker__search-icon">
+                    <use [attr.href]="spritePath + '#' + icons['search']" />
+                </svg>
+                <input
+                    class="schedule-picker__search-input"
+                    placeholder="Search schedules"
+                    [value]="query()"
+                    [attr.data-testid]="testId() + '-search'"
+                    (input)="onSearch($event)" />
+            </label>
+        }
+        @if (showNew()) {
+            <button
+                type="button"
+                class="schedule-picker__new"
+                [attr.data-testid]="testId() + '-new'"
+                (click)="onNew()">
+                <svg class="schedule-picker__new-icon">
+                    <use [attr.href]="spritePath + '#' + icons['plus']" />
+                </svg>
+                New
+            </button>
+        }
+        <div class="schedule-picker__list">
+            @for (option of shownOptions(); track option.id) {
+                <button
+                    type="button"
+                    class="schedule-picker__option"
+                    [class.schedule-picker__option--selected]="option.id === value()"
+                    [attr.data-testid]="testId() + '-option'"
+                    (click)="pick(option.id)">
+                    <span class="schedule-picker__option-name">{{ option.name }}</span>
+                    @if (option.id === value()) {
+                        <svg class="schedule-picker__check">
+                            <use [attr.href]="spritePath + '#' + icons['check']" />
+                        </svg>
+                    }
+                </button>
+            } @empty {
+                <p class="schedule-picker__empty" [attr.data-testid]="testId() + '-empty'">
+                    No schedule found
+                </p>
+            }
+        </div>
+    </div>
+</ng-template>

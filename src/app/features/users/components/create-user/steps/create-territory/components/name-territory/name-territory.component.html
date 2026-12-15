@@ -1,0 +1,76 @@
+<div class="name-territory" data-testid="name-territory">
+    <div class="name-territory__panel" data-testid="name-territory-panel">
+        <div class="name-territory__section">
+            <h2 class="name-territory__section-title">Territory Name</h2>
+            <p class="name-territory__section-subtitle">
+                Type in the name for the territory you have drawn
+            </p>
+            <div class="name-territory__input-container">
+                <input
+                    class="name-territory__input"
+                    autocomplete="off"
+                    placeholder="Ex: Westbroke Territory"
+                    data-testid="name-territory-input"
+                    [class.error]="getErrorMessage().trim()"
+                    [formControl]="territoryNameControl" />
+                @if (getErrorMessage().trim()) {
+                    <span class="name-territory__input-error">{{ getErrorMessage() }}</span>
+                }
+            </div>
+        </div>
+
+        <div class="name-territory__section">
+            <h2 class="name-territory__section-title">Territory Details</h2>
+            <div class="name-territory__details-grid" data-testid="name-territory-details">
+                @for (detail of nameTerritoryLayout.details; track detail.field) {
+                    <div class="name-territory__detail">
+                        <span class="name-territory__detail-label">{{ detail.label }}</span>
+                        <span class="name-territory__detail-value">
+                            @if (detail.format === 'date') {
+                                {{ $any(getDetailValue(detail.field)) | date: 'MMMM d, yyyy' }}
+                            } @else if (detail.format === 'area') {
+                                {{ $any(getDetailValue(detail.field)) | number: '1.0-0'
+                                }}{{ detail.suffix ?? '' }}
+                            } @else {
+                                {{ getDetailValue(detail.field) || '—' }}{{ detail.suffix ?? '' }}
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="name-territory__info-card" data-testid="name-territory-confirm">
+            <div class="name-territory__info-header">
+                <svg class="name-territory__info-icon">
+                    <use href="assets/icons/icons-sprite.svg#map-folded"></use>
+                </svg>
+                <h3 class="name-territory__info-title">Confirm Territory Setup</h3>
+            </div>
+            <p class="name-territory__info-text">
+                You are assigning this territory to <strong>{{ assignedDealerName() }}</strong>.
+                Once saved, this dealer will be able to manage and request host installations within
+                this designated area.
+            </p>
+            <p class="name-territory__info-text">
+                Please enter a territory name above and verify the details before saving.
+            </p>
+            <p class="name-territory__info-note">
+                Need to merge or adjust boundaries? You can edit, merge, or reassign this territory
+                anytime from the <strong>Locator</strong>.
+            </p>
+        </div>
+    </div>
+
+    <div class="name-territory__map" data-testid="name-territory-map">
+        <app-territory-map
+            variant="view"
+            [autoCenter]="false"
+            [showTerritoryInfoPanel]="false"
+            [boundsPadding]="60"
+            [coordinates]="territoryCoordinates()"
+            [area]="$any(getDetailValue('area'))"
+            [state]="$any(getDetailValue('state'))"
+            [showControls]="true" />
+    </div>
+</div>

@@ -1,0 +1,31 @@
+<div class="genre-tags" [class.genre-tags--end]="align() === 'end'" data-testid="genre-tags">
+    @for (genre of genres().slice(0, visibleCount()); track $index) {
+        <span
+            class="genre-tags__tag"
+            [style.background-color]="genre.bgColor"
+            [style.color]="genre.textColor">
+            <span class="genre-tags__name">{{ genre.name }}</span>
+        </span>
+    }
+    @if (genres().length > visibleCount()) {
+        <!-- Overflow tag; hovering it opens the genres popover -->
+        <span
+            #moreTag
+            class="genre-tags__tag genre-tags__tag--more"
+            (mouseenter)="moreEnter.emit(moreTag)"
+            (mouseleave)="moreLeave.emit()"
+            data-testid="genre-tags-more">
+            +{{ genres().length - visibleCount() }}
+        </span>
+    }
+</div>
+
+<!-- Hidden, unclipped copy of every tag plus a sample "+N", measured to decide what fits -->
+<div #measurer class="genre-tags genre-tags--measurer">
+    @for (genre of genres(); track $index) {
+        <span class="genre-tags__tag">
+            <span class="genre-tags__name">{{ genre.name }}</span>
+        </span>
+    }
+    <span class="genre-tags__tag">+{{ genres().length }}</span>
+</div>

@@ -1,0 +1,26 @@
+.blocks-tab {
+    @apply flex flex-col gap-5;
+
+    &__toolbar--search-only ::ng-deep {
+        .table-toolbar__actions-desktop,
+        .table-toolbar__actions-mobile {
+            @apply hidden;
+        }
+    }
+
+    &__playlists {
+        @apply block truncate;
+    }
+
+    &__playlist:not(:last-child) {
+        @apply after:content-[','];
+    }
+
+    &__link {
+        @apply cursor-pointer hover:text-[#ff6a3d] hover:underline;
+    }
+
+    &__table ::ng-deep .table__clickable-cell:hover {
+        @apply text-[#ff6a3d] #{!important};
+    }
+}

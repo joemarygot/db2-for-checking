@@ -1,0 +1,11 @@
+<div class="form-field" data-testid="form-field">
+    <span class="form-field__label" [class.form-field__label--required]="required()">
+        {{ label() }}
+    </span>
+    <ng-content />
+    @if (error()) {
+        <p class="form-field__error" role="alert" data-testid="form-field-error">{{ error() }}</p>
+    } @else if (hint()) {
+        <p class="form-field__hint" data-testid="form-field-hint">{{ hint() }}</p>
+    }
+</div>

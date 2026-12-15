@@ -1,0 +1,154 @@
+.insert-template {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply relative flex items-start justify-between gap-4;
+
+        h2 {
+            @apply m-0 text-lg font-bold text-primary-main;
+        }
+
+        p {
+            @apply m-0 mt-1 text-xs text-slate-400;
+        }
+    }
+    &__body {
+        @apply grid h-[22rem] grid-cols-[15rem_1fr] gap-4;
+    }
+
+    &__list-pane {
+        @apply flex min-h-0 flex-col gap-3 rounded-lg border border-solid border-primary-100 p-3;
+    }
+
+    &__list {
+        @apply m-0 flex min-h-0 flex-1 list-none flex-col gap-2 overflow-y-auto p-0 pr-1;
+    }
+
+    &__item {
+        @apply flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-solid border-gray-200 bg-white px-3 py-2 text-left transition-colors hover:border-accent-main;
+
+        &--active {
+            @apply border-accent-main text-accent-main;
+        }
+
+        &-text {
+            @apply flex min-w-0 flex-col gap-0.5;
+        }
+
+        &-name {
+            @apply flex items-center gap-2 truncate text-xs font-semibold text-primary-main;
+        }
+
+        &-meta {
+            @apply text-[10px] text-slate-400;
+        }
+    }
+
+    &__badge {
+        @apply rounded bg-primary-main px-1.5 py-0.5 text-[9px] font-bold text-white;
+    }
+
+    &__manage {
+        @apply flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-xs font-semibold text-primary-main;
+
+        &-count {
+            @apply ml-auto text-[10px] font-normal text-slate-400;
+        }
+    }
+
+    &__preview {
+        @apply min-h-0 overflow-y-auto rounded-lg border border-solid border-primary-100 p-4;
+
+        &-title {
+            @apply m-0 mb-3 text-[11px] text-slate-400;
+        }
+    }
+
+    &__section {
+        @apply mb-4;
+
+        &-head {
+            @apply mb-2 flex items-center justify-between;
+
+            h3 {
+                @apply m-0 text-xs font-bold text-primary-main;
+            }
+
+            span {
+                @apply text-[10px] text-slate-400;
+            }
+        }
+    }
+
+    &__task {
+        @apply mb-1.5 flex items-center gap-2 text-[11px] text-primary-main;
+
+        &-box {
+            @apply h-3 w-3 shrink-0 rounded-sm border border-solid border-gray-300;
+        }
+    }
+
+    &__no-tasks,
+    &__empty {
+        @apply m-0 text-xs text-slate-400;
+    }
+
+    &__footer {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    &__actions {
+        @apply flex items-center gap-3;
+    }
+}
+
+:host-context(.dark) {
+    .insert-template__header h2,
+    .insert-template__item-name,
+    .insert-template__manage,
+    .insert-template__section-head h3,
+    .insert-template__task,
+    .insert-template__close:hover {
+        @apply text-theme-fg-primary;
+    }
+
+    .insert-template__header p,
+    .insert-template__close,
+    .insert-template__item-meta,
+    .insert-template__manage-count,
+    .insert-template__preview-title,
+    .insert-template__section-head span,
+    .insert-template__no-tasks,
+    .insert-template__empty {
+        @apply text-theme-fg-secondary;
+    }
+
+    .insert-template__list-pane,
+    .insert-template__preview {
+        @apply border-theme-container-border;
+    }
+
+    .insert-template__item {
+        @apply border-theme-container-border bg-theme-bg-active hover:border-theme-accent-action;
+    }
+
+    .insert-template__item--active {
+        @apply border-theme-accent-action;
+    }
+
+    .insert-template__item--active .insert-template__item-name {
+        @apply text-theme-accent-action;
+    }
+
+    .insert-template__badge {
+        @apply bg-theme-accent-action text-white;
+    }
+
+    .insert-template__task-box {
+        @apply border-theme-container-border;
+    }
+}
+
+:host ::ng-deep .insert-template__list-pane ntv-input .input__wrapper {
+    @apply px-3 !important;
+}

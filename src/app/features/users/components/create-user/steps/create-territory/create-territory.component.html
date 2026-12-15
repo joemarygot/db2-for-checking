@@ -1,0 +1,35 @@
+@if (currentStepId() === 'create-territory') {
+    @if (currentSubStepIndex() === 0) {
+        <div class="create-territory" data-testid="create-territory-map">
+            <app-territory-map
+                #territoryMapRef
+                [autoCenter]="false"
+                [showSearchControls]="true"
+                searchPlaceholder="Search a city or place"
+                (onDone)="onDone($event)"
+                (onDelete)="onDelete()"></app-territory-map>
+            <p class="create-territory__hint" data-testid="create-territory-hint">
+                @if (territoryMapRef.isShapeClosed()) {
+                    Drag the white points to reshape the territory.
+                } @else {
+                    Click on the map to add points ({{ territoryMapRef.pointCount() }} so far, at
+                    least 3).
+                }
+            </p>
+        </div>
+    } @else {
+        <app-name-territory #nameTerritoryRef />
+    }
+}
+
+@if (isDrawingIncomplete()) {
+    <app-confirmation-modal
+        [isVisible]="isDrawingIncomplete()"
+        (modalClose)="isDrawingIncomplete.set(false)"
+        (confirm)="isDrawingIncomplete.set(false)"
+        type="error"
+        title="Drawing Incomplete"
+        confirmText="Go Back"
+        size="small"
+        message="Please complete the drawing before proceeding to the next step."></app-confirmation-modal>
+}

@@ -1,0 +1,62 @@
+<div
+    class="template-screen"
+    [style.aspect-ratio]="aspectRatio()"
+    [style.background-color]="template().backgroundColor"
+    data-testid="template-screen">
+    @for (view of zones(); track view.zone.id; let index = $index) {
+        <div
+            class="template-screen__zone"
+            [class.template-screen__zone--dark]="view.tone === 'dark'"
+            [style.left.%]="view.rect.left"
+            [style.top.%]="view.rect.top"
+            [style.width.%]="view.rect.width"
+            [style.height.%]="view.rect.height"
+            [style.background-color]="view.zone.color"
+            data-testid="template-screen-zone">
+            @switch (mode()) {
+                @case ('sample') {
+                    @if (view.isTicker && !fillAllZones()) {
+                        <div class="template-screen__ticker">
+                            <span>{{ tickerText() }}</span>
+                        </div>
+                    } @else if (!(fillAllZones() && view.isBackground)) {
+                        @let media = sampleMedia()[index % sampleMedia().length];
+                        <div class="template-screen__media"></div>
+                        @if (media.type === 'image') {
+                            <img
+                                class="template-screen__image"
+                                [src]="media.url"
+                                alt=""
+                                data-testid="template-screen-image" />
+                        } @else {
+                            <video
+                                class="template-screen__video"
+                                [src]="media.url"
+                                [muted]="true"
+                                muted
+                                autoplay
+                                loop
+                                playsinline
+                                preload="auto"
+                                data-testid="template-screen-video"></video>
+                        }
+                        @if (showCaptions()) {
+                            <div class="template-screen__caption">
+                                ▶ {{ view.zone.name }} · Playlist
+                            </div>
+                        }
+                    }
+                }
+                @case ('none') {}
+                @default {
+                    <div class="template-screen__label">
+                        {{ view.zone.name }}
+                        @if (mode() === 'labelDims') {
+                            <small>{{ view.zone.width }} × {{ view.zone.height }}</small>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    }
+</div>

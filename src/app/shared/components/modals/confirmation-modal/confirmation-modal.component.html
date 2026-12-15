@@ -1,0 +1,120 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    [modalWidth]="resolvedWidth"
+    [modalHeight]="height()"
+    [size]="resolvedSize()"
+    [closeOnBackdrop]="closeOnBackdrop()"
+    [closeOnEscape]="closeOnEscape()"
+    [showHeader]="false"
+    [showFooter]="false">
+    <div
+        class="confirmation-modal"
+        [class.confirmation-modal--compact]="compact()"
+        [class.confirmation-modal--refined]="refined()"
+        data-testid="confirmation-modal">
+        <div class="confirmation-modal__body" data-testid="confirmation-modal-body">
+            <svg
+                [class]="'confirmation-modal__icon confirmation-modal__icon--' + statusVariant()"
+                [class.confirmation-modal__icon--accent]="accentIcon()"
+                data-testid="confirmation-modal-icon">
+                <use [attr.href]="spritePath + '#' + statusIcon()"></use>
+            </svg>
+
+            <div class="confirmation-modal__content" data-testid="confirmation-modal-content">
+                <h1
+                    class="confirmation-modal__title"
+                    data-testid="confirmation-modal-title"
+                    [innerHTML]="title()"></h1>
+                @if (message()) {
+                    <p
+                        class="confirmation-modal__message"
+                        data-testid="confirmation-modal-message"
+                        [innerHTML]="message()"></p>
+                }
+            </div>
+
+            @if (disclaimer()) {
+                <div
+                    class="confirmation-modal__disclaimer"
+                    [class.confirmation-modal__disclaimer--danger]="disclaimerTone() === 'danger'"
+                    [class.confirmation-modal__disclaimer--notice]="disclaimerTone() === 'notice'"
+                    [class.confirmation-modal__disclaimer--warning]="disclaimerTone() === 'warning'"
+                    data-testid="confirmation-modal-disclaimer">
+                    @if (disclaimerTone() !== 'danger' && disclaimerTone() !== 'warning') {
+                        <svg class="confirmation-modal__disclaimer-icon">
+                            <use
+                                [attr.href]="
+                                    spritePath + '#' + (disclaimerIcon() || icons['infoOutline'])
+                                "></use>
+                        </svg>
+                    }
+                    <p class="confirmation-modal__disclaimer-text" [innerHTML]="disclaimer()"></p>
+                </div>
+            }
+
+            @if (alternativeLabel()) {
+                <p
+                    class="confirmation-modal__alternative"
+                    data-testid="confirmation-modal-alternative">
+                    @if (alternativePrompt()) {
+                        <span>{{ alternativePrompt() }}</span>
+                    }
+                    <button
+                        type="button"
+                        class="confirmation-modal__alternative-link"
+                        data-testid="confirmation-modal-alternative-link"
+                        [disabled]="isLoading()"
+                        (click)="alternative.emit()">
+                        {{ alternativeLabel() }}
+                    </button>
+                </p>
+            }
+
+            @if (type() === 'delete-confirm') {
+                <div
+                    class="confirmation-modal__confirm-input"
+                    data-testid="confirmation-modal-confirm-input">
+                    @if (requiredText()) {
+                        <p class="confirmation-modal__confirm-target">{{ requiredText() }}</p>
+                    }
+                    <input
+                        type="text"
+                        class="confirmation-modal__input"
+                        [placeholder]="confirmInputPlaceholder()"
+                        [ngModel]="typedValue()"
+                        (ngModelChange)="onTypedValueChange($event)"
+                        autocomplete="off" />
+                </div>
+            }
+
+            <ng-content />
+
+            <div class="confirmation-modal__actions" data-testid="confirmation-modal-actions">
+                @if (showCancel()) {
+                    <ntv-button
+                        class="confirmation-modal__button"
+                        size="xl"
+                        customHeight="40px"
+                        [config]="cancelButtonConfig()"
+                        data-testid="confirmation-modal-cancel"
+                        (buttonClick)="onCancel()">
+                        {{ cancelText() }}
+                    </ntv-button>
+                }
+
+                <ntv-button
+                    class="confirmation-modal__button"
+                    size="xl"
+                    customHeight="40px"
+                    [config]="confirmButtonConfig()"
+                    [loading]="isLoading()"
+                    [disabled]="isConfirmDisabled()"
+                    data-testid="confirmation-modal-confirm"
+                    (buttonClick)="onConfirm()">
+                    {{ confirmText() }}
+                </ntv-button>
+            </div>
+        </div>
+    </div>
+</ntv-modal>

@@ -1,0 +1,472 @@
+:host {
+    @apply block;
+    --input-border-color: theme('colors.primary.600');
+}
+
+:host ::ng-deep {
+    .input__header label,
+    .input-label,
+    .dropdown__label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+    }
+}
+
+.single-screen {
+    @apply flex w-full min-w-0 flex-col gap-5;
+
+    &__not-found {
+        @apply fixed inset-0 z-[1000] flex items-center justify-center bg-white;
+    }
+
+    &__breadcrumb {
+        @apply -mb-2 block;
+    }
+
+    &__header {
+        @apply flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between;
+    }
+
+    &__heading {
+        @apply flex min-w-0 flex-col;
+    }
+
+    &__title-row {
+        @apply flex min-w-0 items-center gap-2;
+    }
+
+    &__title {
+        @apply truncate text-xl font-bold leading-7 text-black;
+    }
+
+    &__title-icon {
+        @apply size-3 shrink-0 text-accent-main;
+    }
+
+    &__skeleton {
+        @apply flex flex-col gap-5;
+    }
+
+    &__table-placeholder {
+        @apply flex flex-col gap-2;
+    }
+
+    &__subtitle {
+        @apply text-base leading-6 text-primary-400;
+    }
+
+    &__actions,
+    &__card-actions {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    &__button ::ng-deep .btn {
+        @apply h-10 rounded px-[14px] text-sm font-medium;
+    }
+
+    &__button--save ::ng-deep .btn.btn--disabled {
+        @apply bg-primary-100 bg-none text-primary-500 opacity-100;
+    }
+
+    &__action {
+        @apply flex items-center gap-5 whitespace-nowrap;
+    }
+
+    &__action-icon {
+        @apply size-[14px] shrink-0;
+    }
+
+    &__button--save ::ng-deep .btn.btn--disabled .single-screen__action-icon {
+        @apply text-primary-600;
+    }
+
+    &__grid {
+        @apply grid grid-cols-1 gap-5 xl:grid-cols-2;
+    }
+
+    &__cell {
+        &--info {
+            @apply xl:order-1;
+        }
+
+        &--preview {
+            @apply xl:order-2;
+        }
+
+        &--licenses {
+            @apply xl:order-3;
+        }
+
+        &--zones {
+            @apply xl:order-4;
+        }
+    }
+
+    &__card {
+        @apply flex min-w-0 flex-col gap-4 rounded-[10px] border border-gray-200 bg-white p-5;
+    }
+
+    &__card-head {
+        @apply flex shrink-0 flex-col;
+
+        &--split {
+            @apply flex-row flex-wrap items-start justify-between gap-3;
+        }
+    }
+
+    &__card-heading {
+        @apply flex min-w-0 flex-col;
+    }
+
+    &__card-title {
+        @apply text-lg font-bold leading-7 text-primary-main;
+
+        &--lg {
+            @apply text-xl leading-8;
+        }
+    }
+
+    &__card-subtitle {
+        @apply text-xs leading-4 text-primary-600;
+    }
+
+    &__fields {
+        @apply flex flex-col gap-[10px];
+    }
+
+    &__row {
+        @apply grid grid-cols-1 gap-[10px];
+
+        &--thirds {
+            @apply md:grid-cols-[279px_1fr_1fr];
+        }
+
+        &--halves {
+            @apply md:grid-cols-2;
+        }
+    }
+
+    &__notes {
+        @apply flex flex-col;
+    }
+
+    &__notes-label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+    }
+
+    &__notes-input {
+        @apply h-[100px] min-h-[74px] w-full resize-y rounded border border-primary-600 bg-white px-[14px] py-2 text-sm text-primary-main outline-none focus:border-primary-main;
+    }
+
+    &__preview {
+        @apply flex min-w-0 flex-col gap-2 self-stretch;
+
+        > * {
+            @apply w-full;
+        }
+
+        ::ng-deep {
+            .screen-template__canvas {
+                @apply border-0;
+            }
+
+            .screen-zone {
+                @apply border-0 !important;
+            }
+
+            .screen-zone--selected {
+                @apply bg-transparent !important;
+            }
+
+            .screen-zone::after {
+                @apply pointer-events-none absolute inset-0 z-10 border-[3px] border-solid border-transparent content-[''] transition-colors duration-200;
+            }
+
+            .screen-zone--selected::after {
+                @apply border-accent-main;
+            }
+        }
+    }
+
+    &__preview-head {
+        @apply flex flex-wrap items-start justify-between gap-3;
+    }
+
+    &__preview-heading {
+        @apply flex min-w-0 flex-col;
+    }
+
+    &__preview-title {
+        @apply truncate text-lg font-bold leading-7 text-primary-main;
+    }
+
+    &__select-background {
+        @apply h-6 shrink-0 cursor-pointer rounded border-none bg-select-background px-3 text-xs font-medium text-white;
+
+        &:disabled {
+            @apply cursor-not-allowed opacity-50;
+        }
+    }
+
+    &__preview-skeleton {
+        @apply aspect-video w-full;
+    }
+
+    &__zone-skeleton {
+        @apply relative w-full;
+    }
+
+    &__zone-skeleton-item {
+        @apply absolute p-1;
+    }
+
+    &__preview-empty {
+        @apply flex aspect-video w-full items-center justify-center rounded-[10px] border border-gray-200 bg-white text-sm text-primary-600;
+    }
+
+    &__table {
+        @apply min-w-0;
+
+        ::ng-deep tbody tr:last-child td {
+            @apply border-b-0;
+        }
+    }
+
+    &__card-footer {
+        @apply mt-auto shrink-0;
+
+        ::ng-deep .pagination-info {
+            @apply mt-0 text-xs;
+        }
+
+        ::ng-deep .pagination-info__count,
+        ::ng-deep .pagination-info__show-more {
+            @apply text-primary-600;
+        }
+    }
+
+    &__card--fixed {
+        @apply h-[545px] overflow-hidden;
+    }
+
+    &__zones {
+        @apply flex min-h-0 flex-1 flex-col gap-[10px] overflow-y-auto;
+
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    &__empty {
+        @apply py-6 text-center text-sm text-slate-400;
+    }
+}
+
+.single-screen__dropdown {
+    --dropdown-text: theme('colors.primary.main');
+}
+
+.single-screen__dropdown ::ng-deep .dropdown .dropdown__label {
+    @apply font-bold leading-6;
+}
+
+.single-screen__dropdown ::ng-deep .dropdown__trigger-button .btn {
+    --button-color: theme('colors.primary.600');
+    @apply h-10 w-full justify-between rounded border-primary-600 bg-white px-[14px] text-sm font-normal text-primary-main;
+}
+
+.single-screen__dropdown ::ng-deep ntv-button.dropdown__trigger-button .dropdown__selection-label,
+.single-screen__dropdown ::ng-deep ntv-button.dropdown__trigger-button .dropdown__chevron,
+.single-screen__dropdown
+    ::ng-deep
+    ntv-button.dropdown__trigger-button:hover
+    .dropdown__placeholder {
+    @apply text-primary-main;
+}
+
+.license-key-cell {
+    @apply flex min-w-0 items-center gap-2;
+
+    &__dot {
+        @apply size-2 shrink-0 rounded-full;
+    }
+
+    &__text {
+        @apply truncate;
+    }
+
+    &__link {
+        @apply cursor-pointer text-primary-main no-underline transition-colors hover:text-accent-main hover:underline;
+    }
+}
+
+.alias-cell {
+    @apply flex min-w-0 items-center gap-2;
+
+    &__text {
+        @apply truncate;
+    }
+
+    &__edit {
+        @apply flex shrink-0 cursor-pointer border-0 bg-transparent p-0;
+    }
+
+    &__icon {
+        @apply size-3 shrink-0 text-primary-main;
+    }
+}
+
+.speed-cell {
+    @apply inline-block whitespace-nowrap rounded-[4px] px-2 py-[2px] font-bold;
+}
+
+.skeleton {
+    @apply block max-w-full shrink-0;
+
+    &--subtitle {
+        @apply mt-1;
+    }
+
+    &--fill {
+        @apply h-full w-full;
+    }
+}
+
+.skeleton-field {
+    @apply flex flex-col gap-2;
+}
+
+:host-context(.dark) ::ng-deep .single-screen__breadcrumb {
+    .ntv-breadcrumbs__link,
+    .ntv-breadcrumbs__separator {
+        --inactive-color: var(--fg-secondary) !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    .ntv-breadcrumbs__text--active,
+    .ntv-breadcrumbs__link--active,
+    .ntv-breadcrumbs__text--active .ntv-breadcrumbs__label {
+        color: var(--accent-action) !important;
+    }
+}
+
+:host-context(.dark) {
+    --input-border-color: var(--container-border);
+
+    ::ng-deep {
+        .input__header label,
+        .input-label,
+        .dropdown__label {
+            @apply text-theme-fg-secondary;
+        }
+    }
+
+    .single-screen {
+        &__not-found {
+            @apply bg-theme-bg-app;
+        }
+
+        &__title,
+        &__card-title,
+        &__preview-title {
+            @apply text-theme-fg-primary;
+        }
+
+        &__subtitle,
+        &__card-subtitle,
+        &__notes-label,
+        &__empty,
+        &__preview-empty {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__card,
+        &__preview-empty {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        &__notes-input {
+            @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-primary focus:border-theme-accent-action;
+        }
+
+        &__button--save ::ng-deep .btn.btn--disabled {
+            @apply bg-theme-bg-disabled bg-none text-theme-fg-disabled;
+        }
+
+        &__button--save ::ng-deep .btn.btn--disabled .single-screen__action-icon {
+            @apply text-theme-fg-disabled;
+        }
+
+        &__card-footer ::ng-deep {
+            .pagination-info__count,
+            .pagination-info__show-more {
+                @apply text-theme-fg-secondary;
+            }
+        }
+    }
+
+    .single-screen__dropdown {
+        --dropdown-text: var(--fg-primary);
+
+        ::ng-deep .dropdown__trigger-button .btn {
+            --button-color: var(--container-border);
+            @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-primary;
+        }
+
+        ::ng-deep ntv-button.dropdown__trigger-button .dropdown__selection-label,
+        ::ng-deep ntv-button.dropdown__trigger-button .dropdown__chevron,
+        ::ng-deep ntv-button.dropdown__trigger-button:hover .dropdown__placeholder {
+            @apply text-theme-fg-primary;
+        }
+    }
+
+    .license-key-cell__link,
+    .alias-cell__icon {
+        @apply text-theme-fg-primary;
+    }
+
+    .license-key-cell__link:hover {
+        @apply text-theme-accent-action;
+    }
+
+    .skeleton-field {
+        --skeleton-base-color: var(--bg-active);
+    }
+}
+
+:host-context(.dark) ::ng-deep ntv-toggle-button {
+    --toggle-active-color: var(--accent-action);
+}
+:host ::ng-deep .screen-template {
+    --screen-template-gap: 0px !important;
+}
+
+:host ::ng-deep .screen-zone {
+    @apply shadow-[inset_0_0_0_1px_theme(colors.white)];
+}
+
+@keyframes zone-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+:host ::ng-deep .screen-zone__media {
+    background-color: theme('colors.gray.200');
+    background-image: linear-gradient(
+        90deg,
+        theme('colors.gray.200') 25%,
+        theme('colors.gray.100') 50%,
+        theme('colors.gray.200') 75%
+    );
+    background-size: 200% 100%;
+    animation: zone-shimmer 1.5s linear infinite;
+}
+
+:host ::ng-deep .screen-zone--selected {
+    background-color: transparent !important;
+}

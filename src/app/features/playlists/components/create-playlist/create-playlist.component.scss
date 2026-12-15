@@ -1,0 +1,110 @@
+@use '../../../_dark-shared' as dark;
+
+:host {
+    @apply h-full flex flex-col;
+}
+
+.create-playlist {
+    @apply pt-0 flex flex-1 flex-col gap-4 min-h-0;
+
+    &__title {
+        @apply text-2xl font-bold text-primary-main flex-shrink-0;
+    }
+
+    &__description {
+        @apply text-sm text-primary-main flex-shrink-0;
+    }
+
+    &__stepper {
+        @apply p-5 rounded-xl flex-shrink-0;
+    }
+
+    &__steps-content {
+        @apply p-3 rounded-xl flex-1 min-h-0 flex flex-col;
+
+        > * {
+            @apply flex flex-col flex-1 min-h-0;
+        }
+    }
+
+    &__navigation {
+        @apply flex items-center justify-end gap-5 flex-shrink-0;
+    }
+}
+
+@include dark.dark-shared;
+
+:host-context(.dark) {
+    .create-playlist {
+        &__title,
+        &__description {
+            @apply text-theme-fg-primary;
+        }
+
+        &__stepper ::ng-deep {
+            .step__number--active,
+            .step--completed .step__number {
+                background-image: none !important;
+                background-color: var(--accent-action) !important;
+                border-color: var(--accent-action) !important;
+                @apply text-white !important;
+            }
+
+            .step__number--inactive {
+                @apply border-transparent bg-theme-bg-active text-theme-fg-secondary !important;
+            }
+
+            .step--active .step__label,
+            .step--completed .step__label {
+                @apply text-theme-fg-primary !important;
+            }
+
+            .step--inactive .step__label {
+                @apply text-theme-fg-secondary !important;
+            }
+
+            .step__connector::after {
+                background-image: none !important;
+                @apply bg-theme-container-border !important;
+            }
+
+            .step__connector--completed::after,
+            .step--completed.step__connector::after {
+                background-color: var(--accent-action) !important;
+            }
+        }
+    }
+
+    ::ng-deep .ntv-autocomplete__dropdown {
+        @apply border-theme-container-border bg-theme-bg-surface;
+        box-shadow: none;
+    }
+
+    ::ng-deep .ntv-autocomplete__option {
+        @apply border-theme-container-border bg-transparent text-theme-fg-primary hover:bg-theme-bg-active;
+    }
+
+    ::ng-deep .ntv-autocomplete__option-label {
+        @apply text-theme-fg-primary;
+    }
+}
+
+::ng-deep .dark {
+    .ntv-autocomplete__dropdown {
+        @apply border-theme-container-border bg-theme-bg-surface !important;
+        box-shadow: none;
+    }
+
+    .ntv-autocomplete__options,
+    .ntv-autocomplete__option {
+        @apply border-theme-container-border bg-transparent text-theme-fg-primary !important;
+    }
+
+    .ntv-autocomplete__option:hover {
+        @apply bg-theme-bg-active !important;
+    }
+
+    .ntv-autocomplete__option-label {
+        @apply text-theme-fg-primary !important;
+    }
+}

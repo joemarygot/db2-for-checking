@@ -1,0 +1,49 @@
+@if (showAssign()) {
+    <ntv-modal
+        class="advertiser-media-upload"
+        size="medium"
+        modalWidth="605px"
+        modalHeight="auto"
+        [isVisible]="true"
+        [closeOnBackdrop]="false"
+        [showHeader]="false"
+        [showFooter]="false"
+        (modalClose)="cancel()">
+        <app-modal-close (closed)="cancel()" />
+        <div class="advertiser-media-upload__dialog" data-testid="advertiser-media-upload-assign">
+            <div class="advertiser-media-upload__heading">
+                <h2 class="advertiser-media-upload__title">Upload Content</h2>
+                <p class="advertiser-media-upload__hint">
+                    Select a Host to assign this content. You can skip this step.
+                </p>
+            </div>
+            <app-dealer-selection-base
+                [hideDealer]="true"
+                [hideAdvertiser]="true"
+                [(selectedDealer)]="selectedDealer"
+                [(selectedHost)]="selectedHost" />
+            <div
+                class="advertiser-media-upload__actions"
+                data-testid="advertiser-media-upload-actions">
+                <ntv-button [config]="modalButtons.cancel" size="xl" (buttonClick)="skip()">Skip</ntv-button>
+                <ntv-button
+                    variant="primary"
+                    size="xl"
+                    [disabled]="!selectedHost().length"
+                    (buttonClick)="proceed()">
+                    Done
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (showUploader()) {
+    <app-uploader
+        [(showUploader)]="showUploader"
+        [acceptDocuments]="false"
+        [dealerId]="dealerId()"
+        [footerStatus]="scrapeStatus()"
+        [footerStatusLoading]="isScraping()"
+        (onUploadSuccess)="onUploadFile($event)" />
+}

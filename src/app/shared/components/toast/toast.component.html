@@ -1,0 +1,53 @@
+<div class="toast-stack" data-testid="toast-stack">
+    @for (toast of toasts(); track toast.id) {
+        <div
+            class="toast"
+            [class.toast--info]="(toast.tone ?? toast.severity) === 'info'"
+            [class.toast--success]="(toast.tone ?? toast.severity) === 'success'"
+            [class.toast--warning]="(toast.tone ?? toast.severity) === 'warning'"
+            [class.toast--error]="(toast.tone ?? toast.severity) === 'error'"
+            [class.toast--loading]="toast.loading"
+            [attr.data-testid]="'toast-' + toast.severity">
+            <div class="toast__icon">
+                @if (toast.loading) {
+                    <span class="toast__spinner" data-testid="toast-spinner"></span>
+                } @else {
+                    <svg width="20" height="20" aria-hidden="true">
+                        <use [attr.href]="spritePath + '#' + iconFor(toast)"></use>
+                    </svg>
+                }
+            </div>
+            <div class="toast__body">
+                @if (toast.title) {
+                    <div class="toast__title">{{ toast.title }}</div>
+                }
+                <div class="toast__message">{{ toast.message }}</div>
+            </div>
+            <div class="toast__actions">
+                @if (toast.action) {
+                    <button
+                        type="button"
+                        class="toast__action"
+                        [attr.data-testid]="'toast-action'"
+                        (click)="onAction(toast)">
+                        {{ toast.action.label }}
+                    </button>
+                }
+                <button
+                    type="button"
+                    class="toast__close"
+                    aria-label="Dismiss"
+                    (click)="onClose(toast.id)">
+                    <svg width="14" height="14" aria-hidden="true">
+                        <use [attr.href]="spritePath + '#' + icons['close']"></use>
+                    </svg>
+                </button>
+            </div>
+            @if (toast.durationMs) {
+                <span
+                    class="toast__progress"
+                    [style.animation-duration.ms]="toast.durationMs"></span>
+            }
+        </div>
+    }
+</div>

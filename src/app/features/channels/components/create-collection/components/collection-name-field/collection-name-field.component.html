@@ -1,0 +1,48 @@
+<div
+    #nameField
+    class="collection-name-field"
+    [formGroup]="collectionForm"
+    data-testid="collection-name-field">
+    <div class="collection-name-field__label-row" data-testid="collection-name-field-label-row">
+        <label class="collection-name-field__label" for="collection-name-input"
+            >Collection Name*</label
+        >
+        @if (isNameLookupSent()) {
+            <span class="collection-name-field__hint" data-testid="collection-preview-name-checking"
+                >Checking if the name is available...</span
+            >
+        } @else if (isNameAvailable()) {
+            <span
+                class="collection-name-field__hint collection-name-field__hint--available"
+                data-testid="collection-preview-name-available">
+                <svg class="collection-name-field__hint-icon" width="12" height="12">
+                    <use [attr.href]="spritePath + '#' + icons['checkCircle']"></use>
+                </svg>
+                Name is available
+            </span>
+        } @else if (nameError()) {
+            <p class="collection-name-field__error" data-testid="collection-preview-name-error">
+                {{ nameError() }}
+            </p>
+        }
+    </div>
+    <ntv-input
+        id="collection-name-input"
+        [nativeAutocomplete]="false"
+        placeholder="e.g. Worlds Channels"
+        formControlName="collectionName"
+        [maxLength]="collectionNameMaxLength"
+        [variant]="nameError() ? 'danger' : 'default'"
+        data-testid="collection-preview-name" />
+
+    <div class="collection-name-field__footer" data-testid="collection-name-field-footer">
+        <span
+            class="collection-name-field__counter"
+            [class.collection-name-field__counter--limit]="
+                collectionNameLength() >= collectionNameMaxLength
+            "
+            data-testid="collection-preview-name-counter"
+            >{{ collectionNameLength() }}/{{ collectionNameMaxLength }}</span
+        >
+    </div>
+</div>

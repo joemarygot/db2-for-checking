@@ -1,0 +1,216 @@
+@use './circle-states.mixin' as circles;
+
+.create-host__layout {
+    @apply flex min-h-screen w-full;
+
+    .sidebar {
+        @apply w-[16.625rem] bg-primary-main;
+
+        .sidebar-container {
+            @apply h-dvh sticky top-0 flex flex-col items-center justify-between gap-8 py-6;
+        }
+    }
+
+    .main {
+        @apply flex-1 flex flex-col gap-5 p-4 h-screen overflow-x-auto overflow-hidden relative;
+
+        &__header {
+            @apply flex items-center justify-between text-primary-main px-4 pt-4;
+            h1 {
+                @apply text-2xl font-bold;
+            }
+            p {
+                @apply text-sm mt-1;
+            }
+        }
+
+        &__header-actions {
+            @apply flex items-center gap-3;
+        }
+
+        &__saved {
+            @apply inline-flex items-center gap-1.5 px-1 text-sm font-medium text-accent-500;
+        }
+
+        &__saved-icon {
+            @apply shrink-0 text-accent-400;
+        }
+
+        &__drafts ::ng-deep .btn {
+            @apply h-9 py-0 text-sm font-semibold;
+        }
+
+        &__content {
+            @apply flex flex-col flex-1 min-h-0 overflow-hidden relative p-3;
+        }
+
+        &__navigation {
+            @apply flex items-center justify-end gap-4;
+        }
+    }
+}
+
+.sidebar-logo {
+    @apply p-4;
+}
+
+.sidebar-logo img {
+    @apply w-auto h-8;
+}
+
+.stepper-container {
+    @apply flex-1 flex flex-col justify-start px-4;
+}
+
+.create-host-stepper {
+    @apply w-full h-full;
+}
+
+.theme-switch {
+    @apply flex cursor-pointer items-center rounded-full;
+
+    &__track {
+        @apply relative h-6 w-11 shrink-0 rounded-full bg-slate-200 transition-colors duration-300;
+    }
+
+    &__knob {
+        @apply absolute left-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-amber-400 shadow transition-transform duration-300;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &--on {
+        .theme-switch__track {
+            @apply bg-accent-main;
+        }
+
+        .theme-switch__knob {
+            @apply translate-x-5 text-accent-main;
+        }
+    }
+}
+
+.sidebar-button {
+    @apply p-4;
+}
+
+.main__navigation-container {
+    @apply flex flex-col gap-4 mt-auto items-end;
+}
+
+.step-placeholder {
+    @apply flex flex-col items-center justify-center gap-2 h-full text-center;
+
+    &__title {
+        @apply text-xl font-bold text-primary-main;
+    }
+
+    &__hint {
+        @apply text-sm text-slate-400;
+    }
+}
+
+:host ::ng-deep {
+    .step__vertical-reverse-number {
+        @apply ml-[30px] h-9 w-9 text-sm font-bold;
+    }
+
+    @include circles.circle('.step__vertical-reverse-number');
+    @include circles.circle('.step__number');
+
+    .step__vertical-reverse-title {
+        @apply text-base font-bold;
+    }
+
+    .step__vertical-reverse-description {
+        @apply text-sm font-semibold opacity-60;
+    }
+
+    .step__connector--vertical-reverse::before,
+    .step__connector--vertical-reverse::after {
+        @apply w-px;
+        right: 17.5px;
+        top: 2.25rem;
+    }
+}
+
+:host-context(.dark) {
+    .sidebar {
+        @apply border-r border-theme-container-border bg-theme-bg-surface;
+    }
+
+    ::ng-deep {
+        @include circles.circle-dark('.step__vertical-reverse-number');
+        @include circles.circle-dark('.step__number');
+
+        .step__connector--completed::after,
+        .step__connector--progress-completed::after {
+            background: var(--accent-action) !important;
+        }
+
+        .step__connector--inactive::after,
+        .step__connector--progress-inactive::after {
+            background: var(--container-border) !important;
+        }
+
+        .step__text--completed,
+        .step__text--active {
+            color: var(--fg-primary) !important;
+        }
+
+        .step__text--inactive {
+            color: var(--fg-secondary) !important;
+        }
+
+        .step__connector--vertical-reverse::before {
+            background-color: var(--container-border) !important;
+        }
+
+        .step__connector--vertical-reverse-completed::after {
+            background: var(--accent-action) !important;
+        }
+
+        .step__vertical-reverse-title--active,
+        .step__label--active.step__label--primary {
+            color: var(--fg-primary) !important;
+        }
+    }
+
+    .main__header {
+        @apply text-theme-fg-primary;
+
+        p {
+            @apply text-theme-fg-secondary;
+        }
+    }
+
+    .main__saved {
+        @apply text-accent-300;
+    }
+
+    .step-placeholder__title {
+        @apply text-theme-fg-primary;
+    }
+
+    .step-placeholder__hint {
+        @apply text-theme-fg-secondary;
+    }
+}
+
+:host-context(html:not(.dark)) ::ng-deep {
+    .step__label--active,
+    .step__label--inactive,
+    .step__label--completed {
+        @apply font-bold text-white #{!important};
+    }
+
+    .step__subtitle {
+        @apply text-primary-200 #{!important};
+    }
+
+    .step__connector--vertical-reverse::before {
+        @apply bg-primary-400 #{!important};
+    }
+}

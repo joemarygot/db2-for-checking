@@ -1,0 +1,74 @@
+<div class="host-popup" data-testid="locator-host-popup">
+    <button type="button" class="host-popup__close" title="Close" (click)="closed.emit()">
+        <svg class="locator-icon">
+            <use [attr.href]="spritePath + '#close'"></use>
+        </svg>
+    </button>
+    <div class="host-popup__head" data-testid="locator-host-popup-head">
+        <span class="host-popup__img">
+            @if (row().host.photoUrl) {
+                <img [src]="row().host.photoUrl" alt="" />
+            }
+        </span>
+        <div class="host-popup__who">
+            <strong class="host-popup__name" [title]="row().host.name">{{
+                row().host.name
+            }}</strong>
+            <div class="host-popup__tags">
+                <span
+                    class="host-popup__status"
+                    [class.host-popup__status--off]="!row().host.isActive">
+                    <i></i>{{ row().host.isActive ? 'Active' : 'Inactive' }}
+                </span>
+                <span class="host-popup__cat">
+                    <img [src]="categoryIcon(row().host.category)" alt="" />{{
+                        row().host.category
+                    }}
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="host-popup__hours" data-testid="locator-host-popup-hours">
+        <button
+            type="button"
+            class="host-popup__hours-head"
+            (click)="isHoursOpen.set(!isHoursOpen())">
+            Operating Hours
+            <svg class="locator-icon">
+                <use
+                    [attr.href]="
+                        spritePath + (isHoursOpen() ? '#chevron-up' : '#chevron-down')
+                    "></use>
+            </svg>
+        </button>
+        @if (isHoursOpen()) {
+            <div class="host-popup__hours-list">
+                @for (day of row().host.businessHours; track day.day) {
+                    <span>{{ day.day }}</span>
+                    <span>{{ day.hours }}</span>
+                }
+            </div>
+        }
+    </div>
+    <div class="host-popup__addr" data-testid="locator-host-popup-address">
+        <svg class="locator-icon">
+            <use [attr.href]="spritePath + '#location-pin'"></use>
+        </svg>
+        <span>{{ row().addressLine }}</span>
+    </div>
+    <div class="host-popup__coords" data-testid="locator-host-popup-coords">
+        <span>{{ row().coordinates }}</span>
+        <button type="button" title="Copy coordinates" (click)="copyCoordinates()">
+            <svg class="locator-icon">
+                <use [attr.href]="spritePath + '#copy'"></use>
+            </svg>
+        </button>
+    </div>
+    <button type="button" class="host-popup__btn" (click)="openHostPage()">
+        <span>View Host Details</span>
+        <svg class="locator-icon">
+            <use [attr.href]="spritePath + '#chevron-right'"></use>
+        </svg>
+    </button>
+    <span class="host-popup__tip"></span>
+</div>

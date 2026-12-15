@@ -1,0 +1,73 @@
+<div class="preview">
+    <div class="preview__header" data-testid="preview-heading">
+        <h3 class="preview__heading-title">Preview Contents</h3>
+        <p class="preview__heading-subtitle">View and interact with the selected media items.</p>
+    </div>
+
+    <div class="preview__contents" data-testid="preview-contents">
+        <div class="preview__count-bar" data-testid="preview-count-bar">
+            <p class="preview__count">Count: {{ selectedItems().length }}</p>
+        </div>
+
+        <div class="preview__main" data-testid="preview-main">
+            <div
+                class="preview__grid"
+                cdkDropList
+                cdkDropListOrientation="mixed"
+                (cdkDropListDropped)="onDrop($event)"
+                data-testid="preview-grid">
+                @for (item of selectedItems(); track item.id) {
+                    @let tag = getTag(item.type);
+                    @let isChannel = item.type === 'feed';
+                    @let thumbnail = item.thumbnail || item.src;
+                    <div
+                        class="preview-card"
+                        cdkDrag
+                        [class.preview-card--channel]="isChannel"
+                        data-testid="preview-card">
+                        <div class="preview-card__media" data-testid="preview-card-media">
+                            @if (item.type === 'video' && !item.thumbnail) {
+                                <video
+                                    class="preview-card__image"
+                                    [src]="item.src"
+                                    preload="metadata"
+                                    muted></video>
+                            } @else if (thumbnail) {
+                                <img class="preview-card__image" [src]="thumbnail" alt="" />
+                            }
+
+                            @if (tag) {
+                                <span
+                                    class="preview-card__tag"
+                                    [class]="'preview-card__tag--' + tag.modifier"
+                                    data-testid="preview-card-tag">
+                                    {{ tag.label }}
+                                </span>
+                            }
+
+                            @if (!(isChannel && lockChannel())) {
+                                <button
+                                    type="button"
+                                    class="preview-card__remove"
+                                    title="Remove selected item"
+                                    data-testid="preview-card-remove"
+                                    (click)="onRemoveItem(item.id)">
+                                    <svg width="10" height="10">
+                                        <use xlink:href="assets/icons/icons-sprite.svg#close" />
+                                    </svg>
+                                </button>
+                            }
+                        </div>
+
+                        <div class="preview-card__details" data-testid="preview-card-details">
+                            <p class="preview-card__name">{{ item.name }}</p>
+                            @if (!isChannel && item.duration && item.duration !== '0') {
+                                <p class="preview-card__duration">{{ item.duration }} sec</p>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

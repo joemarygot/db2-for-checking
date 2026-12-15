@@ -1,0 +1,17 @@
+<ntv-autocomplete
+    #ac
+    (mousedown)="updateDropdownPlacement()"
+    (focusin)="updateDropdownPlacement()"
+    [options]="displayOptions()"
+    [config]="config()"
+    [customDropdownPlacement]="dropdownPlacement()"
+    [label]="label()"
+    [showLabel]="showLabel()"
+    [error]="error()"
+    [loading]="loading()"
+    [value]="currentValue()"
+    [disabled]="isDisabled()"
+    (selectionChange)="onSelectionChange($event)"
+    (searchChange)="onSearch($event)"
+    (dropdownToggle)="onDropdownToggle($event)"
+    [attr.data-testid]="testId()" />

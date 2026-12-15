@@ -1,0 +1,382 @@
+<form class="host-form" data-testid="create-host-place">
+    <div class="host-form__layout">
+        <div class="host-form__panel" data-testid="host-details-panel">
+            <div class="host-form__heading">
+                <h2 class="host-form__title">Host Details</h2>
+                <span class="host-form__required-note">
+                    All fields marked <span class="host-form__required-star">*</span> are required
+                </span>
+            </div>
+
+            <div class="host-form__panel-body" data-testid="host-details-body">
+                <div class="host-form__field">
+                    <label class="host-form__label"
+                        >Business Name<span class="host-form__required-star">*</span></label
+                    >
+                    <app-input-field
+                        type="text"
+                        placeholder="Enter business name"
+                        [formField]="hostForm.businessName"
+                        data-testid="host-business-name" />
+                    @if (fieldError(hostForm.businessName()); as error) {
+                        <span class="host-form__error">{{ error }}</span>
+                    }
+                </div>
+
+                <div class="host-form__license-row">
+                    <div class="host-form__license-main">
+                        <div class="license-select" #licenseSelectRef>
+                            <button
+                                type="button"
+                                class="license-select__trigger"
+                                [class.license-select__trigger--error]="licenseError()"
+                                (click)="toggleLicensePanel()"
+                                data-testid="host-license-trigger">
+                                <span
+                                    class="license-select__trigger-text"
+                                    [class.license-select__trigger-text--filled]="
+                                        selectedLicenseIds().size
+                                    ">
+                                    @if (selectedLicenseIds().size) {
+                                        {{ selectedLicenseIds().size }} selected license(s)
+                                    } @else {
+                                        Select a license (optional)
+                                    }
+                                </span>
+                                <svg class="license-select__chevron" width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons['chevronDown']"></use>
+                                </svg>
+                            </button>
+
+                            @if (showLicensePanel()) {
+                                <div
+                                    class="license-select__panel"
+                                    (scroll)="onLicensePanelScroll($event)"
+                                    data-testid="host-license-panel">
+                                    <div class="license-select__panel-header">
+                                        <button
+                                            type="button"
+                                            class="license-select__close"
+                                            (click)="closeLicensePanel()"
+                                            data-testid="host-license-panel-close">
+                                            <svg width="14" height="14">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['close']
+                                                    "></use>
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    @for (license of licenses(); track license.licenseId) {
+                                        <div
+                                            class="license-select__row"
+                                            [class.license-select__row--selected]="
+                                                isLicenseSelected(license.licenseId)
+                                            "
+                                            [attr.data-testid]="
+                                                'host-license-row-' + license.licenseId
+                                            ">
+                                            <label class="license-select__option">
+                                                <input
+                                                    type="checkbox"
+                                                    class="license-select__checkbox"
+                                                    [checked]="isLicenseSelected(license.licenseId)"
+                                                    (change)="
+                                                        toggleLicenseSelected(license.licenseId)
+                                                    " />
+                                                <span class="license-select__label">{{
+                                                    license.name
+                                                }}</span>
+                                            </label>
+                                            @if (license.isGenerated) {
+                                                <button
+                                                    type="button"
+                                                    class="license-select__delete"
+                                                    (click)="removeLicense(license.licenseId)"
+                                                    [attr.data-testid]="
+                                                        'host-license-delete-' + license.licenseId
+                                                    ">
+                                                    <svg width="16" height="16">
+                                                        <use
+                                                            [attr.href]="
+                                                                spritePath +
+                                                                '#' +
+                                                                icons['outlineTrash']
+                                                            "></use>
+                                                    </svg>
+                                                </button>
+                                            }
+                                        </div>
+                                    } @empty {
+                                        <div
+                                            class="license-select__empty"
+                                            data-testid="host-license-empty">
+                                            {{
+                                                isDealerUser()
+                                                    ? 'No licenses have been assigned to you yet.'
+                                                    : 'No available licenses.'
+                                            }}
+                                        </div>
+                                    }
+
+                                    @if (hasMoreLicenses()) {
+                                        <div
+                                            class="license-select__loader"
+                                            data-testid="host-license-loader">
+                                            <span class="license-select__spinner"></span>
+                                            Loading more…
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <ntv-button
+                        class="host-form__generate btn-gradient"
+                        size="lg"
+                        rounded="md"
+                        (click)="generateLicenses()"
+                        data-testid="host-license-generate">
+                        <span class="text-white">Generate</span>
+                    </ntv-button>
+                </div>
+
+                <div class="host-form__grid">
+                    <div class="host-form__field">
+                        <label class="host-form__label"
+                            >General Category<span class="host-form__required-star">*</span></label
+                        >
+                        <ntv-autocomplete
+                            [options]="generalCategoryOptions()"
+                            [config]="generalCategoryConfig"
+                            [showLabel]="false"
+                            [value]="selectedGeneralCategory()"
+                            [error]="fieldError(hostForm.generalCategory())"
+                            (selectionChange)="onGeneralCategorySelected($event)"
+                            data-testid="host-general-category" />
+                        @if (fieldError(hostForm.generalCategory()); as error) {
+                            <span class="host-form__error">{{ error }}</span>
+                        }
+                    </div>
+
+                    <div class="host-form__field">
+                        <label class="host-form__label"
+                            >Category<span class="host-form__required-star">*</span></label
+                        >
+                        <ntv-autocomplete
+                            [options]="categoryOptions()"
+                            [config]="categoryConfig()"
+                            [showLabel]="false"
+                            [disabled]="!selectedGeneralCategory()"
+                            [value]="hostForm.category().value()"
+                            [error]="fieldError(hostForm.category())"
+                            [formField]="hostForm.category"
+                            data-testid="host-category" />
+                        @if (fieldError(hostForm.category()); as error) {
+                            <span class="host-form__error">{{ error }}</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="host-form__grid">
+                    <div class="host-form__field">
+                        <label class="host-form__label">Contact Person</label>
+                        <app-input-field
+                            type="text"
+                            placeholder="Enter contact person"
+                            [formField]="hostForm.contactPerson"
+                            data-testid="host-contact-person" />
+                    </div>
+
+                    <div class="host-form__field">
+                        <label class="host-form__label">Contact Number</label>
+                        <app-input-field
+                            type="text"
+                            placeholder="Enter contact number"
+                            [digitsOnly]="true"
+                            [charLimit]="contactNumberLength"
+                            [formField]="hostForm.contactNumber"
+                            data-testid="host-contact-number" />
+                        @if (fieldError(hostForm.contactNumber()); as error) {
+                            <span class="host-form__error">{{ error }}</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="host-form__grid">
+                    <div class="host-form__field">
+                        <label class="host-form__label"
+                            >Latitude<span class="host-form__required-star">*</span></label
+                        >
+                        <app-input-field
+                            type="text"
+                            placeholder="e.g. 37.67858"
+                            [formField]="hostForm.latitude"
+                            data-testid="host-latitude" />
+                        @if (fieldError(hostForm.latitude()); as error) {
+                            <span class="host-form__error">{{ error }}</span>
+                        }
+                    </div>
+
+                    <div class="host-form__field">
+                        <label class="host-form__label"
+                            >Longitude<span class="host-form__required-star">*</span></label
+                        >
+                        <app-input-field
+                            type="text"
+                            placeholder="e.g. -97.2027"
+                            [formField]="hostForm.longitude"
+                            data-testid="host-longitude" />
+                        @if (fieldError(hostForm.longitude()); as error) {
+                            <span class="host-form__error">{{ error }}</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="host-form__grid">
+                    <div class="host-form__field">
+                        <label class="host-form__label"
+                            >Address<span class="host-form__required-star">*</span></label
+                        >
+                        <app-input-field
+                            type="text"
+                            placeholder="Enter street address"
+                            [formField]="hostForm.address"
+                            data-testid="host-address" />
+                        @if (fieldError(hostForm.address()); as error) {
+                            <span class="host-form__error">{{ error }}</span>
+                        }
+                    </div>
+
+                    <div class="host-form__field">
+                        <label class="host-form__label"
+                            >City<span class="host-form__required-star">*</span></label
+                        >
+                        <app-async-autocomplete
+                            [fetcher]="fetchCities"
+                            [resolveOption]="resolveCity"
+                            [config]="cityConfig"
+                            [showLabel]="false"
+                            [error]="fieldError(hostForm.city())"
+                            [formField]="hostForm.city"
+                            (selectionChange)="onCitySelected($event)"
+                            data-testid="host-city" />
+                        @if (fieldError(hostForm.city()); as error) {
+                            <span class="host-form__error">{{ error }}</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="host-form__grid">
+                    <div class="host-form__field">
+                        <label class="host-form__label"
+                            >State<span class="host-form__required-star">*</span></label
+                        >
+                        <app-input-field
+                            type="text"
+                            placeholder="Enter state"
+                            [formField]="hostForm.state"
+                            data-testid="host-state" />
+                        @if (fieldError(hostForm.state()); as error) {
+                            <span class="host-form__error">{{ error }}</span>
+                        }
+                    </div>
+
+                    <div class="host-form__field">
+                        <label class="host-form__label"
+                            >Region<span class="host-form__required-star">*</span></label
+                        >
+                        <app-input-field
+                            type="text"
+                            placeholder="Enter region"
+                            [formField]="hostForm.region"
+                            data-testid="host-region" />
+                        @if (fieldError(hostForm.region()); as error) {
+                            <span class="host-form__error">{{ error }}</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <app-business-hours class="host-form__panel" />
+    </div>
+</form>
+
+@if (showGenerateModal()) {
+    <ntv-modal
+        [isVisible]="showGenerateModal()"
+        (modalClose)="closeGenerateModal()"
+        [closeOnBackdrop]="false"
+        size="small"
+        modalWidth="380px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="closeGenerateModal()" />
+        <div class="generate-modal" data-testid="host-generate-modal">
+            <div class="generate-modal__header">
+                <h2 class="generate-modal__title">Generate License</h2>
+            </div>
+
+            <div class="generate-modal__body">
+                <div class="generate-modal__field">
+                    <label class="generate-modal__label">Number of License</label>
+                    <ntv-input
+                        [nativeAutocomplete]="false"
+                        type="number"
+                        [minValue]="minLicenses"
+                        [maxValue]="maxLicenses"
+                        placeholder="Input Number"
+                        [ngModel]="generateCount()"
+                        (ngModelChange)="onGenerateCountChange($event)"
+                        data-testid="host-generate-count" />
+                </div>
+            </div>
+
+            <div class="generate-modal__footer">
+                <ntv-button [config]="modalButtons.cancel"
+                    class="generate-modal__cancel"
+                    size="lg"
+                    rounded="md"
+                    [disabled]="isGenerating()"
+                    (buttonClick)="closeGenerateModal()"
+                    data-testid="host-generate-cancel">
+                    <span>Cancel</span>
+                </ntv-button>
+                <ntv-button [config]="modalButtons.confirm"
+                    
+                    size="lg"
+                    rounded="md"
+                    [loading]="isGenerating()"
+                    [disabled]="isGenerateDisabled()"
+                    (buttonClick)="confirmGenerate()"
+                    data-testid="host-generate-confirm">
+                    <span class="text-white">Generate</span>
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (showSuccessToast()) {
+    <ntv-toast
+        variant="success"
+        message="Licenses generated successfully."
+        customBackgroundColor="#8DCB2C"
+        customTextColor="#ffffff"
+        customIconColor="#ffffff"
+        customProgressColor="#ffffff"
+        (closed)="showSuccessToast.set(false)"
+        data-testid="host-generate-toast" />
+}
+
+@if (showRequiredToast()) {
+    <ntv-toast
+        variant="error"
+        message="There are required fields that need to be filled."
+        (closed)="showRequiredToast.set(false)"
+        data-testid="host-required-toast" />
+}

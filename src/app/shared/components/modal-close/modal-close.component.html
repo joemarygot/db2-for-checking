@@ -1,0 +1,10 @@
+<button
+    type="button"
+    class="modal-close"
+    title="Close"
+    data-testid="modal-close"
+    (click)="closed.emit()">
+    <svg width="14" height="14">
+        <use [attr.href]="spritePath + '#' + icons['close']"></use>
+    </svg>
+</button>

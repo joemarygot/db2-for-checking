@@ -1,0 +1,132 @@
+:host {
+    @apply block h-full w-full;
+}
+
+.donut-breakdown {
+    @apply flex h-full w-full flex-col gap-4;
+
+    &__header {
+        @apply flex items-center justify-between gap-2;
+    }
+
+    &__title {
+        @apply m-0 text-base font-bold text-primary-main;
+    }
+
+    &__header-end {
+        @apply flex items-center gap-2;
+    }
+
+    &__note {
+        @apply text-xs text-slate-500;
+    }
+
+    &__body {
+        @apply flex min-h-0 flex-1 items-center justify-center gap-6;
+
+        &--right {
+            @apply flex-row;
+
+            .donut-breakdown__legend {
+                @apply flex-1;
+            }
+        }
+
+        &--left {
+            @apply flex-row-reverse;
+
+            .donut-breakdown__legend {
+                @apply flex-1;
+            }
+        }
+
+        &--bottom {
+            @apply flex-col;
+
+            .donut-breakdown__legend {
+                @apply w-full;
+            }
+        }
+
+        &--top {
+            @apply flex-col-reverse;
+
+            .donut-breakdown__legend {
+                @apply w-full;
+            }
+        }
+    }
+
+    &__chart {
+        @apply relative shrink-0;
+    }
+
+    &__center {
+        @apply pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center;
+    }
+
+    &__center-value {
+        @apply text-xl font-extrabold leading-tight text-slate-900;
+    }
+
+    &__center-label {
+        @apply text-xs text-slate-500;
+    }
+
+    &__legend {
+        @apply grid min-w-0 items-center gap-x-6 gap-y-3 text-sm;
+    }
+
+    &__row {
+        @apply contents;
+    }
+
+    &__marker {
+        @apply h-2 w-2 rounded-full transition-opacity duration-300;
+    }
+
+    &__label {
+        @apply min-w-0 truncate font-semibold text-slate-900 transition-[opacity,transform] duration-300;
+    }
+
+    &__value {
+        @apply text-right text-xs font-bold text-primary-main transition-opacity duration-300;
+    }
+
+    &__percent {
+        @apply text-right text-xs font-bold text-primary-600 transition-opacity duration-300;
+    }
+
+    &__row--hovered {
+        .donut-breakdown__label {
+            @apply translate-x-1;
+        }
+    }
+
+    &__row--dimmed {
+        .donut-breakdown__marker {
+            @apply opacity-50;
+        }
+
+        .donut-breakdown__label,
+        .donut-breakdown__value,
+        .donut-breakdown__percent {
+            @apply opacity-40;
+        }
+    }
+}
+
+:host-context(.dark) .donut-breakdown {
+    &__title,
+    &__center-value,
+    &__label,
+    &__value {
+        @apply text-theme-fg-primary;
+    }
+
+    &__note,
+    &__center-label,
+    &__percent {
+        @apply text-theme-fg-secondary;
+    }
+}

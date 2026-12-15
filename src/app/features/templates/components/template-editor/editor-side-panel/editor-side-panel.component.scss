@@ -1,0 +1,283 @@
+:host {
+    @apply flex min-h-0 flex-none;
+}
+
+.side-panel {
+    &__body {
+        @apply w-full overflow-auto rounded-[10px] border border-gray-200 bg-white p-4 [scrollbar-width:none] xl:w-[320px];
+
+        &::-webkit-scrollbar {
+            @apply hidden;
+        }
+    }
+
+    &__name-label {
+        @apply mb-2.5 block text-[13px] font-bold text-primary-main;
+    }
+
+    &__name {
+        @apply h-[38px] w-full rounded border border-gray-200 bg-white px-3 text-sm font-semibold text-primary-main outline-none;
+
+        &:hover {
+            @apply border-gray-300;
+        }
+
+        &:focus {
+            @apply border-accent-main bg-white;
+        }
+    }
+
+    &__heading {
+        @apply m-0 mb-2.5 text-[15px] font-bold text-primary-main;
+    }
+
+    &__hint {
+        @apply m-0 mb-2.5 text-xs text-slate-500;
+
+        &--two-lines {
+            @apply line-clamp-2;
+        }
+    }
+
+    &__empty {
+        @apply m-0 grid h-[110px] place-items-center rounded bg-gray-100 text-sm text-primary-main;
+    }
+
+    &__add {
+        @apply mb-2 flex h-[38px] w-full cursor-pointer items-center justify-center gap-2 rounded border-0 bg-gradient-sunset text-sm font-bold text-white;
+
+        svg {
+            @apply fill-none;
+        }
+
+        &:hover {
+            @apply brightness-105;
+        }
+    }
+
+    &__divider {
+        @apply my-4 h-px bg-gray-200;
+    }
+
+    &__layouts {
+        @apply grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-2;
+    }
+
+    &__layout {
+        @apply cursor-pointer rounded border border-gray-200 bg-white p-[7px] text-left transition-shadow;
+
+        &:hover {
+            @apply border-accent-main shadow-[0_0_0_3px_theme(colors.accent.main/12%)];
+        }
+
+        span {
+            @apply mt-1.5 block truncate text-[11px] font-bold text-primary-600;
+        }
+    }
+
+    &__thumb {
+        @apply flex h-[72px] items-center justify-center rounded-sm bg-slate-100 [container-type:size];
+    }
+
+    &__toggle {
+        @apply flex w-full cursor-pointer items-center justify-between border-0 bg-transparent p-0 text-primary-main;
+
+        .side-panel__heading {
+            @apply mb-0 flex items-center gap-1.5;
+        }
+
+        svg {
+            @apply flex-none fill-none transition-transform duration-200;
+        }
+
+        &--open svg {
+            @apply rotate-180;
+        }
+    }
+
+    &__count {
+        @apply rounded-full bg-slate-200 px-1.5 text-[10px] font-bold text-primary-600;
+    }
+
+    &__collapse {
+        @apply grid grid-rows-[0fr] transition-[grid-template-rows] duration-200;
+
+        &--open {
+            @apply grid-rows-[1fr];
+        }
+    }
+
+    &__collapse-inner {
+        @apply min-h-0 overflow-hidden;
+    }
+
+    &__collapse--open &__collapse-inner {
+        @apply pt-1;
+    }
+
+    &__layers {
+        @apply flex flex-col gap-2;
+    }
+
+    &__layer {
+        @apply grid cursor-grab grid-cols-[38px_minmax(0,1fr)] items-center gap-x-2.5 gap-y-2.5 rounded-lg border border-transparent bg-primary-30 p-3 text-[13px] font-bold text-primary-main;
+
+        &:hover {
+            @apply bg-gray-50;
+        }
+
+        &--on {
+            @apply border-accent-main bg-accent-50;
+        }
+
+        &.cdk-drag-preview {
+            @apply cursor-grabbing shadow-main;
+        }
+
+        &.cdk-drag-placeholder {
+            @apply opacity-40;
+        }
+
+        &.cdk-drag-animating {
+            @apply transition-transform duration-200;
+        }
+    }
+
+    &__layers.cdk-drop-list-dragging &__layer:not(.cdk-drag-placeholder) {
+        @apply transition-transform duration-200;
+    }
+
+    &__swatch {
+        @apply h-[38px] w-[38px] flex-none rounded shadow-swatch;
+    }
+
+    &__name {
+        @apply flex min-w-0 items-center gap-1;
+
+        small {
+            @apply flex-none rounded-full bg-accent-main px-1.5 text-[10px] text-white;
+
+            &.side-panel__badge--muted {
+                @apply bg-slate-500;
+            }
+        }
+    }
+
+    &__label {
+        @apply min-w-0 flex-1 truncate;
+    }
+
+    &__actions {
+        @apply col-start-2 flex items-center gap-1;
+    }
+
+    &__icon {
+        @apply grid h-[26px] w-[26px] flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-primary-600;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &:hover:not(:disabled) {
+            @apply bg-primary-main/[0.07];
+        }
+
+        &:disabled {
+            @apply cursor-default opacity-35;
+        }
+
+        &--on {
+            @apply text-accent-main;
+        }
+
+        &--danger:hover {
+            @apply text-red-500;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .side-panel {
+        &__body {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        &__name-label,
+        &__heading,
+        &__toggle {
+            @apply text-theme-fg-primary;
+        }
+
+        &__name {
+            @apply border-theme-container-border bg-theme-bg-app text-theme-fg-primary;
+
+            &:hover {
+                @apply border-theme-state-outline;
+            }
+
+            &:focus {
+                @apply border-theme-accent-action bg-theme-bg-app;
+            }
+        }
+
+        &__hint {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__divider {
+            @apply bg-theme-container-border;
+        }
+
+        &__layout {
+            @apply border-theme-container-border bg-theme-bg-app;
+
+            &:hover {
+                @apply border-theme-accent-action;
+            }
+
+            span {
+                @apply text-theme-fg-secondary;
+            }
+        }
+
+        &__thumb {
+            @apply bg-theme-bg-surface;
+        }
+
+        &__count {
+            @apply bg-theme-bg-active text-theme-fg-secondary;
+        }
+
+        &__empty {
+            @apply bg-theme-bg-app text-theme-fg-secondary;
+        }
+
+        &__layer {
+            @apply bg-theme-bg-app text-theme-fg-primary;
+
+            &:hover {
+                @apply bg-theme-bg-active;
+            }
+
+            &--on {
+                @apply border-theme-accent-action bg-theme-accent-action/[.12];
+            }
+        }
+
+        &__icon {
+            @apply text-theme-fg-secondary;
+
+            &:hover:not(:disabled) {
+                @apply bg-theme-bg-active;
+            }
+
+            &--on {
+                @apply text-theme-accent-action;
+            }
+
+            &--danger:hover {
+                @apply text-danger-400;
+            }
+        }
+    }
+}

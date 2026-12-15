@@ -1,0 +1,107 @@
+.edit-host {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply m-0 text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply m-0 text-[#586176] text-xs font-normal leading-4;
+    }
+
+    &__actions {
+        @apply flex items-center gap-4;
+    }
+
+    &__active-toggle {
+        @apply flex w-[126px] items-center justify-between rounded-md border border-[#e5e7eb] bg-[#fafafa] px-3 py-2;
+    }
+
+    &__active-label {
+        @apply text-sm font-semibold leading-5 text-primary-main;
+    }
+
+    }
+
+:host ::ng-deep ntv-modal.edit-host-modal {
+    .modal__body,
+    section.modal__body {
+        max-width: none;
+        max-height: none;
+        overflow: visible;
+        padding: 0 !important;
+    }
+
+    .modal__backdrop {
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: 24px 16px;
+    }
+
+    .modal__content {
+        margin: auto;
+    }
+}
+
+:host-context(.dark) {
+    .edit-host__title,
+    .edit-host__active-label,
+    .edit-host__close {
+        @apply text-theme-fg-primary;
+    }
+
+    .edit-host__subtitle {
+        @apply text-theme-fg-secondary;
+    }
+
+    .edit-host__active-toggle {
+        @apply border-theme-container-border bg-theme-bg-active;
+    }
+}
+
+:host-context(.dark) ::ng-deep ntv-toggle-button {
+    --toggle-active-color: var(--accent-action);
+}
+:host-context(.dark) ::ng-deep {
+    .input__wrapper {
+        background-color: theme('colors.dark.bg.secondary-button') !important;
+        border-color: var(--fg-secondary) !important;
+
+        &:hover:not(:focus-within):not(:has(input:disabled)),
+        &:focus-within {
+            border-color: var(--accent-action) !important;
+        }
+
+        &:has(input:disabled) {
+            background-color: var(--bg-disabled) !important;
+            border-color: var(--container-border) !important;
+
+            input {
+                @apply text-theme-fg-disabled !important;
+                -webkit-text-fill-color: var(--fg-disabled) !important;
+            }
+        }
+    }
+
+    .input__wrapper input::placeholder {
+        color: var(--fg-secondary) !important;
+    }
+}
+
+:host-context(.dark) ::ng-deep .timepicker__minimal-container {
+    background-color: theme('colors.dark.bg.secondary-button') !important;
+    border: 1px solid var(--fg-secondary) !important;
+
+    &:hover,
+    &:focus-within {
+        border-color: var(--accent-action) !important;
+    }
+}

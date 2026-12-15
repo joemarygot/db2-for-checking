@@ -1,0 +1,15 @@
+.removable-chip {
+    @apply inline-flex items-center gap-2 px-3 py-1 bg-warning-main rounded text-white font-medium text-xs;
+
+    &__label {
+        @apply truncate max-w-[150px];
+    }
+
+    &__button {
+        @apply flex flex-shrink-0 items-center justify-center p-0.5 rounded-full hover:bg-white/20 transition-colors;
+
+        svg {
+            @apply stroke-white;
+        }
+    }
+}

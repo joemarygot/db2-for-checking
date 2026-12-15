@@ -1,0 +1,133 @@
+:host {
+    --input-border-color: theme('colors.primary.600');
+}
+
+:host ::ng-deep {
+    .input__header label,
+    .input-label,
+    .dropdown__label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+    }
+
+    .toggle__label {
+        @apply text-sm font-normal leading-5 text-primary-600;
+    }
+}
+
+.clone-screen {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between gap-4;
+    }
+
+    &__heading {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    &__title {
+        @apply m-0 break-words text-black text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply m-0 text-primary-600 text-xs font-normal leading-4;
+    }
+
+    &__demo {
+        @apply shrink-0;
+    }
+
+    &__fields {
+        @apply flex flex-col gap-4;
+    }
+
+    &__field {
+        @apply flex flex-col gap-1;
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+    }
+
+    &__chips {
+        @apply flex flex-wrap gap-2;
+    }
+
+    &__footer {
+        @apply flex items-center justify-end gap-3;
+    }
+
+    &__button ::ng-deep .btn {
+        @apply h-10 min-w-[100px] rounded px-[14px] text-sm font-semibold;
+    }
+}
+
+.clone-screen__dropdown {
+    --dropdown-text: theme('colors.primary.main');
+}
+
+.clone-screen__dropdown ::ng-deep .dropdown__trigger-button .btn {
+    --button-color: theme('colors.primary.600');
+    @apply h-10 w-full justify-between rounded border-primary-600 bg-white px-[14px] text-sm font-normal text-primary-main;
+}
+
+.clone-screen__dropdown ::ng-deep ntv-button.dropdown__trigger-button .dropdown__selection-label,
+.clone-screen__dropdown ::ng-deep ntv-button.dropdown__trigger-button .dropdown__chevron,
+.clone-screen__dropdown ::ng-deep ntv-button.dropdown__trigger-button:hover .dropdown__placeholder {
+    @apply text-primary-main;
+}
+
+:host-context(.dark) {
+    --input-border-color: var(--container-border);
+
+    ::ng-deep {
+        .input__header label,
+        .input-label,
+        .dropdown__label,
+        .toggle__label {
+            @apply text-theme-fg-primary;
+        }
+    }
+
+    .clone-screen__title,
+    .clone-screen__label {
+        @apply text-theme-fg-primary;
+    }
+
+    .clone-screen__subtitle {
+        @apply text-theme-fg-secondary;
+    }
+
+    .clone-screen__dropdown {
+        --dropdown-text: var(--fg-primary);
+    }
+
+    .clone-screen__dropdown ::ng-deep .dropdown__trigger-button .btn {
+        --button-color: var(--container-border);
+        @apply border-theme-container-border bg-theme-bg-active text-theme-fg-primary;
+    }
+
+    .clone-screen__dropdown
+        ::ng-deep
+        ntv-button.dropdown__trigger-button
+        .dropdown__selection-label,
+    .clone-screen__dropdown ::ng-deep ntv-button.dropdown__trigger-button .dropdown__chevron,
+    .clone-screen__dropdown
+        ::ng-deep
+        ntv-button.dropdown__trigger-button:hover
+        .dropdown__placeholder {
+        @apply text-theme-fg-primary;
+    }
+}
+
+:host-context(.dark) .clone-screen__footer ntv-button:first-child ::ng-deep .btn {
+    background-color: transparent !important;
+    background-image: none !important;
+    border: 1px solid var(--fg-secondary) !important;
+    color: var(--fg-secondary) !important;
+
+    &:hover {
+        border-color: var(--accent-action) !important;
+        color: var(--accent-action) !important;
+    }
+}

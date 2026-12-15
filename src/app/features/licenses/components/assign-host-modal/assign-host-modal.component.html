@@ -1,0 +1,58 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    [closeOnBackdrop]="false"
+    size="medium"
+    modalWidth="500px"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="assign-host-modal" data-testid="assign-host-modal">
+        <div class="assign-host-modal__header" data-testid="assign-host-modal-header">
+            <div class="assign-host-modal__heading">
+                <h2 class="assign-host-modal__title">Assign Host</h2>
+                <p class="assign-host-modal__subtitle">
+                    Choose a host from
+                    <span class="assign-host-modal__dealer">{{ dealerName() ?? '—' }}</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="assign-host-modal__body" data-testid="assign-host-modal-body">
+            <div class="assign-host-modal__field">
+                <label class="assign-host-modal__label">Select Host</label>
+                <ntv-autocomplete
+                    [options]="hostOptions()"
+                    [config]="autocompleteConfig"
+                    [loading]="isLoadingHosts()"
+                    [value]="selectedHostId()"
+                    (selectionChange)="onHostChange($event)" />
+            </div>
+        </div>
+
+        <div class="assign-host-modal__footer" data-testid="assign-host-modal-footer">
+            <ntv-button
+                size="xl"
+                rounded="md"
+                variant="primary"
+                color="custom"
+                customColor="#e5e7eb"
+                [gradient]="false"
+                [disabled]="isAssigning()"
+                (buttonClick)="onClose()">
+                Cancel
+            </ntv-button>
+
+            <ntv-button
+                variant="primary"
+                size="xl"
+                rounded="md"
+                [disabled]="!isFormValid || isAssigning()"
+                [loading]="isAssigning()"
+                (buttonClick)="onAssign()">
+                <span class="text-white">Assign</span>
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

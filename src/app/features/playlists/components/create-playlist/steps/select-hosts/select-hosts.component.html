@@ -1,0 +1,36 @@
+<div class="select-screens">
+    <div class="select-screens__header">
+        <h2>Select Screens</h2>
+        <p>Select screens to assign the playlist to</p>
+    </div>
+
+    <div class="space-y-4">
+        @for (hostItem of hosts(); track hostItem.hostLocationId) {
+            <app-accordion
+                [expanded]="true"
+                [showToggle]="false"
+                iconTwColor="text-gray-500"
+                padding="0.7rem">
+                <div header-title class="flex items-center gap-3">
+                    <svg class="icon-svg--md text-accent-main">
+                        <use xlink:href="assets/icons/icons-sprite.svg#host"></use>
+                    </svg>
+                    <span class="text-sm-primary--bold">{{ hostItem.name }}</span>
+                </div>
+
+                <div class="space-y-3">
+                    @for (license of hostItem['host']; track license.licenseId) {
+                        <div class="bg-white p-3 flex items-center justify-between rounded-md">
+                            <span class="text-sm-primary--bold">{{ license.licenseId }}</span>
+                            <ntv-toggle-button
+                                [checked]="selectedLicenses().includes(license.licenseId)"
+                                (checkedChange)="onToggleLicense(license.licenseId)" />
+                        </div>
+                    }
+                </div>
+            </app-accordion>
+        } @empty {
+            <app-empty />
+        }
+    </div>
+</div>

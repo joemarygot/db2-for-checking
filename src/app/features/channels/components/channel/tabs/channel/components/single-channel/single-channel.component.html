@@ -1,0 +1,203 @@
+<div class="single-channel" data-testid="single-channel">
+    <header class="single-channel__header" data-testid="single-channel-header">
+        <div data-testid="single-channel-header-info">
+            @if (isLoading()) {
+                <ntv-skeleton width="240px" height="28px" borderRadius="4px" />
+                <ntv-skeleton
+                    class="single-channel__description-skeleton"
+                    width="380px"
+                    height="14px"
+                    borderRadius="4px" />
+            } @else {
+                <h1 class="single-channel__title" data-testid="single-channel-title">
+                    {{ channel()?.name || '—' }}
+                </h1>
+                <p
+                    class="single-channel__description"
+                    [title]="channel()?.description || ''"
+                    data-testid="single-channel-description">
+                    {{ headerDescription() }}
+                </p>
+            }
+        </div>
+
+        @if (!isReadOnly()) {
+            <app-button
+                label="Add Content"
+                iconKey="plus"
+                variant="primary"
+                size="xl"
+                gap="gap-5"
+                [iconSize]="{ width: 14, height: 14 }"
+                (buttonClick)="openAddContentModal()"
+                data-testid="single-channel-add-content" />
+        }
+    </header>
+
+    <div class="single-channel__tabs" data-testid="single-channel-tabs">
+        <ntv-tabs
+            [tabs]="pageTabs"
+            [activeIndex]="activeTab()"
+            (tabChange)="setActiveTab($event)"></ntv-tabs>
+    </div>
+
+    @if (isContentManagementTab()) {
+        <app-channel-contents
+            [channel]="channel()"
+            [readOnly]="isReadOnly()"
+            [contents]="contents()"
+            [totalContentsCount]="totalContentsCount()"
+            [isLoading]="isLoading()"
+            [hasMoreContents]="hasMoreContents()"
+            [isLoadingMoreContents]="isLoadingMoreContents()"
+            [isPreparingReorder]="isPreparingReorder()"
+            [isSavingReorder]="isReorderSaving()"
+            [isPreparingMarkAll]="isPreparingMarkAll()"
+            [deletedIds]="deletedIds()"
+            [isThumbnailPending]="isThumbnailPending()"
+            (bulkDeleteRequested)="onBulkDeleteRequested($event)"
+            (editDurationRequested)="onEditDurationRequested($event)"
+            (loadMoreRequested)="loadMoreContents()"
+            (searchChanged)="onContentSearchChanged($event)"
+            (mediaTypeChanged)="onContentMediaTypeChanged($event)"
+            [(isReorderMode)]="contentReorderMode"
+            (enterReorderRequested)="onEnterReorderRequested()"
+            (reorderCancelled)="onReorderCancelled()"
+            (markAllRequested)="onMarkAllRequested()"
+            (markAllCleared)="onMarkAllCleared()"
+            (itemSelected)="onContentItemSelected($event)"
+            (reorderSaved)="onReorderSaved($event)"
+            (editChannelRequested)="openEditChannelModal()"
+            (thumbnailUploaded)="onChannelThumbnailUploaded($event)"
+            (thumbnailGenerated)="onChannelThumbnailGenerated($event)"
+            data-testid="single-channel-content-management" />
+    } @else {
+        <app-channel-playing-where
+            [channelId]="channelId()"
+            data-testid="single-channel-playing-where" />
+    }
+
+    @if (showBulkDeleteModal()) {
+        <app-confirmation-modal
+            [isVisible]="showBulkDeleteModal()"
+            [showCancelButton]="true"
+            [emphasizeConfirm]="true"
+            [closeOnBackdrop]="false"
+            size="small"
+            type="warning"
+            [title]="deleteModalCopy().title"
+            [message]="deleteModalCopy().message"
+            confirmText="Delete"
+            cancelText="Cancel"
+            [isLoading]="isBulkDeleting()"
+            (confirm)="onConfirmBulkDelete()"
+            (cancel)="closeBulkDeleteModal()"
+            (modalClose)="closeBulkDeleteModal()"
+            data-testid="single-channel-bulk-delete-modal" />
+    }
+
+    @if (showBulkDeleteSuccessModal()) {
+        <app-confirmation-modal
+            type="success"
+            [isVisible]="showBulkDeleteSuccessModal()"
+            [primaryConfirm]="true"
+            [closeOnBackdrop]="false"
+            [title]="bulkDeleteSuccessData().title ?? ''"
+            [message]="bulkDeleteSuccessData().message ?? ''"
+            confirmText="Close"
+            (confirm)="closeBulkDeleteSuccessModal()"
+            (modalClose)="closeBulkDeleteSuccessModal()"
+            data-testid="single-channel-bulk-delete-success-modal" />
+    }
+
+    @if (showDurationSuccessModal()) {
+        <app-confirmation-modal
+            type="success"
+            [isVisible]="showDurationSuccessModal()"
+            [primaryConfirm]="true"
+            [closeOnBackdrop]="false"
+            [title]="durationSuccessData().title ?? ''"
+            [message]="durationSuccessData().message ?? ''"
+            confirmText="Close"
+            (confirm)="closeDurationSuccessModal()"
+            (modalClose)="closeDurationSuccessModal()"
+            data-testid="single-channel-duration-success-modal" />
+    }
+
+    @if (showReorderSuccessModal()) {
+        <app-confirmation-modal
+            type="success"
+            [isVisible]="showReorderSuccessModal()"
+            [primaryConfirm]="true"
+            [closeOnBackdrop]="false"
+            [title]="reorderSuccessData().title ?? ''"
+            [message]="reorderSuccessData().message ?? ''"
+            confirmText="Close"
+            (confirm)="closeReorderSuccessModal()"
+            (modalClose)="closeReorderSuccessModal()"
+            data-testid="single-channel-reorder-success-modal" />
+    }
+
+    <app-add-content
+        source="channel-library"
+        [excludeChannelId]="channelId()"
+        [showAddContentModal]="showAddContentModal()"
+        [showPreviewStep]="true"
+        [showSettingsStep]="false"
+        [selfSubmit]="false"
+        confirmLabel="Add"
+        (contentsSelected)="onAddContentSelected($event)"
+        (modalClose)="closeAddContentModal()"
+        data-testid="single-channel-add-content-modal" />
+
+    @if (showAddContentSuccessModal()) {
+        <app-confirmation-modal
+            type="success"
+            [isVisible]="showAddContentSuccessModal()"
+            [primaryConfirm]="true"
+            [closeOnBackdrop]="false"
+            [title]="addContentSuccessData().title ?? ''"
+            [message]="addContentSuccessData().message ?? ''"
+            confirmText="Close"
+            (confirm)="closeAddContentSuccessModal()"
+            (modalClose)="closeAddContentSuccessModal()"
+            data-testid="single-channel-add-content-success-modal" />
+    }
+
+    <app-edit-channel-modal
+        [isVisible]="showEditChannelModal()"
+        [channel]="editingChannelItem()"
+        [genres]="genres()"
+        [showThumbnail]="false"
+        (channelUpdated)="onChannelUpdated()"
+        (modalClose)="closeEditChannelModal()"
+        data-testid="single-channel-edit-channel-modal" />
+
+    @if (showChannelUpdateSuccessModal()) {
+        <app-confirmation-modal
+            type="success"
+            [isVisible]="showChannelUpdateSuccessModal()"
+            [primaryConfirm]="true"
+            [closeOnBackdrop]="false"
+            [title]="channelUpdateSuccessData().title ?? ''"
+            [message]="channelUpdateSuccessData().message ?? ''"
+            confirmText="Close"
+            (confirm)="closeChannelUpdateSuccessModal()"
+            (modalClose)="closeChannelUpdateSuccessModal()"
+            data-testid="single-channel-update-success-modal" />
+    }
+
+    @if (showThumbnailSuccessModal()) {
+        <app-confirmation-modal
+            type="success"
+            [isVisible]="showThumbnailSuccessModal()"
+            [primaryConfirm]="true"
+            [closeOnBackdrop]="false"
+            [title]="thumbnailSuccessData().title ?? ''"
+            [message]="thumbnailSuccessData().message ?? ''"
+            confirmText="Close"
+            (confirm)="closeThumbnailSuccessModal()"
+            (modalClose)="closeThumbnailSuccessModal()"
+            data-testid="single-channel-thumbnail-success-modal" />
+    }
+</div>

@@ -1,0 +1,72 @@
+:host {
+    @apply block h-full min-h-0 overflow-y-auto overflow-x-hidden pr-[10px];
+    scrollbar-gutter: stable;
+}
+
+.settings-step {
+    &__heading {
+        @apply mb-5 flex flex-col gap-1;
+    }
+
+    &__heading-title {
+        @apply text-base font-bold leading-6 text-primary-main;
+    }
+
+    &__heading-subtitle {
+        @apply text-xs leading-4 text-primary-600;
+    }
+}
+
+.settings {
+    &__tab-content {
+        @apply mt-4;
+    }
+
+    &__set-fullscreen {
+        @apply flex items-center justify-between mt-4;
+    }
+
+    &__play-where {
+        @apply flex items-center justify-between;
+    }
+
+    &__licenses {
+        @apply mt-3 flex flex-col gap-2;
+    }
+
+    .license {
+        @apply flex flex-col gap-0.5;
+        &__header {
+            @apply flex items-center justify-between;
+        }
+    }
+
+    .control-group {
+        @apply pt-3.5 border-t border-gray-200;
+    }
+}
+
+:host ::ng-deep {
+    .date-range-picker {
+        @apply flex;
+    }
+    .date-range-picker > * {
+        @apply flex-1;
+    }
+}
+
+:host-context(.dark) {
+    .settings-step {
+        &__heading-title {
+            @apply text-theme-fg-primary;
+        }
+
+        &__heading-subtitle {
+            @apply text-theme-fg-secondary;
+        }
+    }
+
+    .settings .control-group {
+        @apply border-theme-container-border;
+    }
+}

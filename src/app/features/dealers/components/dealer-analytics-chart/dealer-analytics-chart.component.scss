@@ -1,0 +1,44 @@
+:host {
+    @apply flex flex-col h-full min-w-0;
+}
+
+.analytics-chart {
+    @apply relative flex-1 min-w-0 rounded-[10px] border border-gray-200 p-5 bg-white;
+
+    ::ng-deep .graph-header {
+        @apply mb-5;
+    }
+
+    &__menus {
+        @apply flex flex-wrap items-center justify-end gap-2 mb-2 lg:absolute lg:top-[26px] lg:right-5 lg:z-10 lg:mb-0 lg:flex-nowrap;
+    }
+
+    &__legend {
+        @apply flex flex-wrap items-center gap-5 mr-6 lg:shrink-0 lg:flex-nowrap;
+    }
+
+    &__legend-item {
+        @apply inline-flex items-center gap-1.5 text-xs whitespace-nowrap;
+    }
+
+    &__legend-dot {
+        @apply inline-block w-2.5 h-2.5 rounded-full;
+    }
+
+    &__legend-label {
+        @apply font-bold text-primary-main;
+    }
+
+    &__legend-total {
+        @apply font-semibold;
+    }
+}
+
+:host-context(.dark) .analytics-chart {
+    @apply bg-theme-bg-surface;
+    border-color: var(--container-border);
+
+    .analytics-chart__legend-label {
+        @apply text-theme-fg-primary;
+    }
+}

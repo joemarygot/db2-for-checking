@@ -1,0 +1,309 @@
+<ntv-modal
+    class="edit-dealer-modal"
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    size="medium"
+    modalWidth="700px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="edit-dealer" data-testid="edit-dealer-modal-edit-dealer-div">
+        <div class="edit-dealer__header" data-testid="edit-dealer-modal-edit-dealer-header-div">
+            <div
+                class="edit-dealer__heading"
+                data-testid="edit-dealer-modal-edit-dealer-heading-div">
+                <h2 class="edit-dealer__title">Dealer Details:</h2>
+                <p class="edit-dealer__subtitle">You can update dealer details here</p>
+            </div>
+        </div>
+
+        @if (saveError()) {
+            <p class="edit-dealer__error" role="alert">{{ saveError() }}</p>
+        }
+
+        <div class="edit-dealer__body" data-testid="edit-dealer-modal-edit-dealer-body-div">
+            <!-- Covers the form until the parent's dealer fetch lands -->
+            @if (isHydrating()) {
+                <div class="edit-dealer__loading" data-testid="edit-dealer-loading-overlay">
+                    <span class="edit-dealer__loading-spinner"></span>
+                    <p class="edit-dealer__loading-text">Loading dealer details…</p>
+                </div>
+            }
+
+            <!-- Profile Image -->
+            <div
+                class="edit-dealer__profile"
+                data-testid="edit-dealer-modal-edit-dealer-profile-div">
+                <div class="edit-dealer__avatar-wrap">
+                    <button
+                        type="button"
+                        class="edit-dealer__avatar"
+                        (click)="toggleProfileMenu()"
+                        data-testid="edit-dealer-avatar-btn">
+                        @if (avatarUrl()) {
+                            <img class="edit-dealer__avatar-img" [src]="avatarUrl()" alt="" />
+                        } @else {
+                            <svg class="edit-dealer__avatar-placeholder">
+                                <use
+                                    [attr.href]="
+                                        spritePath + '#' + icons['profilePlaceholder']
+                                    "></use>
+                            </svg>
+                        }
+                        <span class="edit-dealer__avatar-overlay">
+                            <svg width="32" height="32">
+                                <use [attr.href]="spritePath + '#' + icons['pencilBox']"></use>
+                            </svg>
+                        </span>
+                    </button>
+
+                    <!-- Avatar action menu — floats below the circle, so the form never shifts -->
+                    @if (isProfileMenuOpen()) {
+                        <div
+                            class="edit-dealer__profile-menu"
+                            data-testid="edit-dealer-profile-menu">
+                            <button
+                                type="button"
+                                class="edit-dealer__profile-menu-item"
+                                (click)="onPickProfileImage()"
+                                data-testid="edit-dealer-upload-photo-btn">
+                                <svg width="14" height="14">
+                                    <use [attr.href]="spritePath + '#' + icons['upload']"></use>
+                                </svg>
+                                <span>Upload photo</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="edit-dealer__profile-menu-item"
+                                (click)="closeProfileMenu()"
+                                data-testid="edit-dealer-profile-menu-close-btn">
+                                <svg width="14" height="14">
+                                    <use [attr.href]="spritePath + '#' + icons['close']"></use>
+                                </svg>
+                                <span>Close</span>
+                            </button>
+                        </div>
+                    }
+                </div>
+                <div
+                    class="edit-dealer__profile-captions"
+                    data-testid="edit-dealer-modal-edit-dealer-profile-captions-div">
+                    <span class="edit-dealer__profile-label">Profile Image</span>
+                    <span class="edit-dealer__profile-hint">Click to replace</span>
+                    @if (profileImageError()) {
+                        <span
+                            class="edit-dealer__profile-error"
+                            role="alert"
+                            data-testid="edit-dealer-profile-error">
+                            {{ profileImageError() }}
+                        </span>
+                    }
+                </div>
+
+                <input
+                    #profileImageInput
+                    class="hidden"
+                    type="file"
+                    [accept]="profileImageAccept"
+                    (change)="onProfileImageSelected($event)" />
+            </div>
+
+            <form class="edit-dealer__form" [formGroup]="dealerForm" (ngSubmit)="onUpdate()">
+                <div class="edit-dealer__grid">
+                    @for (field of textFields; track field.fieldName) {
+                        <div class="edit-dealer__field edit-dealer__field--half">
+                            <ntv-input
+                                [nativeAutocomplete]="false"
+                                [label]="field.label"
+                                [formControlName]="field.fieldName"
+                                [placeholder]="getFieldPlaceholder(field.label)"
+                                type="text"
+                                [maxLength]="field.maxLength"
+                                (keydown)="onNumericKeydown($event, field.fieldName)"
+                                [error]="getFieldErrorMessage(field.fieldName)[0]"></ntv-input>
+                        </div>
+                    }
+
+                    <!-- City / State / Region -->
+                    <div class="edit-dealer__field edit-dealer__field--third">
+                        <app-async-autocomplete
+                            label="City"
+                            [fetcher]="fetchCities"
+                            [resolveOption]="resolveCity"
+                            [config]="cityConfig"
+                            formControlName="city"
+                            [error]="getFieldErrorMessage('city')[0]"
+                            (selectionChange)="onCitySelected($event)"
+                            data-testid="edit-dealer-city" />
+                    </div>
+                    <div
+                        class="edit-dealer__field edit-dealer__field--third edit-dealer__field--read-only-display">
+                        <ntv-input
+                            [nativeAutocomplete]="false"
+                            label="State"
+                            formControlName="state"
+                            placeholder="Auto-filled from city"
+                            type="text"></ntv-input>
+                    </div>
+                    <div
+                        class="edit-dealer__field edit-dealer__field--third edit-dealer__field--read-only-display">
+                        <ntv-input
+                            [nativeAutocomplete]="false"
+                            label="Region"
+                            formControlName="region"
+                            placeholder="Auto-filled from city"
+                            type="text"></ntv-input>
+                    </div>
+
+                    <!-- Email / Password — value plus an inline reset action -->
+                    <div class="edit-dealer__field edit-dealer__field--half">
+                        <div class="edit-dealer__field-header">
+                            <span class="edit-dealer__label">Email Address</span>
+                            @if (emailError()) {
+                                <span
+                                    class="edit-dealer__field-error"
+                                    role="alert"
+                                    data-testid="edit-dealer-email-error">
+                                    {{ emailError() }}
+                                </span>
+                            }
+                        </div>
+                        <ntv-input
+                            [nativeAutocomplete]="false"
+                            formControlName="emailAddress"
+                            [placeholder]="getFieldPlaceholder('Email Address')"
+                            type="email"
+                            [error]="emailError()"></ntv-input>
+                        @if (!emailError() && emailHint().text) {
+                            <span
+                                class="edit-dealer__field-hint"
+                                [class.edit-dealer__field-hint--verified]="
+                                    emailHint().tone === 'verified'
+                                "
+                                [class.edit-dealer__field-hint--unverified]="
+                                    emailHint().tone === 'unverified'
+                                "
+                                data-testid="edit-dealer-email-status">
+                                {{ emailHint().text }}
+                            </span>
+                        }
+                    </div>
+                    <div class="edit-dealer__field edit-dealer__field--half">
+                        <span class="edit-dealer__label">Password</span>
+                        <ntv-button
+                            class="edit-dealer__reset-password"
+                            variant="primary"
+                            size="md"
+                            fontSize="12px"
+                            customRadius="4px"
+                            customHeight="40px"
+                            [disabled]="isResetPasswordDisabled()"
+                            (buttonClick)="onResetPassword()">
+                            Reset Password
+                        </ntv-button>
+                        @if (passwordHint(); as hint) {
+                            @if (hint.text) {
+                                <span
+                                    class="edit-dealer__field-hint"
+                                    [class.edit-dealer__field-hint--ok]="hint.tone === 'ok'"
+                                    [class.edit-dealer__field-hint--bad]="hint.tone === 'bad'"
+                                    data-testid="edit-dealer-password-status">
+                                    {{ hint.text }}
+                                </span>
+                            }
+                        }
+                    </div>
+                </div>
+            </form>
+
+            <div
+                class="edit-dealer__actions"
+                data-testid="edit-dealer-modal-edit-dealer-actions-div">
+                <div class="edit-dealer__active-toggle">
+                    <span class="edit-dealer__active-label">Active</span>
+                    <!-- One-way: deactivating waits on the warning below, so the switch only
+                         moves once the admin accepts it -->
+                    <ntv-toggle-button
+                        [checked]="isActive()"
+                        color="custom"
+                        customColor="#d10334"
+                        (toggled)="onActiveToggle($event)" />
+                </div>
+
+                <div
+                    class="edit-dealer__action-buttons"
+                    data-testid="edit-dealer-modal-edit-dealer-action-buttons-div">
+                    <ntv-button
+                        variant="primary"
+                        color="custom"
+                        customColor="#e5e7eb"
+                        size="xl"
+                        customRadius="4px"
+                        [gradient]="false"
+                        (buttonClick)="onCancel()">
+                        Cancel
+                    </ntv-button>
+                    <ntv-button
+                        class="edit-dealer__submit"
+                        variant="primary"
+                        size="xl"
+                        customRadius="4px"
+                        [disabled]="!canSubmitUpdate()"
+                        (buttonClick)="onUpdate()">
+                        Update
+                    </ntv-button>
+                </div>
+            </div>
+        </div>
+    </div>
+</ntv-modal>
+
+<!-- Deactivate Dealer Warning Modal -->
+@if (showDeactivateWarningModal()) {
+    <app-confirmation-modal
+        [isVisible]="showDeactivateWarningModal()"
+        type="warning"
+        title="Deactivate Dealer"
+        message="This action will prevent the dealer from signing in and using the platform. Do you want to continue?"
+        confirmText="Deactivate"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        confirmColor="#e73535"
+        [closeOnBackdrop]="false"
+        (confirm)="onConfirmDeactivate()"
+        (cancel)="onCancelDeactivate()"
+        (modalClose)="onCancelDeactivate()" />
+}
+
+<!-- Unsaved Changes Warning Modal -->
+@if (showUnsavedChangesModal()) {
+    <app-confirmation-modal
+        [isVisible]="showUnsavedChangesModal()"
+        type="warning"
+        title="Unsaved Changes"
+        message="You have unsaved changes to this dealer. If you leave now, those changes will be lost."
+        confirmText="Discard Changes"
+        cancelText="Keep Editing"
+        [showCancelButton]="true"
+        [closeOnBackdrop]="false"
+        (confirm)="onDiscardChanges()"
+        (cancel)="onKeepEditing()"
+        (modalClose)="onKeepEditing()" />
+}
+
+<!-- Password Reset Sent Confirmation Modal -->
+@if (showPasswordResetModal()) {
+    <app-confirmation-modal
+        [isVisible]="showPasswordResetModal()"
+        type="success"
+        title="Check Your Email"
+        [message]="passwordResetModalMessage()"
+        confirmText="Got it"
+        [showCancelButton]="false"
+        [gradientAction]="true"
+        (confirm)="onClosePasswordResetModal()"
+        (modalClose)="onClosePasswordResetModal()" />
+}

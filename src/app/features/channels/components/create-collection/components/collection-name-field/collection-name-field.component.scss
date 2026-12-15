@@ -1,0 +1,83 @@
+:host {
+    @apply block;
+}
+
+.collection-name-field {
+    @apply flex flex-col;
+
+    &__label-row {
+        @apply mb-1 flex items-baseline justify-between gap-2;
+    }
+
+    &__label {
+        @apply shrink-0 whitespace-nowrap text-sm font-bold leading-6 text-theme-fg-secondary;
+    }
+
+    &__hint {
+        @apply truncate text-xs font-semibold text-primary-500;
+
+        &--available {
+            @apply -mb-0.5 flex items-center gap-1.5 text-success-500;
+        }
+    }
+
+    &__hint-icon {
+        @apply shrink-0;
+    }
+
+    &__footer {
+        @apply mt-1 flex items-start gap-2;
+    }
+
+    &__error {
+        @apply m-0 min-w-0 truncate text-end text-xs font-medium text-danger-main;
+    }
+
+    &__counter {
+        @apply ml-auto shrink-0 text-xs text-primary-500;
+
+        &--limit {
+            @apply text-danger-main;
+        }
+    }
+
+    ::ng-deep .input__wrapper {
+        @apply h-10 rounded border-primary-600;
+
+        &:focus-within {
+            @apply border-primary-main;
+        }
+
+        input::placeholder {
+            @apply text-primary-300;
+        }
+    }
+}
+
+:host-context(.dark) .collection-name-field {
+    &__counter,
+    &__hint {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__hint--available {
+        @apply text-success-500;
+    }
+
+    &__error,
+    &__counter--limit {
+        @apply text-danger-400;
+    }
+
+    ::ng-deep .input__wrapper {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &:focus-within {
+            @apply border-theme-accent-action;
+        }
+
+        input {
+            @apply text-theme-fg-primary placeholder:text-theme-fg-secondary;
+        }
+    }
+}

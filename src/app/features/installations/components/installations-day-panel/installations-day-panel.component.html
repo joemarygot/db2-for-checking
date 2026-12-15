@@ -1,0 +1,149 @@
+<aside class="installations-panel" data-testid="installations-day-panel">
+    <div class="installations-panel__head">
+        <h2 class="installations-panel__title" data-testid="installations-day-panel-title">
+            {{ title() }}
+        </h2>
+        <div class="installations-panel__actions">
+            <button
+                type="button"
+                class="installations-panel__btn"
+                title="Previous day with installations"
+                data-testid="installations-day-panel-prev"
+                [disabled]="!hasPrevious()"
+                (click)="previous.emit()">
+                <svg width="10" height="10" class="flip-x">
+                    <use [attr.href]="spritePath + '#' + icons['chevronRight']"></use>
+                </svg>
+            </button>
+            <button
+                type="button"
+                class="installations-panel__btn"
+                title="Next day with installations"
+                data-testid="installations-day-panel-next"
+                [disabled]="!hasNext()"
+                (click)="next.emit()">
+                <svg width="10" height="10">
+                    <use [attr.href]="spritePath + '#' + icons['chevronRight']"></use>
+                </svg>
+            </button>
+            <button
+                type="button"
+                class="installations-panel__btn"
+                data-testid="installations-day-panel-close"
+                (click)="closed.emit()">
+                <svg width="10" height="10">
+                    <use [attr.href]="spritePath + '#' + icons['close']"></use>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="installations-panel__stats" data-testid="installations-day-panel-stats">
+        <div class="installations-panel__stat">
+            <span>Licenses</span>
+            <strong>{{ licenseCount() }}</strong>
+        </div>
+        <div class="installations-panel__stat">
+            <span>Hosts</span>
+            <strong>{{ hostCount() }}</strong>
+        </div>
+    </div>
+
+    @if (groups().length) {
+        <div class="installations-panel__cards" data-testid="installations-day-panel-cards">
+            @for (group of groups(); track group.key) {
+                <article
+                    class="installations-card"
+                    [class]="'installations-card--' + group.status"
+                    data-testid="installations-card">
+                    <div class="installations-card__head">
+                        <span class="installations-card__status">{{ group.statusLabel }}</span>
+                        <span class="installations-card__count">
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#' + icons['idCard']"></use>
+                            </svg>
+                            {{ group.countLabel }}
+                        </span>
+                    </div>
+                    <div class="installations-card__loc">
+                        <button
+                            type="button"
+                            class="installations-card__host"
+                            (click)="hostClicked.emit(group)">
+                            {{ group.hostName }}
+                        </button>
+                        <span class="installations-card__line">
+                            <svg width="10" height="10">
+                                <use
+                                    [attr.href]="
+                                        spritePath + '#' + icons['locationPinOutline']
+                                    "></use>
+                            </svg>
+                            {{ group.address }}
+                        </span>
+                        @if (showAlias()) {
+                            <span class="installations-card__line" title="Dealer alias">
+                                <svg width="10" height="10">
+                                    <use [attr.href]="spritePath + '#' + icons['briefcase']"></use>
+                                </svg>
+                                {{ group.dealerAlias }}
+                            </span>
+                        }
+                    </div>
+                    <div class="installations-card__licenses">
+                        @for (row of group.rows; track row.id) {
+                            <button
+                                type="button"
+                                class="installations-card__license"
+                                data-testid="installations-card-license"
+                                (click)="licenseClicked.emit(row)">
+                                <span class="installations-card__license-top">
+                                    <span>{{ row.licenseAlias }}</span>
+                                    <span class="installations-card__key" [title]="row.licenseKey">
+                                        {{ row.licenseKey }}
+                                    </span>
+                                    <span class="installations-card__player">
+                                        <i
+                                            [class]="
+                                                'installations-card__dot installations-card__dot--' +
+                                                (row.playerStatus === 'Online'
+                                                    ? 'online'
+                                                    : row.playerStatus === 'Offline'
+                                                      ? 'offline'
+                                                      : 'idle')
+                                            "></i>
+                                        {{ row.playerStatus }}
+                                    </span>
+                                </span>
+                                @if (row.hasChecklist) {
+                                    <span
+                                        class="installations-card__progress"
+                                        [title]="row.progressLabel"
+                                        data-testid="installations-card-license-progress">
+                                        <app-installations-progress-bar
+                                            [percent]="row.progressPercent" />
+                                    </span>
+                                } @else {
+                                    <span
+                                        class="installations-card__no-checklist"
+                                        title="Add an installation checklist"
+                                        data-testid="installations-card-license-no-checklist">
+                                        No installation checklist yet
+                                    </span>
+                                }
+                            </button>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    } @else {
+        <div class="installations-panel__empty" data-testid="installations-day-panel-empty">
+            <svg width="28" height="28">
+                <use [attr.href]="spritePath + '#' + icons['calendar']"></use>
+            </svg>
+            <strong>No installations on this day</strong>
+            <span>Select a day with installations to see its hosts and licenses.</span>
+        </div>
+    }
+</aside>

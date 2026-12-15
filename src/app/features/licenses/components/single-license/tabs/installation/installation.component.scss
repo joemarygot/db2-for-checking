@@ -1,0 +1,471 @@
+:host {
+    @apply block h-full;
+}
+
+.installation {
+    @apply flex h-full items-stretch gap-5;
+
+    &__progress {
+        @apply relative flex min-h-[34rem] w-[22rem] shrink-0 flex-col justify-between rounded-xl border border-solid border-gray-200 bg-white;
+    }
+
+    &__progress-body {
+        @apply flex min-h-0 flex-1 flex-col gap-4 p-5;
+    }
+
+    &__progress-header,
+    &__install-top {
+        @apply flex flex-wrap items-center justify-between gap-3;
+    }
+
+    &__dates {
+        @apply flex flex-wrap items-center gap-5;
+    }
+
+    &__date {
+        @apply flex items-center gap-2;
+
+        &--saving {
+            @apply pointer-events-none opacity-60;
+        }
+    }
+
+    &__date-label {
+        @apply text-xs text-slate-400;
+    }
+
+    &__date-value {
+        @apply text-xs font-semibold text-primary-main;
+    }
+
+    &__card-title {
+        @apply text-base font-bold text-primary-main;
+    }
+
+    &__status {
+        @apply inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600;
+
+        &::before {
+            @apply block h-1.5 w-1.5 rounded-full bg-current content-[''];
+        }
+    }
+
+    &__overall {
+        @apply flex flex-col gap-2;
+    }
+
+    &__overall-row {
+        @apply flex items-baseline justify-between;
+    }
+
+    &__overall-percent {
+        @apply text-sm font-bold text-primary-main;
+    }
+
+    &__overall-count {
+        @apply text-xs text-gray-500;
+    }
+
+    &__bar {
+        @apply block h-2 w-full overflow-hidden rounded-full bg-gray-100;
+
+        &--thin {
+            @apply h-1;
+        }
+
+        &--section {
+            @apply w-[11rem];
+        }
+    }
+
+    &__bar-fill {
+        @apply block h-full rounded-full bg-gradient-to-r from-orange-500 to-[var(--accent-action)] transition-all duration-300;
+    }
+
+    &__sections-head {
+        @apply flex items-center justify-between text-xs text-gray-500;
+    }
+
+    &__sections-count {
+        @apply font-semibold text-primary-main;
+    }
+
+    &__sections {
+        @apply m-0 flex min-h-0 flex-1 list-none flex-col gap-1 overflow-y-auto rounded-lg border border-solid border-gray-200 p-2;
+    }
+
+    &__sections-link {
+        @apply flex w-full cursor-pointer flex-col gap-2 rounded-md border-0 bg-transparent p-2 text-left transition-colors hover:bg-gray-50;
+    }
+
+    &__sections-row {
+        @apply flex items-center justify-between gap-2 text-xs;
+    }
+
+    &__sections-name {
+        @apply min-w-0 flex-1 truncate font-medium text-primary-main;
+    }
+
+    &__sections-meta {
+        @apply shrink-0 text-gray-500;
+    }
+
+    &__sections-empty {
+        @apply px-2 py-4 text-center text-xs italic text-gray-500;
+    }
+
+    &__template {
+        @apply flex flex-col gap-3 border-0 border-t border-solid border-gray-200 p-5;
+    }
+
+    &__template-card {
+        @apply flex items-center gap-3;
+    }
+
+    &__template-icon {
+        @apply flex h-8 w-8 items-center justify-center rounded-md bg-red-50 text-accent-main;
+    }
+
+    &__template-text {
+        @apply flex flex-1 flex-col;
+    }
+
+    &__template-name {
+        @apply text-sm font-semibold text-primary-main;
+    }
+
+    &__template-label {
+        @apply text-[11px] text-gray-500;
+    }
+
+    &__template-manage {
+        @apply border-0 bg-transparent p-0 text-xs font-semibold text-accent-main disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    &__template-actions {
+        @apply grid grid-cols-2 gap-3;
+
+        ::ng-deep {
+            app-button,
+            ntv-button,
+            ntv-button button {
+                @apply block w-full;
+            }
+
+            .btn {
+                @apply justify-center;
+            }
+        }
+    }
+
+    &__overlay {
+        @apply absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/70;
+
+        &-spinner {
+            @apply h-8 w-8 rounded-full border-4 border-solid border-gray-200 border-t-accent-main;
+            animation: installation-spin 0.8s linear infinite;
+        }
+    }
+
+    &__install-container {
+        @apply relative flex min-h-[34rem] min-w-0 flex-1 flex-col gap-4 rounded-xl border border-solid border-gray-200 bg-white p-5;
+    }
+
+    &__install-list {
+        @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-lg border border-dashed border-gray-200 p-3;
+    }
+
+    &__section {
+        @apply flex w-full flex-col;
+    }
+
+    &__install-header {
+        @apply flex cursor-pointer items-center justify-between gap-4 px-2 py-3;
+
+        &-title {
+            @apply flex items-center gap-3;
+        }
+
+        &-actions {
+            @apply flex items-center gap-4;
+        }
+    }
+
+    &__install-title {
+        @apply text-sm font-semibold text-primary-main;
+    }
+
+    &__install-count,
+    &__install-percent {
+        @apply text-xs font-semibold text-primary-main;
+    }
+
+    &__install-chevron {
+        @apply text-primary-main transition-transform duration-300;
+
+        &--collapsed {
+            @apply -rotate-90;
+        }
+    }
+
+    &__menu {
+        @apply relative;
+    }
+
+    &__menu-trigger {
+        @apply inline-flex cursor-pointer items-center justify-center border-0 bg-transparent px-1 text-primary-main;
+
+        svg {
+            @apply block rotate-90;
+        }
+    }
+
+    &__section-menu {
+        @apply flex w-44 flex-col py-1;
+    }
+
+    &__section-menu-item {
+        @apply flex cursor-pointer items-center gap-3 whitespace-nowrap border-0 bg-transparent px-3 py-2 text-left text-xs font-medium text-primary-main transition-colors duration-150 hover:bg-gray-50;
+
+        &--danger {
+            @apply text-red-500;
+        }
+    }
+
+    &__section-menu-divider {
+        @apply my-1 block border-0 border-t border-solid border-gray-200;
+    }
+
+    &__install-checklist {
+        @apply flex flex-col gap-3 px-2 pb-4 pl-8;
+
+        &-item {
+            @apply flex w-full items-center justify-between gap-3;
+
+            &.cdk-drag-placeholder {
+                @apply opacity-40;
+            }
+
+            &.cdk-drag-preview {
+                @apply rounded-md bg-white px-2 py-1 shadow-lg;
+            }
+        }
+
+        &-content {
+            @apply flex flex-1 items-center gap-3;
+
+            ::ng-deep .ntv-checkbox-input:checked + .ntv-checkbox-custom {
+                @apply border-accent-main bg-accent-main !important;
+            }
+        }
+
+        &-meta {
+            @apply mr-1 cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-[11px] text-primary-600 transition-colors hover:text-primary-main;
+        }
+
+        &-edit-input {
+            @apply w-full rounded-md border border-solid border-gray-300 bg-white px-2 py-1 text-xs text-primary-main outline-none;
+
+            &:focus {
+                @apply border-accent-main;
+            }
+        }
+
+        &-actions {
+            @apply flex items-center gap-3;
+
+            button {
+                @apply inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 transition-opacity hover:opacity-80;
+
+                svg {
+                    @apply block;
+                }
+
+                &.edit-btn {
+                    @apply text-info-500;
+                }
+
+                &.delete-btn {
+                    @apply text-accent-main;
+                }
+            }
+        }
+
+        &-drag {
+            @apply inline-flex cursor-grab items-center justify-center text-primary-600 transition-opacity hover:opacity-80 active:cursor-grabbing;
+
+            svg {
+                @apply block rotate-90;
+            }
+        }
+
+        &-label {
+            @apply text-xs text-primary-600;
+
+            &--completed {
+                @apply text-gray-400 line-through;
+            }
+        }
+    }
+
+    &__inline-add {
+        @apply flex items-center gap-3;
+    }
+
+    &__inline-add-icon {
+        @apply shrink-0 text-primary-600;
+    }
+
+    &__inline-add-input {
+        @apply h-9 min-w-0 flex-1 rounded-md border border-solid border-gray-300 bg-white px-3 text-xs text-primary-main outline-none transition-colors placeholder:text-primary-600 focus:border-accent-main;
+    }
+
+    &__add-section {
+        @apply flex items-center gap-3;
+    }
+
+    &__add-section-field {
+        @apply flex h-10 min-w-0 flex-1 cursor-text items-center gap-2 rounded-md border border-solid border-gray-300 bg-white px-3 transition-colors;
+
+        &:hover,
+        &:focus-within {
+            @apply border-accent-main;
+        }
+    }
+
+    &__add-section-input {
+        @apply h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-xs text-primary-main outline-none placeholder:text-primary-600;
+    }
+
+    &__empty-label {
+        @apply text-sm italic text-gray-500;
+    }
+
+    &__empty-state {
+        @apply flex flex-1 flex-col items-center justify-center gap-2 px-8 py-16 text-center;
+
+        &-icon {
+            @apply size-8 shrink-0 text-primary-main;
+        }
+
+        &-title {
+            @apply text-sm font-bold leading-6 text-primary-main;
+        }
+
+        &-text {
+            @apply max-w-md text-xs font-normal leading-[18px] text-primary-600;
+        }
+
+        &-actions {
+            @apply mt-3 flex flex-wrap items-center justify-center gap-3;
+        }
+    }
+}
+
+@keyframes installation-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+:host-context(.dark) .installation {
+    &__progress,
+    &__install-container {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    &__card-title,
+    &__overall-percent,
+    &__sections-count,
+    &__sections-name,
+    &__template-name,
+    &__install-title,
+    &__install-count,
+    &__install-percent,
+    &__install-chevron,
+    &__menu-trigger,
+    &__section-menu-item,
+    &__empty-state-icon,
+    &__empty-state-title {
+        @apply text-theme-fg-primary;
+    }
+
+    &__overall-count,
+    &__sections-head,
+    &__sections-meta,
+    &__sections-empty,
+    &__template-label,
+    &__empty-label,
+    &__empty-state-text,
+    &__install-checklist-meta,
+    &__install-checklist-label,
+    &__install-checklist-drag,
+    &__inline-add-icon {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__install-checklist-label--completed {
+        @apply text-theme-fg-disabled;
+    }
+
+    &__status {
+        @apply bg-information-main/[.12] text-information-main;
+    }
+
+    &__bar {
+        @apply bg-theme-bg-active;
+    }
+
+    &__sections,
+    &__install-list,
+    &__template,
+    &__section-menu-divider {
+        @apply border-theme-container-border;
+    }
+
+    &__sections-link:hover,
+    &__section-menu-item:hover {
+        @apply bg-theme-bg-active;
+    }
+
+    &__template-icon {
+        @apply bg-theme-accent-action/[.12] text-theme-accent-action;
+    }
+
+    &__template-manage {
+        @apply text-theme-accent-action;
+    }
+
+    &__overlay {
+        @apply bg-theme-bg-app/70;
+
+        &-spinner {
+            @apply border-theme-container-border;
+            border-top-color: var(--accent-action);
+        }
+    }
+
+    &__install-checklist-item.cdk-drag-preview {
+        @apply bg-theme-bg-surface;
+    }
+
+    &__install-checklist-edit-input,
+    &__inline-add-input,
+    &__add-section-field {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-primary;
+
+        &:hover,
+        &:focus,
+        &:focus-within {
+            @apply border-theme-accent-action;
+        }
+    }
+
+    &__add-section-input {
+        @apply text-theme-fg-primary;
+    }
+
+    &__install-checklist-actions button.delete-btn {
+        @apply text-theme-accent-action;
+    }
+}

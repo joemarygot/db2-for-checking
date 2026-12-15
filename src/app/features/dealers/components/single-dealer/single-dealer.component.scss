@@ -1,0 +1,660 @@
+.single-dealer {
+    &__header {
+        @apply bg-white border border-gray-200 flex items-center justify-between p-5 relative rounded-[10px] w-full;
+
+        &-profile {
+            @apply flex gap-8 h-full items-center min-w-0;
+        }
+
+        &-avatar {
+            @apply relative shrink-0 w-[74.84px];
+            aspect-ratio: 1 / 1;
+
+            div {
+                @apply w-full h-full rounded-full overflow-hidden flex items-center justify-center border-4 border-accent-main bg-[lightgray];
+            }
+        }
+
+        &-info {
+            @apply flex flex-col h-full items-start justify-center min-w-0;
+            font-family: 'Nunito', sans-serif;
+
+            &-title {
+                @apply flex items-center gap-2 font-bold text-[18px] text-primary-main;
+            }
+
+            &-status {
+                @apply flex items-center gap-1.5 font-normal text-success-main text-[14px];
+
+                .dot {
+                    @apply w-[7px] h-[7px] bg-success-main rounded-full;
+                }
+
+                &--inactive {
+                    @apply text-primary-400;
+
+                    .dot {
+                        @apply bg-primary-400;
+                    }
+                }
+            }
+
+            &-alias {
+                @apply font-normal text-[12px] text-primary-500 mt-0.5;
+
+                .value {
+                    @apply font-bold text-primary-main;
+                }
+            }
+
+            &-location {
+                @apply font-bold text-[14px] text-primary-main mt-3;
+            }
+        }
+
+        &-badges {
+            @apply flex gap-2.5 items-center shrink-0;
+            font-family: 'Nunito', sans-serif;
+
+            .badge {
+                @apply flex h-[24px] items-center justify-center px-3 rounded-md font-semibold text-[12px] text-white whitespace-nowrap;
+
+                &--on-track {
+                    @apply bg-success-main;
+                }
+
+                &--q-team {
+                    @apply bg-red-main;
+                }
+
+                &--trained {
+                    @apply bg-information-main;
+                }
+            }
+        }
+    }
+
+    &__stats {
+        @apply flex gap-5 items-stretch mt-5 w-full;
+
+        &-chart {
+            @apply bg-white flex flex-col h-[178px] overflow-hidden p-5 rounded-[20px] shrink-0 w-[455px];
+            box-shadow: 0px 0px 32px 0px rgba(208, 210, 218, 0.25);
+            font-family: 'Nunito', sans-serif;
+
+            &-header {
+                @apply flex justify-between items-center w-full;
+
+                .left-section {
+                    @apply flex gap-[10px] items-center;
+                }
+
+                .right-section {
+                    @apply flex gap-[10px] items-center;
+
+                    .stat-item {
+                        @apply flex gap-[5px] items-center;
+
+                        .label {
+                            @apply text-[10px] text-[#091635] font-normal uppercase;
+                        }
+
+                        .val {
+                            @apply text-[10px] text-[#091635] font-bold;
+                        }
+                    }
+
+                    .action-btn {
+                        @apply bg-[#8dcb2c] flex items-center justify-center rounded-[6px] shrink-0 w-[24px] h-[24px] cursor-pointer border-none ml-[5px] hover:bg-[#7ab125] transition-colors;
+                    }
+                }
+            }
+
+            &-icon {
+                @apply bg-[#e9f6f5] flex items-center justify-center p-[10px] rounded-[6px] shrink-0 w-[40px] h-[40px];
+
+                svg {
+                    @apply text-[#2db5a4];
+                }
+            }
+
+            &-text {
+                @apply flex flex-col;
+
+                .title {
+                    @apply font-bold text-[20px] leading-[28px] text-[#091635];
+                }
+
+                .subtitle {
+                    @apply font-medium text-[12px] leading-[16px] text-[#777f90];
+                }
+            }
+
+            &-body {
+                @apply flex-1 w-full overflow-hidden -ml-[10px];
+
+                ::ng-deep apx-chart {
+                    @apply w-full h-full block;
+                }
+            }
+        }
+
+        app-stats-card {
+            @apply flex-1 min-w-0;
+        }
+    }
+
+    &__table {
+        @apply mt-5;
+    }
+
+    &__tabs {
+        @apply mt-5;
+
+        ::ng-deep {
+            .ntv-tabs {
+                @apply gap-5;
+            }
+
+            .ntv-tabs__tab {
+                @apply text-nowrap;
+            }
+        }
+    }
+
+    &__tabs-bar {
+        @apply w-full max-w-full overflow-x-auto border-b border-[#e5e7eb];
+    }
+
+    .tab-content-container {
+        @apply pt-5;
+    }
+
+    .skeleton {
+        @apply bg-slate-200 animate-pulse rounded;
+
+        &--circle {
+            @apply w-[74.84px] h-[74.84px] rounded-full;
+        }
+
+        &--bar {
+            @apply rounded-md;
+        }
+
+        &--badge {
+            @apply h-[24px] w-[70px] rounded-md;
+        }
+
+        &--h-3 {
+            @apply h-3;
+        }
+        &--h-4 {
+            @apply h-4;
+        }
+        &--h-6 {
+            @apply h-6;
+        }
+
+        &--w-40 {
+            @apply w-40;
+        }
+        &--w-60 {
+            @apply w-60;
+        }
+        &--w-72 {
+            @apply w-72;
+        }
+    }
+}
+
+.nav-bar__container {
+    @apply flex gap-2.5 items-center;
+}
+
+:host ::ng-deep .single-dealer__modify .btn {
+    @apply box-border h-10;
+}
+
+.main-btn {
+    @apply text-white flex gap-[10px] px-2 items-center font-semibold text-[14px];
+    font-family: 'Nunito', sans-serif;
+
+    &--outline {
+        @apply text-primary-main dark:text-theme-fg-primary;
+    }
+}
+
+::ng-deep .licenses-tab__table {
+    @apply bg-white rounded-[20px] shadow-main p-5 overflow-hidden min-w-0;
+}
+
+.toolbar-filters {
+    @apply flex items-center gap-3;
+
+    ::ng-deep button.ntv-button,
+    ::ng-deep button.date__picker--trigger {
+        height: 40px !important;
+    }
+
+    ::ng-deep ntv-dropdown ntv-button.dropdown__trigger-button:not(.is-open) .btn--outline {
+        @apply border-[1.5px];
+        border-color: var(--fg-secondary) !important;
+    }
+}
+
+.filter-container {
+    @apply relative flex items-center;
+}
+
+.custom-filter-dropdown {
+    @apply absolute top-[calc(100%+10px)] left-0 z-[1000] bg-white border border-gray-200 rounded-lg shadow-lg min-w-[280px];
+
+    &::before {
+        content: '';
+        @apply absolute -top-1.5 left-5 w-2.5 h-2.5 bg-white border-t border-l border-gray-200 rotate-45;
+    }
+}
+
+.filter-dropdown-content {
+    @apply p-4 w-[280px] max-h-[350px] overflow-y-auto;
+}
+
+.screenshot-cell {
+    @apply h-[34px] w-[63px] flex-shrink-0 overflow-hidden rounded-[4px];
+
+    img {
+        @apply h-full w-full object-cover;
+    }
+
+    &__fallback {
+        @apply flex h-full w-full items-center justify-center rounded-[4px] border border-dashed bg-slate-50;
+        color: #a8a49a;
+        border-color: currentColor;
+
+        svg {
+            fill: none;
+            stroke: currentColor;
+        }
+    }
+}
+
+.tags-cell {
+    @apply flex w-full items-center justify-start gap-2.5;
+    flex-wrap: nowrap;
+    overflow: visible;
+
+    &__chips {
+        @apply flex min-w-0 flex-nowrap items-center justify-start gap-2.5 overflow-hidden;
+        flex: 0 1 auto;
+    }
+
+    &__empty {
+        @apply text-slate-400;
+    }
+}
+
+.tags-chip {
+    @apply inline-block h-5 rounded-[6px] px-2 py-1 text-center text-[10px] font-semibold leading-3;
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tags-overflow {
+    @apply relative inline-flex shrink-0;
+
+    &__trigger {
+        @apply h-5 shrink-0 rounded-[6px] px-2 py-1 text-[10px] font-semibold leading-3;
+        @apply border-0 bg-primary-50 text-primary-600 transition-colors duration-150;
+        @apply hover:bg-primary-100 focus:outline-none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    &__trigger--active {
+        @apply bg-primary-200 text-primary-700;
+    }
+}
+
+.tags-popover {
+    position: fixed;
+    z-index: 60;
+    @apply max-h-[280px] min-w-[200px] max-w-[300px];
+    @apply flex flex-col gap-2 rounded-[4px] border border-[#e5e7eb] bg-white px-3 py-2.5;
+    overflow: hidden;
+    box-shadow: 0 0 32px rgba(208, 210, 218, 0.25);
+    animation: tagsPopoverDown 0.15s ease-out;
+
+    &--top {
+        animation: tagsPopoverUp 0.15s ease-out;
+    }
+
+    &__header {
+        @apply flex w-full shrink-0 items-center justify-between;
+    }
+
+    &__title {
+        @apply text-xs font-semibold leading-[18px] text-primary-main;
+    }
+
+    &__body {
+        @apply flex w-full flex-wrap content-start items-center gap-x-2.5 gap-y-1.5 pr-1;
+        flex: 1;
+        overflow-y: auto;
+        min-height: 0;
+        overscroll-behavior: contain;
+
+        scrollbar-width: thin;
+        scrollbar-color: theme('colors.primary.300') transparent;
+
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            @apply rounded-full bg-primary-300;
+        }
+    }
+}
+
+@keyframes tagsPopoverDown {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes tagsPopoverUp {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.speed-cell {
+    @apply inline-block whitespace-nowrap rounded-[4px] px-[8px] py-[2px] font-bold;
+}
+
+.date-cell {
+    @apply flex items-center gap-3;
+
+    &__value {
+        @apply truncate;
+    }
+
+    &__edit {
+        @apply shrink-0;
+        color: #091635;
+    }
+}
+
+.table-pan {
+    ::ng-deep .table-panel__toolbar {
+        @apply mb-0;
+    }
+
+    ::ng-deep .table-panel__table {
+        @apply mt-4;
+    }
+
+    ::ng-deep .table-wrapper > table.table thead th {
+        padding-block: 1rem !important;
+
+        position: relative;
+    }
+
+    ::ng-deep .table-wrapper > table.table thead th .sort-btn::after {
+        content: '';
+        @apply absolute inset-0;
+    }
+
+    ::ng-deep .table-wrapper tbody td {
+        cursor: grab;
+    }
+
+    ::ng-deep .table-wrapper tbody td :is(button, a, .table__clickable-cell, ntv-toggle-button) {
+        cursor: pointer;
+    }
+
+    &--panning ::ng-deep .table-wrapper,
+    &--panning ::ng-deep .table-wrapper tbody td {
+        cursor: grabbing;
+    }
+}
+
+.actions-cell {
+    @apply flex items-center gap-1;
+
+    &__icon {
+        @apply flex cursor-pointer items-center justify-center rounded p-1 transition-colors hover:bg-slate-50;
+        color: #e73535;
+    }
+
+    ::ng-deep .table-actions {
+        @apply flex items-center;
+
+        > button {
+            @apply flex cursor-pointer items-center justify-center rounded p-1 transition-colors hover:bg-slate-50;
+        }
+
+        svg {
+            @apply block;
+        }
+    }
+}
+
+:host ::ng-deep {
+    .date-range--wrapper {
+        @apply text-[13px];
+    }
+
+    .date__picker--trigger {
+        @apply py-2.5 text-gray-400;
+    }
+
+    .ntv-dropdown {
+        @apply min-w-[200px];
+    }
+
+    app-searchbar ntv-input {
+        --input-border-color: var(--fg-secondary);
+    }
+
+    app-searchbar .input__wrapper {
+        @apply border-[1.5px];
+    }
+
+    .table-toolbar__btn svg {
+        fill: currentColor;
+    }
+}
+
+:host ::ng-deep .single-dealer__saving-modal {
+    .modal__loading-card {
+        @apply max-w-none gap-4 p-6;
+    }
+
+    .modal__loading-icon {
+        @apply h-auto w-auto;
+    }
+
+    .modal__loading-animation-container {
+        @apply h-48 w-48;
+
+        svg {
+            [fill]:not([fill='none']) {
+                fill: var(--accent-action);
+            }
+
+            [stroke]:not([stroke='none']) {
+                stroke: var(--accent-action);
+            }
+        }
+    }
+
+    .modal__loading-title {
+        @apply text-2xl font-bold;
+    }
+
+    .modal__loading-description {
+        @apply text-sm;
+    }
+}
+
+:host ::ng-deep .impersonate-status-modal {
+    .modal__content {
+        @apply rounded-[10px] border border-solid border-gray-200;
+    }
+
+    .confirmation-modal--refined .confirmation-modal__content .confirmation-modal__title {
+        @apply text-2xl leading-[38px];
+    }
+
+    .confirmation-modal__button .btn {
+        @apply h-10 w-[100px] rounded px-3.5 py-2.5;
+    }
+
+    .confirmation-modal__button:first-child button {
+        @apply border-0 bg-gray-200 text-primary-main;
+    }
+}
+
+:host-context(.dark) ::ng-deep .single-dealer__saving-modal {
+    .modal__loading-card {
+        @apply bg-theme-bg-surface;
+    }
+
+    .modal__loading-title {
+        @apply text-theme-fg-primary;
+    }
+
+    .modal__loading-description {
+        @apply text-theme-fg-secondary;
+    }
+}
+:host-context(.dark) {
+    .single-dealer {
+        &__header {
+            @apply border-theme-container-border bg-theme-bg-surface;
+
+            &-info {
+                &-title,
+                &-location {
+                    @apply text-theme-fg-primary;
+                }
+
+                &-alias {
+                    @apply text-theme-fg-secondary;
+
+                    .value {
+                        @apply text-theme-fg-primary;
+                    }
+                }
+            }
+        }
+
+        &__stats-chart {
+            @apply border border-solid border-theme-container-border bg-theme-bg-surface shadow-none;
+
+            &-header .right-section .stat-item {
+                .label,
+                .val {
+                    @apply text-theme-fg-primary;
+                }
+            }
+
+            &-text {
+                .title {
+                    @apply text-theme-fg-primary;
+                }
+
+                .subtitle {
+                    @apply text-theme-fg-secondary;
+                }
+            }
+        }
+
+        &__tabs-bar {
+            @apply border-theme-container-border;
+        }
+
+        .skeleton {
+            @apply bg-theme-bg-active;
+        }
+    }
+
+    .date-cell__edit {
+        @apply text-theme-fg-primary;
+    }
+
+    .screenshot-cell__fallback {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    .tags-overflow__trigger {
+        @apply bg-theme-bg-active text-theme-fg-secondary hover:bg-theme-container-border;
+    }
+
+    .tags-overflow__trigger--active {
+        @apply bg-theme-container-border text-theme-fg-primary;
+    }
+
+    .tags-popover {
+        @apply border-theme-container-border bg-theme-bg-surface;
+        box-shadow: none;
+
+        &__title {
+            @apply text-theme-fg-primary;
+        }
+    }
+
+    .custom-filter-dropdown {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &::before {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+    }
+
+    .actions-cell__icon,
+    .actions-cell ::ng-deep .table-actions > button {
+        @apply hover:bg-theme-bg-active;
+    }
+
+    .toolbar-filters
+        ::ng-deep
+        ntv-dropdown
+        ntv-button.dropdown__trigger-button:not(.is-open)
+        .btn--outline {
+        border-color: var(--fg-secondary) !important;
+    }
+
+    ::ng-deep .licenses-tab__table {
+        @apply bg-theme-bg-surface shadow-none;
+    }
+
+    ::ng-deep .impersonate-status-modal .modal__content {
+        @apply border-theme-container-border;
+    }
+
+    ::ng-deep .impersonate-status-modal .confirmation-modal__button:first-child button {
+        @apply bg-theme-bg-active text-theme-fg-primary;
+    }
+
+    ::ng-deep app-searchbar ntv-input {
+        --input-border-color: var(--fg-secondary);
+    }
+}

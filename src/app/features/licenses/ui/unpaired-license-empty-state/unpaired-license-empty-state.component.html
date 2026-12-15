@@ -1,0 +1,11 @@
+<div class="unpaired-license" data-testid="unpaired-license">
+    <svg width="100" height="100" class="icon-svg--primary">
+        <use href="assets/icons/icons-sprite.svg#raspberry"></use>
+    </svg>
+    <h3>No Device Linked Yet</h3>
+    <p>
+        Details and content will appear here once a screen is connected to this license. Pair it
+        using the 6-character code shown on the screen.
+    </p>
+    <ntv-button variant="primary" size="xl" (click)="pairDevice.emit()">Link Device</ntv-button>
+</div>

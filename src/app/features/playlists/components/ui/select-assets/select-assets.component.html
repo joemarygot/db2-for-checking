@@ -1,0 +1,460 @@
+<div class="select-assets">
+    <div class="select-assets__header">
+        <div class="select-assets__heading">
+            <h3 class="select-assets__heading-title">Assets</h3>
+            <p class="select-assets__heading-subtitle">{{ subtitle() }}</p>
+        </div>
+        <app-searchbar
+            class="select-assets__search"
+            [placeholder]="activeSearchPlaceholder()"
+            (searchTriggered)="searchTerm.set($event)" />
+    </div>
+
+    @if (showTabs()) {
+        <app-add-content-tabs
+            [tabs]="tabs()"
+            [currentTab]="currentTab()"
+            (tabClick)="onTabClick($event)" />
+    }
+
+    <div #contentsRef class="select-assets__contents">
+        @if (isDealerSectionsView() && openedFolder(); as folder) {
+            <div class="select-assets__folder-view" data-testid="select-assets-folder-view">
+                <div class="select-assets__folder-view-header">
+                    <div class="select-assets__folder-view-title">
+                        <button
+                            type="button"
+                            class="select-assets__folder-view-back"
+                            data-testid="select-assets-folder-back"
+                            (click)="onCloseFolder()">
+                            <svg width="12" height="12">
+                                <use xlink:href="assets/icons/icons-sprite.svg#chevron-left"></use>
+                            </svg>
+                        </button>
+                        <span class="select-assets__section-title">{{ folder.folderName }}</span>
+                        <span class="select-assets__section-count">
+                            ({{ folderContents().length }})
+                        </span>
+                    </div>
+
+                    @if (!singleSelect() && folderContents().length > 0) {
+                        <button
+                            type="button"
+                            class="select-assets__select-all"
+                            data-testid="select-assets-folder-select-all"
+                            (click)="onToggleSelectAllFolderContents()">
+                            {{ isFolderAllSelected() ? 'Deselect all' : 'Select all' }}
+                            <svg width="12" height="12">
+                                <use xlink:href="assets/icons/icons-sprite.svg#plus"></use>
+                            </svg>
+                        </button>
+                    }
+                </div>
+
+                @if (isLoadingFolderContents()) {
+                    <app-thumbnail-skeleton [skeletonCount]="limit()" skeletonSize="5" />
+                } @else if (folderContents().length > 0) {
+                    <ng-container
+                        [ngTemplateOutlet]="thumbnailGrid"
+                        [ngTemplateOutletContext]="{ $implicit: folderContents() }" />
+                } @else {
+                    <div class="select-assets__empty">
+                        <svg class="text-gray-300 mb-4" width="48" height="48">
+                            <use xlink:href="assets/icons/icons-sprite.svg#folder"></use>
+                        </svg>
+                        <h4 class="text-gray-900 font-semibold">This folder is empty</h4>
+                    </div>
+                }
+            </div>
+        } @else if (isDealerSectionsView()) {
+            <div class="select-assets__sections" data-testid="select-assets-sections">
+                @if (showSelectedAssets()) {
+                    <ng-container [ngTemplateOutlet]="selectedAssetsSection" />
+                }
+
+                @if (showFolders()) {
+                    <section class="select-assets__section" data-testid="select-assets-folders">
+                        <button
+                            type="button"
+                            class="select-assets__section-toggle"
+                            data-testid="select-assets-folders-toggle"
+                            (click)="isFoldersExpanded.set(!isFoldersExpanded())">
+                            <svg
+                                class="select-assets__section-chevron"
+                                [class.select-assets__section-chevron--collapsed]="
+                                    !isFoldersExpanded()
+                                "
+                                width="14"
+                                height="14">
+                                <use xlink:href="assets/icons/icons-sprite.svg#chevron-down"></use>
+                            </svg>
+                            <span class="select-assets__section-title">Folders</span>
+                            <span class="select-assets__section-count">({{ totalFolders() }})</span>
+                        </button>
+
+                        @if (isFoldersExpanded() && isLoadingFolders()) {
+                            <div
+                                class="select-assets__folders"
+                                data-testid="select-assets-folders-initial-loading">
+                                @for (_ of folderSkeletons; track $index) {
+                                    <ntv-skeleton width="100%" height="120px" borderRadius="6px" />
+                                }
+                            </div>
+                        } @else if (isFoldersExpanded() && folders().length === 0) {
+                            <div
+                                class="select-assets__folders-empty"
+                                data-testid="select-assets-folders-empty">
+                                <svg class="select-assets__folder-icon" width="32" height="32">
+                                    <use xlink:href="assets/icons/icons-sprite.svg#folder"></use>
+                                </svg>
+                                @if (isSearching()) {
+                                    <p class="select-assets__folders-empty-title">
+                                        No folders found
+                                    </p>
+                                    <p class="select-assets__folders-empty-text">
+                                        No folder names match "{{ searchTerm().trim() }}".
+                                    </p>
+                                } @else {
+                                    <p class="select-assets__folders-empty-title">No folders yet</p>
+                                    <p class="select-assets__folders-empty-text">
+                                        This dealer has no folders to pick from.
+                                    </p>
+                                }
+                            </div>
+                        } @else if (isFoldersExpanded()) {
+                            <div
+                                class="select-assets__folders"
+                                data-testid="select-assets-folders-grid">
+                                @for (folder of folders(); track folder.folderId) {
+                                    @let folderCount = getFolderItemCount(folder);
+                                    <button
+                                        type="button"
+                                        class="select-assets__folder"
+                                        data-testid="select-assets-folder"
+                                        (click)="onOpenFolder(folder)">
+                                        <svg
+                                            class="select-assets__folder-icon"
+                                            width="32"
+                                            height="32">
+                                            <use
+                                                xlink:href="assets/icons/icons-sprite.svg#folder"></use>
+                                        </svg>
+                                        <span class="select-assets__folder-info">
+                                            <span class="select-assets__folder-name">
+                                                {{ folder.folderName }}
+                                            </span>
+                                            <span class="select-assets__folder-count">
+                                                {{ folderCount }}
+                                                {{ folderCount === 1 ? 'item' : 'items' }}
+                                            </span>
+                                        </span>
+                                    </button>
+                                }
+                            </div>
+
+                            <div
+                                class="select-assets__section-footer"
+                                data-testid="select-assets-folders-footer">
+                                <p class="select-assets__section-summary">
+                                    Showing <b>{{ folders().length }}</b> of
+                                    {{ totalFolders() }} folders
+                                </p>
+                                @if (foldersHasMore()) {
+                                    <button
+                                        type="button"
+                                        class="select-assets__section-show-more"
+                                        data-testid="select-assets-folders-show-more"
+                                        [disabled]="isLoadingMoreFolders()"
+                                        (click)="onShowMoreFolders()">
+                                        {{ isLoadingMoreFolders() ? 'Loading...' : 'Show More...' }}
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </section>
+                }
+
+                <section class="select-assets__section" data-testid="select-assets-all-assets">
+                    <button
+                        type="button"
+                        class="select-assets__section-toggle"
+                        data-testid="select-assets-all-assets-toggle"
+                        (click)="isAssetsExpanded.set(!isAssetsExpanded())">
+                        <svg
+                            class="select-assets__section-chevron"
+                            [class.select-assets__section-chevron--collapsed]="!isAssetsExpanded()"
+                            width="14"
+                            height="14">
+                            <use xlink:href="assets/icons/icons-sprite.svg#chevron-down"></use>
+                        </svg>
+                        @if (isSearching() && allAssetsTotal() !== null) {
+                            <span class="select-assets__section-title">Search Results</span>
+                            <span class="select-assets__section-count">
+                                ({{ totalContents() }} from All Assets ({{ allAssetsTotal() }}))
+                            </span>
+                        } @else {
+                            <span class="select-assets__section-title">All Assets</span>
+                            <span class="select-assets__section-count"
+                                >({{ totalContents() }})</span
+                            >
+                        }
+                    </button>
+
+                    @if (isAssetsExpanded()) {
+                        <ng-container [ngTemplateOutlet]="assetsBody" />
+
+                        @if (contents().length > 0) {
+                            <div
+                                class="select-assets__section-footer"
+                                data-testid="select-assets-all-assets-footer">
+                                <p class="select-assets__section-summary">
+                                    Showing <b>{{ contents().length }}</b> of
+                                    {{ totalContents() }} items
+                                </p>
+                                @if (hasMore()) {
+                                    <button
+                                        type="button"
+                                        class="select-assets__section-show-more"
+                                        data-testid="select-assets-all-assets-show-more"
+                                        [disabled]="isScrolling()"
+                                        (click)="onShowMoreAssets()">
+                                        {{ isScrolling() ? 'Loading...' : 'Show More...' }}
+                                    </button>
+                                }
+                            </div>
+                        }
+                    }
+                </section>
+            </div>
+        } @else {
+            @if (showCurrentChannel()) {
+                <section class="select-assets__current" data-testid="select-assets-current-channel">
+                    <p class="select-assets__section-heading">
+                        <span class="select-assets__section-title">Current Channel</span>
+                    </p>
+
+                    @if (selectedChannels().length > 0) {
+                        <ng-container
+                            [ngTemplateOutlet]="thumbnailGrid"
+                            [ngTemplateOutletContext]="{ $implicit: selectedChannels() }" />
+                    } @else {
+                        <div
+                            class="select-assets__current-empty"
+                            data-testid="select-assets-current-channel-empty">
+                            <p class="select-assets__folders-empty-title">No channel selected</p>
+                            <p class="select-assets__folders-empty-text">
+                                Pick a channel from the list below.
+                            </p>
+                        </div>
+                    }
+                </section>
+
+                <p
+                    class="select-assets__section-heading select-assets__section-heading--spaced"
+                    data-testid="select-assets-all-channels-heading">
+                    <span class="select-assets__section-title">All Channels</span>
+                    <span class="select-assets__section-count">({{ totalContents() }})</span>
+                </p>
+            } @else if (showSelectedAssets()) {
+                <ng-container [ngTemplateOutlet]="selectedAssetsSection" />
+
+                <p
+                    class="select-assets__section-heading select-assets__section-heading--spaced"
+                    data-testid="select-assets-all-floating-heading">
+                    @if (isSearching() && allAssetsTotal() !== null) {
+                        <span class="select-assets__section-title">Search Results</span>
+                        <span class="select-assets__section-count">
+                            ({{ totalContents() }} from All Assets ({{ allAssetsTotal() }}))
+                        </span>
+                    } @else {
+                        <span class="select-assets__section-title">All Assets</span>
+                        <span class="select-assets__section-count">({{ totalContents() }})</span>
+                    }
+                </p>
+            }
+
+            <ng-container [ngTemplateOutlet]="assetsBody" />
+
+            @if (contents().length > 0) {
+                <app-pagination-info
+                    class="select-assets__pagination"
+                    [shownCount]="contents().length"
+                    [totalCount]="totalContents()"
+                    [isLoading]="isScrolling()"
+                    (showMore)="onShowMoreAssets()"
+                    data-testid="select-assets-pagination-info" />
+            }
+        }
+    </div>
+</div>
+
+<ng-template #selectedAssetsSection>
+    <section class="select-assets__current" data-testid="select-assets-selected-assets">
+        <button
+            type="button"
+            class="select-assets__section-toggle"
+            data-testid="select-assets-selected-assets-toggle"
+            (click)="isSelectedAssetsExpanded.set(!isSelectedAssetsExpanded())">
+            <svg
+                class="select-assets__section-chevron"
+                [class.select-assets__section-chevron--collapsed]="!isSelectedAssetsExpanded()"
+                width="14"
+                height="14">
+                <use xlink:href="assets/icons/icons-sprite.svg#chevron-down"></use>
+            </svg>
+            <span class="select-assets__section-title">Selected Assets</span>
+            <span class="select-assets__section-count">({{ selectedAssets().length }})</span>
+        </button>
+
+        @if (isSelectedAssetsExpanded()) {
+            @if (selectedAssets().length > 0) {
+                <ng-container
+                    [ngTemplateOutlet]="thumbnailGrid"
+                    [ngTemplateOutletContext]="{ $implicit: selectedAssets() }" />
+            } @else {
+                <div
+                    class="select-assets__current-empty"
+                    data-testid="select-assets-selected-assets-empty">
+                    <p class="select-assets__folders-empty-title">No assets selected</p>
+                    <p class="select-assets__folders-empty-text">
+                        Pick assets from the list below.
+                    </p>
+                </div>
+            }
+        }
+    </section>
+</ng-template>
+
+<ng-template #assetsBody>
+    @if (isLoadingContents() && page() === 1) {
+        <app-thumbnail-skeleton [skeletonCount]="limit()" skeletonSize="5" />
+    } @else if (contents().length > 0 && isProgrammaticTab()) {
+        <ng-container [ngTemplateOutlet]="vendorList" />
+    } @else if (contents().length > 0 && isWidgetsTab()) {
+        <div class="select-assets__widgets" data-testid="select-assets-widgets">
+            <div class="select-assets__widget-chips" data-testid="select-assets-widget-chips">
+                <span class="select-assets__widget-chips-label">Widget Type</span>
+                @for (chip of widgetKindChips(); track chip.value) {
+                    <button
+                        type="button"
+                        class="select-assets__widget-chip"
+                        [class.select-assets__widget-chip--active]="
+                            widgetKindFilter() === chip.value
+                        "
+                        [attr.data-testid]="'select-assets-widget-chip-' + (chip.value || 'all')"
+                        (click)="widgetKindFilter.set(chip.value)">
+                        {{ chip.label }} <span>{{ chip.count }}</span>
+                    </button>
+                }
+            </div>
+            <p class="select-assets__widget-note" data-testid="select-assets-widget-note">
+                Only widgets assigned to this playlist's dealer are shown.
+            </p>
+            @if (widgetContents().length > 0) {
+                <ng-container
+                    [ngTemplateOutlet]="thumbnailGrid"
+                    [ngTemplateOutletContext]="{ $implicit: widgetContents() }" />
+            } @else {
+                <div class="select-assets__empty" data-testid="select-assets-widgets-empty">
+                    <h4 class="text-gray-900 font-semibold">No widgets of this type</h4>
+                </div>
+            }
+        </div>
+    } @else if (contents().length > 0) {
+        <ng-container
+            [ngTemplateOutlet]="thumbnailGrid"
+            [ngTemplateOutletContext]="{ $implicit: contents() }" />
+    } @else {
+        <div class="select-assets__empty">
+            <svg class="text-gray-300 mb-4" width="48" height="48">
+                <use
+                    [attr.href]="
+                        'assets/icons/icons-sprite.svg#' +
+                        (isWidgetsTab() ? 'puzzle-piece' : 'images')
+                    "></use>
+            </svg>
+            <h4 class="text-gray-900 font-semibold">
+                {{ isWidgetsTab() ? 'No widget feeds found' : 'No assets found' }}
+            </h4>
+            <p class="text-gray-500 text-sm mt-1">
+                Try selecting a different tab or checking your library.
+            </p>
+        </div>
+    }
+</ng-template>
+
+<ng-template #thumbnailGrid let-items>
+    <div class="select-assets__content--assets grid-contents grid-contents--5">
+        @for (content of items; track content.contentId) {
+            <div
+                class="ntv-thumbnail-item--wrapper"
+                [class.selected]="selectedIds().has(content.contentId)">
+                <ntv-thumbnail-item
+                    [disableRightClick]="true"
+                    [item]="content"
+                    [selectedIds]="selectedIds()"
+                    [selected]="selectedIds().has(content.contentId)"
+                    size="md"
+                    [customWidth]="'100%'"
+                    [customTextSize]="'12px'"
+                    [selectable]="!singleSelect() && !isPendingConversion(content)"
+                    [clickable]="singleSelect() && !isPendingConversion(content)"
+                    [showActionButtons]="false"
+                    [eyeIconVisible]="false"
+                    [showThumbnailInfoTag]="false"
+                    [showThumbnailTag]="content.type !== 'feed' && !widgetKindOf(content)"
+                    [class.conversion-pending]="isPendingConversion(content)"
+                    (selectionToggle)="onSelectionToggle(content.contentId)"
+                    (itemClick)="onSelectionToggle(content.contentId)" />
+
+                @if (content.type === 'feed') {
+                    <ntv-tag
+                        class="select-assets__channel-tag"
+                        size="xs"
+                        variant="channel"
+                        label="CHANNEL" />
+                }
+                @if (widgetKindOf(content); as widgetKind) {
+                    <span
+                        class="select-assets__widget-tag"
+                        [class]="'select-assets__widget-tag--' + widgetKind"
+                        data-testid="select-assets-widget-tag"
+                        >{{ widgetKind }}</span
+                    >
+                }
+            </div>
+        }
+    </div>
+</ng-template>
+
+<ng-template #vendorList>
+    <ul class="select-assets__vendors" role="radiogroup" aria-label="Programmatic networks">
+        @for (vendor of contents(); track vendor.contentId) {
+            <li>
+                <button
+                    type="button"
+                    role="radio"
+                    class="select-assets__vendor"
+                    [class.select-assets__vendor--selected]="selectedIds().has(vendor.contentId)"
+                    [attr.aria-checked]="selectedIds().has(vendor.contentId)"
+                    data-testid="select-assets-vendor-row"
+                    (click)="onSelectionToggle(vendor.contentId)">
+                    <span class="select-assets__vendor-icon" aria-hidden="true">
+                        <svg width="16" height="16">
+                            <use xlink:href="assets/icons/icons-sprite.svg#message-ad"></use>
+                        </svg>
+                    </span>
+                    <span class="select-assets__vendor-text">
+                        <span class="select-assets__vendor-name">{{ vendor.name }}</span>
+                        @if (vendor.description) {
+                            <span class="select-assets__vendor-description">
+                                {{ vendor.description }}
+                            </span>
+                        }
+                    </span>
+                    <span class="select-assets__vendor-radio" aria-hidden="true"></span>
+                </button>
+            </li>
+        }
+    </ul>
+</ng-template>

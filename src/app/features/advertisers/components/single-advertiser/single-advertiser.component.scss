@@ -1,0 +1,241 @@
+.single-advertiser {
+    &-con {
+        @apply flex gap-5;
+        // Stack vertically on tablet landscape and below
+        @apply max-lg:flex-col;
+    }
+
+    .advertiser-card {
+        @apply p-8 flex items-center gap-8;
+        // Stack vertically on mobile and reduce padding
+        @apply max-md:flex-col max-md:items-start max-md:p-6 max-md:gap-6;
+
+        .details__image {
+            @apply w-[150px] h-[150px] rounded-full overflow-hidden border-[4px] border-accent-main shadow-lg;
+            // Center image on mobile
+            @apply max-md:mx-auto;
+        }
+    }
+
+    .details__info {
+        @apply flex flex-col gap-6 flex-1;
+
+        .label {
+            @apply text-[10px] text-slate-400 font-semibold uppercase tracking-wider block;
+        }
+
+        .value {
+            @apply text-sm font-bold text-[#091635];
+        }
+
+        &-title {
+            @apply flex justify-between items-center;
+            // Stack header title and actions on mobile
+            @apply max-md:flex-col max-md:items-start max-md:gap-4;
+
+            h3 {
+                @apply text-[32px] font-bold text-[#091635] leading-tight;
+                // Reduce title size on mobile
+                @apply max-md:text-2xl;
+            }
+
+            .advertiser-btn {
+                @apply flex gap-4;
+            }
+        }
+
+        &-data {
+            @apply flex w-full;
+            // Stack data sections on tablet
+            @apply max-lg:flex-col max-lg:gap-6;
+
+            .data-left {
+                @apply grid grid-rows-2 grid-cols-2 grid-flow-col gap-[10px] mr-32;
+                // Reset margin and grid flow on tablet
+                @apply max-lg:mr-0;
+                // Drop to single column on mobile
+                @apply max-md:grid-cols-1 max-md:grid-rows-none max-md:grid-flow-row;
+            }
+
+            .data-right {
+                @apply flex flex-col gap-[15px];
+                .data-hours {
+                    .data-info-hours {
+                        @apply flex flex-col;
+                    }
+                }
+
+                .data-info-tags {
+                    @apply flex gap-[10px];
+                }
+
+                .value-tag {
+                    @apply text-white text-[8px] px-[6px] py-[2px] rounded-lg;
+                }
+            }
+        }
+    }
+
+    .contents {
+        @apply flex-[8] flex flex-col gap-6;
+        // Reset flex ratio when stacked
+        @apply max-lg:flex-1;
+
+        &__gallery {
+            @apply flex flex-col gap-6;
+
+            &-toolbar {
+                @apply bg-white p-5;
+
+                .toolbar__title-group {
+                    @apply flex justify-between items-center mb-2;
+
+                    .toolbar__title {
+                        @apply text-lg font-bold text-[#091635];
+                    }
+
+                    .toolbar__subtitle {
+                        @apply text-xs text-slate-400 font-medium;
+                    }
+                }
+
+                .toolbar__main {
+                    @apply flex justify-between items-center;
+                    // Stack toolbar main sections on mobile
+                    @apply max-md:flex-col max-md:items-start max-md:gap-4;
+                }
+
+                .toolbar__left {
+                    @apply flex items-center gap-6;
+                }
+
+                .toolbar__right {
+                    @apply flex items-center gap-4;
+
+                    .toolbar__search {
+                        @apply w-[300px];
+                        // Full width search on mobile
+                        @apply max-md:w-full;
+
+                        ::ng-deep {
+                            .ntv-input__container {
+                                @apply bg-white border-slate-200 rounded-lg;
+                            }
+                        }
+                    }
+
+                    .toolbar__view-toggles {
+                        @apply flex gap-3;
+
+                        .view-toggle {
+                            @apply cursor-pointer transition-all duration-200 active:scale-90 hover:opacity-80;
+
+                            // Default Inactive State (Light Green background for the rect)
+                            @apply text-[#F1F9E6];
+
+                            &--active {
+                                // Active State (Dark background for the rect)
+                                @apply text-[#091635];
+                            }
+                        }
+                    }
+                }
+            }
+
+            &-grid {
+                @apply grid grid-cols-6 gap-[10px] p-5;
+                // Reduce columns progressively
+                @apply max-xl:grid-cols-5 max-lg:grid-cols-4 max-md:grid-cols-3 max-sm:grid-cols-2;
+
+                ::ng-deep {
+                    .ntv-thumbnail-item {
+                        @apply transition-all duration-300;
+                    }
+                }
+            }
+
+            &-list {
+                @apply bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden;
+            }
+        }
+    }
+
+    &__overview {
+        @apply flex-1;
+        // Ensure full width when stacked
+        @apply max-lg:w-full;
+
+        .content-overview {
+            @apply p-5 flex flex-col gap-6;
+
+            .overview__header {
+                @apply flex items-center gap-3;
+
+                .overview__icon {
+                    @apply w-10 h-10 rounded-lg bg-[#F1F9E6] text-accent-main flex items-center justify-center;
+
+                    svg {
+                        @apply w-5 h-5;
+                    }
+                }
+
+                .overview__title {
+                    @apply text-lg font-bold text-[#091635];
+                }
+            }
+
+            .overview__preview {
+                @apply w-full;
+
+                ::ng-deep {
+                    .ntv-thumbnail-preview {
+                        @apply w-full rounded-xl overflow-hidden;
+                    }
+
+                    .preview__content {
+                        height: auto;
+                    }
+                }
+            }
+
+            .overview__details {
+                @apply flex flex-col gap-2;
+
+                .details__title {
+                    @apply flex justify-between items-start;
+
+                    h4 {
+                        @apply text-lg font-bold text-[#091635] flex-1;
+                    }
+                }
+
+                .details__info-group {
+                    @apply flex flex-col gap-2;
+
+                    .section-title {
+                        @apply text-base font-bold;
+                    }
+
+                    .info-list {
+                        .info-item {
+                            @apply flex justify-between items-center text-sm;
+
+                            .label,
+                            .value {
+                                @apply text-xs;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    &__tabs {
+        @apply mt-6 flex flex-col gap-4;
+
+        .tab-content {
+            @apply pt-4;
+        }
+    }
+}

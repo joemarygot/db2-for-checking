@@ -1,0 +1,85 @@
+<div
+    class="create-screen layout-spacing"
+    [class.create-screen--fill]="currentStep() === 0"
+    data-testid="create-screen">
+    <!-- Progress Bar -->
+    <ntv-stepper
+        class="create-screen__stepper"
+        [steps]="steps()"
+        [config]="stepperConfig"
+        [currentStep]="currentStep()"
+        (stepClick)="onStepClick($event)"
+        data-testid="create-screen-stepper" />
+
+    <!-- Steps stay in the DOM so their state survives Back / Proceed -->
+    <div class="create-screen__content" data-testid="create-screen-content">
+        <div
+            class="create-screen__step--fill"
+            [class.hidden]="currentStep() !== 0"
+            data-testid="create-screen-step-setup">
+            <app-create-screen-setup
+                [setupForm]="setupForm"
+                [dealerLabel]="dealerName()"
+                (dealerPicked)="dealerName.set($event)"
+                (templateChange)="onTemplateChange($event)" />
+        </div>
+        <div [class.hidden]="currentStep() !== 1" data-testid="create-screen-step-assign-playlist">
+            <app-create-screen-assign-playlist
+                [template]="selectedTemplate()"
+                [dealerId]="assignDealerId()"
+                [(assignments)]="zoneAssignments" />
+        </div>
+        <div [class.hidden]="currentStep() !== 2" data-testid="create-screen-step-publish">
+            <app-create-screen-publish
+                [screenName]="setupForm.screenName().value()"
+                [description]="setupForm.description().value()"
+                [dealerId]="assignDealerId()"
+                [isDemo]="setupForm.isDemo().value()"
+                [template]="selectedTemplate()"
+                [assignments]="zoneAssignments()"
+                [(selection)]="publishDraft" />
+        </div>
+    </div>
+
+    <div
+        class="create-screen__footer"
+        [class.create-screen__footer--narrow]="isDemoPreview()"
+        data-testid="create-screen-footer">
+        @for (button of footerButtons(); track button.action) {
+            <ntv-button
+                class="create-screen__button"
+                [class.create-screen__button--wide]="button.modifier === 'wide'"
+                size="xl"
+                [config]="button.config ?? {}"
+                [textColor]="button.textColor ?? ''"
+                [fullWidth]="true"
+                [disabled]="!!button.disabled"
+                [loading]="!!button.loading"
+                (buttonClick)="onFooterAction(button.action)"
+                [attr.data-testid]="button.testId">
+                {{ button.label }}
+            </ntv-button>
+        }
+    </div>
+</div>
+
+<!-- Unsaved Changes Modal -->
+<app-unsaved-modal
+    [isVisible]="showUnsavedModal()"
+    (confirm)="onUnsavedModalConfirm($event)"
+    data-testid="create-screen-unsaved-modal" />
+
+<!-- Screen Created Success Modal -->
+@if (createdScreen()) {
+    <app-confirmation-modal
+        [isVisible]="!!createdScreen()"
+        [type]="'success'"
+        [title]="'Screen Created!'"
+        [message]="successMessage()"
+        [primaryConfirm]="true"
+        [confirmText]="'View Screen'"
+        [closeOnBackdrop]="false"
+        (confirm)="onSuccessModalClose()"
+        (modalClose)="onSuccessModalClose()"
+        data-testid="create-screen-success-modal" />
+}

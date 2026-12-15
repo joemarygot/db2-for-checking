@@ -1,0 +1,51 @@
+<section class="analytics-chart" data-testid="dealer-analytics-chart">
+    <div class="analytics-chart__menus chart-menus" data-testid="dealer-analytics-chart-menus">
+        <div class="analytics-chart__legend" data-testid="dealer-analytics-chart-legend">
+            @for (item of legendItems(); track item.key) {
+                <span
+                    class="analytics-chart__legend-item"
+                    [attr.data-testid]="'dealer-analytics-chart-legend-' + item.key">
+                    <span
+                        class="analytics-chart__legend-dot"
+                        [style.background-color]="item.color"></span>
+                    <span class="analytics-chart__legend-label">{{ item.label }}</span>
+                    @if (type() === 'line') {
+                        <span class="analytics-chart__legend-total" [style.color]="item.color">{{
+                            item.total
+                        }}</span>
+                    }
+                </span>
+            }
+        </div>
+        <ntv-dropdown
+            [options]="monthOptions"
+            [value]="selectedMonth()"
+            [fullWidth]="false"
+            minWidth="120px"
+            (selectionChange)="onMonthChange($event)"
+            data-testid="dealer-analytics-chart-month" />
+        <ntv-dropdown
+            [options]="yearOptions"
+            [value]="selectedYear()"
+            [fullWidth]="false"
+            minWidth="84px"
+            (selectionChange)="onYearChange($event)"
+            data-testid="dealer-analytics-chart-year" />
+    </div>
+
+    @if (isLoading()) {
+        <ntv-skeleton
+            width="100%"
+            [height]="chartHeight"
+            borderRadius="10px"
+            data-testid="dealer-analytics-chart-loading" />
+    } @else {
+        <ntv-graph
+            [config]="graphConfig()"
+            [hideBackgroundCard]="true"
+            [showSwitchGraphButton]="false"
+            [showDetailedView]="false"
+            [showLegend]="false"
+            data-testid="dealer-analytics-chart-graph"></ntv-graph>
+    }
+</section>

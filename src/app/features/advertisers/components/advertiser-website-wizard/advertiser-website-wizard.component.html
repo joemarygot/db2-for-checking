@@ -1,0 +1,155 @@
+@switch (step()) {
+    @case ('verify') {
+        <app-advertiser-form-modal
+            [prefill]="prefill()"
+            [wizardSteps]="activeSteps()"
+            [wizardStep]="activeSteps().length - 2"
+            saveLabel="Proceed"
+            (saved)="onVerified($event)"
+            [showBack]="true"
+            (back)="backToWebsite()"
+            (closed)="closed.emit()" />
+    }
+    @default {
+        <ntv-modal
+            class="website-wizard-shell"
+            size="medium"
+            modalWidth="960px"
+            modalHeight="auto"
+            [isVisible]="true"
+            [closeOnBackdrop]="false"
+            [showHeader]="false"
+            [showFooter]="false"
+            (modalClose)="closed.emit()">
+            <app-modal-close (closed)="closed.emit()" />
+            <div class="website-wizard" data-testid="advertiser-website-wizard">
+                <div class="website-wizard__heading">
+                    <h2 class="website-wizard__title">Create Advertiser Profile</h2>
+                    <p class="website-wizard__hint">
+                        Create an advertiser profile from the advertiser's website
+                    </p>
+                </div>
+                @if (step() === 'review') {
+                    <app-wizard-stepper
+                        [steps]="activeSteps()"
+                        [current]="activeSteps().length - 1" />
+                } @else {
+                    <app-wizard-stepper [steps]="steps" [current]="step() === 'website' ? 0 : 1" />
+                }
+                @if (step() === 'website') {
+                    <form
+                        class="website-wizard__website"
+                        data-testid="advertiser-website-wizard-website"
+                        (ngSubmit)="onProceed()">
+                        <ntv-input
+                            name="website"
+                            label="Website"
+                            placeholder="Ex. www.example.com"
+                            type="text"
+                            [nativeAutocomplete]="false"
+                            [variant]="showWebsiteError() ? 'danger' : 'default'"
+                            [error]="showWebsiteError() ? 'Enter a valid website address.' : null"
+                            [ngModel]="website()"
+                            (ngModelChange)="website.set($event)"
+                            data-testid="advertiser-website-wizard-input" />
+                        <p class="website-wizard__note">
+                            We'll read the business name, category, address, contact details and
+                            social links from this site. You can review and edit everything before
+                            saving.
+                        </p>
+                    </form>
+                } @else if (step() === 'review') {
+                    @if (draft(); as advertiser) {
+                        <div
+                            class="website-wizard__review"
+                            data-testid="advertiser-website-wizard-review">
+                            <div class="website-wizard__review-head">
+                                <span class="website-wizard__review-logo">
+                                    @if (advertiser.logoUrl) {
+                                        <img [src]="advertiser.logoUrl" alt="" />
+                                    } @else {
+                                        <svg>
+                                            <use href="assets/icons/icons-sprite.svg#ads"></use>
+                                        </svg>
+                                    }
+                                </span>
+                                <div>
+                                    <strong>{{ advertiser.businessName }}</strong>
+                                    <span>Check the details below, then add the advertiser.</span>
+                                </div>
+                            </div>
+                            <dl class="website-wizard__review-list">
+                                @for (row of reviewRows(); track row.label) {
+                                    <div class="website-wizard__review-row">
+                                        <dt>{{ row.label }}</dt>
+                                        <dd>{{ row.value }}</dd>
+                                    </div>
+                                }
+                            </dl>
+                        </div>
+                    }
+                } @else {
+                    <div
+                        class="website-wizard__loading"
+                        data-testid="advertiser-website-wizard-loading">
+                        <span class="website-wizard__ring"></span>
+                        <strong>Scraping advertiser details…</strong>
+                        <span
+                            class="website-wizard__message"
+                            data-testid="advertiser-website-wizard-message"
+                            >{{ message() }}</span
+                        >
+                        <span class="website-wizard__bar"><i></i></span>
+                    </div>
+                }
+                <div
+                    class="website-wizard__actions"
+                    data-testid="advertiser-website-wizard-actions">
+                    @if (step() === 'website') {
+                        <button
+                            type="button"
+                            class="website-wizard__manual"
+                            data-testid="advertiser-website-wizard-manual"
+                            (click)="enterManually()">
+                            Enter details manually
+                        </button>
+                        <ntv-button [config]="modalButtons.cancel" size="xl" (buttonClick)="closed.emit()">
+                            Cancel
+                        </ntv-button>
+                        <ntv-button
+                            variant="primary"
+                            size="xl"
+                            [disabled]="!isWebsiteValid()"
+                            (buttonClick)="onProceed()">
+                            Proceed
+                        </ntv-button>
+                    } @else if (step() === 'review') {
+                        <ntv-button
+                            [config]="modalButtons.cancel"
+                            size="xl"
+                            [disabled]="isSaving()"
+                            (buttonClick)="backToDetails()">
+                            Back
+                        </ntv-button>
+                        <ntv-button
+                            variant="primary"
+                            size="xl"
+                            [loading]="isSaving()"
+                            [disabled]="isSaving()"
+                            data-testid="advertiser-website-wizard-add"
+                            (buttonClick)="confirm()">
+                            Add Advertiser
+                        </ntv-button>
+                    } @else {
+                        <ntv-button [config]="modalButtons.cancel" size="xl" (buttonClick)="backToWebsite()">
+                            Back
+                        </ntv-button>
+                        <ntv-button variant="primary" size="xl" [disabled]="true"
+                            >Proceed</ntv-button
+                        >
+                    }
+                </div>
+            </div>
+        </ntv-modal>
+    }
+}

@@ -1,0 +1,87 @@
+<div class="users layout-spacing" data-testid="users-page">
+    <ng-template #subNavBarContent>
+        <div class="nav-bar__container">
+            @if (showNewUserButton()) {
+                <app-button
+                    label="New User"
+                    iconKey="user-plus"
+                    [iconSize]="{ width: 14, height: 14 }"
+                    variant="accent"
+                    size="xl"
+                    gap="gap-4"
+                    data-testid="users-new-user-button"
+                    (buttonClick)="onCreateNewUser()" />
+            }
+        </div>
+    </ng-template>
+
+    <div class="users__stats" data-testid="users-stats">
+        @for (stat of usersStats(); track stat.title) {
+            <app-stats-card
+                class="users__stat"
+                [statsData]="stat"
+                [hasTotal]="true"
+                [showTrendSign]="true"
+                [isLoading]="isLoadingUserStats() || usersStats().length === 0" />
+        }
+    </div>
+
+    <app-users-toolbar
+        (searchChange)="onSearchValueChange($event)"
+        (toolbarActionChange)="onToolbarAction($event)"
+        (dateRangeChange)="onDatesChange($event)"
+        (filterByOptionChange)="onFilterByOptionSelected($event)" />
+
+    @if (!canNavigateToUserDetails()) {
+        <p class="users__detail-access-hint" data-testid="users-detail-access-hint">
+            User profile details can only be opened by Super Admins.
+        </p>
+    }
+
+    <div class="users__table main-table-container" data-testid="users-table">
+        <app-table
+            [data]="usersData()"
+            [columns]="usersTableColumns"
+            [totalDataLength]="totalUsersCount()"
+            [loading]="!isPaginating() && isLoadingUsers()"
+            [loadingOverlay]="isPaginating() || isSearchingUsers()"
+            [showItemCount]="false"
+            tableTitle="User Data"
+            [filterEnabled]="false"
+            [tableHeight]="usersTableHeight()"
+            (cellClick)="onCellClick($event)"
+            (actionClick)="onActionClick($event)"
+            (tableStateChange)="onTableStateChange($event)">
+            <ng-template ntvTableCell="enableEmailNotification" let-row="row">
+                <ntv-toggle-button
+                    [checked]="row.enableEmailNotification"
+                    color="accent_color"
+                    (checkedChange)="enableNotification($event, row)" />
+            </ng-template>
+            <ng-template ntvTableCell="createdAt" let-row="row">
+                {{ row.createdAt | date: 'MM/dd/yy hh:mm a' }}
+            </ng-template>
+        </app-table>
+        <app-pagination-info
+            [shownCount]="usersData().length"
+            [totalCount]="totalUsersCount()"
+            [disabled]="isPaginating() || isLoadingUsers()"
+            (showMore)="onShowMoreRequested()" />
+    </div>
+</div>
+
+@if (showDeleteConfirmationModal()) {
+    <app-confirmation-modal
+        [isVisible]="showDeleteConfirmationModal()"
+        [isLoading]="isDeletingUsers()"
+        [showCancelButton]="true"
+        size="medium"
+        type="warning"
+        title="Delete User"
+        [message]="resolveDeleteMessage()"
+        confirmText="Delete"
+        cancelText="Cancel"
+        (confirm)="onConfirmDelete()"
+        (cancel)="closeModal()"
+        (modalClose)="closeModal()" />
+}

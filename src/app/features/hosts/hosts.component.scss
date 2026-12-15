@@ -1,0 +1,231 @@
+.nav-bar__container {
+    @apply flex gap-4 items-center;
+}
+
+.nav-bar__btn-chevron {
+    @apply transition-transform duration-200;
+
+    &--open {
+        @apply rotate-180;
+    }
+}
+
+.hosts {
+    @apply flex flex-col gap-5;
+
+    &__stats {
+        @apply flex gap-5;
+    }
+
+    &__table {
+        @apply flex flex-col gap-5;
+        contain: layout style;
+    }
+
+    &__content-table {
+        @apply mt-0;
+
+        &--fit ::ng-deep .table-wrapper {
+            scrollbar-gutter: auto;
+        }
+    }
+
+    &__analytics {
+        @apply -mb-5 overflow-hidden opacity-0 pointer-events-none;
+        display: grid;
+        grid-template-rows: 0fr;
+        transition:
+            grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+            margin-bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+            opacity 0.3s ease;
+
+        &--visible {
+            @apply mb-0 opacity-100 pointer-events-auto;
+            grid-template-rows: 1fr;
+        }
+
+        &-inner {
+            @apply grid min-h-0 grid-cols-3 gap-5;
+            contain: layout paint;
+        }
+
+        &-graph {
+            @apply relative col-span-2 h-[465px] min-w-0;
+
+            ::ng-deep ntv-graph {
+                @apply block h-full;
+            }
+
+            ::ng-deep ntv-graph {
+                .graph-container {
+                    @apply rounded-[10px] border border-gray-200 p-5 shadow-none;
+                }
+
+                .graph-header,
+                .graph-content {
+                    @apply p-0;
+                }
+
+                .graph-header {
+                    @apply mb-[10px];
+                }
+
+                .apexcharts-yaxis-label {
+                    @apply fill-primary-600 text-[8px] font-semibold;
+                }
+
+                .apexcharts-xaxis-label {
+                    @apply fill-primary-600 text-sm font-medium;
+                }
+
+                .apexcharts-gridline {
+                    @apply stroke-shark-100 [stroke-dasharray:4];
+                }
+
+                .header-controls {
+                    @apply gap-[50px];
+                }
+
+                .filter-dropdowns {
+                    @apply gap-[10px];
+
+                    ntv-dropdown {
+                        @apply min-w-[120px] max-w-[120px] !important;
+                    }
+
+                    .dropdown__trigger-button .ntv-button {
+                        @apply px-2 py-1;
+                    }
+
+                    .dropdown__placeholder,
+                    .dropdown__selection-label {
+                        @apply text-xs font-normal leading-5;
+                    }
+
+                    .dropdown__chevron svg {
+                        @apply h-3 w-3;
+                    }
+
+                    ntv-dropdown.is-default {
+                        .ntv-button {
+                            @apply border-primary-600 !important;
+                        }
+
+                        .dropdown__placeholder,
+                        .dropdown__selection-label,
+                        .dropdown__chevron {
+                            @apply text-primary-600;
+                        }
+
+                        .dropdown__option-icon {
+                            @apply hidden;
+                        }
+                    }
+
+                    ntv-dropdown.is-default:nth-child(3) .dropdown__selection-label {
+                        @apply text-[0px];
+
+                        &::after {
+                            @apply text-xs content-['Line_Graph'];
+                        }
+                    }
+                }
+            }
+        }
+
+        &-top {
+            @apply col-span-1 h-[465px] min-w-0;
+        }
+    }
+}
+
+.graph-skeleton {
+    @apply flex h-full flex-col gap-[10px] rounded-[10px] border border-gray-200 bg-white p-5;
+
+    &--overlay {
+        @apply absolute inset-0 z-10;
+    }
+
+    &__header {
+        @apply flex items-center justify-between;
+    }
+
+    &__title {
+        @apply flex flex-col gap-[5px];
+    }
+
+    &__controls {
+        @apply flex items-center gap-[50px];
+    }
+
+    &__legend,
+    &__dropdowns {
+        @apply flex items-center gap-[10px];
+    }
+
+    &__chart {
+        @apply flex min-h-0 flex-1 gap-3;
+    }
+
+    &__y-axis {
+        @apply flex flex-col justify-between pb-5;
+    }
+
+    &__plot {
+        @apply flex min-w-0 flex-1 items-stretch justify-around border-b border-dashed border-gray-200;
+    }
+
+    &__column {
+        @apply flex flex-1 flex-col items-center gap-2;
+    }
+
+    &__bars {
+        @apply flex min-h-0 w-full flex-1 items-end justify-center gap-1;
+    }
+
+    &__bar {
+        @apply w-[28%] max-w-[34px] transition-[height] duration-300;
+    }
+}
+
+.table__clickable-cell {
+    @apply cursor-pointer;
+
+    &:hover {
+        @apply text-default-primary underline;
+    }
+}
+
+:host-context(.dark) {
+    .hosts__analytics-graph ::ng-deep ntv-graph {
+        .graph-container {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        .title,
+        .legend-text {
+            @apply text-theme-fg-primary;
+        }
+
+        .sub-title {
+            @apply text-theme-fg-secondary;
+        }
+
+        .apexcharts-yaxis-label,
+        .apexcharts-xaxis-label {
+            @apply fill-theme-fg-secondary;
+        }
+
+        .apexcharts-gridline {
+            @apply stroke-theme-container-border;
+        }
+    }
+
+    .graph-skeleton {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .graph-skeleton__plot {
+        @apply border-theme-container-border;
+    }
+}

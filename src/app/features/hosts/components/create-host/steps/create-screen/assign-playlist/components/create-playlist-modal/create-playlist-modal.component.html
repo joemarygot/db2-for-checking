@@ -1,0 +1,62 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    [closeOnBackdrop]="false"
+    size="medium"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="create-playlist-modal" data-testid="create-playlist-modal">
+        <div class="create-playlist-modal__header">
+            <h2 class="create-playlist-modal__title">Create New Playlist</h2>
+        </div>
+
+        <div class="create-playlist-modal__body">
+            <div class="create-playlist-modal__field">
+                <label class="create-playlist-modal__label">Playlist Name</label>
+                <ntv-input
+                    [nativeAutocomplete]="false"
+                    type="text"
+                    placeholder="Input your text here"
+                    [ngModel]="form().name"
+                    (ngModelChange)="onNameChange($event)"
+                    data-testid="create-playlist-name" />
+            </div>
+
+            <div class="create-playlist-modal__field">
+                <label class="create-playlist-modal__label">Description</label>
+                <ntv-textarea
+                    placeholder="Placeholder"
+                    [maxlength]="descriptionMaxLength"
+                    [showCharacterCount]="true"
+                    [ngModel]="form().description"
+                    (ngModelChange)="onDescriptionChange($event)"
+                    data-testid="create-playlist-description" />
+            </div>
+        </div>
+
+        <div class="create-playlist-modal__footer">
+            <ntv-button
+                [config]="modalButtons.cancel"
+                size="xl"
+                rounded="md"
+                [disabled]="isCreating()"
+                (buttonClick)="onClose()"
+                data-testid="create-playlist-cancel-btn">
+                <span class="create-playlist-modal__btn-label px-5 text-white">Cancel</span>
+            </ntv-button>
+            <ntv-button
+                class="create-playlist-modal__submit"
+                variant="primary"
+                size="xl"
+                rounded="md"
+                [disabled]="isSubmitDisabled"
+                [loading]="isCreating()"
+                (buttonClick)="onCreate()"
+                data-testid="create-playlist-submit-btn">
+                <span class="create-playlist-modal__btn-label">Create Playlist</span>
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

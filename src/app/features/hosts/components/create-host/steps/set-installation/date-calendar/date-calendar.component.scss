@@ -1,0 +1,59 @@
+:host {
+    @apply block w-full;
+}
+
+.date-calendar {
+    @apply box-border w-full max-w-[320px] rounded-lg border border-theme-container-border bg-theme-bg-surface p-4 text-theme-fg-primary;
+
+    &__head {
+        @apply mb-3 flex items-center justify-between;
+    }
+
+    &__month {
+        @apply text-base font-bold leading-6;
+    }
+
+    &__nav {
+        @apply inline-flex h-8 w-8 items-center justify-center rounded border border-theme-container-border bg-theme-bg-surface text-theme-fg-primary;
+
+        &--prev svg {
+            @apply -scale-x-100;
+        }
+    }
+
+    &__grid {
+        @apply grid grid-cols-7 gap-1 text-center;
+    }
+
+    &__weekday {
+        @apply text-xs font-bold leading-5 text-theme-fg-secondary;
+    }
+
+    &__day {
+        @apply mx-auto inline-flex h-9 w-9 items-center justify-center rounded-full text-sm leading-5 text-theme-fg-primary;
+
+        &--weekend {
+            @apply text-theme-fg-secondary;
+        }
+
+        &--today {
+            @apply font-bold text-theme-accent-action;
+        }
+
+        &:hover:not(:disabled) {
+            @apply bg-primary-50;
+        }
+
+        &:disabled {
+            @apply cursor-default text-theme-fg-disabled opacity-60;
+        }
+
+        &--selected {
+            @apply bg-gradient-sunset-diagonal font-bold text-white;
+        }
+    }
+}
+
+:host-context(.dark) .date-calendar__day:hover:not(:disabled) {
+    @apply bg-white/10;
+}

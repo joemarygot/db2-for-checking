@@ -1,0 +1,7 @@
+.popover {
+    @apply flex flex-col gap-1.5;
+
+    &__item {
+        @apply cursor-pointer hover:bg-accent-main/20 py-1.5 px-2 rounded-md text-primary-main font-semibold;
+    }
+}

@@ -1,0 +1,94 @@
+<section
+    class="upload-toast"
+    [class.upload-toast--clickable]="card().canRestore"
+    [attr.aria-label]="labels.status"
+    data-testid="upload-toast"
+    (click)="onRestore()">
+    <div class="upload-toast__top" data-testid="upload-toast-top">
+        <span
+            class="upload-toast__icon"
+            [class]="'upload-toast__icon--' + card().tone"
+            data-testid="upload-toast-icon">
+            @if (isBusy()) {
+                <svg
+                    class="upload-toast__ring"
+                    [class.upload-toast__ring--spin]="card().isIndeterminate"
+                    viewBox="0 0 30 30">
+                    <circle class="upload-toast__ring-track" cx="15" cy="15" r="12" />
+                    <circle
+                        class="upload-toast__ring-fill"
+                        cx="15"
+                        cy="15"
+                        r="12"
+                        [attr.stroke-dasharray]="ringCircumference"
+                        [attr.stroke-dashoffset]="ringOffset()" />
+                </svg>
+            }
+            <svg width="14" height="14">
+                <use [attr.href]="spritePath + '#' + icon()" />
+            </svg>
+        </span>
+
+        <div class="upload-toast__main" data-testid="upload-toast-main">
+            <span class="upload-toast__title" data-testid="upload-toast-title">{{
+                card().title
+            }}</span>
+            <span class="upload-toast__detail" data-testid="upload-toast-detail">{{
+                card().detail
+            }}</span>
+        </div>
+
+        <div class="upload-toast__tools" data-testid="upload-toast-tools">
+            @if (card().canRestore) {
+                <button
+                    type="button"
+                    class="upload-toast__tool"
+                    [title]="labels.open"
+                    data-testid="upload-toast-restore">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons.expandDiagonal" />
+                    </svg>
+                </button>
+            }
+            <button
+                type="button"
+                class="upload-toast__tool"
+                [title]="labels.close"
+                data-testid="upload-toast-close"
+                (click)="onDismiss($event)">
+                <svg width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + icons.close" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    @if (isBusy()) {
+        <div class="upload-toast__progress" data-testid="upload-toast-progress">
+            <div
+                class="upload-toast__bar"
+                [class.upload-toast__bar--indeterminate]="card().isIndeterminate">
+                <i
+                    class="upload-toast__bar-fill"
+                    [style.width.%]="card().isIndeterminate ? null : card().percent"></i>
+            </div>
+            @if (!card().isIndeterminate) {
+                <span class="upload-toast__percent" data-testid="upload-toast-percent"
+                    >{{ card().percent }}%</span
+                >
+            }
+        </div>
+    }
+
+    @if (card().action; as cardAction) {
+        <div class="upload-toast__actions" data-testid="upload-toast-actions">
+            <button
+                type="button"
+                class="upload-toast__action"
+                [attr.data-testid]="'upload-toast-' + cardAction"
+                (click)="onAction($event, cardAction)">
+                {{ actionLabels[cardAction] }}
+            </button>
+        </div>
+    }
+</section>

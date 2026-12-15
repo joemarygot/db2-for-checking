@@ -1,0 +1,268 @@
+:host {
+    @apply relative block min-w-0;
+}
+
+.block-card {
+    @apply relative h-full min-w-0;
+
+    --block-color: orange;
+    --block-tint: rgba(255, 165, 0, 0.12);
+
+    &[data-color='red'] {
+        --block-color: theme('colors.danger.550');
+        --block-tint: rgba(231, 53, 53, 0.12);
+    }
+
+    &[data-color='green'] {
+        --block-color: theme('colors.success.main');
+        --block-tint: rgba(58, 219, 48, 0.12);
+    }
+
+    &[data-color='gray'] {
+        --block-color: theme('colors.primary.500');
+        --block-tint: rgba(155, 160, 172, 0.12);
+    }
+
+    &[data-color='white'] {
+        --block-color: theme('colors.primary.300');
+        --block-tint: theme('colors.white');
+    }
+
+    &__items {
+        @apply grid h-full gap-2.5 overflow-hidden rounded-md border-2 border-solid p-2;
+        border-color: var(--block-color);
+        background-color: var(--block-tint);
+        grid-template-columns: repeat(var(--block-columns, 1), minmax(0, 1fr));
+        grid-auto-rows: minmax(0, 1fr);
+    }
+
+    &__empty {
+        @apply flex h-full w-full items-center justify-center text-xs font-semibold uppercase tracking-wide opacity-70;
+        color: var(--block-color);
+    }
+
+    &[data-part='start'] &__items,
+    &[data-part='middle'] &__items {
+        @apply rounded-r-none;
+        border-right-style: dashed;
+    }
+
+    &[data-part='end'] &__items,
+    &[data-part='middle'] &__items {
+        @apply rounded-l-none;
+        border-left-style: dashed;
+    }
+
+    &__overlay {
+        @apply pointer-events-none absolute inset-0.5 z-30 flex flex-col items-center justify-center rounded bg-black/[.49] text-white opacity-0 transition-opacity duration-200;
+    }
+
+    &[data-part='start'] &__overlay,
+    &[data-part='middle'] &__overlay {
+        @apply rounded-r-none;
+    }
+
+    &[data-part='end'] &__overlay,
+    &[data-part='middle'] &__overlay {
+        @apply rounded-l-none;
+    }
+
+    &--hovered &__overlay {
+        @apply pointer-events-auto opacity-100 backdrop-blur-[4px];
+    }
+
+    &__title {
+        @apply text-xl font-bold leading-8;
+    }
+
+    &__info {
+        @apply flex items-center gap-1 text-xs font-medium leading-5;
+
+        strong {
+            @apply font-bold;
+        }
+    }
+
+    &__menu {
+        @apply absolute right-[11px] top-[10.32px] z-[31] flex size-6 items-center justify-center rounded-full bg-primary-30 p-0 text-primary-main;
+
+        svg {
+            fill: currentColor;
+            transform: rotate(90deg);
+        }
+    }
+
+    &__view {
+        @apply absolute right-[11px] top-[10.32px] z-[31] flex size-6 cursor-pointer items-center justify-center rounded-full border-0 bg-primary-30 p-0 text-primary-main;
+
+        &--beside-menu {
+            @apply right-[41px];
+        }
+    }
+
+    .block-check {
+        @apply absolute left-2.5 top-2.5 z-[31] flex size-4 items-center justify-center rounded-[3px] border border-solid border-primary-600 bg-white p-0 text-white opacity-0 transition-opacity duration-200;
+
+        svg {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 3;
+        }
+
+        &--checked {
+            @apply border-accent-main bg-accent-main opacity-100;
+        }
+    }
+
+    &--hovered .block-check {
+        @apply opacity-100;
+    }
+}
+
+.mini-card {
+    @apply flex min-w-0 flex-col overflow-hidden rounded-md border-[0.5px] border-solid border-gray-200 bg-white;
+    height: var(--block-inner-height);
+
+    &--wide {
+        grid-column: span 2;
+    }
+
+    &--tile {
+        @apply block h-full border-0 bg-transparent;
+
+        ntv-thumbnail-item {
+            @apply block h-full;
+        }
+    }
+
+    &__thumb {
+        @apply relative min-h-0 w-full flex-1 overflow-hidden bg-gray-200;
+
+        img {
+            @apply absolute inset-0 size-full object-cover;
+        }
+    }
+
+    &[data-type='channel'] &__thumb {
+        @apply bg-black;
+
+        &::before {
+            content: '';
+            @apply absolute inset-0 z-[1] bg-black/50;
+        }
+    }
+
+    &__thumb &__backdrop {
+        @apply absolute inset-0 z-0 size-full scale-110 object-cover blur-[10px];
+    }
+
+    &__thumb &__image {
+        @apply absolute left-1/2 top-1/2 z-[2] h-full -translate-x-1/2 -translate-y-1/2 object-cover;
+        aspect-ratio: 181.67 / 141.59;
+    }
+
+    &__footer {
+        @apply flex h-[30px] items-center justify-between gap-1.5 bg-primary-30 px-2.5 text-xs font-semibold leading-4 text-primary-main;
+    }
+
+    &__name {
+        @apply min-w-0 flex-1 truncate;
+    }
+
+    &__duration {
+        @apply shrink-0 text-[10px] font-normal leading-3;
+    }
+
+    &[data-type='channel'] &__footer {
+        @apply text-white;
+        background-color: var(--block-color, orange);
+    }
+}
+
+.block-card[data-color='gray'] ::ng-deep {
+    img,
+    video {
+        @apply opacity-45 grayscale;
+    }
+}
+
+.block-card[data-color='gray'] .mini-card[data-type='channel'] {
+    .mini-card__thumb {
+        @apply bg-gray-200;
+
+        &::before {
+            @apply hidden;
+        }
+    }
+
+    .mini-card__footer {
+        @apply bg-primary-30 text-primary-main;
+    }
+}
+
+.card-tag {
+    @apply absolute left-2.5 top-2.5 z-[3] inline-flex h-4 items-center rounded-full bg-warning-50 px-1.5 text-[10px] font-semibold uppercase leading-3 text-[orange];
+}
+
+:host ::ng-deep {
+    .thumbnail-item {
+        border: 0.5px solid theme('colors.gray.200');
+        border-radius: 6px;
+        box-shadow: none !important;
+    }
+
+    .thumbnail-item__info {
+        height: 30px;
+        padding-block: 5px;
+        background-color: theme('colors.primary.30');
+        border-radius: 0 0 6px 6px;
+    }
+}
+
+:host-context(.dark) {
+    .mini-card {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &__thumb {
+            @apply bg-theme-bg-app;
+        }
+
+        &__footer {
+            @apply bg-theme-bg-app text-theme-fg-primary;
+        }
+    }
+
+    .block-card[data-color='gray'] .mini-card[data-type='channel'] {
+        .mini-card__thumb {
+            @apply bg-theme-bg-app;
+        }
+
+        .mini-card__footer {
+            @apply bg-theme-bg-app text-theme-fg-primary;
+        }
+    }
+
+    .block-card__menu,
+    .block-card__view {
+        @apply bg-theme-bg-app text-theme-fg-primary;
+    }
+
+    .block-check:not(.block-check--checked) {
+        @apply border-theme-container-border bg-theme-bg-app;
+    }
+
+    ::ng-deep {
+        .thumbnail-item {
+            @apply border-theme-container-border;
+        }
+
+        .thumbnail-item__info {
+            @apply bg-theme-bg-app;
+        }
+
+        .thumbnail-item__name,
+        .thumbnail-item__name-text {
+            @apply text-theme-fg-primary;
+        }
+    }
+}

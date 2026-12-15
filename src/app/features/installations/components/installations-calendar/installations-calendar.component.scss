@@ -1,0 +1,267 @@
+.installations-calendar {
+    @apply min-w-0 rounded-lg border border-primary-100 bg-white p-5;
+
+    &__head {
+        @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+    }
+
+    &__nav {
+        @apply flex flex-wrap items-center gap-3;
+    }
+
+    &__nav-btn {
+        @apply flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-primary-200 bg-white text-primary-main transition-colors;
+
+        &:hover {
+            @apply bg-primary-50;
+        }
+    }
+
+    &__month {
+        @apply m-0 min-w-[9rem] text-center text-base font-bold text-primary-main;
+    }
+
+    &__today {
+        @apply h-7 cursor-pointer rounded border border-primary-200 bg-white px-3 text-xs font-semibold text-primary-main transition-colors;
+
+        &:hover {
+            @apply bg-primary-50;
+        }
+    }
+
+    &__expired {
+        @apply cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-danger-600 underline-offset-2;
+
+        &:hover {
+            @apply underline;
+        }
+    }
+
+    &__legend {
+        @apply flex items-center gap-4 text-xs text-primary-600;
+    }
+
+    &__legend-item {
+        @apply flex items-center gap-1.5;
+
+        i {
+            @apply inline-block h-3 w-3 rounded-sm border;
+        }
+
+        &--overdue i {
+            @apply border-danger-main bg-danger-50;
+        }
+
+        &--scheduled i {
+            @apply border-information-main bg-information-50;
+        }
+
+        &--installed i {
+            @apply border-success-main bg-success-50;
+        }
+    }
+
+    &__grid {
+        @apply overflow-hidden rounded border border-primary-100;
+    }
+
+    &__weekdays {
+        @apply grid grid-cols-7 border-b border-primary-100 bg-primary-30;
+
+        span {
+            @apply px-2 py-3 text-center text-sm font-bold text-primary-main;
+        }
+    }
+
+    &__days {
+        @apply grid grid-cols-7;
+    }
+
+    &__day {
+        @apply flex min-h-[7.5rem] min-w-0 cursor-pointer flex-col gap-1 border-b border-r border-primary-100 bg-white p-2 text-left transition-colors;
+
+        &:nth-child(7n) {
+            @apply border-r-0;
+        }
+
+        &:hover {
+            @apply bg-primary-50;
+        }
+
+        &--other {
+            @apply bg-primary-30;
+        }
+
+        &--selected {
+            @apply relative z-[1] bg-white outline outline-1 -outline-offset-1 outline-accent-main;
+        }
+    }
+
+    &__day-head {
+        @apply flex items-center justify-between;
+    }
+
+    &__day-num {
+        @apply text-sm font-bold text-primary-main;
+    }
+
+    &__day--today &__day-num {
+        @apply flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-accent-main px-1 text-xs text-white;
+    }
+
+    &__day-alert {
+        @apply flex h-4 w-4 items-center justify-center rounded-full bg-danger-50 text-[10px] font-bold text-danger-600;
+    }
+
+    &__tag {
+        @apply flex min-w-0 items-center justify-between gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold;
+
+        &--scheduled {
+            @apply border-information-300 bg-information-50 text-information-800;
+        }
+
+        &--installed {
+            @apply border-success-300 bg-success-50 text-success-600;
+        }
+
+        &--overdue {
+            @apply border-danger-300 bg-danger-50 text-danger-600;
+        }
+    }
+
+    &__tag-name {
+        @apply truncate;
+    }
+
+    &__tag-count {
+        @apply flex shrink-0 items-center gap-0.5 rounded-full px-1 text-white;
+
+        svg {
+            filter: brightness(0) invert(1);
+        }
+    }
+
+    &__tag--scheduled &__tag-count {
+        @apply bg-information-main;
+    }
+
+    &__tag--installed &__tag-count {
+        @apply bg-success-600;
+    }
+
+    &__tag--overdue &__tag-count {
+        @apply bg-danger-600;
+    }
+
+    &__more {
+        @apply text-[10px] font-semibold text-accent-main;
+    }
+}
+
+.flip-x {
+    transform: scaleX(-1);
+}
+
+:host-context(.dark) {
+    .installations-calendar {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &__nav-btn,
+        &__today {
+            @apply border-theme-state-outline bg-transparent text-theme-fg-primary;
+
+            &:hover {
+                @apply bg-theme-bg-active;
+            }
+        }
+
+        &__month {
+            @apply text-theme-fg-primary;
+        }
+
+        &__expired {
+            @apply text-danger-400;
+        }
+
+        &__legend {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__legend-item {
+            &--overdue i {
+                background: color-mix(in srgb, theme('colors.danger.main') 14%, transparent);
+            }
+
+            &--scheduled i {
+                background: color-mix(in srgb, theme('colors.information.main') 14%, transparent);
+            }
+
+            &--installed i {
+                background: color-mix(in srgb, theme('colors.success.main') 14%, transparent);
+            }
+        }
+
+        &__grid,
+        &__weekdays,
+        &__day {
+            @apply border-theme-container-border;
+        }
+
+        &__weekdays {
+            @apply bg-theme-bg-app;
+
+            span {
+                @apply text-theme-fg-primary;
+            }
+        }
+
+        &__day {
+            @apply bg-theme-bg-surface;
+
+            &:hover {
+                @apply bg-theme-bg-active;
+            }
+
+            &--other {
+                @apply bg-theme-bg-app;
+            }
+
+            &--selected {
+                @apply bg-theme-bg-surface;
+            }
+        }
+
+        &__day-num {
+            @apply text-theme-fg-primary;
+        }
+
+        &__day-alert {
+            @apply text-danger-400;
+
+            background: color-mix(in srgb, theme('colors.danger.main') 14%, transparent);
+        }
+
+        &__tag {
+            &--scheduled {
+                @apply text-information-400;
+
+                border-color: color-mix(in srgb, theme('colors.information.main') 45%, transparent);
+                background: color-mix(in srgb, theme('colors.information.main') 14%, transparent);
+            }
+
+            &--installed {
+                @apply text-success-main;
+
+                border-color: color-mix(in srgb, theme('colors.success.main') 45%, transparent);
+                background: color-mix(in srgb, theme('colors.success.main') 14%, transparent);
+            }
+
+            &--overdue {
+                @apply text-danger-400;
+
+                border-color: color-mix(in srgb, theme('colors.danger.main') 45%, transparent);
+                background: color-mix(in srgb, theme('colors.danger.main') 14%, transparent);
+            }
+        }
+    }
+}

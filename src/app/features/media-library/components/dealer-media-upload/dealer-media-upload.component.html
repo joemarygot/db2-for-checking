@@ -1,0 +1,488 @@
+@if (isOpen()) {
+    <ntv-modal
+        [isVisible]="true"
+        (modalClose)="close()"
+        size="large"
+        [modalWidth]="store.uploadMode() === 'step-by-step' && step() === 1 ? '1100px' : '720px'"
+        modalHeight="auto"
+        [closeOnBackdrop]="false"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="close()" />
+        <div class="upload" data-testid="dealer-media-upload">
+            <div class="upload__heading">
+                <h2 class="upload__title">Upload Media</h2>
+                <p class="upload__hint">
+                    @if (folder(); as folder) {
+                        Files go into “{{ folder.name }}”.
+                    }
+                    {{
+                        store.uploadMode() === 'background'
+                            ? 'Drop your files and press Upload. We read each ad in the background and only ask if we aren’t sure who it’s for.'
+                            : steps[step()].hint
+                    }}
+                </p>
+            </div>
+
+            @if (store.uploadMode() === 'step-by-step') {
+                <ol class="upload__steps" data-testid="dealer-media-steps">
+                    @for (item of steps; track item.title) {
+                        <li
+                            [class.is-current]="step() === $index"
+                            [class.is-done]="step() > $index">
+                            <span>{{ $index + 1 }}</span>
+                            {{ item.title }}
+                        </li>
+                    }
+                </ol>
+            }
+
+            @if (store.uploadMode() === 'background' || step() === 0) {
+                <label
+                    class="upload__drop"
+                    data-testid="dealer-media-drop"
+                    [class.upload__drop--over]="isDragging()"
+                    (dragover)="onDragOver($event)"
+                    (dragleave)="isDragging.set(false)"
+                    (drop)="onDrop($event)">
+                    <svg>
+                        <use [attr.href]="spritePath + '#upload'"></use>
+                    </svg>
+                    <strong>Drag files here or click to browse</strong>
+                    <span>
+                        PNG, JPG, MP4, WEBM{{
+                            store.uploadMode() === 'step-by-step'
+                                ? ' · we read each ad for a business name, phone, website and location'
+                                : ''
+                        }}
+                    </span>
+                    <input
+                        type="file"
+                        multiple
+                        hidden
+                        [accept]="accept"
+                        (change)="onPick($event)" />
+                </label>
+                <div class="upload__between">
+                    <span class="upload__hint">Files ({{ files().length }})</span>
+                    <button
+                        type="button"
+                        class="upload__link"
+                        data-testid="dealer-media-samples"
+                        (click)="addSamples()">
+                        Add sample files
+                    </button>
+                </div>
+                <div class="upload__files" data-testid="dealer-media-files">
+                    @for (file of files(); track file.key) {
+                        <div class="upload__file" data-testid="dealer-media-file">
+                            <img [src]="file.previewUrl" alt="" />
+                            <span class="upload__file-text">
+                                <b>{{ file.name }}</b>
+                                <small>{{ meta(file) }}</small>
+                            </span>
+                            @if (store.uploadMode() === 'step-by-step') {
+                                <span
+                                    [class]="
+                                        'upload__tag upload__tag--' +
+                                        (file.reading?.result ?? 'reading')
+                                    "
+                                    >{{ readingLabel(file) }}</span
+                                >
+                            }
+                            <button
+                                type="button"
+                                class="upload__icon"
+                                [title]="'Remove ' + file.name"
+                                (click)="remove(file.key)">
+                                <svg>
+                                    <use [attr.href]="spritePath + '#outline-trash'"></use>
+                                </svg>
+                            </button>
+                        </div>
+                    }
+                </div>
+            } @else if (step() === 1) {
+                <div class="upload__split" data-testid="dealer-media-owners">
+                    <div class="upload__list" data-testid="dealer-media-owner-list">
+                        @for (file of files(); track file.key) {
+                            <button
+                                type="button"
+                                class="upload__item"
+                                [class.upload__item--active]="current()?.key === file.key"
+                                (click)="currentKey.set(file.key)">
+                                <img [src]="file.previewUrl" alt="" />
+                                <span class="upload__file-text">
+                                    <b>{{ file.name }}</b>
+                                    <small [class.upload__warn]="!isComplete(file)">{{
+                                        ownerLabel(file)
+                                    }}</small>
+                                </span>
+                            </button>
+                        }
+                    </div>
+
+                    @if (current(); as file) {
+                        <section class="upload__pane" data-testid="dealer-media-owner-pane">
+                            @if (
+                                file.reading?.result === 'match' &&
+                                file.advertiserId === file.reading?.matchedAdvertiser?.advertiserId
+                            ) {
+                                <p class="upload__call upload__call--info">
+                                    <span>
+                                        Matched to
+                                        <b>{{
+                                            file.reading?.matchedAdvertiser?.advertiserName
+                                        }}</b>: details on this ad match that advertiser.
+                                    </span>
+                                    <button
+                                        type="button"
+                                        class="upload__link"
+                                        (click)="
+                                            setOwner({ owner: 'unassigned', advertiserId: '' })
+                                        ">
+                                        Not this
+                                    </button>
+                                </p>
+                            }
+                            @if (file.advertiserId === 'new') {
+                                <p class="upload__call upload__call--ok">
+                                    <span>
+                                        <b>{{ file.reading?.businessName?.value }}</b> isn’t one of
+                                        your advertisers yet. We’ll create it from what’s on the ad.
+                                        No form to fill in.
+                                    </span>
+                                </p>
+                            }
+                            @if (file.reading?.result === 'none' && file.owner === 'unassigned') {
+                                <p class="upload__call">
+                                    <span>
+                                        No business found on this file, so it’s left
+                                        <b>Unassigned</b>. Assign it if it’s for someone.
+                                    </span>
+                                </p>
+                            }
+
+                            <div class="upload__field">
+                                <span>Who is this for?</span>
+                                <div class="upload__segments">
+                                    @for (owner of owners; track owner.key) {
+                                        <button
+                                            type="button"
+                                            [class.is-active]="file.owner === owner.key"
+                                            (click)="pickOwner(owner.key)">
+                                            {{ owner.label }}
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="upload__two">
+                                @if (file.owner === 'advertiser' || file.owner === 'both') {
+                                    <label class="upload__field">
+                                        Advertiser
+                                        <ntv-dropdown
+                                            [options]="advertiserOptions()"
+                                            placeholder="Select an advertiser"
+                                            maxWidth="100%"
+                                            [value]="file.advertiserId || null"
+                                            (selectionChange)="
+                                                setOwner({
+                                                    advertiserId: $any($event?.value) ?? '',
+                                                })
+                                            " />
+                                    </label>
+                                }
+                                @if (file.owner === 'host' || file.owner === 'both') {
+                                    <label class="upload__field">
+                                        Host
+                                        <ntv-dropdown
+                                            [options]="hostOptions()"
+                                            placeholder="Select a host"
+                                            maxWidth="100%"
+                                            [value]="file.hostLocationId || null"
+                                            (selectionChange)="
+                                                setOwner({
+                                                    hostLocationId: $any($event?.value) ?? '',
+                                                })
+                                            " />
+                                    </label>
+                                }
+                            </div>
+
+                            @if (comparison().length) {
+                                <div class="upload__field">
+                                    <span>Details read from this ad</span>
+                                    <table class="upload__table">
+                                        <thead>
+                                            <tr>
+                                                <th>Field</th>
+                                                <th>On profile now</th>
+                                                <th>From this ad</th>
+                                                <th>Confidence</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (row of comparison(); track row.label) {
+                                                <tr>
+                                                    <th>{{ row.label }}</th>
+                                                    <td>{{ row.before }}</td>
+                                                    <td [class.upload__warn]="row.willUpdate">
+                                                        {{ row.after }}
+                                                        @if (row.willUpdate) {
+                                                            <span
+                                                                class="upload__tag upload__tag--new"
+                                                                >Will update</span
+                                                            >
+                                                        }
+                                                    </td>
+                                                    <td>{{ row.confidence }}</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+
+                            @if (file.advertiserId === 'new') {
+                                @if (file.reading?.duplicateOf && !file.isDuplicateAnswered) {
+                                    <p class="upload__call upload__call--bad">
+                                        <span>
+                                            Same phone as
+                                            <b>{{ file.reading?.duplicateOf?.advertiserName }}</b>.
+                                            Is it the same business?
+                                        </span>
+                                        <button
+                                            type="button"
+                                            class="upload__link"
+                                            (click)="
+                                                setOwner({
+                                                    advertiserId:
+                                                        file.reading!.duplicateOf!.advertiserId,
+                                                    isDuplicateAnswered: true,
+                                                })
+                                            ">
+                                            Yes, link it
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="upload__link"
+                                            (click)="setOwner({ isDuplicateAnswered: true })">
+                                            No, it’s new
+                                        </button>
+                                    </p>
+                                }
+                                <div class="upload__field">
+                                    <span
+                                        >New advertiser · filled in from the ad, check and
+                                        edit</span
+                                    >
+                                    <div class="upload__two">
+                                        @for (field of newFields(); track field.key) {
+                                            <ntv-input
+                                                [label]="
+                                                    field.label + ' (' + field.confidence + ')'
+                                                "
+                                                [placeholder]="field.label"
+                                                type="text"
+                                                [nativeAutocomplete]="false"
+                                                [ngModel]="file.newAdvertiser[field.key]"
+                                                (ngModelChange)="setNewValue(field.key, $event)" />
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="upload__between upload__pane-foot">
+                                <ntv-checkbox
+                                    label="Use this choice for all files"
+                                    [checked]="isSameForAll()"
+                                    (checkedChange)="toggleSameForAll()" />
+                                <span class="upload__hint"
+                                    >The newest ad updates the advertiser’s profile. Old details
+                                    stay in its history.</span
+                                >
+                            </div>
+                        </section>
+                    }
+                </div>
+            } @else {
+                <p class="upload__hint">
+                    Optional. Add the {{ files().length }}
+                    {{ files().length === 1 ? 'file' : 'files' }} to playlists now, or later from
+                    the library.
+                </p>
+                <div class="upload__playlists" data-testid="dealer-media-playlists">
+                    @for (playlist of store.choices().playlists; track playlist.playlistId) {
+                        <ntv-checkbox
+                            [label]="playlist.playlistName"
+                            [checked]="playlistIds().includes(playlist.playlistId)"
+                            (checkedChange)="togglePlaylist(playlist.playlistId)" />
+                    }
+                </div>
+            }
+
+            <div class="upload__foot" data-testid="dealer-media-upload-actions">
+                @if (store.uploadMode() === 'step-by-step' && step() > 0) {
+                    <span class="upload__back">
+                        <ntv-button [config]="modalButtons.cancel" size="lg" (buttonClick)="back()">
+                            Back
+                        </ntv-button>
+                    </span>
+                }
+                @if (store.uploadMode() === 'background' || step() === 0) {
+                    <ntv-button [config]="modalButtons.cancel" size="lg" (buttonClick)="close()">
+                        Cancel
+                    </ntv-button>
+                } @else if (step() === 1) {
+                    <ntv-button
+                        [config]="modalButtons.cancel"
+                        size="lg"
+                        [disabled]="isReading()"
+                        (buttonClick)="skipOwners()">
+                        Skip · leave all unassigned
+                    </ntv-button>
+                } @else {
+                    <ntv-button
+                        [config]="modalButtons.cancel"
+                        size="lg"
+                        [disabled]="isSaving()"
+                        (buttonClick)="skipPlaylists()">
+                        Skip
+                    </ntv-button>
+                }
+                <ntv-button
+                    variant="primary"
+                    size="lg"
+                    [disabled]="!canContinue()"
+                    [loading]="isSaving()"
+                    (buttonClick)="proceed()">
+                    {{
+                        store.uploadMode() === 'step-by-step' && step() < 2
+                            ? 'Next'
+                            : 'Upload ' +
+                              files().length +
+                              (files().length === 1 ? ' file' : ' files')
+                    }}
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (review(); as review) {
+    <ntv-modal
+        [isVisible]="true"
+        (modalClose)="store.reviewId.set(null)"
+        size="medium"
+        modalWidth="600px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="store.reviewId.set(null)" />
+        <div class="upload" data-testid="dealer-media-review-modal">
+            <div class="upload__heading">
+                <h2 class="upload__title">Confirm the advertiser</h2>
+                <p class="upload__hint">{{ review.job.name }} · read in the background</p>
+            </div>
+            <img
+                class="upload__preview"
+                [src]="review.job.previewUrl"
+                [alt]="'Preview of ' + review.job.name" />
+            <p class="upload__call upload__call--bad">
+                <span>
+                    This ad says <b>{{ review.job.reading?.businessName?.value }}</b>, but it has
+                    the same phone number as
+                    <b>{{ review.job.reading?.duplicateOf?.advertiserName }}</b>. Is it the same
+                    business?
+                </span>
+            </p>
+            <div class="upload__foot" data-testid="dealer-media-review-actions">
+                <span class="upload__back">
+                    <ntv-button
+                        [config]="modalButtons.cancel"
+                        size="lg"
+                        (buttonClick)="leaveUnassigned()">
+                        Leave unassigned
+                    </ntv-button>
+                </span>
+                <ntv-button
+                    [config]="modalButtons.cancel"
+                    size="lg"
+                    (buttonClick)="linkDuplicate()">
+                    Link to {{ review.job.reading?.duplicateOf?.advertiserName }}
+                </ntv-button>
+                <ntv-button variant="primary" size="lg" (buttonClick)="createFromReview()">
+                    Create {{ review.job.reading?.businessName?.value }}
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (progress() || messages().length || notice()) {
+    <section class="upload-messages" data-testid="dealer-media-messages">
+        @if (progress()) {
+            <div class="upload-message upload-message--info">
+                <i class="upload-message__spinner"></i>
+                <div class="upload-message__body">
+                    <b>{{ progress() }}</b>
+                    <span>You can keep working. We’ll let you know if anything needs you.</span>
+                </div>
+            </div>
+        }
+        @for (message of messages(); track message.id) {
+            <div
+                [class]="'upload-message upload-message--' + message.kind"
+                data-testid="dealer-media-message">
+                <div class="upload-message__body">
+                    <b>{{ message.title }}</b>
+                    @if (message.text) {
+                        <span>{{ message.text }}</span>
+                    }
+                </div>
+                @if (message.action; as action) {
+                    <button
+                        type="button"
+                        class="upload__link"
+                        (click)="dismiss(message.id); action.run()">
+                        {{ action.label }}
+                    </button>
+                }
+                <button
+                    type="button"
+                    class="upload__icon"
+                    title="Dismiss"
+                    (click)="dismiss(message.id)">
+                    <svg>
+                        <use [attr.href]="spritePath + '#close'"></use>
+                    </svg>
+                </button>
+            </div>
+        }
+        @if (notice(); as change) {
+            <div class="upload-message upload-message--warning" data-testid="dealer-media-notice">
+                <div class="upload-message__body">
+                    <b>{{ change.previous.advertiserName }}’s details updated</b>
+                    <span
+                        >Phone changed from this ad: {{ change.previous.phone }} →
+                        {{ change.phone }}.</span
+                    >
+                    <button type="button" class="upload__link" (click)="restoreNotice()">
+                        Revert changes
+                    </button>
+                    <span>Old details are kept in the advertiser’s history.</span>
+                </div>
+                <button
+                    type="button"
+                    class="upload__icon"
+                    title="Dismiss"
+                    (click)="notice.set(null)">
+                    <svg>
+                        <use [attr.href]="spritePath + '#close'"></use>
+                    </svg>
+                </button>
+            </div>
+        }
+    </section>
+}

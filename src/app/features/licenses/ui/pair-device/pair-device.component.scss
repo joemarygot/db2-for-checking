@@ -1,0 +1,172 @@
+// Sits on the pantry's backdrop layer (`.modal__backdrop` is z-index 500) rather than below it.
+// The navbar and sub-navbar share a `z-[100]` wrapper, so a lower layer leaves the whole top
+// chrome bright and clickable while the device pairs.
+.code-modal {
+    @apply fixed inset-0 z-[500] flex items-center justify-center;
+
+    &__overlay {
+        @apply absolute inset-0 bg-black/40;
+    }
+
+    // Rows stack on a 20px rhythm and align right, so the action row sits flush right while the
+    // full-width rows above it still span the panel.
+    &__panel {
+        @apply relative z-10 flex w-full max-w-[500px] flex-col items-end gap-5 rounded-[10px] bg-white p-5 shadow-xl;
+    }
+
+    // ---- header -------------------------------------------------
+    &__header {
+        @apply flex w-full items-start justify-between;
+    }
+
+    &__title {
+        @apply text-xl font-bold leading-6 text-black;
+    }
+
+    // ---- device illustration + copy -------------------------------
+    &__intro {
+        @apply flex w-full flex-col items-center justify-center gap-[10px];
+    }
+
+    // The sample code is laid over the TV glyph's screen rather than set beside it, so the modal
+    // shows the user the exact thing they are hunting for on the player.
+    &__device {
+        @apply relative h-[94px] w-[94px] shrink-0;
+    }
+
+    &__device-icon {
+        @apply block h-full w-full text-accent-main;
+    }
+
+    &__device-code {
+        @apply absolute inset-x-0 top-[32px] text-center text-xs font-bold leading-5 text-accent-main;
+    }
+
+    // ---- copy ------------------------------------------------------
+    &__description {
+        @apply w-full text-center text-xs leading-4 text-[#767676];
+    }
+
+    &__info {
+        @apply flex w-full flex-col items-center gap-[5px] rounded-md bg-information-main/[0.12] px-[10px] py-3 text-center;
+    }
+
+    &__info-text {
+        @apply text-xs leading-4 text-information-main;
+    }
+
+    &__info-row {
+        @apply flex items-start justify-center gap-[5px];
+    }
+
+    &__info-link {
+        @apply font-bold underline hover:opacity-80;
+    }
+
+    // ---- "no internet" hint --------------------------------------
+    &__hint {
+        @apply relative flex h-4 w-4 shrink-0 items-center text-information-main;
+
+        &:hover .code-modal__tooltip {
+            @apply visible opacity-100;
+        }
+    }
+
+    &__hint-icon {
+        @apply block h-4 w-4;
+    }
+
+    // Pulled out of flow and anchored beside the bulb so revealing it cannot reflow the info
+    // panel. `::before` draws the callout arrow the design points back at the bulb with.
+    &__tooltip {
+        @apply invisible absolute left-full top-1/2 z-10 ml-[6px] flex w-[194px] -translate-y-1/2 flex-col gap-[10px] rounded-[3px] bg-[rgba(9,22,53,0.9)] px-[6px] py-2 text-left text-white opacity-0 transition-opacity;
+
+        &::before {
+            content: '';
+            @apply absolute right-full top-1/2 -translate-y-1/2 border-[3px] border-transparent border-r-[rgba(9,22,53,0.9)];
+        }
+    }
+
+    &__tooltip-title {
+        @apply text-[10px] font-bold leading-3;
+    }
+
+    &__tooltip-list {
+        @apply m-0 list-decimal pl-[14px] text-[10px] font-normal leading-3;
+
+        li + li {
+            @apply mt-1;
+        }
+
+        b {
+            @apply font-bold;
+        }
+    }
+
+    // ---- code inputs ------------------------------------------------
+    &__inputs {
+        @apply flex w-full items-center justify-center gap-4;
+    }
+
+    &__input {
+        @apply h-[60px] w-[50px] rounded border border-[#e5e7eb] text-center text-lg font-bold text-primary-main outline-none transition-colors focus:border-accent-main;
+
+        &--error {
+            @apply border-danger-main focus:border-danger-main focus:ring-danger-100;
+        }
+
+        &:disabled {
+            @apply bg-gray-50 text-gray-400;
+        }
+    }
+
+    // ---- inline rejection, shown against the boxes -----------------------
+    &__error {
+        @apply -mt-2 w-full text-center text-xs font-semibold text-danger-main;
+    }
+
+    // ---- pairing / paired / failed stages -------------------------------
+    // `w-full` so the panel's `items-end` cannot shrink-wrap the stage and pin it to the right.
+    &__status {
+        @apply grid w-full place-items-center gap-5 px-2 py-6 text-center;
+    }
+
+    &__status-icon {
+        @apply text-danger-main;
+    }
+
+    &__status-title {
+        @apply m-0 text-xl font-bold leading-6 text-primary-main;
+    }
+
+    &__status-text {
+        @apply m-0 max-w-sm text-sm leading-relaxed text-gray-500;
+    }
+
+    // ---- actions ------------------------------------------------------
+    &__actions {
+        @apply flex items-start justify-end gap-3;
+
+        &--center {
+            @apply justify-center;
+        }
+    }
+
+    // Both actions are a fixed 100px in the design; the pantry button fills the host it sits in.
+    &__cancel,
+    &__submit {
+        @apply inline-block w-[100px];
+
+        ::ng-deep button {
+            @apply w-full;
+        }
+    }
+}
+
+.code-modal__notice {
+    @apply m-0 w-full rounded-lg bg-info-50 px-4 py-3 text-center text-xs text-information-main;
+}
+
+.code-modal__notice-link {
+    @apply font-bold text-information-main underline;
+}

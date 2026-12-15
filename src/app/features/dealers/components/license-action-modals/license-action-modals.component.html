@@ -1,0 +1,42 @@
+@switch (stage()) {
+    @case ('confirm') {
+        <!-- Confirmation -->
+        <app-confirmation-modal
+            type="warning"
+            confirmText="Confirm"
+            cancelText="Cancel"
+            data-testid="license-action-confirm-modal"
+            [isVisible]="true"
+            [title]="copy().confirmTitle"
+            [message]="copy().confirmMessage"
+            [showCancelButton]="true"
+            [primaryConfirm]="true"
+            (confirm)="onConfirm()"
+            (cancel)="onCancel()"
+            (modalClose)="onCancel()" />
+    }
+    @case ('progress') {
+        <!-- In progress: no buttons, cannot be closed -->
+        <app-saving-modal
+            data-testid="license-action-progress-modal"
+            [isVisible]="true"
+            [icon]="copy().progressIcon"
+            [title]="copy().progressText"
+            message="" />
+    }
+    @case ('result') {
+        <!-- Result -->
+        <app-confirmation-modal
+            confirmText="Ok"
+            data-testid="license-action-result-modal"
+            [isVisible]="true"
+            [type]="failureMessage() ? 'error' : 'success'"
+            [title]="resultTitle()"
+            [message]="resultMessage()"
+            [gradientAction]="true"
+            [closeOnBackdrop]="false"
+            [closeOnEscape]="false"
+            (confirm)="onResultClose()"
+            (modalClose)="onResultClose()" />
+    }
+}

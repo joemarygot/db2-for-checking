@@ -1,0 +1,177 @@
+:host {
+    @apply block w-[320px] max-w-full shrink-0;
+}
+
+.report-date-range {
+    @apply relative w-full;
+
+    &__trigger {
+        @apply flex h-10 w-full items-center justify-between gap-3 rounded-md border border-solid border-primary-400 bg-white px-3 text-sm font-normal text-primary-600 transition-colors;
+
+        &--active {
+            @apply border-accent-main text-accent-main;
+        }
+    }
+
+    &__value {
+        @apply truncate;
+    }
+
+    &__placeholder {
+        @apply truncate text-primary-600;
+    }
+
+    &__chevron {
+        @apply shrink-0 text-primary-main transition-transform;
+
+        &--open {
+            @apply rotate-180 text-accent-main;
+        }
+    }
+
+    &__panel {
+        @apply absolute left-0 top-full z-50 mt-2 flex w-[320px] flex-col items-start gap-5 rounded-[10px] bg-white p-5 shadow-main;
+
+        > * {
+            @apply w-full;
+        }
+
+        &--end {
+            @apply left-auto right-0;
+        }
+    }
+
+    &__header {
+        @apply flex items-center justify-between;
+    }
+
+    &__nav {
+        @apply flex size-7 items-center justify-center rounded-md text-primary-main hover:bg-primary-50;
+    }
+
+    &__nav-icon--previous {
+        @apply rotate-180;
+    }
+
+    &__month {
+        @apply text-lg font-bold text-primary-main;
+    }
+
+    &__grid {
+        @apply grid grid-cols-7 gap-y-2;
+    }
+
+    &__weekday {
+        @apply flex h-8 items-center justify-center text-xs font-bold text-primary-main;
+    }
+
+    &__day {
+        @apply flex h-8 items-center justify-center text-xs font-normal text-primary-main;
+
+        &:not(.report-date-range__day--in-range):hover .report-date-range__day-label {
+            @apply bg-primary-50;
+        }
+
+        &--outside {
+            @apply text-primary-300;
+        }
+
+        &--today {
+            @apply text-accent-main;
+        }
+
+        &--in-range {
+            @apply bg-accent-range text-white;
+        }
+
+        &--start {
+            @apply rounded-l-full;
+        }
+
+        &--end {
+            @apply rounded-r-full;
+        }
+
+        &--start,
+        &--end {
+            .report-date-range__day-label {
+                @apply bg-gradient-to-br from-sunset-crimson to-sunset-red font-bold text-white ring-4 ring-accent-range;
+            }
+        }
+    }
+
+    &__day-label {
+        @apply flex size-8 items-center justify-center rounded-full;
+    }
+
+    &__footer {
+        @apply flex items-center justify-between;
+    }
+
+    &__count {
+        @apply text-sm text-primary-main;
+    }
+}
+
+:host-context(.dark) .report-date-range {
+    &__trigger {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-secondary;
+
+        &--active {
+            @apply border-theme-accent-action text-theme-accent-action;
+        }
+    }
+
+    &__placeholder {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__chevron {
+        @apply text-theme-fg-secondary;
+
+        &--open {
+            @apply text-theme-accent-action;
+        }
+    }
+
+    &__panel {
+        @apply border border-solid border-theme-container-border bg-theme-bg-surface shadow-none;
+    }
+
+    &__nav {
+        @apply text-theme-fg-primary hover:bg-theme-bg-active;
+    }
+
+    &__month,
+    &__weekday,
+    &__count {
+        @apply text-theme-fg-primary;
+    }
+
+    &__day {
+        @apply text-theme-fg-primary;
+
+        &:not(.report-date-range__day--in-range):hover .report-date-range__day-label {
+            @apply bg-theme-bg-active;
+        }
+
+        &--outside {
+            @apply text-theme-fg-disabled;
+        }
+
+        &--today {
+            @apply text-theme-accent-action;
+        }
+
+        &--in-range {
+            @apply bg-theme-accent-action/25 text-theme-fg-primary;
+        }
+
+        &--start,
+        &--end {
+            .report-date-range__day-label {
+                @apply bg-none bg-theme-accent-action font-bold text-white ring-4 ring-theme-accent-action/30;
+            }
+        }
+    }
+}

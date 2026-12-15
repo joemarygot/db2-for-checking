@@ -1,0 +1,9 @@
+@use './wizard-stepper.mixin' as stepper;
+
+:host {
+    @apply block w-full;
+}
+
+.wizard-stepper {
+    @include stepper.wizard-stepper;
+}

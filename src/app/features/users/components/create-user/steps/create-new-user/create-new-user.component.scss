@@ -1,0 +1,42 @@
+.create-new-user {
+    @apply grid grid-cols-1 md:grid-cols-3 gap-5;
+
+    &__card {
+        @apply flex min-h-[200px] cursor-pointer flex-col items-center gap-2 rounded-md border border-solid border-gray-200 bg-primary-30 px-6 py-8 text-center text-primary-main transition-all duration-150;
+
+        &:hover,
+        &:focus-visible {
+            @apply border-accent-base bg-toggle-view-bg outline-none;
+        }
+
+        &--icon {
+            @apply h-8 w-8 shrink-0 fill-primary-main text-primary-main;
+        }
+
+        &--text {
+            @apply mt-1 text-xl font-bold leading-8 text-primary-main;
+        }
+
+        &--description {
+            @apply text-sm leading-6 text-primary-main;
+        }
+    }
+}
+
+:host-context(.dark) .create-new-user__card {
+    @apply border-theme-container-border bg-theme-bg-active;
+
+    &:hover,
+    &:focus-visible {
+        @apply border-theme-accent-action bg-theme-bg-surface;
+    }
+
+    .create-new-user__card--icon {
+        @apply fill-theme-fg-primary text-theme-fg-primary;
+    }
+
+    .create-new-user__card--text,
+    .create-new-user__card--description {
+        @apply text-theme-fg-primary;
+    }
+}

@@ -1,0 +1,104 @@
+.sub-navbar {
+    @apply flex items-center justify-between px-5 pt-5 bg-[#fafafa] w-full transition-[padding,box-shadow] duration-300 ease-in-out;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    will-change: padding, shadow;
+
+    &.scrolled {
+        @apply py-2 px-5 shadow-sm mb-2;
+
+        .sub-navbar__title {
+            @apply text-lg;
+        }
+
+        .sub-navbar__date {
+            @apply text-xs;
+        }
+
+        ntv-breadcrumbs {
+            @apply scale-90 origin-left;
+        }
+
+        .sub-navbar__right {
+            @apply scale-90 origin-right;
+        }
+    }
+
+    &__left {
+        @apply flex items-center;
+
+        ntv-breadcrumbs {
+            @apply transition-transform duration-300;
+        }
+    }
+
+    &__title {
+        @apply text-[20px] font-bold leading-[28px] text-accent-main transition-[font-size] duration-300;
+    }
+
+    &__right {
+        @apply flex items-center transition-transform duration-300;
+    }
+
+    &__date {
+        @apply text-sm font-bold text-primary-main transition-[font-size] duration-300;
+    }
+
+    &__tabs {
+        @apply flex items-center gap-8 list-none m-0 p-0;
+    }
+
+    &__tab {
+        @apply text-sm font-bold text-gray-400 cursor-pointer relative py-2 transition-colors duration-200;
+
+        &:hover {
+            @apply text-primary-main;
+        }
+
+        &.active {
+            @apply text-primary-main;
+
+            &::after {
+                content: '';
+                @apply absolute bottom-0 left-0 w-full h-[3px] bg-primary-main rounded-t-full;
+            }
+        }
+    }
+}
+
+:host-context(.dark) {
+    .sub-navbar {
+        @apply bg-theme-bg-app;
+    }
+
+    .sub-navbar__date {
+        @apply text-theme-fg-primary;
+    }
+
+    .sub-navbar__tab {
+        @apply text-theme-fg-secondary;
+
+        &:hover,
+        &.active {
+            @apply text-theme-accent-action;
+
+            &::after {
+                @apply bg-theme-accent-action;
+            }
+        }
+    }
+}
+
+:host-context(.dark) ::ng-deep .sub-navbar {
+    .ntv-breadcrumbs__link,
+    .ntv-breadcrumbs__separator {
+        --inactive-color: var(--fg-secondary) !important;
+        color: var(--fg-secondary) !important;
+    }
+
+    .ntv-breadcrumbs__link--active,
+    .ntv-breadcrumbs__text--active {
+        --active-color: var(--accent-action) !important;
+        color: var(--accent-action) !important;
+    }
+}

@@ -1,0 +1,15 @@
+<div class="template-preview" data-testid="template-preview">
+    @for (zone of zones(); track zone.name) {
+        <span
+            class="template-preview__zone"
+            [class.template-preview__zone--single]="zones().length === 1"
+            [attr.data-tone]="zone.tone % 4"
+            [style.left.%]="zone.left"
+            [style.top.%]="zone.top"
+            [style.width.%]="zone.width"
+            [style.height.%]="zone.height"
+            data-testid="template-preview-zone">
+            {{ zone.name }}
+        </span>
+    }
+</div>

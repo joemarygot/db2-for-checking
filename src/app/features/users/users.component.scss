@@ -1,0 +1,74 @@
+.users {
+    @apply flex flex-col gap-5;
+    &__detail-access-hint {
+        @apply text-sm text-gray-500;
+    }
+    &__stats {
+        @apply grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4;
+    }
+    &__stat {
+        @apply min-w-0;
+    }
+    &__table {
+        @apply mt-0;
+    }
+}
+
+.nav-bar__container {
+    @apply flex items-center gap-4;
+}
+
+.nav-bar__button {
+    @apply flex items-center gap-5;
+}
+
+:host ::ng-deep .date-range--wrapper {
+    @apply text-[13px];
+}
+
+:host ::ng-deep .date__picker--trigger {
+    @apply py-2.5 text-gray-400;
+}
+
+:host ::ng-deep .users__table .table td {
+    max-width: none;
+}
+
+:host ::ng-deep .users__table .table,
+:host ::ng-deep .users__table .ntv-table,
+:host ::ng-deep .users__table .ntv-table *,
+:host ::ng-deep .users__table [class*='table'] {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+:host ::ng-deep .users__table .table::-webkit-scrollbar,
+:host ::ng-deep .users__table .ntv-table::-webkit-scrollbar,
+:host ::ng-deep .users__table .ntv-table *::-webkit-scrollbar,
+:host ::ng-deep .users__table [class*='table']::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+:host ::ng-deep .users__table .table th:last-child,
+:host ::ng-deep .users__table .table td:last-child {
+    width: 82px !important;
+    min-width: 82px !important;
+    max-width: 82px !important;
+}
+
+:host-context(.dark) {
+    ::ng-deep .btn--ghost {
+        background-color: var(--accent-action-transparent) !important;
+        color: var(--accent-action) !important;
+
+        svg {
+            fill: var(--accent-action) !important;
+        }
+    }
+
+    ::ng-deep .toggle__button--checked {
+        --toggle-active-color: var(--accent-action) !important;
+    }
+}

@@ -1,0 +1,101 @@
+<section class="installations-calendar" data-testid="installations-calendar">
+    <div class="installations-calendar__head">
+        <div class="installations-calendar__nav">
+            <button
+                type="button"
+                class="installations-calendar__nav-btn"
+                data-testid="installations-calendar-prev"
+                (click)="previousMonth.emit()">
+                <svg width="10" height="10" class="flip-x">
+                    <use [attr.href]="spritePath + '#' + icons['chevronRight']"></use>
+                </svg>
+            </button>
+            <h2 class="installations-calendar__month" data-testid="installations-calendar-month">
+                {{ monthLabel() }}
+            </h2>
+            <button
+                type="button"
+                class="installations-calendar__nav-btn"
+                data-testid="installations-calendar-next"
+                (click)="nextMonth.emit()">
+                <svg width="10" height="10">
+                    <use [attr.href]="spritePath + '#' + icons['chevronRight']"></use>
+                </svg>
+            </button>
+            <button
+                type="button"
+                class="installations-calendar__today"
+                data-testid="installations-calendar-today"
+                (click)="goToday.emit()">
+                Today
+            </button>
+            @if (expiredCount() > 0) {
+                <button
+                    type="button"
+                    class="installations-calendar__expired"
+                    data-testid="installations-calendar-expired"
+                    (click)="openExpired.emit()">
+                    Expired Installations ({{ expiredCount() }})
+                </button>
+            }
+        </div>
+        <div class="installations-calendar__legend" data-testid="installations-calendar-legend">
+            @for (item of legend; track item.status) {
+                <span
+                    class="installations-calendar__legend-item"
+                    [class]="'installations-calendar__legend-item--' + item.status">
+                    <i></i>{{ item.label }}
+                </span>
+            }
+        </div>
+    </div>
+
+    <div class="installations-calendar__grid">
+        <div class="installations-calendar__weekdays">
+            @for (weekday of weekdays; track weekday) {
+                <span>{{ weekday }}</span>
+            }
+        </div>
+        <div class="installations-calendar__days">
+            @for (cell of cells(); track cell.key) {
+                <button
+                    type="button"
+                    class="installations-calendar__day"
+                    [class.installations-calendar__day--other]="cell.isOtherMonth"
+                    [class.installations-calendar__day--today]="cell.isToday"
+                    [class.installations-calendar__day--selected]="cell.isSelected"
+                    [attr.aria-label]="cell.label"
+                    [attr.aria-pressed]="cell.isSelected"
+                    data-testid="installations-calendar-day"
+                    (click)="dayPicked.emit(cell)">
+                    <span class="installations-calendar__day-head">
+                        <span class="installations-calendar__day-num">{{ cell.dayNumber }}</span>
+                        @if (cell.hasHiddenOverdue) {
+                            <span
+                                class="installations-calendar__day-alert"
+                                title="Has overdue installations">
+                                !
+                            </span>
+                        }
+                    </span>
+                    @for (tag of cell.tags; track tag.key) {
+                        <span
+                            class="installations-calendar__tag"
+                            [class]="'installations-calendar__tag--' + tag.status">
+                            <span class="installations-calendar__tag-name">{{ tag.name }}</span>
+                            <span class="installations-calendar__tag-count">
+                                <svg width="10" height="10">
+                                    <use [attr.href]="spritePath + '#' + icons['idCard']"></use>
+                                </svg>
+                                {{ tag.count }}
+                            </span>
+                        </span>
+                    }
+                    @if (cell.moreLabel) {
+                        <span class="installations-calendar__more">{{ cell.moreLabel }}</span>
+                    }
+                </button>
+            }
+        </div>
+    </div>
+</section>

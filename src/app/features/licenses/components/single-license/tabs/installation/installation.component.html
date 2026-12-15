@@ -1,0 +1,547 @@
+<div class="installation" data-testid="installation">
+    <aside class="installation__progress" data-testid="installation-progress">
+        <div class="installation__progress-body">
+            <header
+                class="installation__progress-header"
+                data-testid="installation-progress-header">
+                <h3 class="installation__card-title">Installation Progress</h3>
+                <span class="installation__status" data-testid="installation-status">{{
+                    overallProgress().status
+                }}</span>
+            </header>
+
+            <div class="installation__overall" data-testid="installation-overall">
+                <div class="installation__overall-row">
+                    <span class="installation__overall-percent"
+                        >{{ overallProgress().percent }}%</span
+                    >
+                    <span class="installation__overall-count"
+                        >{{ overallProgress().done }} of {{ overallProgress().total }} tasks
+                        done</span
+                    >
+                </div>
+                <div class="installation__bar">
+                    <div
+                        class="installation__bar-fill"
+                        [style.width]="overallProgress().percent + '%'"></div>
+                </div>
+            </div>
+
+            <div class="installation__sections-head" data-testid="installation-sections-head">
+                <span>Sections</span>
+                <span class="installation__sections-count">{{ combinedChecklists().length }}</span>
+            </div>
+            <ul class="installation__sections" data-testid="installation-sections">
+                @for (checklist of combinedChecklists(); track checklist.entityChecklistId) {
+                    <li data-testid="installation-sections-item">
+                        <button
+                            type="button"
+                            class="installation__sections-link"
+                            (click)="scrollToSection(checklist.entityChecklistId)">
+                            <span class="installation__sections-row">
+                                <span class="installation__sections-name">{{
+                                    checklist.title
+                                }}</span>
+                                <span class="installation__sections-meta"
+                                    >{{ checklist.completedCount }}/{{
+                                        checklist.items.length
+                                    }}</span
+                                >
+                            </span>
+                            <span class="installation__bar installation__bar--thin">
+                                <span
+                                    class="installation__bar-fill"
+                                    [style.width]="checklist.progress + '%'"></span>
+                            </span>
+                        </button>
+                    </li>
+                } @empty {
+                    <li class="installation__sections-empty">No sections yet.</li>
+                }
+            </ul>
+        </div>
+
+        <footer class="installation__template" data-testid="installation-template">
+            <div class="installation__template-card">
+                <span class="installation__template-icon">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons.folder"></use>
+                    </svg>
+                </span>
+                <div class="installation__template-text">
+                    <span class="installation__template-name">{{ defaultTemplateName() }}</span>
+                    <span class="installation__template-label">Template</span>
+                </div>
+                <button
+                    type="button"
+                    class="installation__template-manage"
+                    data-testid="installation-manage-templates-btn"
+                    (click)="showManageModal.set(true)">
+                    Manage
+                </button>
+            </div>
+            <div class="installation__template-actions">
+                @for (action of templateActions; track action.key) {
+                    <app-button
+                        [label]="action.label"
+                        [variant]="action.variant"
+                        [iconKey]="icons[action.icon]"
+                        size="xl"
+                        gap="gap-2"
+                        [iconSize]="action.iconSize"
+                        [attr.data-testid]="action.testId"
+                        (buttonClick)="onTemplateAction(action.key)" />
+                }
+            </div>
+        </footer>
+    </aside>
+
+    <section class="installation__install-container" data-testid="installation-install-container">
+        @if (isSavingTask() || isSavingSection()) {
+            <div class="installation__overlay" data-testid="installation-overlay">
+                <div
+                    class="installation__overlay-spinner"
+                    data-testid="installation-overlay-spinner"></div>
+            </div>
+        }
+        <header class="installation__install-top" data-testid="installation-install-top">
+            <h3 class="installation__card-title">Installation Checklist</h3>
+            <div class="installation__dates" data-testid="installation-dates">
+                <div class="installation__date" data-testid="installation-request-date">
+                    <span class="installation__date-label">Requested</span>
+                    <span class="installation__date-value">{{ installRequestLabel() }}</span>
+                </div>
+                <div
+                    class="installation__date installation__date--picker"
+                    [class.installation__date--saving]="isSavingInstallDate()"
+                    data-testid="installation-install-date">
+                    <span class="installation__date-label">Installation date</span>
+                    <ntv-date-picker
+                        triggerHeight="sm"
+                        [width]="160"
+                        [previousDateSelect]="installDate()"
+                        [canSelectPrevDates]="true"
+                        placeholder="Set installation date"
+                        (selectDate)="onInstallDateSelected($event)" />
+                </div>
+            </div>
+        </header>
+
+        <div class="installation__install-list" data-testid="installation-install-list">
+            @if (minDurationLoading() && combinedChecklists().length === 0) {
+                @for (i of [1, 2, 3]; track i) {
+                    <div class="installation__section" data-testid="installation-card-body">
+                        <div class="installation__install-header !cursor-default">
+                            <ntv-skeleton
+                                variant="title"
+                                width="200px"
+                                height="20px"></ntv-skeleton>
+                            <ntv-skeleton
+                                variant="text"
+                                width="150px"
+                                height="24px"
+                                borderRadius="12px"></ntv-skeleton>
+                        </div>
+                        <div class="installation__install-checklist">
+                            @for (j of [1, 2]; track j) {
+                                <div class="installation__install-checklist-item">
+                                    <div class="installation__install-checklist-content !gap-3">
+                                        <ntv-skeleton
+                                            variant="text"
+                                            width="16px"
+                                            height="16px"
+                                            borderRadius="4px"></ntv-skeleton>
+                                        <ntv-skeleton
+                                            variant="text"
+                                            width="250px"
+                                            height="14px"></ntv-skeleton>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            } @else if (combinedChecklists().length === 0) {
+                <div class="installation__empty-state" data-testid="installation-empty-state">
+                    <svg width="32" height="32" class="installation__empty-state-icon">
+                        <use [attr.href]="spritePath + '#' + icons.listLines"></use>
+                    </svg>
+                    <h3 class="installation__empty-state-title">No Installation Checklist Yet</h3>
+                    <p class="installation__empty-state-text">
+                        Build this license's checklist from scratch, or start from one of your saved
+                        templates.
+                    </p>
+                    <div
+                        class="installation__empty-state-actions"
+                        data-testid="installation-empty-state-actions">
+                        <app-button
+                            variant="primary"
+                            label="Use a Template"
+                            size="xl"
+                            [iconKey]="icons.folder"
+                            [iconSize]="{ width: 14, height: 14 }"
+                            (buttonClick)="showInsertModal.set(true)"
+                            data-testid="installation-empty-state-template-btn" />
+                        <app-button
+                            variant="secondary"
+                            label="Add a Section"
+                            size="xl"
+                            [iconKey]="icons.plus"
+                            [iconSize]="{ width: 12, height: 12 }"
+                            (buttonClick)="focusAddSection()"
+                            data-testid="installation-empty-state-section-btn" />
+                    </div>
+                </div>
+            } @else {
+                @for (checklist of combinedChecklists(); track checklist.entityChecklistId) {
+                    <div
+                        class="installation__section"
+                        [id]="'installation-section-' + checklist.entityChecklistId"
+                        data-testid="installation-card-body">
+                        <div
+                            class="installation__install-header"
+                            (click)="toggleCollapse(checklist)"
+                            data-testid="installation-install-header">
+                            <div class="installation__install-header-title">
+                                <svg
+                                    width="12"
+                                    height="12"
+                                    class="installation__install-chevron"
+                                    [class.installation__install-chevron--collapsed]="
+                                        !checklist.isExpanded
+                                    ">
+                                    <use [attr.href]="spritePath + '#' + icons.chevron"></use>
+                                </svg>
+                                <h3 class="installation__install-title">{{ checklist.title }}</h3>
+                            </div>
+
+                            <div
+                                class="installation__install-header-actions"
+                                data-testid="installation-install-header-actions">
+                                <span class="installation__install-count"
+                                    >{{ checklist.completedCount }}/{{
+                                        checklist.items.length
+                                    }}</span
+                                >
+                                <span class="installation__bar installation__bar--section">
+                                    <span
+                                        class="installation__bar-fill"
+                                        [style.width]="checklist.progress + '%'"></span>
+                                </span>
+                                <span class="installation__install-percent"
+                                    >{{ checklist.progress }}%</span
+                                >
+                                <button
+                                    type="button"
+                                    class="installation__menu-trigger"
+                                    (click)="$event.stopPropagation(); sectionMenu.toggle($event)"
+                                    data-testid="installation-section-menu-btn">
+                                    <svg width="14" height="14">
+                                        <use [attr.href]="spritePath + '#' + icons.ellipsis"></use>
+                                    </svg>
+                                </button>
+                                <ntv-popover
+                                    #sectionMenu
+                                    placement="bottom-end"
+                                    data-testid="installation-section-menu-popover">
+                                    <div class="installation__section-menu">
+                                        @for (option of sectionMenuOptions; track option.action) {
+                                            @if (option.dividerBefore) {
+                                                <span
+                                                    class="installation__section-menu-divider"></span>
+                                            }
+                                            <button
+                                                type="button"
+                                                class="installation__section-menu-item"
+                                                [class.installation__section-menu-item--danger]="
+                                                    option.danger
+                                                "
+                                                (click)="
+                                                    sectionMenu.hide();
+                                                    onSectionMenuAction(option.action, checklist)
+                                                "
+                                                [attr.data-testid]="
+                                                    'installation-section-menu-' + option.action
+                                                ">
+                                                <svg width="14" height="14">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + option.icon
+                                                        "></use>
+                                                </svg>
+                                                {{ option.label }}
+                                            </button>
+                                        }
+                                    </div>
+                                </ntv-popover>
+                            </div>
+                        </div>
+
+                        @if (checklist.isExpanded) {
+                            <div
+                                class="installation__install-checklist"
+                                cdkDropList
+                                (cdkDropListDropped)="
+                                    onTaskDrop(checklist.entityChecklistId, $event)
+                                "
+                                data-testid="installation-install-checklist">
+                                @for (
+                                    item of checklist.items;
+                                    track item.label;
+                                    let itemIndex = $index
+                                ) {
+                                    <div
+                                        class="installation__install-checklist-item"
+                                        cdkDrag
+                                        data-testid="installation-install-checklist-item">
+                                        <div class="installation__install-checklist-content">
+                                            <ntv-checkbox
+                                                [checked]="item.completed"
+                                                [config]="{ size: 'sm', color: 'primary' }"
+                                                (checkedChange)="
+                                                    toggleChecklistItem(
+                                                        checklist.entityChecklistId,
+                                                        itemIndex,
+                                                        $event
+                                                    )
+                                                ">
+                                            </ntv-checkbox>
+                                            @if (
+                                                isEditingTask(
+                                                    checklist.entityChecklistId,
+                                                    itemIndex
+                                                )
+                                            ) {
+                                                <input
+                                                    #taskEditInput
+                                                    type="text"
+                                                    class="installation__install-checklist-edit-input"
+                                                    [value]="item.label"
+                                                    (keydown.enter)="
+                                                        saveTaskEdit(
+                                                            checklist.entityChecklistId,
+                                                            itemIndex,
+                                                            taskEditInput.value
+                                                        )
+                                                    "
+                                                    (keydown.escape)="cancelTaskEdit()"
+                                                    (blur)="
+                                                        saveTaskEdit(
+                                                            checklist.entityChecklistId,
+                                                            itemIndex,
+                                                            taskEditInput.value
+                                                        )
+                                                    "
+                                                    data-testid="installation-install-checklist-edit-input" />
+                                            } @else {
+                                                <span
+                                                    class="installation__install-checklist-label"
+                                                    [class.installation__install-checklist-label--completed]="
+                                                        item.completed
+                                                    ">
+                                                    {{ item.label }}
+                                                </span>
+                                            }
+                                        </div>
+                                        <div
+                                            class="installation__install-checklist-actions"
+                                            data-testid="installation-install-checklist-actions">
+                                            @if (item.createdAt) {
+                                                <button
+                                                    type="button"
+                                                    class="installation__install-checklist-meta"
+                                                    [attr.title]="
+                                                        isTaskDateExpanded(
+                                                            checklist.entityChecklistId,
+                                                            item.label
+                                                        )
+                                                            ? 'Show short date'
+                                                            : 'Show full date and time'
+                                                    "
+                                                    (click)="
+                                                        toggleTaskDate(
+                                                            checklist.entityChecklistId,
+                                                            item.label
+                                                        )
+                                                    "
+                                                    data-testid="installation-install-checklist-meta">
+                                                    {{ item.createdByName }} •
+                                                    {{
+                                                        item.createdAt
+                                                            | date
+                                                                : (isTaskDateExpanded(
+                                                                      checklist.entityChecklistId,
+                                                                      item.label
+                                                                  )
+                                                                      ? 'MMM d, y, h:mm a'
+                                                                      : 'MMM d, y')
+                                                    }}
+                                                </button>
+                                            }
+                                            @for (action of taskRowActions; track action.key) {
+                                                <button
+                                                    type="button"
+                                                    [class]="action.className"
+                                                    (click)="
+                                                        action.key === 'delete'
+                                                            ? onDeleteTask(
+                                                                  checklist.entityChecklistId,
+                                                                  itemIndex,
+                                                                  item.label
+                                                              )
+                                                            : startTaskEdit(
+                                                                  checklist.entityChecklistId,
+                                                                  itemIndex
+                                                              )
+                                                    "
+                                                    [attr.data-testid]="action.testId">
+                                                    <svg width="14" height="14">
+                                                        <use
+                                                            [attr.href]="
+                                                                spritePath +
+                                                                '#' +
+                                                                icons[action.icon]
+                                                            "></use>
+                                                    </svg>
+                                                </button>
+                                            }
+                                            <span
+                                                class="installation__install-checklist-drag"
+                                                cdkDragHandle
+                                                data-testid="installation-install-checklist-drag">
+                                                <svg width="14" height="14">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + icons.grip
+                                                        "></use>
+                                                </svg>
+                                            </span>
+                                        </div>
+                                    </div>
+                                }
+                                @if (checklist.items.length === 0) {
+                                    <span class="installation__empty-label"
+                                        >No tasks added to this checklist yet.</span
+                                    >
+                                }
+                                <div
+                                    class="installation__inline-add"
+                                    data-testid="installation-inline-add">
+                                    <svg
+                                        width="12"
+                                        height="12"
+                                        class="installation__inline-add-icon">
+                                        <use [attr.href]="spritePath + '#' + icons.plus"></use>
+                                    </svg>
+                                    <input
+                                        #taskInput
+                                        type="text"
+                                        class="installation__inline-add-input"
+                                        placeholder='Type a task and press "enter" to add it into the section.'
+                                        (keydown.enter)="
+                                            onAddInlineTask(
+                                                checklist.entityChecklistId,
+                                                taskInput.value
+                                            );
+                                            taskInput.value = ''
+                                        "
+                                        data-testid="installation-inline-add-input" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="installation__add-section" data-testid="installation-add-section">
+            <label class="installation__add-section-field">
+                <svg width="12" height="12" class="installation__inline-add-icon">
+                    <use [attr.href]="spritePath + '#' + icons.plus"></use>
+                </svg>
+                <input
+                    #addSectionInput
+                    type="text"
+                    class="installation__add-section-input"
+                    placeholder='Type a section and press "enter" to add another section.'
+                    [(ngModel)]="newSectionTitle"
+                    (keydown.enter)="onCreateSection()"
+                    data-testid="installation-add-section-input" />
+            </label>
+            <app-button
+                variant="secondary"
+                [label]="isSavingSection() ? 'Saving...' : 'Add Section'"
+                size="xl"
+                [disabled]="!newSectionTitle().trim() || isSavingSection()"
+                (buttonClick)="onCreateSection()"
+                data-testid="installation-add-section-btn" />
+        </div>
+    </section>
+
+    @if (showEditModal()) {
+        <app-edit-checklist-modal
+            [isVisible]="showEditModal()"
+            [initialTitle]="activeChecklist()?.title || ''"
+            (cancel)="onCloseEditModal()"
+            (save)="onSaveTitle($event)">
+        </app-edit-checklist-modal>
+    }
+
+    @if (showDeleteModal()) {
+        <app-confirmation-modal
+            [isVisible]="showDeleteModal()"
+            type="delete"
+            title="Delete Checklist"
+            [message]="
+                'Are you sure you want to delete \'' +
+                (activeChecklist()?.title || '') +
+                '\'? This action cannot be undone.'
+            "
+            confirmText="Delete"
+            cancelText="Cancel"
+            [showCancelButton]="true"
+            [primaryConfirm]="true"
+            [isLoading]="isSavingTask()"
+            (confirm)="onDeleteConfirm()"
+            (cancel)="onDeleteCancel()"
+            (modalClose)="onDeleteCancel()">
+        </app-confirmation-modal>
+    }
+
+    @if (showDeleteTaskModal()) {
+        <app-confirmation-modal
+            [isVisible]="showDeleteTaskModal()"
+            type="delete"
+            title="Delete Task"
+            [message]="
+                'Are you sure you want to delete \'' +
+                (activeEntityTask()?.label || '') +
+                '\'? This action cannot be undone.'
+            "
+            confirmText="Delete"
+            cancelText="Cancel"
+            [showCancelButton]="true"
+            [primaryConfirm]="true"
+            [isLoading]="isSavingTask()"
+            (confirm)="onDeleteTaskConfirm()"
+            (cancel)="onCloseDeleteTaskModal()"
+            (modalClose)="onCloseDeleteTaskModal()">
+        </app-confirmation-modal>
+    }
+</div>
+
+<app-insert-template-modal
+    [isVisible]="showInsertModal()"
+    [templates]="templatesData()"
+    (insertTemplate)="onInsertTemplate($event)"
+    (manage)="onOpenManageModal()"
+    (cancel)="onCloseInsertModal()" />
+
+<app-manage-templates-modal
+    [isVisible]="showManageModal()"
+    [templates]="templatesData()"
+    (setDefault)="onSetDefaultTemplate($event)"
+    (rename)="onRenameTemplate($event)"
+    (deleteTemplates)="onDeleteTemplates($event)"
+    (back)="onBackToTemplates()"
+    (closed)="onCloseManageModal()" />

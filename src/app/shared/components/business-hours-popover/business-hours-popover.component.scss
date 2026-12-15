@@ -1,0 +1,101 @@
+:host {
+    @apply contents;
+}
+
+.business-hours-trigger {
+    @apply flex min-w-0 max-w-full;
+
+    ::ng-deep button {
+        &,
+        &:hover:not(:disabled) {
+            @apply h-auto max-w-full p-0 bg-transparent text-primary-main shadow-none transform-none #{!important};
+        }
+    }
+
+    ::ng-deep .btn__icon-default {
+        @apply flex min-w-0 items-center gap-1;
+    }
+
+    &__summary {
+        @apply truncate text-[14px] font-bold leading-5;
+    }
+
+    &__chevron {
+        @apply shrink-0 fill-current transition-transform duration-150;
+    }
+
+    &--open &__chevron {
+        @apply rotate-180;
+    }
+}
+
+:host-context(.dark) .business-hours-trigger ::ng-deep button {
+    @apply text-theme-fg-primary #{!important};
+}
+
+::ng-deep .ntv-popover:has(.business-hours-popover) {
+    @apply rounded-[4px] shadow-main;
+
+    .ntv-popover__content {
+        @apply p-0;
+    }
+}
+
+::ng-deep .business-hours-popover {
+    @apply flex w-[220px] flex-col gap-2 px-3 py-[10px];
+
+    &__header {
+        @apply flex items-center justify-between;
+    }
+
+    &__title {
+        @apply text-[14px] font-bold leading-5 text-primary-main;
+    }
+
+    &__close {
+        @apply flex h-[14px] w-[14px];
+
+        button {
+            &,
+            &:hover:not(:disabled) {
+                @apply h-[14px] w-[14px] p-0 bg-transparent text-primary-main shadow-none transform-none #{!important};
+            }
+        }
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__list {
+        @apply flex flex-col gap-[2px];
+    }
+
+    &__row {
+        @apply flex items-center gap-[10px] rounded-[2px] px-1 py-[2px] text-[12px] leading-[18px] text-primary-main;
+
+        &--today {
+            @apply bg-[rgba(253,121,2,0.12)] text-accent-main;
+        }
+    }
+
+    &__day {
+        @apply w-[50px] shrink-0 font-semibold;
+    }
+
+    &__hours {
+        @apply whitespace-nowrap;
+    }
+}
+
+::ng-deep .dark .business-hours-popover {
+    &__title,
+    &__close,
+    &__row {
+        @apply text-theme-fg-primary;
+    }
+
+    &__row--today {
+        @apply bg-accent-800 text-theme-accent-action;
+    }
+}

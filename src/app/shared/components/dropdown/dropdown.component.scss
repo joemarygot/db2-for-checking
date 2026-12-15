@@ -1,0 +1,14 @@
+:host ::ng-deep {
+    .dropdown {
+        ntv-button {
+            @apply w-[150px];
+        }
+    }
+
+    .ntv-dropdown__wrapper {
+        @apply relative cursor-pointer;
+    }
+    .ntv-dropdown__remove-icon-wrapper {
+        @apply absolute right-3 top-1/2 -translate-y-1/2 bg-red-400 text-white grid place-items-center w-4 h-4 rounded-full;
+    }
+}

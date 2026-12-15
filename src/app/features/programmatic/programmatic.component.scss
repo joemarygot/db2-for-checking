@@ -1,0 +1,77 @@
+@use '../dark-shared' as dark;
+
+.programmatic {
+    @apply flex flex-col gap-5;
+
+    &__stats {
+        @apply grid grid-cols-1 gap-5 lg:grid-cols-2;
+    }
+
+    &__filters {
+        @apply inline-flex flex-wrap gap-3;
+    }
+
+    &__select {
+        @apply h-10 px-3 text-sm bg-white rounded border border-solid border-primary-200 text-primary-main;
+    }
+
+    &__badge {
+        @apply inline-flex px-2 py-[2px] text-[11px] font-semibold rounded-md;
+
+        &--staging {
+            @apply bg-information-main/[.12] text-information-main;
+        }
+
+        &--development {
+            @apply bg-warning-main/[.12] text-warning-500;
+        }
+
+        &--production {
+            @apply bg-success-main/[.12] text-success-600;
+        }
+    }
+
+    &__actions {
+        @apply inline-flex items-center gap-2;
+    }
+
+    &__icon-button {
+        @apply inline-flex items-center justify-center w-7 h-7 p-0 bg-transparent border-0 rounded cursor-pointer text-accent-main;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &:hover {
+            @apply bg-accent-main/[.12];
+        }
+    }
+}
+
+:host-context(.dark) .programmatic {
+    &__select {
+        background: var(--bg-surface);
+        border-color: var(--container-border);
+        @apply text-theme-fg-primary;
+    }
+}
+
+:host-context(.dark) .programmatic__badge {
+    &--staging {
+        @apply text-information-400;
+    }
+
+    &--development {
+        @apply text-warning-main;
+    }
+
+    &--production {
+        @apply text-success-main;
+    }
+}
+
+@include dark.dark-shared;
+
+:host ::ng-deep app-pagination-info .pagination-info {
+    @apply mt-0;
+}

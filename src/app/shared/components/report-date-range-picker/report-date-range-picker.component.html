@@ -1,0 +1,89 @@
+<div class="report-date-range" data-testid="report-date-range">
+    <button
+        type="button"
+        class="report-date-range__trigger"
+        data-testid="report-date-range-trigger"
+        [class.report-date-range__trigger--active]="isOpen()"
+        (click)="toggle()">
+        @if (hasRange()) {
+            <span class="report-date-range__value" data-testid="report-date-range-value">
+                {{ start() | date: 'MMM d, y' }} - {{ end() | date: 'MMM d, y' }}
+            </span>
+        } @else {
+            <span class="report-date-range__placeholder">{{ placeholder() }}</span>
+        }
+        <svg
+            class="report-date-range__chevron"
+            [class.report-date-range__chevron--open]="isOpen()"
+            width="14"
+            height="14">
+            <use [attr.href]="spritePath + '#' + icons['chevronDown']"></use>
+        </svg>
+    </button>
+
+    @if (isOpen()) {
+        <div
+            class="report-date-range__panel"
+            [class.report-date-range__panel--end]="alignEnd()"
+            data-testid="report-date-range-panel">
+            <div class="report-date-range__header" data-testid="report-date-range-header">
+                <button
+                    type="button"
+                    class="report-date-range__nav"
+                    data-testid="report-date-range-previous"
+                    (click)="previousMonth()">
+                    <svg class="report-date-range__nav-icon--previous" width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['chevronRight']"></use>
+                    </svg>
+                </button>
+                <span class="report-date-range__month" data-testid="report-date-range-month">
+                    {{ viewMonth() | date: 'MMMM y' }}
+                </span>
+                <button
+                    type="button"
+                    class="report-date-range__nav"
+                    data-testid="report-date-range-next"
+                    (click)="nextMonth()">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['chevronRight']"></use>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="report-date-range__grid" data-testid="report-date-range-grid">
+                @for (weekday of weekdays; track $index) {
+                    <span class="report-date-range__weekday">{{ weekday }}</span>
+                }
+
+                @for (day of monthDays(); track day.date.getTime()) {
+                    <button
+                        type="button"
+                        class="report-date-range__day"
+                        data-testid="report-date-range-day"
+                        [class.report-date-range__day--outside]="!day.isCurrentMonth"
+                        [class.report-date-range__day--today]="day.isToday"
+                        [class.report-date-range__day--in-range]="day.isInRange"
+                        [class.report-date-range__day--start]="day.isStart"
+                        [class.report-date-range__day--end]="day.isEnd"
+                        (click)="selectDay(day)">
+                        <span class="report-date-range__day-label">{{ day.label }}</span>
+                    </button>
+                }
+            </div>
+
+            <div class="report-date-range__footer" data-testid="report-date-range-footer">
+                <span class="report-date-range__count" data-testid="report-date-range-count">
+                    <strong>{{ daysSelected() }}</strong>
+                    days selected
+                </span>
+                <app-button
+                    label="Apply"
+                    variant="primary"
+                    size="md"
+                    data-testid="report-date-range-apply"
+                    [disabled]="!canApply()"
+                    (buttonClick)="apply()" />
+            </div>
+        </div>
+    }
+</div>

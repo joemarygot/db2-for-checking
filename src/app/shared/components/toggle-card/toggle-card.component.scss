@@ -1,0 +1,15 @@
+.toggle-card {
+    @apply flex items-center justify-between gap-6 rounded-lg border border-solid border-gray-200 bg-white px-6 py-5;
+
+    &__content {
+        @apply flex min-w-0 flex-1 flex-col gap-2;
+    }
+
+    &__toggle {
+        @apply shrink-0;
+    }
+}
+
+:host-context(.dark) .toggle-card {
+    @apply border-theme-container-border bg-theme-bg-surface;
+}

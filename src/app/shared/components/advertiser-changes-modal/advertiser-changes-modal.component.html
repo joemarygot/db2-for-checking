@@ -1,0 +1,46 @@
+@if (scrape.reviewing(); as result) {
+    <ntv-modal
+        [isVisible]="true"
+        (modalClose)="scrape.dismiss()"
+        size="medium"
+        modalWidth="520px"
+        modalHeight="auto"
+        [closeOnBackdrop]="false"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="scrape.dismiss()" />
+        <div class="changes" data-testid="advertiser-changes-modal">
+            <div class="changes__heading">
+                <h2 class="changes__title">Changes detected for {{ result.advertiserName }}</h2>
+                <p class="changes__hint">
+                    We read the ads you uploaded and found details that differ from what is saved.
+                </p>
+            </div>
+            <ul class="changes__list" data-testid="advertiser-changes-list">
+                @for (change of result.changes; track change.field) {
+                    <li class="changes__item">
+                        <span class="changes__label">{{ change.label }}</span>
+                        <span class="changes__before">{{ change.before }}</span>
+                        <span class="changes__arrow">→</span>
+                        <strong class="changes__after">{{ change.after }}</strong>
+                    </li>
+                }
+            </ul>
+            <div class="changes__actions">
+                <ntv-button [config]="modalButtons.cancel"
+                    size="lg"
+                    [disabled]="scrape.isApplying()"
+                    (buttonClick)="scrape.dismiss()">
+                    Not now
+                </ntv-button>
+                <ntv-button
+                    variant="primary"
+                    size="lg"
+                    [disabled]="scrape.isApplying()"
+                    (buttonClick)="scrape.apply(result)">
+                    Apply now
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}

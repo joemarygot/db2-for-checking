@@ -1,0 +1,198 @@
+<ntv-modal
+    class="push-status-modal"
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    size="large"
+    modalWidth="900px"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="push-status" data-testid="push-status-modal">
+        <div class="push-status__header">
+            <div class="push-status__heading">
+                <h2 class="push-status__title">Push Status</h2>
+                @if (status()?.lastPushedAt; as lastPushedAt) {
+                    <p class="push-status__summary" data-testid="push-status-summary">
+                        <span class="push-status__last-pushed">
+                            Last pushed
+                            <strong
+                                class="push-status__pushed-at"
+                                data-testid="push-status-pushed-at">
+                                {{ pushedAtOf(lastPushedAt) }}
+                            </strong>
+                        </span>
+                        <span class="push-status__parts">
+                            @for (part of summaryParts(); track part.key) {
+                                <span class="push-status__part" [attr.data-status]="part.key">
+                                    <span class="push-status__value">{{ part.value }}</span>
+                                    {{ part.label }}
+                                </span>
+                                @if (!$last) {
+                                    <span class="push-status__dot">·</span>
+                                }
+                            }
+                        </span>
+                    </p>
+                } @else {
+                    <p class="push-status__summary" data-testid="push-status-never-pushed">
+                        {{ neverPushedMessage }}
+                    </p>
+                }
+            </div>
+        </div>
+
+        <div class="push-status__bar" data-testid="push-status-bar">
+            @for (segment of segments(); track segment.key) {
+                <span
+                    class="push-status__segment"
+                    [attr.data-status]="segment.key"
+                    [style.width.%]="segment.percent"></span>
+            }
+        </div>
+
+        <div class="push-status__toolbar">
+            <div class="push-status__chips" data-testid="push-status-filters">
+                @for (chip of filters; track chip.key) {
+                    <button
+                        type="button"
+                        class="push-status__chip"
+                        [attr.data-status]="chip.key"
+                        [class.push-status__chip--active]="activeFilter() === chip.key"
+                        [attr.data-testid]="'push-status-filter-' + chip.key"
+                        (click)="activeFilter.set(chip.key)">
+                        {{ chip.label }} <strong>{{ countOf(chip.key) }}</strong>
+                    </button>
+                }
+            </div>
+            <button
+                type="button"
+                class="push-status__retry-all"
+                [disabled]="!failedLicenseIds().length || isRetrying()"
+                data-testid="push-status-retry-all"
+                (click)="onRetry(failedLicenseIds())">
+                <svg width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + icons['arrowRotateRight']"></use>
+                </svg>
+                Retry All Failed ({{ failedLicenseIds().length }})
+            </button>
+        </div>
+
+        <div class="push-status__table" data-testid="push-status-table">
+            <div class="push-status__row push-status__row--head">
+                <div class="push-status__cell">Host Licenses</div>
+                <div class="push-status__cell">Screen Name</div>
+                <div class="push-status__cell">Push Status</div>
+                <div class="push-status__cell">Details</div>
+                <div class="push-status__cell"></div>
+            </div>
+
+            @for (row of hostRows(); track row.host.hostLocationId) {
+                <section class="push-status__host" data-testid="push-status-host">
+                    <button
+                        type="button"
+                        class="push-status__host-head"
+                        data-testid="push-status-host-toggle"
+                        (click)="toggleHost(row.host.hostLocationId)">
+                        <span class="push-status__host-info">
+                            <svg class="push-status__host-icon" width="14" height="14">
+                                <use [attr.href]="spritePath + '#' + icons['mapOutline']"></use>
+                            </svg>
+                            <span class="push-status__host-name">{{
+                                row.host.hostLocationName
+                            }}</span>
+                            @if (row.host.address) {
+                                <span class="push-status__host-address">{{
+                                    row.host.address
+                                }}</span>
+                            }
+                        </span>
+                        <span class="push-status__host-summary">
+                            @for (part of row.summary; track part.key) {
+                                <span class="push-status__host-part" [attr.data-status]="part.key">
+                                    {{ part.text }}
+                                </span>
+                            }
+                            <svg
+                                class="push-status__chevron"
+                                [class.push-status__chevron--collapsed]="
+                                    isCollapsed(row.host.hostLocationId)
+                                "
+                                width="14"
+                                height="14">
+                                <use [attr.href]="spritePath + '#' + icons['chevronUp']"></use>
+                            </svg>
+                        </span>
+                    </button>
+
+                    @if (!isCollapsed(row.host.hostLocationId)) {
+                        @for (license of row.licenses; track license.licenseId) {
+                            <div
+                                class="push-status__row"
+                                [attr.data-status]="license.status"
+                                data-testid="push-status-row">
+                                <div class="push-status__cell push-status__cell--license">
+                                    <span class="push-status__license-name">
+                                        {{ license.licenseAlias || license.licenseKey }}
+                                    </span>
+                                    @if (license.licenseAlias) {
+                                        <span class="push-status__license-key">
+                                            {{ license.licenseKey }}
+                                        </span>
+                                    }
+                                </div>
+                                <div class="push-status__cell push-status__cell--screen">
+                                    {{ license.screenName }}
+                                </div>
+                                <div class="push-status__cell">
+                                    <span
+                                        class="push-status__badge"
+                                        [attr.data-status]="license.status"
+                                        data-testid="push-status-badge">
+                                        {{ statusLabels[license.status] }}
+                                    </span>
+                                </div>
+                                <div class="push-status__cell push-status__cell--details">
+                                    <span
+                                        class="push-status__message"
+                                        [class.push-status__message--failed]="
+                                            license.status === 'failed'
+                                        ">
+                                        {{ detailOf(license) }}
+                                    </span>
+                                    @if (license.updatedAt) {
+                                        <span class="push-status__updated">
+                                            Updated {{ updatedAtOf(license.updatedAt) }}
+                                        </span>
+                                    }
+                                </div>
+                                <div class="push-status__cell">
+                                    @if (license.status === 'failed') {
+                                        <button
+                                            type="button"
+                                            class="push-status__retry"
+                                            [disabled]="isRetrying()"
+                                            data-testid="push-status-retry"
+                                            (click)="onRetry([license.licenseId])">
+                                            <svg width="12" height="12">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['arrowRotateRight']
+                                                    "></use>
+                                            </svg>
+                                            Retry
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </section>
+            } @empty {
+                <p class="push-status__empty" data-testid="push-status-empty">
+                    {{ emptyMessage }}
+                </p>
+            }
+        </div>
+    </div>
+</ntv-modal>

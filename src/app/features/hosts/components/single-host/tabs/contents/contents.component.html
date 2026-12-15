@@ -1,0 +1,119 @@
+<div class="contents" data-testid="contents">
+    <div class="contents__toolbar" data-testid="contents-toolbar">
+        <div class="filter-fab" data-testid="contents-filter">
+            <ntv-button
+                variant="secondary"
+                size="xl"
+                [active]="mediaFilter() !== 'all'"
+                (buttonClick)="toggleFilter()"
+                data-testid="contents-filter-toggle">
+                <span class="contents__btn-content">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['filter']"></use>
+                    </svg>
+                    <span>{{ mediaFilter() === 'all' ? 'Filter by' : filterLabel() }}</span>
+                </span>
+            </ntv-button>
+
+            @if (isFilterOpen()) {
+                <div
+                    class="filter-fab__backdrop"
+                    (click)="isFilterOpen.set(false)"
+                    data-testid="contents-filter-backdrop"></div>
+                <div class="filter-fab__panel" data-testid="contents-filter-panel">
+                    @for (option of mediaFilters; track option.value) {
+                        <button
+                            type="button"
+                            class="filter-fab__option"
+                            [class.filter-fab__option--active]="mediaFilter() === option.value"
+                            (click)="selectMediaFilter(option.value)"
+                            data-testid="contents-filter-option">
+                            {{ option.label }}
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="contents__search" data-testid="contents-search">
+            <app-searchbar
+                size="md"
+                placeholder="Search Content Name"
+                [minCharacters]="1"
+                [debounceTime]="300"
+                [showClearButton]="true"
+                [hideOuterSearchButton]="true"
+                (searchTriggered)="onSearch($event)" />
+        </div>
+    </div>
+
+    <div class="contents__card" data-testid="contents-card">
+        <h2 class="contents__title">Contents</h2>
+
+        @if (isLoading()) {
+            <div class="contents__grid" data-testid="contents-grid-skeleton">
+                @for (skeleton of contentSkeletons; track skeleton) {
+                    <div
+                        class="skeleton-tile"
+                        [style.height]="tileHeight"
+                        data-testid="skeleton-tile">
+                        <div class="skeleton-tile__media">
+                            <ntv-skeleton
+                                class="skeleton-tile__image"
+                                width="100%"
+                                height="100%"
+                                borderRadius="6px" />
+                            <ntv-skeleton
+                                class="skeleton-tile__tag"
+                                width="44px"
+                                height="18px"
+                                borderRadius="9999px" />
+                        </div>
+                        <div class="skeleton-tile__info">
+                            <ntv-skeleton
+                                class="skeleton-tile__title"
+                                width="100%"
+                                height="12px"
+                                borderRadius="4px" />
+                        </div>
+                    </div>
+                }
+            </div>
+        } @else {
+            <div class="contents__grid" data-testid="contents-grid">
+                @for (item of contents(); track item.id) {
+                    <div class="contents__tile" data-testid="contents-tile" (click)="onView(item)">
+                        <ntv-thumbnail-item
+                            [item]="item"
+                            size="sm"
+                            customWidth="100%"
+                            [customHeight]="tileHeight"
+                            customTextSize="12px"
+                            [showThumbnailTag]="true"
+                            [showThumbnailInfoTag]="false"
+                            [showMetadata]="false"
+                            [showDuration]="false"
+                            [showActionButtons]="false"
+                            [menuOptionVisible]="false"
+                            [clickable]="false"
+                            [disableRightClick]="true"
+                            [eyeIconVisible]="false" />
+                    </div>
+                } @empty {
+                    <div class="contents__empty" data-testid="contents-empty">
+                        No contents found
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <app-pagination-info
+        itemLabel="items"
+        [shownCount]="contents().length"
+        [totalCount]="totalCount()"
+        [isLoading]="isPageLoading()"
+        [disabled]="isLoading()"
+        (showMore)="onShowMore()"
+        data-testid="contents-pagination" />
+</div>

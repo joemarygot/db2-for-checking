@@ -1,0 +1,228 @@
+<ng-template #subNavBarContent>
+    <span
+        class="inline-flex items-center gap-3"
+        title="Actions on this page affect every online player">
+        <span
+            class="px-2 py-1 text-xs font-semibold rounded bg-warning-main/[.12] text-warning-500">
+            ⚠ Danger Zone
+        </span>
+        <ntv-button variant="primary" size="lg" (buttonClick)="showSettings.set(true)">
+            Global settings
+        </ntv-button>
+    </span>
+</ng-template>
+
+<div class="tools layout-spacing" data-testid="tools">
+    <div class="tools__stats" data-testid="tools-stats">
+        @for (card of statCards(); track card.title) {
+            <app-stats-card
+                width="100%"
+                height="140px"
+                [statsData]="card"
+                [isLoading]="isLoading() && !players()"
+                [hasTotal]="card.title !== 'Global Settings'" />
+        }
+    </div>
+
+    <app-tabs
+        [tabs]="tabs"
+        [selectedTabIndex]="tabIndex()"
+        (selectedTabIndexChange)="onTabChange($event)" />
+
+    @if (config(); as current) {
+        <div class="tools__toolbar toolbar-outlined" data-testid="tools-toolbar">
+            <app-table-toolbar
+                [placeholder]="current.placeholder"
+                [buttons]="toolbarButtons()"
+                (actionClick)="onToolbarAction($event)"
+                (searchValueChange)="onSearch($event)">
+                <span leftActions class="tools__filters">
+                    @for (field of filterFields(); track field.key) {
+                        <select
+                            class="tools__control"
+                            [attr.aria-label]="field.label"
+                            [attr.data-testid]="'tools-filter-' + field.key"
+                            (change)="onFilter(field.key, $event)">
+                            <option value="">{{ field.placeholder }}</option>
+                            @for (option of field.options; track option) {
+                                <option [value]="option">{{ option }}</option>
+                            }
+                        </select>
+                    }
+                </span>
+            </app-table-toolbar>
+        </div>
+
+        <div class="main-table-container" data-testid="tools-table">
+            <h2 class="tools__heading">{{ current.title }}</h2>
+            <!-- A new table per list, so columns and ticked rows never carry over -->
+            @for (kind of [current.kind]; track kind) {
+                <app-table
+                    [tableTitle]="current.title"
+                    tableHeight="520px"
+                    paddingX="16px"
+                    [fitToWidth]="true"
+                    [columns]="current.columns"
+                    [data]="rows()"
+                    [totalDataLength]="filteredRows().length"
+                    [hasCheckBox]="true"
+                    [showItemCount]="false"
+                    [showColumnSettings]="false"
+                    (selectionChange)="onSelection($event)">
+                    <ng-template ntvTableCell="actions" let-row="row">
+                        <span class="tools__row-actions">
+                            <button
+                                type="button"
+                                class="tools__icon-button"
+                                [attr.aria-label]="'Edit ' + (row.name || row.code || row.city)"
+                                (click)="edit(row)">
+                                <svg width="14" height="14">
+                                    <use [attr.href]="spritePath + '#pencil-edit'" />
+                                </svg>
+                            </button>
+                            @if (current.canDeleteRow) {
+                                <button
+                                    type="button"
+                                    class="tools__icon-button"
+                                    [attr.aria-label]="'Delete ' + (row.name || row.code)"
+                                    (click)="askDelete([row.id])">
+                                    <svg width="14" height="14">
+                                        <use [attr.href]="spritePath + '#trash'" />
+                                    </svg>
+                                </button>
+                            }
+                        </span>
+                    </ng-template>
+                </app-table>
+            }
+        </div>
+        <app-pagination-info
+            [shownCount]="rows().length"
+            [totalCount]="filteredRows().length"
+            [disabled]="isLoading()"
+            (showMore)="showMore()" />
+    } @else {
+        <div class="tools__console" data-testid="tools-console">
+            <section class="tools__panel">
+                <h2 class="tools__heading">Remote Terminal</h2>
+                <p class="tools__hint">Write a short script and send it to the players to run.</p>
+                <textarea
+                    class="tools__terminal"
+                    aria-label="Remote terminal script"
+                    placeholder="> Script..."
+                    spellcheck="false"
+                    [value]="script()"
+                    (input)="onScriptInput($event)"
+                    (keydown.control.enter)="askSendScript()"
+                    (keydown.meta.enter)="askSendScript()"></textarea>
+                <div class="tools__terminal-footer">
+                    <span class="tools__hint">Ctrl + Enter to send</span>
+                    <ntv-button
+                        variant="primary"
+                        size="lg"
+                        [disabled]="!script().trim()"
+                        (buttonClick)="askSendScript()">
+                        Send Script
+                    </ntv-button>
+                </div>
+            </section>
+
+            <section class="tools__panel">
+                <h2 class="tools__heading">Admin Actions</h2>
+                <p class="tools__hint">Each action asks for confirmation before it runs.</p>
+                @for (item of actions; track item.action) {
+                    <div class="tools__action" [attr.data-testid]="'tools-action-' + item.action">
+                        <div>
+                            <h3 class="tools__action-title">{{ item.title }}</h3>
+                            <p class="tools__hint">{{ item.description }}</p>
+                        </div>
+                        <ntv-button variant="primary" size="sm" (buttonClick)="askAction(item)">
+                            {{ item.button }}
+                        </ntv-button>
+                    </div>
+                }
+            </section>
+        </div>
+    }
+</div>
+
+@if (draft(); as form) {
+    <ntv-modal
+        [isVisible]="true"
+        (modalClose)="draft.set(null)"
+        size="medium"
+        modalWidth="480px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="draft.set(null)" />
+        <div class="tools__dialog" data-testid="tools-form">
+            <app-modal-heading [title]="(form.itemId ? 'Edit' : 'Add') + ' ' + config()?.noun" />
+            @for (field of config()?.fields; track field.key) {
+                @if (field.options) {
+                    <app-form-field [label]="field.label">
+                        <ntv-dropdown
+                            [options]="fieldOptions()[field.key] ?? []"
+                            [placeholder]="'Select a ' + field.label.toLowerCase()"
+                            [fullWidth]="true"
+                            minWidth="0"
+                            maxWidth="100%"
+                            [attr.data-testid]="'tools-form-' + field.key"
+                            [value]="form.values[field.key] || null"
+                            (selectionChange)="
+                                onDraftValue(field.key, $any($event?.value) ?? '')
+                            " />
+                    </app-form-field>
+                } @else {
+                    <ntv-input
+                        [label]="field.label"
+                        maxlength="80"
+                        [nativeAutocomplete]="false"
+                        [attr.data-testid]="'tools-form-' + field.key"
+                        [placeholder]="field.placeholder ?? ''"
+                        [ngModel]="form.values[field.key] ?? ''"
+                        (input)="onDraftInput(field.key, $event)" />
+                }
+            }
+            <app-modal-actions>
+                <ntv-button
+                    [config]="modalButtons.cancel"
+                    size="lg"
+                    (buttonClick)="draft.set(null)">
+                    Cancel
+                </ntv-button>
+                <ntv-button
+                    variant="primary"
+                    size="lg"
+                    [disabled]="!canSaveDraft()"
+                    (buttonClick)="saveDraft()">
+                    Save
+                </ntv-button>
+            </app-modal-actions>
+        </div>
+    </ntv-modal>
+}
+
+@if (showSettings()) {
+    <app-global-settings-modal
+        [settings]="settings()"
+        [isSaving]="isSaving()"
+        (save)="saveSettings($event)"
+        (closed)="showSettings.set(false)" />
+}
+
+@if (pendingChange(); as change) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        type="warning"
+        [title]="change.title"
+        [message]="change.message"
+        [confirmText]="change.confirmText"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isLoading]="isSaving()"
+        (confirm)="confirmChange()"
+        (cancel)="pendingChange.set(null)"
+        (modalClose)="pendingChange.set(null)" />
+}

@@ -1,0 +1,265 @@
+.showcase-preview {
+    @apply flex h-full flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex shrink-0 items-start justify-between gap-4;
+    }
+
+    &__heading {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-primary-600 text-xs font-normal leading-4;
+    }
+
+    &__actions {
+        @apply flex shrink-0 items-center gap-1 pr-6;
+    }
+
+    &__action {
+        @apply flex size-8 items-center justify-center rounded-md text-primary-main transition-colors hover:bg-primary-50 hover:text-accent-main;
+    }
+
+    &__divider {
+        @apply mx-1 h-5 w-px bg-gray-200;
+    }
+
+    &__stage {
+        @apply flex min-h-0 flex-1 rounded-lg bg-primary-50 p-4;
+    }
+
+    &__fit {
+        @apply flex min-h-0 min-w-0 flex-1 items-center justify-center;
+    }
+
+    &__window {
+        @apply flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white opacity-0 shadow-main;
+
+        &--ready {
+            @apply opacity-100;
+        }
+    }
+
+    &__chrome {
+        @apply flex h-10 shrink-0 items-center gap-4 border-b border-gray-200 bg-primary-30 px-4;
+    }
+
+    &__dots {
+        @apply flex shrink-0 items-center gap-1.5;
+    }
+
+    &__dot {
+        @apply size-2.5 rounded-full;
+
+        &--close {
+            @apply bg-red-400;
+        }
+
+        &--minimize {
+            @apply bg-warning-300;
+        }
+
+        &--maximize {
+            @apply bg-success-300;
+        }
+    }
+
+    &__address {
+        @apply mx-auto flex h-6 min-w-0 max-w-[60%] items-center gap-1.5 rounded-full bg-white px-3 text-xs leading-4 text-primary-600;
+
+        svg {
+            @apply size-3 shrink-0;
+        }
+    }
+
+    &__address-text {
+        @apply truncate;
+    }
+
+    &__screen {
+        @apply relative w-full shrink-0 overflow-hidden bg-white;
+    }
+
+    &__frame {
+        @apply absolute left-0 top-0 origin-top-left border-0;
+    }
+
+    &__loading {
+        @apply absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white text-sm font-medium text-primary-600;
+    }
+
+    &__spinner {
+        @apply size-8 animate-spin rounded-full border-[3px] border-primary-100 border-t-accent-main;
+    }
+
+    &__empty {
+        @apply flex flex-1 flex-col items-center justify-center gap-2 text-center text-primary-600;
+
+        svg {
+            @apply mb-1 size-6;
+        }
+    }
+
+    &__empty-title {
+        @apply text-sm font-bold text-primary-main;
+    }
+
+    &__empty-text {
+        @apply text-xs;
+    }
+}
+
+:host ::ng-deep ntv-modal.showcase-preview-modal .modal__content {
+    @apply overflow-hidden;
+    padding: 0 !important;
+}
+
+:host ::ng-deep ntv-modal.showcase-preview-modal .modal__body,
+:host ::ng-deep ntv-modal.showcase-preview-modal section.modal__body {
+    @apply h-full overflow-hidden;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+:host ::ng-deep ntv-modal.showcase-preview-modal {
+    .modal__backdrop {
+        @apply backdrop-blur-sm;
+        animation: showcase-backdrop-in 600ms ease-out both;
+    }
+
+    .modal__content {
+        transform-origin: 50% 100%;
+        transform: none;
+        animation: showcase-card-in 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .showcase-preview__header {
+        animation: showcase-header-in 600ms cubic-bezier(0.16, 1, 0.3, 1) 350ms backwards;
+    }
+
+    .showcase-preview__fit,
+    .showcase-preview__empty {
+        animation: showcase-window-in 800ms cubic-bezier(0.16, 1, 0.3, 1) 500ms backwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .modal__backdrop,
+        .modal__content,
+        .showcase-preview__header,
+        .showcase-preview__fit,
+        .showcase-preview__empty {
+            animation: none;
+        }
+    }
+}
+
+@keyframes showcase-backdrop-in {
+    from {
+        opacity: 0;
+        backdrop-filter: blur(0);
+    }
+    to {
+        opacity: 1;
+        backdrop-filter: blur(4px);
+    }
+}
+
+@keyframes showcase-card-in {
+    0% {
+        opacity: 0;
+        filter: blur(14px);
+        transform: perspective(1200px) translateY(80px) rotateX(14deg) scale(0.86);
+    }
+    60% {
+        opacity: 1;
+        filter: blur(0);
+    }
+    100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: perspective(1200px) translateY(0) rotateX(0) scale(1);
+    }
+}
+
+@keyframes showcase-header-in {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+        letter-spacing: 0.08em;
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: normal;
+    }
+}
+
+@keyframes showcase-window-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+:host-context(.dark) {
+    ::ng-deep ntv-modal.showcase-preview-modal .modal__content {
+        @apply border border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .showcase-preview__title,
+    .showcase-preview__empty-title {
+        @apply text-theme-fg-primary;
+    }
+
+    .showcase-preview__subtitle,
+    .showcase-preview__empty {
+        @apply text-theme-fg-secondary;
+    }
+
+    .showcase-preview__action {
+        @apply text-theme-fg-primary hover:bg-theme-bg-active hover:text-theme-accent-action;
+    }
+
+    .showcase-preview__divider {
+        @apply bg-primary-700;
+    }
+
+    .showcase-preview__stage {
+        @apply bg-theme-bg-app;
+    }
+
+    .showcase-preview__window {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .showcase-preview__chrome {
+        @apply border-theme-container-border bg-theme-bg-active;
+    }
+
+    .showcase-preview__address {
+        @apply bg-theme-bg-surface text-theme-fg-secondary;
+    }
+
+    .showcase-preview__screen,
+    .showcase-preview__loading {
+        @apply bg-theme-bg-app;
+    }
+
+    .showcase-preview__loading {
+        @apply text-theme-fg-secondary;
+    }
+
+    .showcase-preview__spinner {
+        @apply border-theme-container-border border-t-theme-accent-action;
+    }
+}

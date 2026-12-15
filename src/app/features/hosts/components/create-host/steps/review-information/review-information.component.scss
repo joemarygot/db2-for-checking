@@ -1,0 +1,79 @@
+:host {
+    @apply block h-full min-h-0;
+}
+
+.review-information {
+    @apply flex h-full min-h-0 w-full flex-col gap-4 overflow-y-auto p-1 pr-2;
+
+    &__card {
+        @apply box-border flex min-w-0 shrink-0 flex-col gap-4 rounded-lg border border-theme-container-border bg-theme-bg-surface p-5;
+    }
+
+    &__head {
+        @apply flex flex-wrap items-center justify-between gap-3;
+    }
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+
+    &__btn-label {
+        @apply inline-flex items-center gap-2 px-2;
+    }
+
+    &__kv {
+        @apply grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-3;
+    }
+
+    &__field {
+        @apply flex min-w-0 flex-col;
+
+        small {
+            @apply text-xs leading-5 text-theme-fg-secondary;
+        }
+
+        span {
+            @apply break-words text-sm font-semibold leading-6 text-theme-fg-primary;
+        }
+    }
+
+    &__table {
+        @apply overflow-auto rounded-md border border-theme-container-border bg-theme-bg-surface;
+    }
+
+    &__row {
+        @apply grid min-h-11 grid-cols-2 items-center border-t border-theme-container-border text-xs leading-5 text-theme-fg-primary;
+
+        > div {
+            @apply min-w-0 truncate px-3.5;
+        }
+
+        &:hover {
+            @apply bg-primary-50;
+        }
+
+        &--head {
+            @apply items-stretch border-t-0 bg-theme-bg-app font-bold text-theme-fg-secondary;
+
+            &:hover {
+                @apply bg-theme-bg-app;
+            }
+
+            > div {
+                @apply flex items-center;
+            }
+
+            > div + div {
+                @apply border-l border-theme-container-border;
+            }
+        }
+    }
+}
+
+:host-context(.dark) .review-information__row:hover {
+    @apply bg-white/5;
+}
+
+:host-context(.dark) .review-information__row--head:hover {
+    @apply bg-theme-bg-app;
+}

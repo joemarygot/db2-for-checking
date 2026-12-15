@@ -1,0 +1,166 @@
+<section class="select-dealer" data-testid="select-dealer">
+    <div class="select-dealer__head">
+        <h2 class="select-dealer__title">Manage Dealers</h2>
+        <p class="select-dealer__subtitle">Add dealer admin’s associate dealers.</p>
+    </div>
+
+    <div class="select-dealer__bar">
+        <label class="select-dealer__search">
+            <svg class="select-dealer__search-icon">
+                <use href="assets/icons/icons-sprite.svg#search" />
+            </svg>
+            <input
+                type="text"
+                class="select-dealer__search-input"
+                placeholder="Search assigned dealers..."
+                data-testid="select-dealer-search"
+                [value]="assignedSearch()"
+                (input)="assignedSearch.set($any($event.target).value)" />
+        </label>
+        <app-button
+            label="Add Dealer"
+            iconKey="plus"
+            [iconSize]="{ width: 14, height: 14 }"
+            variant="accent"
+            size="xl"
+            gap="gap-4"
+            data-testid="select-dealer-add"
+            (buttonClick)="openAddDialog()" />
+    </div>
+
+    @if (selectedDealers().length === 0) {
+        <div class="select-dealer__empty" data-testid="select-dealer-empty">
+            <svg class="select-dealer__empty-icon">
+                <use href="assets/icons/icons-sprite.svg#briefcase" />
+            </svg>
+            <strong class="select-dealer__empty-title">No dealers assigned yet</strong>
+            <span class="select-dealer__empty-text">
+                Click on the Add Dealer button above to start managing dealers.
+            </span>
+        </div>
+    } @else {
+        <div class="select-dealer__table" data-testid="select-dealer-table">
+            <div class="select-dealer__row select-dealer__row--head">
+                <span>#</span>
+                <span>Dealer Name</span>
+                <span>Dealer Alias</span>
+                <span>Hosts</span>
+                <span>Licenses</span>
+                <span></span>
+            </div>
+            @for (dealer of filteredAssignedDealers(); track dealer.value; let i = $index) {
+                <div class="select-dealer__row" data-testid="select-dealer-row">
+                    <span>{{ i + 1 }}</span>
+                    <span class="select-dealer__name">{{ dealer.label }}</span>
+                    <span>{{ dealer.alias || '—' }}</span>
+                    <span>{{ dealer.hostCount ?? '—' }}</span>
+                    <span>{{ dealer.licenseCount ?? '—' }}</span>
+                    <span class="select-dealer__cell-end">
+                        <button
+                            type="button"
+                            class="select-dealer__remove"
+                            data-testid="select-dealer-remove"
+                            (click)="removeDealer(dealer)">
+                            <svg class="select-dealer__remove-icon">
+                                <use href="assets/icons/icons-sprite.svg#outline-trash" />
+                            </svg>
+                        </button>
+                    </span>
+                </div>
+            } @empty {
+                <p class="select-dealer__no-match">No assigned dealers match your search.</p>
+            }
+        </div>
+        <p class="select-dealer__note" data-testid="select-dealer-note">{{ showingText() }}</p>
+    }
+</section>
+
+@if (isAddDialogOpen()) {
+    <ntv-modal
+        [isVisible]="true"
+        size="medium"
+        modalWidth="500px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false"
+        (modalClose)="closeAddDialog()">
+        <div class="add-dealers" data-testid="add-dealers-dialog">
+            <div class="add-dealers__head">
+                <div>
+                    <h2 class="add-dealers__title">Add Dealers</h2>
+                    <p class="add-dealers__subtitle">Assign dealers to this admin</p>
+                </div>
+                <button
+                    type="button"
+                    class="add-dealers__close"
+                    data-testid="add-dealers-close"
+                    (click)="closeAddDialog()">
+                    <svg class="add-dealers__close-icon">
+                        <use href="assets/icons/icons-sprite.svg#close" />
+                    </svg>
+                </button>
+            </div>
+
+            <label class="select-dealer__search select-dealer__search--full">
+                <svg class="select-dealer__search-icon">
+                    <use href="assets/icons/icons-sprite.svg#search" />
+                </svg>
+                <input
+                    type="text"
+                    class="select-dealer__search-input"
+                    placeholder="Search dealers to add..."
+                    data-testid="add-dealers-search"
+                    [value]="dialogSearch()"
+                    (input)="dialogSearch.set($any($event.target).value)" />
+            </label>
+
+            <div class="add-dealers__list" data-testid="add-dealers-list">
+                @if (isLoadingDealers()) {
+                    <p class="add-dealers__hint">Loading dealers...</p>
+                } @else {
+                    @for (dealer of availableDealers(); track dealer.value) {
+                        <button
+                            type="button"
+                            class="add-dealers__item"
+                            data-testid="add-dealers-item"
+                            [class.add-dealers__item--checked]="isPending(dealer.value)"
+                            (click)="togglePending(dealer.value)">
+                            <span class="add-dealers__box">
+                                @if (isPending(dealer.value)) {
+                                    <svg class="add-dealers__box-icon">
+                                        <use href="assets/icons/icons-sprite.svg#check" />
+                                    </svg>
+                                }
+                            </span>
+                            <span class="add-dealers__name">{{ dealer.label }}</span>
+                            <span class="add-dealers__meta">{{ dealer.hostCount ?? 0 }} hosts</span>
+                        </button>
+                    } @empty {
+                        <p class="add-dealers__hint">No dealers to add.</p>
+                    }
+                }
+            </div>
+
+            <div class="add-dealers__foot">
+                <span class="add-dealers__count" data-testid="add-dealers-count">
+                    {{ pendingIds().length }} selected
+                </span>
+                <div class="add-dealers__actions">
+                    <app-button
+                        label="Cancel"
+                        variant="secondary"
+                        size="xl"
+                        data-testid="add-dealers-cancel"
+                        (buttonClick)="closeAddDialog()" />
+                    <app-button
+                        label="Add Selected"
+                        variant="accent"
+                        size="xl"
+                        data-testid="add-dealers-confirm"
+                        [disabled]="pendingIds().length === 0"
+                        (buttonClick)="addSelected()" />
+                </div>
+            </div>
+        </div>
+    </ntv-modal>
+}

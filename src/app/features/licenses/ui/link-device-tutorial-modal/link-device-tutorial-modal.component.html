@@ -1,0 +1,70 @@
+<ntv-modal
+    [isVisible]="true"
+    (modalClose)="onClose()"
+    [modalWidth]="modalWidth"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <div class="tutorial" data-testid="link-device-tutorial">
+        <ol class="tutorial__steps" data-testid="link-device-tutorial-steps">
+            @for (step of steps; track step.label; let index = $index) {
+                <li
+                    class="tutorial__step"
+                    [class.tutorial__step--active]="index === currentStep()"
+                    data-testid="link-device-tutorial-step">
+                    <button type="button" class="tutorial__step-button" (click)="goToStep(index)">
+                        <span class="tutorial__step-number">{{ index + 1 }}</span>
+                        <span class="tutorial__step-label">{{ step.label }}</span>
+                    </button>
+                </li>
+            }
+        </ol>
+
+        <div class="tutorial__video" data-testid="link-device-tutorial-video">
+            <video
+                #video
+                [src]="videoSrc"
+                autoplay
+                muted
+                playsinline
+                controls
+                (timeupdate)="onTimeUpdate()"></video>
+        </div>
+
+        <div class="tutorial__footer" data-testid="link-device-tutorial-footer">
+            <ntv-button [config]="modalButtons.cancel"
+                size="xl"
+                data-testid="link-device-tutorial-close"
+                (buttonClick)="onClose()">
+                Close Tutorial
+            </ntv-button>
+            <div class="tutorial__nav">
+                <ntv-button [config]="modalButtons.cancel"
+                    size="xl"
+                    [disabled]="currentStep() === 0"
+                    data-testid="link-device-tutorial-previous"
+                    (buttonClick)="onPrevious()">
+                    <div class="tutorial__nav-content">
+                        <svg width="12" height="12" class="tutorial__nav-icon--flip">
+                            <use [attr.href]="spritePath + '#' + icons.chevronRight"></use>
+                        </svg>
+                        <span>Previous</span>
+                    </div>
+                </ntv-button>
+                <ntv-button
+                    variant="primary"
+                    size="xl"
+                    [disabled]="currentStep() === steps.length - 1"
+                    data-testid="link-device-tutorial-next"
+                    (buttonClick)="onNext()">
+                    <div class="tutorial__nav-content">
+                        <span>Next</span>
+                        <svg width="12" height="12">
+                            <use [attr.href]="spritePath + '#' + icons.chevronRight"></use>
+                        </svg>
+                    </div>
+                </ntv-button>
+            </div>
+        </div>
+    </div>
+</ntv-modal>

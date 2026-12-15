@@ -1,0 +1,96 @@
+@use 'sass:math';
+
+.auth-loader {
+    @apply min-h-screen w-full flex flex-col items-center justify-center gap-4 px-4 bg-white;
+
+    /* Covers an already-rendered shell (navbar, modals) during sign-out. */
+    &--overlay {
+        @apply fixed inset-0 min-h-0 z-[10000];
+        animation: auth-loader-fade 0.24s ease-out both;
+    }
+
+    /* Width comes from the `size` input; height follows the artwork's aspect ratio. */
+    &__logo {
+        @apply leading-none;
+        --auth-loader-draw-duration: 0.85s;
+        --auth-loader-draw-stagger: 0.65s;
+        --auth-loader-stroke-width: 2px;
+    }
+
+    &__caption {
+        @apply text-sm font-medium tracking-wide;
+        color: #7e011f;
+        animation: auth-loader-fade 0.4s ease-in-out;
+    }
+}
+
+/*
+ * The wordmark arrives through `innerHTML`, so it carries no view-encapsulation
+ * attributes and has to be reached with ::ng-deep. Each shape strokes its outline
+ * on, then fades its own fill in — the same two-stage reveal pantry's logo loader
+ * performs in script, expressed here so it needs no JavaScript at all.
+ */
+:host ::ng-deep .auth-loader__logo-svg {
+    @apply block w-full h-auto;
+    overflow: visible;
+}
+
+:host ::ng-deep .auth-loader__shape {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+    stroke-width: var(--auth-loader-stroke-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: auth-loader-draw var(--auth-loader-draw-duration) ease-in-out infinite;
+}
+
+@for $i from 1 through 9 {
+    :host ::ng-deep .auth-loader__shape:nth-of-type(#{$i}) {
+        animation-delay: calc(var(--auth-loader-draw-stagger) * #{math.div($i - 1, 9)});
+    }
+}
+
+@keyframes auth-loader-draw {
+    0% {
+        stroke-dashoffset: 1;
+        fill-opacity: 0;
+        stroke-width: var(--auth-loader-stroke-width);
+    }
+    30% {
+        stroke-dashoffset: 0;
+        fill-opacity: 0;
+        stroke-width: var(--auth-loader-stroke-width);
+    }
+    70%,
+    to {
+        stroke-dashoffset: 0;
+        fill-opacity: 1;
+        stroke-width: 0;
+    }
+}
+
+@keyframes auth-loader-fade {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-loader--overlay,
+    .auth-loader__caption {
+        animation: none;
+    }
+
+    :host ::ng-deep .auth-loader__shape {
+        stroke-width: 0;
+        stroke-dashoffset: 0;
+        fill-opacity: 1;
+        animation: none;
+    }
+}

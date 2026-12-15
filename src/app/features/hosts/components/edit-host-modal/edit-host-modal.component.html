@@ -1,0 +1,86 @@
+<ntv-modal
+    class="edit-host-modal"
+    [isVisible]="isVisible()"
+    size="medium"
+    modalWidth="700px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false"
+    (modalClose)="modalClose.emit()">
+    <div class="edit-host" data-testid="edit-host-modal">
+        <div class="edit-host__header" data-testid="edit-host-modal-header">
+            <div class="edit-host__heading" data-testid="edit-host-modal-heading">
+                <h2 class="edit-host__title">Edit Host</h2>
+                <p class="edit-host__subtitle">You can update host details here.</p>
+            </div>
+
+            <div class="edit-host__actions" data-testid="edit-host-modal-actions">
+                <div class="edit-host__active-toggle" data-testid="edit-host-active-toggle">
+                    <span class="edit-host__active-label">
+                        {{ isActive() ? 'Active' : 'Inactive' }}
+                    </span>
+                    <ntv-toggle-button
+                        [checked]="isActive()"
+                        color="custom"
+                        customColor="#d10334"
+                        (toggled)="onStatusToggle($event)" />
+                </div>
+            </div>
+        </div>
+
+        <app-edit-screen
+            [hostData]="host()"
+            (cancelClick)="modalClose.emit()"
+            (deleteClick)="delete.emit()"
+            (updateClick)="onUpdateRequested($event)" />
+    </div>
+</ntv-modal>
+
+@if (showStatusConfirm()) {
+    <app-confirmation-modal
+        type="warning"
+        [isVisible]="showStatusConfirm()"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        [primaryConfirm]="pendingIsActive() === true"
+        [confirmColor]="statusConfirmButtonColor()"
+        [title]="statusConfirmCopy().title"
+        [message]="statusConfirmCopy().message"
+        [confirmText]="statusConfirmCopy().confirmText"
+        [cancelText]="statusConfirmCopy().cancelText"
+        (confirm)="confirmStatusChange()"
+        (cancel)="cancelStatusChange()"
+        (modalClose)="cancelStatusChange()"
+        data-testid="edit-host-status-modal" />
+}
+
+@if (showUpdateConfirm()) {
+    <app-confirmation-modal
+        type="warning"
+        [isVisible]="showUpdateConfirm()"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [title]="updateCopy.title"
+        [message]="updateCopy.message"
+        [confirmText]="updateCopy.confirmText"
+        [cancelText]="updateCopy.cancelText"
+        [isLoading]="isUpdating()"
+        (confirm)="confirmUpdate()"
+        (cancel)="cancelUpdate()"
+        (modalClose)="cancelUpdate()"
+        data-testid="edit-host-update-modal" />
+}
+
+@if (showUpdateSuccess()) {
+    <app-confirmation-modal
+        type="success"
+        [isVisible]="showUpdateSuccess()"
+        [primaryConfirm]="true"
+        [title]="successCopy.title"
+        [message]="successCopy.message"
+        [confirmText]="successCopy.confirmText"
+        (confirm)="closeUpdateSuccess()"
+        (modalClose)="closeUpdateSuccess()"
+        data-testid="edit-host-update-success-modal" />
+}

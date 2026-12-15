@@ -1,0 +1,131 @@
+<div
+    #overlay
+    class="template-preview"
+    [class.template-preview--idle]="isIdle()"
+    [class.template-preview--edge]="isEdgeToEdge()"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="template().name + ' preview'"
+    tabindex="-1"
+    data-testid="template-preview"
+    (pointermove)="wake()"
+    (pointerdown)="wake()">
+    <div class="template-preview__top">
+        <div class="template-preview__title">
+            <b data-testid="template-preview-name">{{ template().name }}</b>
+            <span data-testid="template-preview-meta">{{ meta() }}</span>
+        </div>
+        <div class="template-preview__spacer"></div>
+        @for (button of toggles; track button.option) {
+            <button
+                type="button"
+                class="template-preview__btn"
+                [class.template-preview__btn--on]="activeToggles()[button.option]"
+                [disabled]="button.option === 'showLabels' && options().showSample"
+                [title]="button.title"
+                [attr.aria-label]="button.title"
+                [attr.data-testid]="button.testId"
+                (click)="toggle(button.option)">
+                <svg [attr.width]="button.iconSize" [attr.height]="button.iconSize">
+                    <use [attr.href]="spritePath + '#' + button.icon" />
+                </svg>
+                <span class="template-preview__btn-text">{{ button.text }}</span>
+            </button>
+        }
+        <button
+            type="button"
+            class="template-preview__btn"
+            [class.template-preview__btn--on]="isFullscreen()"
+            [title]="labels.fullscreen"
+            [attr.aria-label]="labels.fullscreen"
+            data-testid="template-preview-fullscreen"
+            (click)="toggleFullscreen()">
+            <svg width="15" height="15">
+                <use
+                    [attr.href]="
+                        spritePath +
+                        '#' +
+                        (isFullscreen() ? icons.fullscreenOff : icons.fullscreenOn)
+                    " />
+            </svg>
+            <span class="template-preview__btn-text">{{
+                isFullscreen() ? labels.exitFullscreen : labels.fullscreenText
+            }}</span>
+        </button>
+        @if (showEdit()) {
+            <button
+                type="button"
+                class="template-preview__btn template-preview__btn--cta"
+                [attr.aria-label]="labels.useEdit"
+                data-testid="template-preview-edit"
+                (click)="onEdit()">
+                <svg width="15" height="15">
+                    <use [attr.href]="spritePath + '#' + icons.editPencil" />
+                </svg>
+                {{ labels.useEdit }}
+            </button>
+        }
+        <button
+            type="button"
+            class="template-preview__btn"
+            [title]="labels.close"
+            [attr.aria-label]="labels.close"
+            data-testid="template-preview-close"
+            (click)="closed.emit()">
+            <svg width="16" height="16"><use [attr.href]="spritePath + '#' + icons.close" /></svg>
+        </button>
+    </div>
+
+    <div class="template-preview__stage">
+        <div class="template-preview__tv">
+            <div class="template-preview__frame" [style.width]="frameWidth()">
+                <app-template-screen [template]="template()" [mode]="renderMode()" />
+            </div>
+        </div>
+    </div>
+
+    @if (canBrowse()) {
+        @for (nav of navButtons; track nav.modifier) {
+            <button
+                type="button"
+                class="template-preview__nav"
+                [class.template-preview__nav--prev]="nav.modifier === 'prev'"
+                [class.template-preview__nav--next]="nav.modifier === 'next'"
+                [attr.aria-label]="nav.label"
+                [attr.data-testid]="'template-preview-' + nav.modifier"
+                (click)="go(nav.step)">
+                <svg width="26" height="26">
+                    <use [attr.href]="spritePath + '#' + nav.icon" />
+                </svg>
+            </button>
+        }
+    }
+
+    <div class="template-preview__bottom">
+        @if (canBrowse()) {
+            <div class="template-preview__dots">
+                @for (item of templates(); track $index) {
+                    <button
+                        type="button"
+                        class="template-preview__dot"
+                        [class.template-preview__dot--on]="$index === index()"
+                        [attr.aria-label]="item.name"
+                        (click)="index.set($index)"></button>
+                }
+            </div>
+        }
+        <span class="template-preview__hint">
+            Esc to close{{ canBrowse() ? ' · ← → to browse' : '' }} · S sample · L labels · F full
+            screen
+        </span>
+    </div>
+
+    @if (toastMessage(); as message) {
+        <ntv-toast
+            variant="info"
+            position="bottom-center"
+            [message]="message"
+            [duration]="toastDuration"
+            (closed)="toastMessage.set(null)" />
+    }
+</div>

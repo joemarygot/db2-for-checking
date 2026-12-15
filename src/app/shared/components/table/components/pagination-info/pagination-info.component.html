@@ -1,0 +1,16 @@
+<div class="pagination-info" data-testid="pagination-info">
+    <p class="pagination-info__count" data-testid="pagination-info-count">
+        Showing {{ shownCount() }} of {{ totalCount() }} {{ itemLabel() }}
+    </p>
+
+    @if (hasMore()) {
+        <button
+            type="button"
+            class="pagination-info__show-more"
+            [disabled]="disabled() || isLoading()"
+            (click)="onShowMore()"
+            data-testid="pagination-info-show-more">
+            {{ isLoading() ? loadingLabel() : showMoreLabel() }}
+        </button>
+    }
+</div>

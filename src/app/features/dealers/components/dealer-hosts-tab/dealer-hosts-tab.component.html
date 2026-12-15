@@ -1,0 +1,42 @@
+<div class="dealer-hosts-tab" data-testid="dealer-hosts-tab">
+    <app-table-toolbar
+        [placeholder]="searchPlaceholder"
+        [buttons]="toolbarButtons"
+        [filterDropdownRef]="filterDropdown()"
+        (searchValueChange)="onSearch($event)">
+        <ng-container leftActions>
+            <app-filter-dropdown
+                type="grouped"
+                [groupedOptions]="statusFilterOptions()"
+                (groupedOptionsChanged)="onStatusFilterChange($event)" />
+        </ng-container>
+    </app-table-toolbar>
+
+    <div class="dealer-hosts-tab__table main-table-container" data-testid="dealer-hosts-table">
+        <app-table
+            [columns]="hostColumns"
+            [headerDividers]="true"
+            [data]="hostsData()"
+            [totalDataLength]="totalCount()"
+            [loading]="isLoading()"
+            [loadingOverlay]="isShowMoreLoading()"
+            [filterEnabled]="true"
+            [sortArrows]="true"
+            [stickySortOrder]="true"
+            tableTitle="Host List"
+            [tableHeight]="hostsData().length > limit() ? '680px' : 'auto'"
+            (showMoreRequested)="onShowMore()"
+            (tableStateChange)="onTableStateChange($event)">
+            <ng-template ntvTableCell="hostName" let-row="row">
+                <span class="dealer-hosts-tab__host-name" data-testid="dealer-hosts-host-name">
+                    {{ row.hostName }}
+                    <span
+                        class="dealer-hosts-tab__dot"
+                        [class.dealer-hosts-tab__dot--active]="row.status === 'Active'"
+                        role="img"
+                        [attr.aria-label]="row.status"></span>
+                </span>
+            </ng-template>
+        </app-table>
+    </div>
+</div>

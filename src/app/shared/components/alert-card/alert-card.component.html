@@ -1,0 +1,31 @@
+<ntv-card variant="default" customRadius="4px" shadow="none" [fullWidth]="true">
+    <div class="alert-card" data-testid="alert-card">
+        <div
+            class="alert-card__icon"
+            [style.color]="toneColors().icon"
+            [style.background-color]="toneColors().tint"
+            data-testid="alert-card-icon">
+            <svg class="alert-card__glyph">
+                <use [attr.href]="iconHref()"></use>
+            </svg>
+        </div>
+        <div class="alert-card__text" data-testid="alert-card-text">
+            <p class="alert-card__title">{{ title() }}</p>
+            @if (description()) {
+                <p class="alert-card__description">{{ description() }}</p>
+            }
+        </div>
+        @if (actionLabel()) {
+            <app-button
+                variant="outline"
+                size="xs"
+                fontSize="10px"
+                iconKey="chevron-right"
+                [customColor]="buttonColor"
+                [fontWeight]="700"
+                [iconSize]="{ width: 10, height: 10 }"
+                [label]="actionLabel()"
+                (buttonClick)="onAction()" />
+        }
+    </div>
+</ntv-card>

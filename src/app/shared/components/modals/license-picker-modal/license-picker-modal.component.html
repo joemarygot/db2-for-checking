@@ -1,0 +1,105 @@
+<ntv-modal
+    class="license-picker-modal"
+    modalWidth="500px"
+    modalHeight="auto"
+    [isVisible]="true"
+    [grayBackground]="false"
+    [showHeader]="false"
+    [showFooter]="false"
+    (modalClose)="onClose()">
+    <app-modal-close (closed)="onClose()" />
+    <div class="license-picker" data-testid="license-picker">
+        <div class="license-picker__header" data-testid="license-picker-header">
+            <div class="license-picker__heading" data-testid="license-picker-heading">
+                <h3 class="license-picker__title" data-testid="license-picker-title">
+                    {{ title() }}
+                </h3>
+                @if (subtitle()) {
+                    <p class="license-picker__subtitle" data-testid="license-picker-subtitle">
+                        {{ subtitle() }}
+                    </p>
+                }
+            </div>
+        </div>
+
+        <div class="license-picker__list" data-testid="license-picker-list">
+            @if (isLoading()) {
+                @for (row of skeletonRows; track row) {
+                    <div
+                        class="license-picker__item license-picker__item--skeleton"
+                        data-testid="license-picker-skeleton">
+                        <ntv-skeleton
+                            class="license-picker__skeleton-box"
+                            width="16.5px"
+                            height="16.5px"
+                            borderRadius="2px" />
+                        <ntv-skeleton
+                            class="license-picker__skeleton-label"
+                            width="40%"
+                            height="12px"
+                            borderRadius="4px" />
+                    </div>
+                }
+            } @else {
+                @for (license of licenses(); track license.id) {
+                    <div
+                        class="license-picker__item"
+                        data-testid="license-picker-item"
+                        [class.license-picker__item--disabled]="license.disabled">
+                        <ntv-checkbox
+                            size="md"
+                            color="accent"
+                            [checked]="selectedIds().has(license.id)"
+                            [disabled]="isSubmitting() || !!license.disabled"
+                            (checkedChange)="toggle(license)">
+                        </ntv-checkbox>
+                        <span
+                            class="license-picker__label"
+                            data-testid="license-picker-label"
+                            (click)="toggle(license)"
+                            >{{ license.label }}</span
+                        >
+                    </div>
+                } @empty {
+                    <div class="license-picker__empty" data-testid="license-picker-empty">
+                        {{ emptyText() }}
+                    </div>
+                }
+            }
+        </div>
+
+        @if (errorMessage()) {
+            <p class="license-picker__error" data-testid="license-picker-error">
+                {{ errorMessage() }}
+            </p>
+        }
+
+        <div class="license-picker__footer" data-testid="license-picker-footer">
+            <ntv-button
+                class="license-picker__cancel"
+                size="xl"
+                rounded="md"
+                variant="primary"
+                color="custom"
+                customColor="#E6E7EA"
+                textColor="#091635"
+                [gradient]="false"
+                [disabled]="isSubmitting()"
+                (buttonClick)="onClose()">
+                <span data-testid="license-picker-cancel">Cancel</span>
+            </ntv-button>
+
+            <ntv-button
+                class="license-picker__submit"
+                size="lg"
+                rounded="md"
+                variant="primary"
+                [disabled]="isSubmitDisabled()"
+                (buttonClick)="onSubmit()">
+                <span data-testid="license-picker-submit">
+                    {{ isSubmitting() ? submittingText() : submitText() }}
+                </span>
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

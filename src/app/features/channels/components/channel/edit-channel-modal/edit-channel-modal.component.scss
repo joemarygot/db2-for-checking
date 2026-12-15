@@ -1,0 +1,171 @@
+.edit-channel {
+    @apply flex flex-col gap-5 p-5;
+
+    --edit-channel-accent: var(--accent-action);
+    --edit-channel-navy: #091635;
+
+    &__header {
+        @apply flex shrink-0 items-start justify-between gap-4;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-base font-bold leading-6 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply text-primary-600 text-xs font-normal leading-4;
+    }
+
+    &__error {
+        @apply rounded-md bg-red-50 px-3 py-2 text-xs font-medium text-red-600;
+    }
+
+    &__body {
+        @apply flex flex-col gap-4;
+    }
+
+    &__field {
+        @apply flex flex-col gap-2;
+
+        &--genre ::ng-deep .selected-chip {
+            background-color: var(--genre-chip-bg, theme('colors.accent.main')) !important;
+            color: var(--genre-chip-text, theme('colors.white')) !important;
+
+            .chip-remove {
+                @apply opacity-100;
+                color: inherit;
+            }
+        }
+    }
+
+    &__label {
+        @apply text-sm font-semibold text-primary-600;
+    }
+
+    &__thumbnail {
+        @apply flex items-center gap-4 rounded-lg border border-slate-300 bg-white p-3;
+    }
+
+    &__thumbnail-image {
+        @apply h-14 w-14 shrink-0 rounded-md bg-slate-100 object-cover;
+    }
+
+    &__thumbnail-copy {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    &__thumbnail-title {
+        @apply text-sm font-semibold text-primary-main;
+    }
+
+    &__thumbnail-hint {
+        @apply text-xs leading-4 text-primary-600;
+    }
+
+    &__thumbnail-error {
+        @apply text-xs font-medium leading-4 text-red-600;
+    }
+
+    &__thumbnail-actions {
+        @apply flex shrink-0 items-center gap-2;
+    }
+
+    &__thumbnail-action {
+        @apply flex h-9 w-9 items-center justify-center rounded-full text-white transition duration-150;
+
+        &:hover:not(:disabled) {
+            @apply brightness-110;
+        }
+
+        &:active:not(:disabled) {
+            @apply scale-90;
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed opacity-40;
+        }
+
+        &--upload {
+            background-color: var(--edit-channel-navy);
+        }
+
+        &--generate {
+            background-color: var(--edit-channel-accent);
+        }
+    }
+
+    &__actions {
+        @apply flex items-center justify-end gap-3;
+
+        ::ng-deep .btn {
+            @apply w-[100px];
+        }
+    }
+}
+
+:host ::ng-deep app-unsaved-modal .modal__backdrop {
+    z-index: 1100;
+}
+
+:host ::ng-deep app-ai-image-modal .modal__backdrop {
+    z-index: 1200;
+}
+
+:host ::ng-deep ntv-modal.edit-channel-modal .modal__content {
+    padding: 0 !important;
+}
+
+:host ::ng-deep ntv-modal.edit-channel-modal .modal__body,
+:host ::ng-deep ntv-modal.edit-channel-modal section.modal__body {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+:host-context(.dark) .edit-channel {
+    --edit-channel-navy: theme('colors.primary.700');
+
+    &__title,
+    &__close,
+    &__thumbnail-title {
+        @apply text-theme-fg-primary;
+    }
+
+    &__close:hover {
+        @apply text-theme-accent-action;
+    }
+
+    &__subtitle,
+    &__label,
+    &__thumbnail-hint {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__error {
+        @apply bg-theme-bg-active text-danger-400;
+    }
+
+    &__thumbnail-error {
+        @apply text-danger-400;
+    }
+
+    &__thumbnail {
+        @apply border-theme-container-border bg-theme-bg-active;
+    }
+
+    &__thumbnail-image {
+        @apply bg-theme-bg-disabled;
+    }
+
+    ::ng-deep ntv-input .input__wrapper input {
+        @apply text-theme-fg-primary;
+    }
+}
+
+:host-context(.dark) .edit-channel__field--genre ::ng-deep .selected-chip {
+    background-color: color-mix(in srgb, currentColor 16%, transparent) !important;
+    filter: brightness(2.4) saturate(1.1);
+}

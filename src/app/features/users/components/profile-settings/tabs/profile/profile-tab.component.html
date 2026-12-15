@@ -1,0 +1,89 @@
+<div class="profile-tab">
+    <form [formGroup]="profileForm" class="profile-tab__form">
+        <ntv-card variant="elevated" rounded="xl" shadow="sm">
+            <div class="content-card">
+                <div class="card-header flex-between">
+                    <div class="card-header__icon">
+                        <svg width="24" height="24">
+                            <use [attr.href]="spritePath + '#' + icons.user"></use>
+                        </svg>
+                    </div>
+                    <div class="card-header__info">
+                        <h2 class="card-title">Edit Profile Info</h2>
+                        <p class="card-subtitle">Modify basic user info and save changes.</p>
+                    </div>
+                    <ntv-button
+                        variant="accent"
+                        size="xl"
+                        [disabled]="isEditProfileEnabled()"
+                        (buttonClick)="onEditProfileClick()">
+                        Edit Profile
+                    </ntv-button>
+                </div>
+
+                <div
+                    class="user-form-grid"
+                    [class.user-form-grid--readonly]="!isEditProfileEnabled()">
+                    @for (field of profileFields; track field.controlName) {
+                        <ntv-input
+                            [nativeAutocomplete]="false"
+                            [label]="field.label"
+                            [formControlName]="field.controlName"
+                            [disabled]="!isEditProfileEnabled()"
+                            [placeholder]="field.placeholder" />
+                    }
+                </div>
+            </div>
+        </ntv-card>
+
+        <ntv-card variant="elevated" rounded="xl" shadow="sm">
+            <div class="content-card">
+                <div class="card-header flex-between">
+                    <div class="card-header__info">
+                        <h2 class="card-title">Change Password</h2>
+                        <p class="card-subtitle">Change this user's password.</p>
+                    </div>
+                </div>
+
+                <div class="user-form-grid">
+                    @for (field of passwordFields; track field.controlName; let i = $index) {
+                        <ntv-input
+                            [nativeAutocomplete]="field.nativeAutocomplete"
+                            [label]="field.label"
+                            [formControlName]="field.controlName"
+                            [placeholder]="field.placeholder"
+                            type="password" />
+                        @if (i === 0) {
+                            <div></div>
+                        }
+                    }
+                </div>
+
+                <div class="password-requirements">
+                    <div class="requirements-header">
+                        <svg width="20" height="20">
+                            <use [attr.href]="spritePath + '#' + icons.shield"></use>
+                        </svg>
+                        <span class="requirements-title">Password Requirements:</span>
+                    </div>
+                    <ul class="requirements-list">
+                        <li>At least 8 characters long</li>
+                        <li>Contains uppercase and lowercase letters</li>
+                        <li>Contains at least one number</li>
+                        <li>Contains at least one special character</li>
+                    </ul>
+                </div>
+
+                <div class="profile-tab__email">
+                    <div class="email__description">
+                        <h2 class="email__description--title">Receive Email Notification:</h2>
+                        <p class="email__description--subtitle">
+                            Email notifications about account activity
+                        </p>
+                    </div>
+                    <ntv-toggle-button [checked]="true" color="accent_color"></ntv-toggle-button>
+                </div>
+            </div>
+        </ntv-card>
+    </form>
+</div>

@@ -1,0 +1,35 @@
+:host {
+    @apply block w-full min-w-0;
+}
+
+.progress-bar {
+    @apply flex w-full items-center gap-2;
+
+    &__track {
+        @apply block h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-100;
+
+        &--regular {
+            @apply h-2;
+        }
+    }
+
+    &__fill {
+        @apply block h-full rounded-full bg-gradient-to-r from-orange-500 to-[var(--accent-action)] transition-all duration-300;
+    }
+
+    &__label {
+        @apply w-8 shrink-0 text-right text-[11px] font-semibold text-primary-main;
+    }
+}
+
+:host-context(.dark) {
+    .progress-bar {
+        &__track {
+            @apply bg-theme-bg-active;
+        }
+
+        &__label {
+            @apply text-theme-fg-primary;
+        }
+    }
+}

@@ -1,0 +1,620 @@
+.playlist-content-layout {
+    @apply grid gap-5;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    min-height: 786px;
+
+    @media (max-width: 1100px) {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+}
+
+.playlist-content {
+    @apply flex flex-col gap-5;
+
+    &__legend {
+        @apply m-0 flex list-none items-center gap-4 p-0;
+
+        &-item {
+            @apply inline-flex cursor-default items-center gap-1.5 text-xs font-semibold leading-4 text-primary-main;
+        }
+
+        &-dot {
+            @apply size-2.5 shrink-0 rounded-full bg-white shadow-[inset_0_0_0_1px_theme(colors.primary.400)];
+
+            &[data-tone='active'] {
+                @apply bg-success-main shadow-none;
+            }
+
+            &[data-tone='in-queue'] {
+                @apply bg-table-main shadow-none;
+            }
+
+            &[data-tone='expired'] {
+                @apply bg-danger-550 shadow-none;
+            }
+
+            &[data-tone='do-not-play'] {
+                @apply relative bg-white shadow-[inset_0_0_0_1px_theme(colors.primary.500)];
+
+                &::after {
+                    @apply absolute inset-0 content-[''];
+                    background: linear-gradient(
+                        to top right,
+                        transparent calc(50% - 0.75px),
+                        theme('colors.primary.500') calc(50% - 0.75px),
+                        theme('colors.primary.500') calc(50% + 0.75px),
+                        transparent calc(50% + 0.75px)
+                    );
+                }
+            }
+        }
+    }
+
+    &__toolbar {
+        @apply flex flex-col gap-2.5 rounded-[10px] border border-solid border-dark-text-secondary bg-white p-5;
+        &-header {
+            @apply flex items-baseline justify-between;
+        }
+        &-title {
+            @apply text-lg font-bold leading-7 text-primary-main;
+        }
+        &-count {
+            @apply text-sm text-primary-600;
+        }
+        &-meta {
+            @apply flex items-baseline gap-5;
+        }
+        &-controls {
+            @apply flex flex-wrap items-center justify-between gap-2.5;
+
+            ::ng-deep button {
+                @apply rounded-[4px];
+            }
+        }
+        &-group {
+            @apply flex items-center gap-2.5;
+        }
+        &-search {
+            @apply block w-[300px] max-w-full;
+
+            &--disabled {
+                @apply pointer-events-none opacity-50;
+            }
+        }
+    }
+
+    &__btn-content {
+        @apply pointer-events-none flex items-center gap-2 whitespace-nowrap;
+    }
+
+    &__btn--solid {
+        ::ng-deep button:not(:disabled) {
+            @apply border-primary-main bg-primary-main text-white;
+            background-image: none;
+
+            &:hover {
+                @apply border-primary-800 bg-primary-800;
+            }
+
+            svg {
+                @apply text-white;
+            }
+        }
+    }
+
+    &__btn--solid-danger {
+        ::ng-deep button:not(:disabled) {
+            @apply border border-accent-main bg-accent-main text-white;
+            background-image: none;
+
+            &:hover {
+                @apply border-accent-600 bg-accent-600;
+            }
+
+            svg {
+                @apply text-white;
+            }
+        }
+    }
+
+    &__view-toggle {
+        @apply flex items-center rounded-[6px] bg-toggle-view-bg p-[4px];
+
+        ::ng-deep button {
+            @apply h-8 w-8 justify-center p-0;
+        }
+    }
+
+    &__active-filters {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    &__reorder-loader {
+        @apply flex min-h-[300px] flex-1 items-center justify-center rounded-[10px] border border-solid border-dark-text-secondary bg-white p-5;
+    }
+
+    &__empty {
+        @apply flex flex-1 flex-col items-center justify-center gap-2 rounded-[10px] border border-solid border-dark-text-secondary bg-white px-5 py-16 text-center;
+        &-icon {
+            @apply mb-2 text-primary-600;
+        }
+        &-title {
+            @apply text-base font-bold text-primary-main;
+        }
+        &-subtitle {
+            @apply text-sm text-primary-600;
+        }
+    }
+
+    &__grid {
+        @apply grid max-h-[640px] flex-1 content-start gap-2.5 overflow-y-auto rounded-[10px] border border-solid border-gray-200 bg-white p-5;
+        grid-template-columns: repeat(var(--grid-columns, 8), minmax(0, 1fr));
+        container-type: inline-size;
+
+        --card-height: calc(
+            (100cqw - (var(--grid-columns, 8) - 1) * 0.625rem) / var(--grid-columns, 8) * 0.5507 +
+                2.5rem
+        );
+
+        @apply [scrollbar-color:auto] [scrollbar-width:auto];
+
+        &::-webkit-scrollbar {
+            @apply h-2 w-2 bg-transparent;
+        }
+
+        &::-webkit-scrollbar-track,
+        &::-webkit-scrollbar-corner {
+            @apply bg-transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            @apply rounded-full border-2 border-solid border-transparent bg-gray-200 bg-clip-padding;
+        }
+
+        &--reorder .content-card,
+        &--reorder app-block-card {
+            @apply cursor-grab active:cursor-grabbing;
+        }
+    }
+
+    &__pagination {
+        @apply flex items-center justify-between text-[10px] leading-[15px] text-primary-600;
+        &-text strong {
+            @apply font-bold;
+        }
+        &-btn {
+            @apply font-bold text-primary-main;
+        }
+    }
+}
+
+.card-tag {
+    @apply absolute left-2.5 top-2.5 inline-flex h-4 items-center rounded-full bg-information-50 px-1.5 text-[10px] font-semibold uppercase leading-3 text-information-main;
+
+    &[data-type='video'] {
+        @apply bg-danger-50 text-danger-550;
+    }
+
+    &[data-type='channel'] {
+        @apply bg-warning-50 text-[orange];
+    }
+}
+
+.content-card {
+    @apply relative min-w-0;
+    height: var(--card-height);
+}
+
+.content-card--slot {
+    @apply flex items-center justify-center rounded-md bg-white text-primary-600;
+    border: 0.5px solid theme('colors.gray.200');
+}
+
+.slot-face {
+    @apply flex min-w-0 max-w-full flex-col items-center gap-2 px-3 text-xs leading-4;
+
+    svg {
+        @apply shrink-0 text-primary-main;
+    }
+
+    &__name {
+        @apply max-w-full truncate;
+    }
+}
+
+.content-card--programmatic {
+    @apply flex-col items-stretch justify-start overflow-hidden;
+}
+
+.slot-face--network {
+    @apply flex-1 justify-center bg-information-50 px-0;
+}
+
+.slot-face__icon {
+    @apply flex size-8 items-center justify-center rounded-md bg-white text-information-main;
+}
+
+.slot-footer {
+    @apply flex h-10 shrink-0 items-center truncate bg-primary-30 px-2.5 text-xs leading-4 text-gray-900;
+    border-radius: 0 0 6px 6px;
+}
+
+.card-tag[data-type='slot'] {
+    @apply bg-white text-danger-550;
+}
+
+.playlist-content__grid ::ng-deep {
+    .thumbnail-item {
+        border: 0.5px solid theme('colors.gray.200');
+        border-radius: 6px;
+        box-shadow: none !important;
+    }
+
+    .thumbnail-item__info {
+        background-color: theme('colors.primary.30');
+        border-radius: 0 0 6px 6px;
+    }
+}
+
+.content-card[data-schedule='green'],
+.content-card[data-schedule='orange'],
+.content-card[data-schedule='red'] {
+    ::ng-deep {
+        .thumbnail-item__name,
+        .thumbnail-item__name-text,
+        .thumbnail-item:hover .thumbnail-item__name-text {
+            @apply text-white;
+        }
+
+        .thumbnail-item__name-icon,
+        .thumbnail-item__name-icon svg {
+            @apply text-white;
+        }
+
+        .thumbnail-item__name-icon:hover {
+            @apply bg-white/25;
+        }
+    }
+}
+
+/* Do Not Play keeps a clear name bar; the thumbnail is greyed out, faded and slashed. */
+.content-card[data-schedule='gray'] ::ng-deep img,
+.content-card[data-schedule='gray'] ::ng-deep video {
+    @apply opacity-45 grayscale;
+}
+
+.content-card[data-schedule='gray'] ::ng-deep .thumbnail-item__media {
+    @apply relative;
+
+    &::after {
+        @apply pointer-events-none absolute inset-0 z-[2] content-[''];
+        background: linear-gradient(
+            to top right,
+            transparent calc(50% - 1px),
+            theme('colors.primary.500') calc(50% - 1px),
+            theme('colors.primary.500') calc(50% + 1px),
+            transparent calc(50% + 1px)
+        );
+    }
+}
+
+.content-card[data-schedule='green'] ::ng-deep .thumbnail-item__info {
+    @apply bg-success-main;
+}
+
+.content-card[data-schedule='orange'] ::ng-deep .thumbnail-item__info {
+    @apply bg-warning-main;
+}
+
+.content-card[data-schedule='red'] ::ng-deep .thumbnail-item__info {
+    @apply bg-danger-main;
+}
+
+.playlist-content__stacked-modal {
+    @apply relative z-[1100];
+}
+
+.card-menu {
+    @apply absolute right-[11px] top-[10.32px] z-[31] flex size-6 items-center justify-center rounded-full bg-primary-30 p-0 text-primary-main;
+
+    svg {
+        fill: currentColor;
+        transform: rotate(90deg);
+    }
+
+    &--hover {
+        @apply z-50 opacity-0 transition-opacity duration-200;
+    }
+}
+
+.content-card.is-dragging,
+app-block-card.is-dragging {
+    @apply rounded-md opacity-50 outline-dashed outline-2 outline-offset-2 outline-[orange];
+}
+
+.content-card:hover .card-menu--hover,
+.content-card--menu-open .card-menu--hover {
+    @apply opacity-100;
+}
+
+.playlist-content__list {
+    @apply flex-1 rounded-[10px] border border-solid border-gray-200 bg-white p-5;
+}
+
+.list-table {
+    @apply overflow-hidden rounded-lg border border-solid border-gray-200;
+
+    &__row {
+        @apply grid h-20 items-stretch border-b border-solid border-gray-200 text-xs text-primary-main;
+        grid-template-columns: 100px repeat(6, minmax(0, 1fr)) 100px;
+
+        &:last-child {
+            @apply border-b-0;
+        }
+
+        &--head {
+            @apply h-11 bg-primary-30 font-semibold text-primary-600;
+        }
+
+        /*
+         * Content Schedule Status as a strip down the row's left edge, the same colours the grid
+         * uses: gray when it plays by default, as a Block's frame is. An inset shadow rather than a
+         * border, so the columns stay lined up with the header.
+         */
+        &[data-schedule='white'] {
+            @apply shadow-[inset_4px_0_0_theme(colors.primary.300)];
+        }
+
+        &[data-schedule='gray'] {
+            @apply shadow-[inset_4px_0_0_theme(colors.primary.500)];
+        }
+
+        &[data-schedule='green'] {
+            @apply shadow-[inset_4px_0_0_theme(colors.success.main)];
+        }
+
+        &[data-schedule='orange'] {
+            @apply shadow-[inset_4px_0_0_theme(colors.warning.main)];
+        }
+
+        &[data-schedule='red'] {
+            @apply shadow-[inset_4px_0_0_theme(colors.danger.main)];
+        }
+
+        &:not(.list-table__row--head):not(.list-table__row--selected):hover,
+        &.list-table__row--menu-open:not(.list-table__row--selected) {
+            @apply bg-primary-30;
+        }
+
+        &--selected {
+            @apply bg-toggle-view-bg;
+        }
+    }
+
+    &__cell {
+        @apply flex min-w-0 items-center p-[15px];
+
+        &--fixed {
+            @apply justify-center;
+        }
+
+        &--name {
+            @apply font-semibold;
+
+            span {
+                @apply truncate;
+            }
+        }
+
+        &--text {
+            @apply whitespace-nowrap;
+        }
+    }
+}
+
+.list-thumb {
+    @apply relative block h-[50px] w-[100px] shrink-0 cursor-default overflow-hidden rounded-[10px] bg-gray-200 p-0;
+    box-shadow: 2px 2px 16px rgba(208, 210, 218, 0.3);
+
+    img {
+        @apply absolute inset-0 size-full object-cover;
+    }
+}
+
+.list-table__cell--actions {
+    @apply gap-3;
+}
+
+.list-fullscreen {
+    @apply flex size-[14px] cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-primary-main;
+
+    svg {
+        @apply size-[14px];
+    }
+}
+
+.list-actions {
+    @apply flex size-[14px] items-center justify-center p-0 text-primary-main;
+
+    svg {
+        fill: currentColor;
+    }
+}
+
+.card-tag--inline {
+    @apply static;
+
+    &[data-type='block'] {
+        @apply bg-primary-50 text-primary-600;
+    }
+
+    &[data-type='slot'] {
+        @apply bg-danger-50 text-danger-550;
+    }
+}
+
+.list-thumb--slot {
+    @apply flex items-center justify-center text-primary-main;
+}
+
+.list-thumb--playable {
+    @apply cursor-pointer;
+}
+
+.list-thumb__play {
+    @apply absolute left-1/2 top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-primary-main;
+
+    svg {
+        fill: currentColor;
+    }
+}
+
+.list-thumb__video {
+    @apply absolute inset-0 size-full object-cover;
+}
+
+.card-menu-list {
+    @apply m-0 flex min-w-[145px] list-none flex-col gap-2.5 p-0;
+
+    &__divider {
+        @apply h-px bg-gray-200;
+    }
+
+    &__item {
+        @apply flex h-[26px] w-full items-center gap-2.5 whitespace-nowrap px-2.5 py-[5px] text-left text-xs font-normal leading-4 text-primary-main transition-opacity hover:opacity-70;
+
+        &:disabled {
+            @apply pointer-events-none cursor-not-allowed opacity-40;
+        }
+
+        .card-menu-list__icon {
+            @apply block size-3 shrink-0;
+            fill: currentColor;
+        }
+
+        &[data-tone='info'] .card-menu-list__icon {
+            @apply text-information-main;
+        }
+
+        &[data-tone='warning'] .card-menu-list__icon {
+            @apply text-[orange];
+        }
+
+        &[data-tone='success'] .card-menu-list__icon {
+            @apply text-success-main;
+        }
+
+        &[data-tone='danger'] {
+            @apply text-danger-550;
+        }
+    }
+}
+
+::ng-deep .ntv-popover:has(.card-menu-list) {
+    @apply rounded-[10px];
+
+    .ntv-popover__content {
+        @apply p-5;
+    }
+}
+
+:host-context(.dark) {
+    .playlist-content__toolbar,
+    .playlist-content__grid,
+    .playlist-content__list,
+    .playlist-content__empty {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .playlist-content__grid::-webkit-scrollbar-thumb {
+        @apply bg-theme-bg-active;
+    }
+
+    .playlist-content__toolbar-title,
+    .playlist-content__legend-item,
+    .playlist-content__empty-title,
+    .playlist-content__pagination-btn {
+        @apply text-theme-fg-primary;
+    }
+
+    .playlist-content__toolbar-count,
+    .playlist-content__empty-icon,
+    .playlist-content__empty-subtitle,
+    .playlist-content__pagination {
+        @apply text-theme-fg-secondary;
+    }
+
+    .playlist-content__view-toggle {
+        @apply bg-theme-bg-active;
+    }
+
+    .playlist-content__grid ::ng-deep {
+        .thumbnail-item {
+            border-color: var(--container-border);
+        }
+
+        .thumbnail-item__info {
+            background-color: var(--bg-app);
+        }
+
+        .thumbnail-item__name,
+        .thumbnail-item__name-text {
+            @apply text-theme-fg-primary;
+        }
+    }
+
+    .card-menu,
+    .list-thumb__play {
+        @apply bg-theme-bg-app text-theme-fg-primary;
+    }
+
+    .list-table {
+        @apply border-theme-container-border;
+
+        &__row {
+            @apply border-theme-container-border text-theme-fg-primary;
+
+            &--head {
+                @apply bg-theme-bg-app text-theme-fg-secondary;
+            }
+
+            &:not(.list-table__row--head):not(.list-table__row--selected):hover,
+            &.list-table__row--menu-open:not(.list-table__row--selected) {
+                @apply bg-white/5;
+            }
+
+            &--selected {
+                @apply bg-dark-accent-action/15;
+            }
+        }
+    }
+
+    .list-thumb {
+        @apply bg-theme-bg-app shadow-none;
+    }
+
+    .list-actions,
+    .list-fullscreen {
+        @apply text-theme-fg-primary;
+    }
+
+    .card-tag--inline[data-type='block'] {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    .content-card--slot {
+        @apply border-theme-container-border bg-theme-bg-app text-theme-fg-secondary;
+    }
+
+    .slot-face svg,
+    .list-thumb--slot {
+        @apply text-theme-fg-primary;
+    }
+}
+
+:host-context(.dark) {
+    .playlist-content__view-toggle ::ng-deep ntv-button button:not(.btn--primary) {
+        @apply bg-transparent text-theme-accent-action;
+    }
+}

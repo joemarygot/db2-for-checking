@@ -1,0 +1,134 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    [closeOnBackdrop]="false"
+    (modalClose)="onCancel()"
+    [modalWidth]="resolvedWidth"
+    modalHeight="auto"
+    size="medium"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onCancel()" />
+    <div class="folder-form" data-testid="folder-form-modal">
+        <div class="folder-form__header">
+            <div class="folder-form__title-text">
+                <h4 class="folder-form__title">{{ title() }}</h4>
+                <p class="folder-form__subtitle">{{ subtitle() }}</p>
+            </div>
+        </div>
+
+        <div class="folder-form__fields">
+            @if (!isReassign()) {
+                <div
+                    class="folder-form__field"
+                    [class.folder-form__field--error]="isDuplicateName()">
+                    <label class="folder-form__field-label">Folder Name *</label>
+                    <app-input-field
+                        placeholder="Ex. Educational Assets"
+                        data-testid="folder-form-modal-name"
+                        [value]="name()"
+                        (valueChange)="onNameChange($event)" />
+                    @if (isCheckingName()) {
+                        <span
+                            class="folder-form__name-checking"
+                            data-testid="folder-form-modal-name-checking">
+                            <span class="folder-form__name-spinner"></span>
+                            Checking name availability…
+                        </span>
+                    } @else if (isDuplicateName()) {
+                        <span
+                            class="folder-form__name-error"
+                            data-testid="folder-form-modal-name-duplicate-error">
+                            Folder name already exists. Choose another.
+                        </span>
+                    }
+                </div>
+            }
+
+            @if (!isRename()) {
+                <div class="folder-form__field">
+                    <label class="folder-form__field-label">{{ hostLabel() }}</label>
+                    @if (isResolvingHost()) {
+                        <ntv-skeleton
+                            class="block w-full"
+                            width="100%"
+                            height="40px"
+                            borderRadius="4px"
+                            data-testid="folder-form-modal-host-skeleton" />
+                    } @else {
+                        <app-autocomplete
+                            [config]="hostConfig"
+                            [options]="hostOptions()"
+                            [(selectedOptions)]="selectedHost"
+                            (onSelect)="onHostSelect($event)"
+                            (onSearch)="onSearch($event)"
+                            (onFocus)="onFocus('host')"
+                            [loading]="isLoadingHosts()"
+                            data-testid="folder-form-modal-host"
+                            size="md" />
+                    }
+                </div>
+
+                @if (hasSelectedHost() && hasNoAdvertisers()) {
+                    <div
+                        class="folder-form__field-empty"
+                        data-testid="folder-form-modal-advertiser-empty">
+                        {{ noAdvertiserMessage }}
+                    </div>
+                } @else if (hasSelectedHost()) {
+                    <div class="folder-form__field">
+                        <label class="folder-form__field-label">
+                            {{ advertiserLabel() }}
+                            @if (!isReassign()) {
+                                <span class="folder-form__field-label-optional">(Optional)</span>
+                            }
+                        </label>
+                        @if (isResolvingAdvertiser()) {
+                            <ntv-skeleton
+                                class="block w-full"
+                                width="100%"
+                                height="40px"
+                                borderRadius="4px"
+                                data-testid="folder-form-modal-advertiser-skeleton" />
+                        } @else {
+                            <app-autocomplete
+                                [config]="advertiserConfig"
+                                [options]="advertiserOptions()"
+                                [(selectedOptions)]="selectedAdvertiser"
+                                (onSelect)="onAdvertiserSelect($event)"
+                                (onSearch)="onSearch($event)"
+                                (onFocus)="onFocus('advertiser')"
+                                [loading]="isLoadingAdvertisers()"
+                                data-testid="folder-form-modal-advertiser"
+                                size="md" />
+                        }
+                    </div>
+                } @else {
+                    <div
+                        class="folder-form__field-hint"
+                        data-testid="folder-form-modal-advertiser-hint">
+                        {{ advertiserHint() }}
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="folder-form__footer">
+            <ntv-button
+                size="lg"
+                [config]="cancelButtonConfig"
+                data-testid="folder-form-modal-cancel"
+                (buttonClick)="onCancel()">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                size="lg"
+                [config]="submitButtonConfig"
+                [disabled]="isSubmitDisabled()"
+                [loading]="isSaving()"
+                data-testid="folder-form-modal-submit"
+                (buttonClick)="onSubmit()">
+                {{ submitText() }}
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

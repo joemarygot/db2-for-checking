@@ -1,0 +1,7 @@
+<app-filter-dropdown
+    type="grouped"
+    [checkableParents]="true"
+    [groupedOptions]="filterTreeOptions()"
+    (groupedOptionsChanged)="onFilterOptionClick($event)"
+    (treeExpandedChange)="onTreeExpandToggle($event)">
+</app-filter-dropdown>

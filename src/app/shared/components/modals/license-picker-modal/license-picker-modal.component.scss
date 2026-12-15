@@ -1,0 +1,151 @@
+:host ::ng-deep ntv-modal.license-picker-modal .modal__content {
+    @apply rounded-[10px] border border-dark-text-secondary p-0 !important;
+    @apply max-md:max-w-[calc(100vw-2rem)] !important;
+}
+
+:host ::ng-deep ntv-modal.license-picker-modal .modal__body {
+    @apply m-0 p-0 !important;
+}
+
+.license-picker {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply h-[11px] flex items-center text-base font-bold text-primary-main;
+    }
+
+    &__subtitle {
+        @apply text-xs leading-4 text-primary-600;
+    }
+    &__list {
+        @apply flex flex-col max-h-[248px] overflow-y-auto;
+
+        &::-webkit-scrollbar {
+            @apply w-2;
+        }
+
+        &::-webkit-scrollbar-track {
+            @apply bg-white rounded;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            @apply rounded-full bg-dark-text-secondary border-2 border-solid border-white;
+        }
+
+        &::-webkit-scrollbar-button {
+            @apply hidden;
+        }
+    }
+
+    &__item {
+        @apply flex items-center gap-2.5 px-3 py-2;
+
+        ::ng-deep :is(ntv-checkbox, .ntv-checkbox-wrapper, .ntv-checkbox-label) {
+            @apply flex h-5 leading-none;
+        }
+
+        ::ng-deep .ntv-checkbox-custom {
+            @apply w-[16.5px] h-[16.5px] m-[1.75px] border rounded-sm !important;
+        }
+
+        ::ng-deep .ntv-checkbox-input:not(:checked) + .ntv-checkbox-custom {
+            @apply border-primary-400 bg-primary-30;
+        }
+    }
+
+    &__item--skeleton {
+        @apply cursor-default;
+    }
+
+    &__item--disabled {
+        @apply opacity-50;
+
+        .license-picker__label {
+            @apply cursor-not-allowed;
+        }
+    }
+
+    &__skeleton-box {
+        @apply m-[1.75px] shrink-0;
+    }
+
+    &__skeleton-label {
+        @apply flex-1;
+    }
+
+    &__label {
+        @apply flex-1 min-w-0 truncate cursor-pointer text-xs font-bold leading-4 text-primary-main;
+    }
+
+    &__empty {
+        @apply py-10 text-center text-xs text-primary-600;
+    }
+
+    &__error {
+        @apply text-sm text-red-main;
+    }
+
+    &__footer {
+        @apply flex items-center justify-end gap-2.5;
+
+        ::ng-deep ntv-button button {
+            @apply font-semibold;
+        }
+
+        ::ng-deep ntv-button.license-picker__submit button {
+            @apply h-10 px-3.5;
+
+            &:disabled {
+                @apply bg-dark-text-secondary bg-none text-[#5B6478] opacity-100 !important;
+            }
+        }
+    }
+}
+
+:host ::ng-deep ntv-modal.license-picker-modal .modal .modal__backdrop {
+    @apply bg-black/25 backdrop-blur-none !important;
+}
+
+:host-context(html.dark) {
+    ::ng-deep ntv-modal.license-picker-modal .modal__content {
+        @apply bg-theme-bg-surface border-theme-container-border !important;
+    }
+
+    .license-picker {
+        &__title,
+        &__label {
+            @apply text-theme-fg-primary;
+        }
+
+        &__subtitle,
+        &__empty {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__list {
+            &::-webkit-scrollbar-track {
+                @apply bg-theme-bg-surface;
+            }
+
+            &::-webkit-scrollbar-thumb {
+                @apply bg-theme-container-border border-theme-bg-surface;
+            }
+        }
+
+        &__item ::ng-deep .ntv-checkbox-input:not(:checked) + .ntv-checkbox-custom {
+            @apply bg-transparent border-theme-fg-secondary;
+        }
+
+        &__footer ::ng-deep ntv-button.license-picker__submit button:disabled {
+            @apply bg-theme-bg-disabled text-theme-fg-disabled !important;
+        }
+    }
+}

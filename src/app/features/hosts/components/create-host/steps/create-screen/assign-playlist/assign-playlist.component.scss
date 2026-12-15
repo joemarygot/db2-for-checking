@@ -1,0 +1,370 @@
+:host {
+    @apply flex h-full min-h-0 flex-col gap-4;
+}
+
+.assign-playlist {
+    @apply grid min-h-0 w-full flex-1 grid-cols-1 gap-5 min-[1281px]:grid-cols-2;
+
+    &__card {
+        @apply flex min-h-0 min-w-0 flex-col gap-5 overflow-hidden rounded-lg bg-theme-bg-surface p-5 shadow-main;
+    }
+
+    &__heading {
+        @apply flex h-10 shrink-0 items-center gap-2 border-0 border-l-2 border-solid border-theme-accent-action pl-4;
+    }
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+
+    &__meta {
+        @apply text-sm leading-5 text-theme-fg-secondary;
+    }
+
+    &__screen {
+        @apply flex shrink-0 flex-col gap-2.5 rounded bg-theme-bg-app p-4;
+    }
+
+    &__bg-row {
+        @apply flex items-center gap-2.5;
+    }
+
+    &__bg-chip,
+    &__bg-plus {
+        @apply inline-flex cursor-pointer items-center justify-center rounded border border-solid border-white bg-select-background text-white;
+    }
+
+    &__bg-chip {
+        @apply px-2 py-1 text-sm font-semibold leading-5;
+    }
+
+    &__bg-plus {
+        @apply size-6 rounded-full p-0;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__pick {
+        @apply mt-auto flex shrink-0 flex-col gap-2.5;
+    }
+
+    &__pick-label {
+        @apply text-xs font-semibold leading-4 text-theme-fg-primary;
+    }
+
+    &__pick-row {
+        @apply flex items-center gap-3;
+    }
+
+    &__picker {
+        @apply min-w-0 flex-1;
+
+        app-async-autocomplete {
+            @apply block w-full;
+        }
+    }
+
+    &__btn-content {
+        @apply flex w-full items-center gap-2;
+    }
+
+    &__btn-label {
+        @apply whitespace-nowrap text-inherit;
+    }
+
+    &__btn-icon {
+        @apply shrink-0 fill-current text-inherit;
+    }
+
+    &__contents-header {
+        @apply flex shrink-0 flex-wrap items-center justify-between gap-3;
+    }
+
+    &__contents-title {
+        @apply m-0 flex min-w-0 items-baseline gap-1;
+
+        b {
+            @apply truncate text-base font-bold leading-6 text-theme-fg-primary;
+        }
+
+        span {
+            @apply shrink-0 text-xs leading-5 text-theme-fg-secondary;
+        }
+    }
+
+    &__contents-actions {
+        @apply flex shrink-0 items-center gap-2.5;
+    }
+
+    &__upload-btn,
+    &__empty-upload {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-primary-100 px-4 text-sm font-semibold text-primary-main;
+
+        &:hover:not(:disabled) {
+            @apply bg-primary-200;
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed opacity-50;
+        }
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__upload-btn {
+        @apply h-8;
+    }
+
+    &__empty-upload {
+        @apply h-12;
+    }
+
+    &__contents-grid {
+        @apply grid min-h-0 flex-1 grid-cols-2 content-start gap-2.5 overflow-y-auto p-px sm:grid-cols-3 min-[1281px]:grid-cols-5;
+
+        scrollbar-width: thin;
+        scrollbar-color: theme('colors.accent.main') transparent;
+    }
+
+    &__empty {
+        @apply flex flex-1 items-center justify-center py-6 text-center text-sm text-theme-fg-secondary;
+    }
+
+    &__contents-empty {
+        @apply flex min-h-0 flex-1 flex-col items-center justify-center gap-4 text-center;
+
+        p {
+            @apply m-0 max-w-[420px] text-sm leading-5 text-theme-fg-secondary;
+        }
+    }
+
+    &__contents-empty-actions {
+        @apply flex items-center gap-3;
+    }
+
+    &__contents-loading {
+        @apply flex min-h-0 flex-1 flex-col items-center justify-center gap-3 py-10 text-center;
+    }
+
+    &__contents-spinner {
+        @apply h-8 w-8 rounded-full border-4 border-solid border-theme-container-border border-t-accent-main;
+        animation: assign-playlist-spin 0.8s linear infinite;
+    }
+
+    &__contents-loading-text {
+        @apply text-sm text-theme-fg-secondary;
+    }
+
+    &__contents-pagination {
+        @apply mt-2 flex shrink-0 items-center justify-center border-0 border-t border-solid border-theme-container-border pt-2.5;
+    }
+
+    &__contents-more-btn {
+        @apply flex items-center gap-1.5 text-sm font-medium text-accent-main transition-colors duration-200;
+
+        &:hover:not(:disabled) {
+            @apply text-accent-600;
+
+            .assign-playlist__contents-more-icon {
+                @apply translate-x-0.5;
+            }
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed text-theme-fg-disabled;
+        }
+    }
+
+    &__contents-more-icon {
+        @apply h-[9px] w-[9px] shrink-0 transition-transform duration-200;
+    }
+
+    &__alert {
+        @apply flex shrink-0 items-center gap-2 rounded bg-danger-50 px-3 py-2.5 text-xs leading-5 text-danger-main;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+}
+
+@keyframes assign-playlist-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.canvas {
+    @apply relative aspect-video w-full;
+
+    &__bg {
+        @apply absolute inset-0 box-border cursor-default overflow-hidden border-2 border-dashed border-zone-swatch bg-information-300 p-0;
+
+        img {
+            @apply absolute inset-0 block h-full w-full object-cover;
+        }
+
+        &--clickable {
+            @apply cursor-pointer;
+        }
+
+        &--selected {
+            @apply border-theme-accent-action;
+        }
+
+        &--selected:not(.canvas__bg--assigned) {
+            @apply bg-theme-accent-action;
+        }
+
+        &--selected.canvas__bg--assigned {
+            @apply border-solid;
+        }
+    }
+
+    &__zones {
+        @apply pointer-events-none absolute inset-[7px];
+    }
+
+    &__cell {
+        @apply pointer-events-auto absolute box-border p-[5px];
+    }
+}
+
+.zone {
+    @apply relative box-border flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden border-2 border-dashed border-white bg-zone-swatch p-3 text-left;
+
+    &:hover {
+        @apply border-theme-accent-action;
+    }
+
+    &--selected {
+        @apply bg-theme-accent-action;
+    }
+
+    &--assigned {
+        @apply border-solid border-transparent;
+    }
+
+    &--assigned.zone--selected {
+        @apply border-theme-accent-action;
+    }
+
+    &__image {
+        @apply absolute inset-0 block h-full w-full object-cover;
+    }
+
+    &__plus {
+        @apply relative inline-flex size-6 flex-none items-center justify-center self-end rounded-full border border-solid border-white bg-select-background text-white;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__label {
+        @apply relative inline-flex max-w-full items-center self-start truncate rounded border border-solid border-white bg-select-background px-2 py-1 text-sm font-semibold leading-5 text-white;
+    }
+}
+
+.content-tile {
+    @apply flex min-w-0 flex-col overflow-hidden rounded-md border-[0.5px] border-solid border-theme-container-border bg-theme-bg-surface;
+
+    &--pending {
+        @apply border-warning-main;
+    }
+
+    &__image {
+        @apply relative block aspect-[16/10] flex-none overflow-hidden bg-black;
+
+        img {
+            @apply absolute inset-0 block h-full w-full object-cover;
+        }
+    }
+
+    &__pill {
+        @apply absolute left-2.5 top-2.5 inline-flex h-4 items-center rounded-[10px] bg-information-50 px-1.5 text-[10px] font-semibold leading-3 text-information-main;
+
+        &--video {
+            @apply bg-danger-50 text-danger-main;
+        }
+    }
+
+    &__flag,
+    &__remove {
+        @apply absolute top-2 flex size-[18px] items-center justify-center rounded-full border-0 bg-theme-bg-surface p-0;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &::after {
+            content: attr(data-tooltip);
+            @apply pointer-events-none absolute right-0 top-full z-10 mt-1 whitespace-nowrap rounded bg-primary-800 px-2 py-1 text-[10px] font-bold text-white opacity-0 transition-opacity;
+        }
+
+        &:hover::after {
+            @apply opacity-100;
+        }
+    }
+
+    &__flag {
+        @apply right-8 cursor-help text-warning-main;
+    }
+
+    &__remove {
+        @apply right-2 cursor-pointer text-danger-main;
+    }
+
+    .content-tile__caption {
+        @apply flex h-10 flex-none items-center gap-1.5 bg-primary-50 px-2.5;
+    }
+
+    .content-tile__name {
+        @apply min-w-0 flex-1 truncate text-xs font-semibold leading-4 text-theme-fg-primary;
+    }
+
+    .content-tile__view {
+        @apply flex size-5 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-theme-fg-secondary;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+}
+
+:host ::ng-deep ntv-autocomplete {
+    .option-content {
+        @apply items-center;
+    }
+
+    .option-separator {
+        @apply hidden;
+    }
+
+    .option-group {
+        @apply shrink-0 rounded-full bg-success-main px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-white;
+    }
+}
+
+:host-context(.dark) {
+    .assign-playlist__card {
+        @apply border border-solid border-theme-container-border shadow-none;
+    }
+
+    .assign-playlist__alert {
+        @apply bg-danger-main/10;
+    }
+
+    .assign-playlist__upload-btn,
+    .assign-playlist__empty-upload {
+        @apply bg-theme-bg-active text-theme-fg-primary;
+    }
+
+    .content-tile__caption {
+        @apply bg-theme-bg-app;
+    }
+}

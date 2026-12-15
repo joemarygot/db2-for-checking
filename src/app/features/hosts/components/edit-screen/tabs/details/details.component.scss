@@ -1,0 +1,99 @@
+.details-form {
+    @apply flex flex-col gap-5;
+
+    &__edit-btn {
+        @apply flex h-[14px] w-[14px] cursor-pointer items-center justify-center border-none bg-transparent p-0 text-primary-600;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+}
+
+.form-row {
+    @apply grid gap-5;
+
+    &--full {
+        @apply grid-cols-1;
+    }
+
+    &--2col {
+        @apply grid-cols-2;
+    }
+
+    &--3col {
+        @apply grid-cols-3;
+    }
+}
+
+:host ::ng-deep {
+    .input-label {
+        @apply mb-1 text-sm font-bold leading-6 text-primary-600;
+    }
+
+    ntv-input {
+        --input-background-color: theme('colors.primary.30');
+        --input-variant-color: theme('colors.primary.main');
+        --input-border-color: theme('colors.primary.main');
+        --input-text-color: theme('colors.primary.main');
+        --input-label-color: theme('colors.primary.600');
+
+        .input__wrapper {
+            @apply rounded;
+        }
+
+        .input__wrapper input {
+            @apply text-sm font-bold leading-6 !important;
+        }
+
+        .input__wrapper input::placeholder {
+            @apply font-normal;
+        }
+
+        &:has(input:disabled) {
+            --input-background-color: theme('colors.white');
+            --input-disabled-bg: theme('colors.white');
+            --input-border-color: theme('colors.primary.300');
+            --input-text-color: theme('colors.primary.300');
+
+            .input__wrapper input:disabled {
+                @apply font-normal text-primary-300 opacity-100 [-webkit-text-fill-color:theme(colors.primary.300)] !important;
+            }
+        }
+    }
+
+    .details-form__read-only .input__wrapper {
+        @apply pointer-events-auto;
+    }
+}
+
+:host-context(.dark) {
+    .details-form__edit-btn {
+        @apply text-theme-fg-secondary;
+    }
+
+    ::ng-deep {
+        .input-label {
+            @apply text-theme-fg-secondary;
+        }
+
+        ntv-input {
+            --input-background-color: var(--bg-surface);
+            --input-variant-color: var(--container-border);
+            --input-border-color: var(--container-border);
+            --input-text-color: var(--fg-primary);
+            --input-label-color: var(--fg-secondary);
+
+            &:has(input:disabled) {
+                --input-background-color: var(--bg-disabled);
+                --input-disabled-bg: var(--bg-disabled);
+                --input-border-color: var(--container-border);
+                --input-text-color: var(--fg-disabled);
+
+                .input__wrapper input:disabled {
+                    @apply text-theme-fg-disabled [-webkit-text-fill-color:var(--fg-disabled)] #{!important};
+                }
+            }
+        }
+    }
+}

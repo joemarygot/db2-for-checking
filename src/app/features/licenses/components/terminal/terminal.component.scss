@@ -1,0 +1,55 @@
+.terminal {
+    @apply flex gap-5;
+
+    &-card {
+        @apply p-5 flex flex-col h-full;
+
+        h3 {
+            @apply text-xl font-bold text-primary-main;
+        }
+    }
+
+    &__script {
+        @apply flex-1;
+
+        &-header {
+            @apply mb-5;
+
+            h3 {
+                @apply text-sm text-primary-main;
+            }
+
+            p {
+                @apply text-primary-main text-[10px];
+            }
+        }
+
+        &-content {
+            @apply bg-primary-main rounded-md p-6 h-full;
+        }
+
+        &-command {
+            @apply mt-auto pt-5 flex items-center gap-3;
+        }
+    }
+
+    &__logs {
+        @apply flex-1;
+    }
+}
+
+.terminal-editor {
+    @apply flex gap-2 h-full;
+
+    &__prompt {
+        @apply text-accent-main font-mono text-sm select-none;
+    }
+
+    &__input {
+        @apply flex-1 bg-transparent border-none outline-none text-accent-main font-mono text-xs resize-none p-0;
+
+        &::placeholder {
+            @apply text-accent-main opacity-50;
+        }
+    }
+}

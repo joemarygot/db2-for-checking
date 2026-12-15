@@ -1,0 +1,297 @@
+<ntv-modal
+    size="xlarge"
+    modalWidth="900px"
+    [modalHeight]="modalHeight()"
+    [customClass]="customClass()"
+    [isVisible]="showAddContentModal()"
+    [showHeader]="true"
+    [showFooter]="true"
+    [closeOnBackdrop]="false"
+    [closeOnEscape]="false"
+    (modalClose)="onClose()">
+    <app-modal-close (closed)="onRequestClose()" />
+    <div modal-header class="modal__header" title="Close add content modal">
+        <h3 class="modal__header--title">{{ title() }}</h3>
+    </div>
+
+    <div class="modal__body">
+        @if (showStepper()) {
+            <div
+                class="modal__stepper"
+                [class.modal__stepper--plain]="source() === 'channel-library'"
+                data-testid="add-content-stepper">
+                <ntv-stepper
+                    [steps]="addContentSteps()"
+                    [config]="stepperConfig()"
+                    [currentStep]="currentStepIndex()"
+                    (stepClick)="onStepClick($event)" />
+            </div>
+        }
+
+        <div class="modal__steps">
+            @switch (currentStepIndex()) {
+                @case (0) {
+                    @if (source() === 'media-library' && isBlockLoading()) {
+                        <div class="modal__loading" data-testid="add-content-block-loading">
+                            <app-auth-loader [size]="loaderSize" />
+                        </div>
+                    } @else if (source() === 'media-library') {
+                        <app-select-assets-modal
+                            [lockChannel]="isEditingBlock()"
+                            [showTabs]="showSelectAssetsTabs()"
+                            [showProgrammaticTab]="showProgrammaticTab()"
+                            [showWidgetsTab]="showWidgetsTab()"
+                            [selectedContentType]="selectedContentType()"
+                            [dealerId]="dealerId()"
+                            [singleSelect]="singleSelect()"
+                            [subtitle]="selectAssetsSubtitle()"
+                            [searchPlaceholder]="selectAssetsSearchPlaceholder()" />
+                    } @else {
+                        <div class="add-content-picker" data-testid="add-content-picker">
+                            <div class="add-content-picker__header">
+                                <div class="add-content-picker__heading">
+                                    <h3 class="add-content-picker__heading-title">
+                                        {{ resolvedPickerTitle() }}
+                                    </h3>
+                                    @if (resolvedPickerSubtitle()) {
+                                        <p class="add-content-picker__heading-subtitle">
+                                            {{ resolvedPickerSubtitle() }}
+                                        </p>
+                                    }
+                                </div>
+                                @if (showPickerSearch()) {
+                                    <div class="add-content-picker__search">
+                                        <app-searchbar
+                                            size="md"
+                                            [placeholder]="resolvedSearchPlaceholder()"
+                                            [minCharacters]="1"
+                                            [showClearButton]="true"
+                                            [hideOuterSearchButton]="true"
+                                            (searchTriggered)="onPickerSearchTriggered($event)" />
+                                    </div>
+                                }
+                            </div>
+
+                            @if (pickerTabs().length > 0) {
+                                <app-tabs
+                                    class="add-content-picker__tabs"
+                                    [tabs]="pickerTabs()"
+                                    [(selectedTabIndex)]="activePickerTab"
+                                    (tabClicked)="pickerTabChange.emit($event)"
+                                    data-testid="add-content-picker-tabs" />
+                            }
+
+                            <div
+                                class="add-content-picker__content"
+                                data-testid="add-content-picker-grid">
+                                @if (source() === 'channel-library' && isChannelLoading()) {
+                                    <div
+                                        class="add-content-skeleton"
+                                        data-testid="add-content-picker-skeleton">
+                                        @for (tile of channelSkeletonTiles; track tile) {
+                                            <ng-container [ngTemplateOutlet]="skeletonTile" />
+                                        }
+                                    </div>
+                                } @else if (source() === 'channel-library') {
+                                    <app-channel-library-gallery
+                                        [items]="channelItems()"
+                                        [isLoading]="false"
+                                        [isLoadingMore]="false"
+                                        [hasMoreItems]="false"
+                                        [bulkSelectMode]="true"
+                                        [galleryColumns]="channelGalleryColumns"
+                                        [skeletonCount]="channelSkeletonCount"
+                                        [hoverEffects]="true"
+                                        [showDuration]="true"
+                                        [showThumbnailTag]="true"
+                                        [showActionButtons]="false"
+                                        [showFooter]="false"
+                                        [clickable]="true"
+                                        [nameClickable]="false"
+                                        [selectable]="true"
+                                        [hoverSelect]="true"
+                                        [multiSelect]="true"
+                                        [selectedIds]="channelSelectedIds()"
+                                        [showLabels]="true"
+                                        [showMetadata]="false"
+                                        (selectionToggle)="onChannelSelectionToggle($event)"
+                                        data-testid="add-content-picker-gallery" />
+
+                                    @if (isChannelLoadingMore()) {
+                                        <div
+                                            class="add-content-skeleton add-content-skeleton--more"
+                                            data-testid="add-content-picker-loading-more">
+                                            @for (tile of channelLoadMoreTiles; track tile) {
+                                                <ng-container [ngTemplateOutlet]="skeletonTile" />
+                                            }
+                                        </div>
+                                    }
+                                } @else if (activeTabTemplate(); as tabTemplate) {
+                                    <ng-container [ngTemplateOutlet]="tabTemplate" />
+                                } @else {
+                                    <ng-content />
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                @case (1) {
+                    @if (showPreviewStep() && source() === 'channel-library') {
+                        <div class="add-content-preview" data-testid="add-content-preview">
+                            <div class="add-content-picker__heading">
+                                <h3 class="add-content-picker__heading-title">Preview Contents</h3>
+                                <p class="add-content-picker__heading-subtitle">
+                                    View and interact with the selected media items.
+                                </p>
+                            </div>
+
+                            <div
+                                class="add-content-preview__panel"
+                                data-testid="add-content-preview-panel">
+                                <p
+                                    class="add-content-preview__count"
+                                    data-testid="add-content-preview-count">
+                                    Count: {{ channelSelectedItems().length }}
+                                </p>
+                                <div
+                                    class="add-content-preview__grid"
+                                    data-testid="add-content-preview-grid">
+                                    <app-channel-library-gallery
+                                        [items]="channelSelectedItems()"
+                                        [galleryColumns]="channelGalleryColumns"
+                                        [hoverEffects]="true"
+                                        [showDuration]="true"
+                                        [showThumbnailTag]="true"
+                                        [showActionButtons]="false"
+                                        [showEditButton]="false"
+                                        [showDeleteButton]="false"
+                                        [showFooter]="false"
+                                        [clickable]="false"
+                                        [nameClickable]="false"
+                                        [selectable]="false"
+                                        [multiSelect]="false"
+                                        [showLabels]="true"
+                                        [showMetadata]="false"
+                                        data-testid="add-content-preview-gallery" />
+                                </div>
+                            </div>
+                        </div>
+                    } @else if (showPreviewStep()) {
+                        <app-preview
+                            [contentType]="selectedContentType()"
+                            [lockChannel]="isEditingBlock()" />
+                    }
+                }
+                @case (2) {
+                    @if (showSettingsStep()) {
+                        <app-settings
+                            [contentType]="selectedContentType()"
+                            [playlistId]="playlistId()"
+                            [channelInfo]="channelInfo()" />
+                    }
+                }
+                @default {
+                    <div class="stepper-not-implemented">Step component not implemented yet</div>
+                }
+            }
+        </div>
+
+        @if (showPickerNote()) {
+            <div class="modal__note" data-testid="add-content-picker-note">
+                <svg class="modal__note-icon" width="18" height="18">
+                    <use xlink:href="assets/icons/icons-sprite.svg#info-outline"></use>
+                </svg>
+                <p class="modal__note-text">{{ pickerNote() }}</p>
+            </div>
+        }
+    </div>
+
+    <div modal-footer class="modal__footer">
+        <div class="modal__footer--extra">
+            @if (showFooterStart()) {
+                <ng-content select="[add-content-footer-start]" />
+            }
+        </div>
+
+        <div class="modal__footer--controls">
+            @if (currentStepIndex() > 0) {
+                <ntv-button
+                    size="xl"
+                    variant="primary"
+                    color="custom"
+                    customColor="#E6E7EA"
+                    textColor="#091635"
+                    [gradient]="false"
+                    (buttonClick)="onPreviousStep()">
+                    <span class="btn-span--md">Previous</span>
+                </ntv-button>
+            }
+            <ntv-button
+                size="xl"
+                [variant]="confirmButtonVariant()"
+                [disabled]="!isCurrentStepValid() || isBusy() || isConfirmBlocked()"
+                [loading]="isBusy()"
+                (buttonClick)="onNextStep()">
+                <span class="btn-span--md">
+                    {{
+                        currentStepIndex() === addContentSteps().length - 1
+                            ? confirmLabel()
+                            : 'Next'
+                    }}
+                </span>
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>
+
+<ng-template #skeletonTile>
+    <div class="skeleton-tile" data-testid="add-content-skeleton-tile">
+        <div class="skeleton-tile__media">
+            <ntv-skeleton
+                class="skeleton-tile__image"
+                width="100%"
+                height="100%"
+                borderRadius="6px" />
+            <ntv-skeleton
+                class="skeleton-tile__tag"
+                width="44px"
+                height="18px"
+                borderRadius="9999px" />
+        </div>
+        <div class="skeleton-tile__info">
+            <ntv-skeleton
+                class="skeleton-tile__title"
+                width="100%"
+                height="12px"
+                borderRadius="4px" />
+            <ntv-skeleton width="32px" height="10px" borderRadius="4px" />
+        </div>
+    </div>
+</ng-template>
+
+@if (showResultModal()) {
+    <app-confirmation-modal
+        [type]="resultModalConfig().type"
+        [isVisible]="showResultModal()"
+        [title]="resultModalConfig().title"
+        [message]="resultModalConfig().message"
+        confirmText="Close"
+        (confirm)="onResultModalClose()"
+        (modalClose)="onResultModalClose()" />
+}
+
+@if (showDiscardModal()) {
+    <app-confirmation-modal
+        type="warning"
+        [isVisible]="showDiscardModal()"
+        [title]="discardCopy().title"
+        [message]="discardCopy().message"
+        confirmText="Discard"
+        cancelText="Keep Editing"
+        [showCancelButton]="true"
+        [closeOnBackdrop]="false"
+        (confirm)="onConfirmDiscard()"
+        (cancel)="onCancelDiscard()"
+        (modalClose)="onCancelDiscard()"
+        data-testid="add-content-discard-modal" />
+}

@@ -1,0 +1,385 @@
+<ntv-modal
+    class="content-scan"
+    [isVisible]="true"
+    size="large"
+    [modalWidth]="isGrid() ? '1046px' : '760px'"
+    [closeOnBackdrop]="false"
+    [closeOnEscape]="false"
+    [showFooter]="true"
+    (modalClose)="close()"
+    data-testid="content-scan-modal">
+    <app-modal-close (closed)="close()" />
+    <div modal-header class="content-scan__header">
+        <h1 class="content-scan__title">AI Content Scan</h1>
+    </div>
+
+    <div class="content-scan__body">
+        <div class="content-scan__top" data-testid="content-scan-progress">
+            <div class="content-scan__summary">
+                @if (isGrid() && newRows().length > 0) {
+                    <ntv-checkbox
+                        class="content-scan__all"
+                        [label]="'Create all as advertisers (' + newRows().length + ')'"
+                        [checked]="allTicked()"
+                        [indeterminate]="someTicked()"
+                        [disabled]="isRunning() || isCreating()"
+                        (checkedChange)="toggleAll($event)"
+                        data-testid="content-scan-create-all" />
+                } @else {
+                    <span></span>
+                }
+                <span class="content-scan__count">
+                    @if (isRunning()) {
+                        <span class="content-scan__badge">
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#sparkles'" />
+                            </svg>
+                            {{ runningText() }}
+                        </span>
+                    }
+                    <span>{{ doneCount() }} / {{ rows().length }}</span>
+                </span>
+            </div>
+            <div class="content-scan__bar">
+                <span [style.width.%]="percent()"></span>
+            </div>
+        </div>
+
+        @if (isGrid()) {
+            <ul class="content-scan__grid" data-testid="content-scan-grid">
+                @for (row of pagedRows(); track row.key) {
+                    <li
+                        class="content-scan__card"
+                        [class.content-scan__card--running]="row.state === 'running'"
+                        [title]="row.fileName"
+                        data-testid="content-scan-card">
+                        @if (row.state === 'waiting') {
+                            <span class="content-scan__wait">Waiting</span>
+                        } @else if (row.state === 'running') {
+                            <span class="content-scan__wait content-scan__wait--running">
+                                <span class="content-scan__spin"></span>
+                                Analyzing…
+                            </span>
+                            <span class="content-scan__skeleton">
+                                <i></i>
+                                <i></i>
+                                <i></i>
+                            </span>
+                        } @else {
+                            <ng-container
+                                [ngTemplateOutlet]="cardBody"
+                                [ngTemplateOutletContext]="{ $implicit: row }" />
+                        }
+                    </li>
+                }
+            </ul>
+            <div class="content-scan__pager" data-testid="content-scan-pager">
+                <span>{{ pagerText() }}</span>
+                @if (pageCount() > 1) {
+                    <span class="content-scan__pages">
+                        @for (item of pages(); track item) {
+                            <button
+                                type="button"
+                                class="content-scan__page"
+                                [class.content-scan__page--active]="item === page()"
+                                (click)="page.set(item)">
+                                {{ item }}
+                            </button>
+                        }
+                    </span>
+                }
+            </div>
+        } @else {
+            @for (row of rows(); track row.key) {
+                <div
+                    class="content-scan__row"
+                    [class.content-scan__row--running]="row.state === 'running'"
+                    data-testid="content-scan-row">
+                    @if (row.thumbnailUrl && !brokenThumbs().has(row.key)) {
+                        <img
+                            class="content-scan__thumb"
+                            [src]="row.thumbnailUrl"
+                            alt=""
+                            (error)="onThumbError(row.key)" />
+                    } @else {
+                        <span class="content-scan__thumb content-scan__thumb--empty">
+                            <svg width="24" height="24">
+                                <use
+                                    [attr.href]="
+                                        spritePath + (row.isVideo ? '#videos' : '#images')
+                                    " />
+                            </svg>
+                        </span>
+                    }
+                    <div class="content-scan__main">
+                        <b class="content-scan__file" [title]="row.fileName">{{ row.fileName }}</b>
+                        @if (row.state === 'running') {
+                            <span class="content-scan__wait content-scan__wait--running">
+                                <span class="content-scan__spin"></span>
+                                Analyzing…
+                            </span>
+                            <span class="content-scan__skeleton content-scan__skeleton--two">
+                                <i></i>
+                                <i></i>
+                                <i></i>
+                                <i></i>
+                            </span>
+                        } @else if (row.state === 'done') {
+                            @if (
+                                row.result && (row.status === 'new' || row.status === 'advertiser')
+                            ) {
+                                <dl class="content-scan__details">
+                                    @for (detail of detailsOf(row.result); track detail.label) {
+                                        <div>
+                                            <dt>
+                                                <svg width="12" height="12">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + detail.icon
+                                                        " />
+                                                </svg>
+                                                {{ detail.label }}
+                                            </dt>
+                                            <dd>
+                                                @if (detail.value) {
+                                                    {{ detail.value }}
+                                                } @else {
+                                                    <em>Not found</em>
+                                                }
+                                            </dd>
+                                        </div>
+                                    }
+                                </dl>
+                                <div class="content-scan__brand" data-testid="content-scan-brand">
+                                    <span class="content-scan__brand-title">Branding</span>
+                                    <div class="content-scan__brand-items">
+                                        <div class="content-scan__brand-item">
+                                            <small>Logo</small>
+                                            @if (row.result.logoUrl) {
+                                                <img
+                                                    class="content-scan__logo"
+                                                    [src]="row.result.logoUrl"
+                                                    [alt]="row.result.businessName + ' logo'" />
+                                            } @else {
+                                                <em>Not found</em>
+                                            }
+                                        </div>
+                                        <div class="content-scan__brand-item">
+                                            <small>Primary Color</small>
+                                            <ng-container
+                                                [ngTemplateOutlet]="swatch"
+                                                [ngTemplateOutletContext]="{
+                                                    $implicit: row.result.primaryColor,
+                                                }" />
+                                        </div>
+                                        <div class="content-scan__brand-item">
+                                            <small>Secondary Color</small>
+                                            <ng-container
+                                                [ngTemplateOutlet]="swatch"
+                                                [ngTemplateOutletContext]="{
+                                                    $implicit: row.result.secondaryColor,
+                                                }" />
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            <ng-container
+                                [ngTemplateOutlet]="statusLong"
+                                [ngTemplateOutletContext]="{ $implicit: row }" />
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div modal-footer class="content-scan__footer">
+        <span class="content-scan__note">Unticked content is uploaded as <b>Others</b>.</span>
+        <ntv-button
+            variant="primary"
+            size="xl"
+            [disabled]="isRunning() || isCreating()"
+            data-testid="content-scan-upload"
+            (buttonClick)="upload()">
+            {{ uploadLabel() }}
+        </ntv-button>
+    </div>
+</ntv-modal>
+
+<ng-template #cardBody let-row>
+    @switch (row.status) {
+        @case ('none') {
+            <span class="content-scan__head">
+                <span class="content-scan__mark">
+                    <svg width="16" height="16">
+                        <use [attr.href]="spritePath + '#info-circle'" />
+                    </svg>
+                </span>
+                <b>No business details found</b>
+            </span>
+            <span class="content-scan__status content-scan__status--muted">
+                Uploaded as <b>Others</b>
+            </span>
+        }
+        @case ('unmatchedHost') {
+            <span class="content-scan__head">
+                <span class="content-scan__mark">
+                    <svg width="16" height="16">
+                        <use [attr.href]="spritePath + '#map'" />
+                    </svg>
+                </span>
+                <b>{{ row.result?.businessName }}</b>
+            </span>
+            <span class="content-scan__status content-scan__status--muted">
+                No matching host · <b>Others</b>
+            </span>
+        }
+        @case ('host') {
+            <span class="content-scan__head">
+                <span class="content-scan__mark">
+                    <svg width="16" height="16">
+                        <use [attr.href]="spritePath + '#map'" />
+                    </svg>
+                </span>
+                <b>{{ row.result?.matchedHostName }}</b>
+            </span>
+            <span class="content-scan__status content-scan__status--info">
+                Existing host
+                <ntv-checkbox
+                    size="sm"
+                    label="Assign to this host"
+                    [checked]="row.ticked"
+                    [disabled]="isCreating()"
+                    (checkedChange)="toggle(row, $event)" />
+            </span>
+        }
+        @default {
+            <span class="content-scan__head">
+                @if (row.result?.logoUrl) {
+                    <img
+                        class="content-scan__mark"
+                        [src]="row.result.logoUrl"
+                        [alt]="row.result.businessName + ' logo'" />
+                } @else {
+                    <span class="content-scan__mark"></span>
+                }
+                <b>{{ row.result?.businessName }}</b>
+            </span>
+            <span class="content-scan__lines">
+                <span class="content-scan__line content-scan__line--top">
+                    <span class="content-scan__line">
+                        <svg width="12" height="12">
+                            <use [attr.href]="spritePath + '#phone'" />
+                        </svg>
+                        <span>{{ row.result?.phone || 'Not found' }}</span>
+                    </span>
+                    <span class="content-scan__swatches">
+                        @for (color of colorsOf(row.result); track color) {
+                            <i [style.background]="color" [title]="color"></i>
+                        }
+                    </span>
+                </span>
+                <span class="content-scan__line">
+                    <svg width="12" height="12">
+                        <use [attr.href]="spritePath + '#globe'" />
+                    </svg>
+                    <span>{{ row.result?.website || 'Not found' }}</span>
+                </span>
+                <span class="content-scan__line">
+                    <svg width="12" height="12">
+                        <use [attr.href]="spritePath + '#location-pin'" />
+                    </svg>
+                    <span>{{ row.result?.location || 'Not found' }}</span>
+                </span>
+            </span>
+            @if (row.status === 'advertiser') {
+                <span class="content-scan__status content-scan__status--info">
+                    Existing advertiser
+                    <ntv-checkbox
+                        size="sm"
+                        label="Assign to this advertiser"
+                        [checked]="row.ticked"
+                        [disabled]="isCreating()"
+                        (checkedChange)="toggle(row, $event)" />
+                </span>
+            } @else {
+                <span class="content-scan__status content-scan__status--new">
+                    <ntv-checkbox
+                        size="sm"
+                        label="Create as advertiser"
+                        [checked]="row.ticked"
+                        [disabled]="isCreating()"
+                        (checkedChange)="toggle(row, $event)"
+                        data-testid="content-scan-create" />
+                </span>
+            }
+        }
+    }
+</ng-template>
+
+<ng-template #statusLong let-row>
+    @switch (row.status) {
+        @case ('none') {
+            <span class="content-scan__status content-scan__status--muted">
+                No business details found. Uploaded as <b>Others</b>.
+            </span>
+        }
+        @case ('unmatchedHost') {
+            <span class="content-scan__status content-scan__status--muted">
+                Host content ({{ row.result?.businessName }}). No matching host, uploaded as
+                <b>Others</b>.
+            </span>
+        }
+        @case ('host') {
+            <span class="content-scan__status content-scan__status--info">
+                <span
+                    ><b>{{ row.result?.matchedHostName }}</b> is an existing host.</span
+                >
+                <ntv-checkbox
+                    size="sm"
+                    [label]="'Assign this content to ' + row.result?.matchedHostName"
+                    [checked]="row.ticked"
+                    [disabled]="isCreating()"
+                    (checkedChange)="toggle(row, $event)" />
+            </span>
+        }
+        @case ('advertiser') {
+            <span class="content-scan__status content-scan__status--info">
+                <span
+                    ><b>{{ row.result?.matchedAdvertiserName }}</b> is an existing advertiser.</span
+                >
+                <ntv-checkbox
+                    size="sm"
+                    [label]="'Assign this content to ' + row.result?.matchedAdvertiserName"
+                    [checked]="row.ticked"
+                    [disabled]="isCreating()"
+                    (checkedChange)="toggle(row, $event)" />
+            </span>
+        }
+        @default {
+            <span class="content-scan__status content-scan__status--new">
+                <span
+                    ><b>{{ row.result?.businessName }}</b> isn’t an advertiser yet.</span
+                >
+                <ntv-checkbox
+                    size="sm"
+                    [label]="'Create ' + row.result?.businessName + ' as an advertiser'"
+                    [checked]="row.ticked"
+                    [disabled]="isCreating()"
+                    (checkedChange)="toggle(row, $event)"
+                    data-testid="content-scan-create" />
+            </span>
+        }
+    }
+</ng-template>
+
+<ng-template #swatch let-color>
+    @if (color) {
+        <span class="content-scan__color">
+            <i [style.background]="color"></i>
+            {{ color.toUpperCase() }}
+        </span>
+    } @else {
+        <em>Not found</em>
+    }
+</ng-template>

@@ -1,0 +1,222 @@
+<ng-template #subNavBarContent>
+    <div class="dealer-advertisers__actions" data-testid="dealer-advertisers-actions">
+        @if (canShowAnalytics()) {
+            <ntv-button
+                size="xl"
+                rounded="md"
+                variant="primary"
+                class="dealer-advertisers__analytics-btn"
+                [active]="showAnalytics()"
+                (buttonClick)="toggleAnalytics()"
+                data-testid="advertisers-analytics-toggle">
+                <div class="main-btn" data-testid="advertisers-analytics-toggle-inner">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons.reportsOutline"></use>
+                    </svg>
+                    <span>{{ showAnalytics() ? 'Hide Analytics' : 'Show Analytics' }}</span>
+                    <svg
+                        class="dealer-advertisers__chevron"
+                        [class.dealer-advertisers__chevron--open]="showAnalytics()"
+                        width="12"
+                        height="12">
+                        <use [attr.href]="spritePath + '#' + icons.chevronDown"></use>
+                    </svg>
+                </div>
+            </ntv-button>
+        }
+        <app-button
+            label="Create Advertiser Profile"
+            iconKey="ads"
+            size="xl"
+            gap="gap-3"
+            variant="primary"
+            (buttonClick)="isCreateWizardOpen.set(true)" />
+    </div>
+</ng-template>
+
+<div class="dealer-advertisers layout-spacing" data-testid="dealer-advertisers">
+    <div class="dealer-advertisers__stats" data-testid="dealer-advertisers-stats">
+        @if (isLoading()) {
+            @for (item of [1, 2, 3]; track item) {
+                <app-stats-card [isLoading]="true" [hasTotal]="true" width="100%" />
+            }
+        } @else {
+            @for (card of statCards(); track card.title) {
+                <app-stats-card [statsData]="card" [hasTotal]="true" width="100%" />
+            }
+        }
+    </div>
+
+    @if (canShowAnalytics()) {
+        <div
+            class="dealer-advertisers__analytics"
+            [class.dealer-advertisers__analytics--visible]="showAnalytics()"
+            data-testid="dealer-advertisers-analytics">
+            <div class="dealer-advertisers__analytics-inner">
+                <div
+                    class="dealer-advertisers__growth"
+                    [class.dealer-advertisers__growth--admin]="isAdminView()"
+                    data-testid="dealer-advertisers-growth">
+                    <div class="dealer-advertisers__growth-menus chart-menus">
+                        @if (isAdminView()) {
+                            <ntv-dropdown
+                                [options]="chartDealers()"
+                                [value]="chartDealer()"
+                                [fullWidth]="false"
+                                minWidth="150px"
+                                data-testid="dealer-advertisers-chart-dealer"
+                                (selectionChange)="onChartDealer($event)" />
+                        }
+                        <ntv-dropdown
+                            [options]="chartMonths"
+                            [value]="chartMonth()"
+                            [fullWidth]="false"
+                            minWidth="120px"
+                            data-testid="dealer-advertisers-chart-month"
+                            (selectionChange)="onChartMonth($event)" />
+                        <ntv-dropdown
+                            [options]="chartYears"
+                            [value]="chartYear()"
+                            [fullWidth]="false"
+                            minWidth="84px"
+                            data-testid="dealer-advertisers-chart-year"
+                            (selectionChange)="onChartYear($event)" />
+                    </div>
+                    @if (hasChartData()) {
+                        <ntv-graph
+                            [config]="thresholdChart()"
+                            [hideBackgroundCard]="true"
+                            [showSwitchGraphButton]="false"
+                            [showDetailedView]="false"></ntv-graph>
+                    } @else {
+                        <ntv-skeleton width="100%" height="100%" borderRadius="10px" />
+                    }
+                </div>
+
+                <div class="dealer-advertisers__top" data-testid="top-categories">
+                    <app-leaderboard
+                        title="Top Categories"
+                        subtitle="Share and number of advertisers in each category."
+                        emptyMessage="No advertisers yet."
+                        [items]="categoryItems()"
+                        [isLoading]="!hasChartData()"
+                        [skeletonRows]="10" />
+                </div>
+            </div>
+        </div>
+    }
+
+    <div
+        class="dealer-advertisers__toolbar toolbar-outlined"
+        data-testid="dealer-advertisers-toolbar">
+        <app-table-toolbar
+            [placeholder]="searchPlaceholder"
+            [buttons]="toolbarButtons"
+            [filterDropdownRef]="filterDropdown()"
+            (actionClick)="onToolbarAction($event)"
+            (searchValueChange)="onSearch($event)">
+            <ng-container leftActions>
+                <app-filter-dropdown
+                    type="grouped"
+                    [groupedOptions]="filterOptions()"
+                    (groupedOptionsChanged)="onFilterChange($event)" />
+            </ng-container>
+        </app-table-toolbar>
+    </div>
+
+    <div
+        class="dealer-advertisers__table main-table-container main-table-container--no-margin"
+        data-testid="dealer-advertisers-table">
+        <app-table
+            tableTitle="Advertisers"
+            tableHeight="640px"
+            [columns]="columns()"
+            [data]="rows()"
+            [totalDataLength]="rows().length"
+            [loading]="isTableLoading()"
+            [headerDividers]="true"
+            [filterEnabled]="true"
+            [sortArrows]="true"
+            (tableStateChange)="onSortChange($event)"
+            (resetClick)="onTableReset()"
+            (actionClick)="onRowAction($event)"
+            [showColumnSettings]="true"
+            [fitToWidth]="true"
+            paddingX="10px"
+            [showItemCount]="false"
+            [tableTags]="legend"
+            rowAccentField="playState"
+            [rowAccentColors]="accents">
+            <ng-template ntvTableCell="name" let-row="row">
+                <a
+                    class="dealer-advertisers__name"
+                    data-testid="dealer-advertisers-name"
+                    target="_blank"
+                    rel="opener"
+                    [routerLink]="['/advertisers', row.id]"
+                    >{{ row.name }}</a
+                >
+            </ng-template>
+            <ng-template ntvTableCell="plays" let-row="row">
+                {{ row.plays.toLocaleString('en-US') }}
+            </ng-template>
+            <ng-template ntvTableCell="status" let-row="row">
+                <span
+                    class="advertiser-tag"
+                    [class.advertiser-tag--active]="row.status === 'Active'"
+                    [class.advertiser-tag--inactive]="row.status !== 'Active'"
+                    >{{ row.status }}</span
+                >
+            </ng-template>
+            <ng-template ntvTableCell="dealerNames" let-row="row">
+                <app-name-list-cell [items]="row.dealers" />
+            </ng-template>
+            <ng-template ntvTableCell="createdAt" let-row="row">
+                {{ formatDate(row.createdAt) }}
+            </ng-template>
+        </app-table>
+    </div>
+
+    <p class="dealer-advertisers__count">Showing {{ rows().length }} of {{ totalCount() }} items</p>
+</div>
+
+@if (isCreateWizardOpen()) {
+    <app-advertiser-website-wizard
+        [isSaving]="isSaving()"
+        (saved)="create($event)"
+        (closed)="isCreateWizardOpen.set(false)" />
+}
+
+@if (editing(); as advertiser) {
+    <app-advertiser-form-modal
+        [advertiser]="advertiser"
+        [isSaving]="isSaving()"
+        (saved)="save($event)"
+        (closed)="editing.set(null)" />
+}
+
+@if (prospecting(); as row) {
+    <app-prospect-request-modal
+        [advertiserName]="row.name"
+        [isSending]="isSaving()"
+        (sent)="sendProspectRequest($event)"
+        (closed)="prospecting.set(null)" />
+}
+
+@if (deleting(); as row) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [showCancelButton]="true"
+        type="delete"
+        [title]="'Delete ' + row.name + '?'"
+        [message]="
+            'This removes the advertiser and unassigns their ' +
+            row.contentCount +
+            ' content item(s) from playlists. It can’t be undone.'
+        "
+        confirmText="Delete"
+        cancelText="Cancel"
+        (confirm)="confirmDelete()"
+        (cancel)="deleting.set(null)"
+        (modalClose)="deleting.set(null)" />
+}

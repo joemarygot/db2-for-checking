@@ -1,0 +1,325 @@
+.content-settings {
+    @apply flex min-h-0 flex-1 flex-col gap-5 p-5;
+
+    &__top {
+        @apply flex shrink-0 items-center justify-between;
+    }
+
+    &__modal-title {
+        @apply text-[16px] leading-[24px] font-bold text-primary-main;
+    }
+
+        &__header {
+        @apply flex shrink-0 flex-wrap items-end justify-between gap-4;
+    }
+
+    &__heading {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    &__switch {
+        @apply flex shrink-0 items-center gap-1 rounded-md border border-gray-200 bg-white p-1;
+    }
+
+    &__switch-button {
+        @apply flex h-8 items-center gap-2 rounded px-3 text-xs font-bold leading-4 text-primary-main transition-colors;
+
+        &:hover:not(:disabled) {
+            @apply bg-primary-50 text-accent-main;
+        }
+
+        &:disabled {
+            @apply cursor-default text-primary-600 opacity-50;
+        }
+    }
+
+    &__switch-icon--next {
+        @apply rotate-180;
+    }
+
+    &__switch-position {
+        @apply border-x border-gray-200 px-3 text-xs leading-8 text-primary-600;
+
+        b {
+            @apply font-semibold text-primary-main;
+        }
+    }
+
+    &__title {
+        @apply text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-primary-600 text-xs font-normal leading-4;
+    }
+
+    &__error {
+        @apply shrink-0 rounded-md bg-red-50 px-3 py-2 text-xs font-medium text-red-600;
+    }
+
+    &__body {
+        @apply flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto xl:grow-0 xl:basis-[621px] xl:flex-row xl:items-stretch;
+    }
+
+    &__file-info {
+        @apply flex w-full shrink-0 flex-col gap-5 xl:w-1/2 xl:max-w-[635px];
+    }
+
+    &__media {
+        @apply relative aspect-[5/3] w-full shrink-0 overflow-hidden rounded-[10px] bg-primary-100 xl:aspect-auto xl:h-[381px];
+    }
+
+    &__media-asset {
+        @apply absolute inset-0 h-full w-full object-cover;
+    }
+
+    &__details {
+        @apply flex w-full flex-col gap-2.5 rounded-md border border-gray-200 bg-primary-30 p-4;
+    }
+
+    &__details-header {
+        @apply flex items-center gap-2.5;
+    }
+
+    &__details-name {
+        @apply truncate text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__details-link {
+        @apply flex size-3.5 shrink-0 items-center justify-center text-accent-main transition;
+
+        &:hover {
+            @apply text-accent-main;
+        }
+    }
+
+    &__details-tags {
+        @apply ml-auto flex shrink-0 items-center gap-1.5 text-xs leading-4 text-primary-600;
+    }
+
+    &__details-stats {
+        @apply grid grid-cols-2 overflow-hidden rounded-md border border-solid border-gray-200 bg-white;
+    }
+
+    &__details-cell {
+        @apply flex flex-col min-w-0 gap-1 border-b border-r border-solid border-gray-200 px-5 py-2.5;
+
+        &:nth-child(2n) {
+            @apply border-r-0;
+        }
+
+        &:nth-last-child(-n + 2) {
+            @apply border-b-0;
+        }
+    }
+
+    &__details-label {
+        @apply flex items-center gap-1 text-xs leading-4 text-primary-600;
+
+        svg {
+            @apply size-3 shrink-0;
+        }
+    }
+
+    &__details-value {
+        @apply truncate text-xs font-semibold leading-4 text-primary-main;
+    }
+
+    &__media-tag {
+        @apply flex h-4 items-center rounded-[10px] bg-danger-50 px-1.5 text-[10px] font-semibold leading-3 text-danger-main;
+
+        &--image {
+            @apply bg-information-50 text-information-main;
+        }
+    }
+
+    &__tabs {
+        @apply min-w-0 shrink-0 xl:flex-1 xl:shrink xl:overflow-y-auto;
+    }
+
+    .bulk-grid {
+        @apply flex h-[320px] w-full shrink-0 flex-col overflow-hidden rounded-[10px] border border-gray-200 bg-primary-30 sm:h-[400px] xl:h-auto xl:w-1/2 xl:max-w-[635px];
+
+        &__count {
+            @apply shrink-0 px-5 py-[10px] text-xs font-semibold leading-4 text-primary-main;
+        }
+
+        &__items {
+            @apply grid min-h-0 flex-grow auto-rows-max grid-cols-2 gap-[10px] overflow-y-auto bg-white p-3 sm:grid-cols-3 sm:p-5;
+        }
+    }
+
+    .bulk-card {
+        @apply relative flex min-w-0 flex-col overflow-hidden rounded-[10px];
+
+        &__media {
+            @apply relative flex aspect-[3/2] w-full items-start overflow-hidden bg-gray-100 p-[10px];
+        }
+
+        &__image {
+            @apply pointer-events-none absolute inset-0 h-full w-full object-cover;
+        }
+
+        &__tag {
+            @apply relative flex h-4 items-center justify-center rounded-[10px] px-[6px] text-[10px] font-semibold uppercase leading-3;
+
+            &--image {
+                @apply bg-information-50 text-information-main;
+            }
+
+            &--video {
+                @apply bg-danger-50 text-[#e73535];
+            }
+        }
+
+        &__remove {
+            @apply absolute right-[10px] top-[10px] flex h-6 w-6 items-center justify-center rounded-full bg-danger-50 text-danger-550 opacity-0 transition-opacity disabled:cursor-not-allowed;
+        }
+
+        &__remove-icon {
+            @apply h-[10px] w-[10px];
+        }
+
+        &__name {
+            @apply truncate bg-primary-30 p-[10px] text-xs font-semibold leading-4 text-primary-main transition-colors;
+        }
+
+        &:hover .bulk-card__remove {
+            @apply opacity-100;
+        }
+
+        &:hover .bulk-card__name {
+            @apply text-[#e73535];
+        }
+    }
+
+    &__actions {
+        @apply flex shrink-0 items-center justify-end gap-3;
+
+        ::ng-deep .btn {
+            @apply w-[106px];
+        }
+    }
+}
+
+:host ::ng-deep ntv-modal.content-settings-modal .modal__content {
+    @apply max-w-[calc(100vw-2rem)] !important;
+    @apply max-h-[calc(100dvh-2rem)] overflow-hidden;
+    padding: 0 !important;
+}
+
+:host ::ng-deep ntv-modal.content-settings-modal .modal__body,
+:host ::ng-deep ntv-modal.content-settings-modal section.modal__body {
+    @apply flex min-h-0 flex-1 flex-col;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+:host-context(.dark) {
+    ::ng-deep ntv-modal.content-settings-modal .modal__content {
+        @apply border border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .content-settings {
+        &__modal-title,
+        &__title,
+        &__close,
+        &__switch-button,
+        &__switch-position b,
+        &__details-name,
+        &__details-value,
+        .bulk-grid__count,
+        .bulk-card__name {
+            @apply text-theme-fg-primary;
+        }
+
+        &__close:hover,
+        &__switch-button:hover:not(:disabled) {
+            @apply text-theme-accent-action;
+        }
+
+        &__subtitle,
+        &__switch-position,
+        &__details-tags,
+        &__details-label,
+        &__switch-button:disabled {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__error {
+            @apply bg-theme-bg-active text-danger-400;
+        }
+
+        &__switch {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        &__switch-button:hover:not(:disabled) {
+            @apply bg-theme-bg-active;
+        }
+
+        &__switch-position {
+            @apply border-theme-container-border;
+        }
+
+        &__media {
+            @apply bg-theme-bg-disabled;
+        }
+
+        &__details {
+            @apply border-theme-container-border bg-theme-bg-active;
+        }
+
+        &__details-link {
+            @apply text-theme-accent-action;
+        }
+
+        &__details-stats {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        &__details-cell {
+            @apply border-theme-container-border;
+        }
+
+        &__media-tag {
+            @apply bg-theme-bg-active text-danger-400;
+
+            &--image {
+                @apply text-information-400;
+            }
+        }
+
+        .bulk-grid {
+            @apply border-theme-container-border bg-theme-bg-active;
+
+            &__items {
+                @apply bg-theme-bg-surface;
+            }
+        }
+
+        .bulk-card {
+            &__media {
+                @apply bg-theme-bg-disabled;
+            }
+
+            &__name {
+                @apply bg-theme-bg-active;
+            }
+
+            &__tag {
+                &--image {
+                    @apply bg-theme-bg-active text-information-400;
+                }
+
+                &--video {
+                    @apply bg-theme-bg-active text-danger-400;
+                }
+            }
+
+            &__remove {
+                @apply bg-theme-bg-active text-danger-400;
+            }
+        }
+    }
+}

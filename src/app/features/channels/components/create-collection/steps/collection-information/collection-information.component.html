@@ -1,0 +1,162 @@
+<div
+    class="collection-information"
+    [formGroup]="collectionForm"
+    data-testid="collection-information">
+    <div class="collection-information__content" data-testid="collection-information-content">
+        <div class="gallery-head" data-testid="gallery-head">
+            <div class="gallery-head__text" data-testid="gallery-head-text">
+                <p class="title">Channels</p>
+                <span class="subtitle">Select channels you wish to add to your collection.</span>
+            </div>
+
+            <div class="gallery-head__search-container" data-testid="gallery-head-search-container">
+                <div class="gallery-head__search" data-testid="gallery-head-search">
+                    <span
+                        class="gallery-head__search-icon"
+                        (click)="onSearchButtonClick()"
+                        data-testid="gallery-head-search-icon">
+                        <svg>
+                            <use [attr.href]="spritePath + '#' + icons['search']"></use>
+                        </svg>
+                    </span>
+                    <input
+                        id="channel-search"
+                        class="gallery-head__search-field"
+                        type="text"
+                        placeholder="Search Channels"
+                        autocomplete="off"
+                        formControlName="search"
+                        (keyup)="onSearchInput()"
+                        data-testid="gallery-head-search-field" />
+                    @if (collectionForm.get('search')?.value) {
+                        <button
+                            class="gallery-head__search-clear"
+                            (click)="onSearchClear()"
+                            data-testid="gallery-head-search-clear">
+                            <svg>
+                                <use [attr.href]="spritePath + '#' + icons['close']"></use>
+                            </svg>
+                        </button>
+                    }
+                </div>
+                @if (searchErrorMessage()) {
+                    <div class="gallery-head__search-error" data-testid="gallery-head-search-error">
+                        {{ searchErrorMessage() }}
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div
+            class="gallery-container"
+            (dragstart)="$event.preventDefault()"
+            data-testid="gallery-container">
+            @if (isLoadingChannels()) {
+                <div
+                    class="collection-information__skeleton-grid"
+                    data-testid="collection-information-skeleton-grid">
+                    @for (item of skeletonItems; track item) {
+                        <div
+                            class="collection-information__skeleton-item"
+                            data-testid="collection-information-skeleton-item">
+                            <ntv-skeleton variant="image" />
+                        </div>
+                    }
+                </div>
+            } @else {
+                <app-channel-gallery
+                    itemLabel="channels"
+                    [items]="channelItems()"
+                    [useThumbnailGallery]="true"
+                    [responsiveLayout]="true"
+                    [previewMode]="'none'"
+                    [handleDeleteInternally]="false"
+                    [selectedIds]="selectedChannelIds()"
+                    [selectable]="true"
+                    [multiSelect]="true"
+                    [showActionButtons]="showActions()"
+                    [showEditButton]="showActions()"
+                    [showDeleteButton]="showActions()"
+                    [showDuration]="false"
+                    [showTotalMins]="true"
+                    [showTotalContents]="true"
+                    [columns]="channelsPerRow"
+                    [totalItems]="totalItems()"
+                    [hasMore]="hasMore()"
+                    [isLoadingMore]="isLoadingMore()"
+                    [config]="{
+                        clickable: true,
+                        showLabels: true,
+                        showMetadata: true,
+                        showThumbnailTag: false,
+                        layout: 'grid',
+                        gap: galleryGap,
+                        showThumbnailInfoTag: true,
+                    }"
+                    (itemClick)="onChannelClick($event)"
+                    (selectionChange)="onSelectionChange($event)"
+                    (loadMore)="loadMoreChannels()" />
+            }
+        </div>
+    </div>
+
+    <aside class="collection-information__details" data-testid="collection-information-details">
+        <p class="collection-information__details-title">Collection Details</p>
+
+        <app-collection-name-field />
+
+        <div class="collection-information__selected" data-testid="collection-information-selected">
+            <p class="collection-information__selected-title">
+                Selected Channels
+                <span class="collection-information__selected-count">({{ selectedCount() }})</span>
+            </p>
+
+            @if (selectedChannels().length > 0) {
+                <ul
+                    class="collection-information__selected-list"
+                    data-testid="collection-information-selected-list">
+                    @for (channel of selectedChannels(); track channel.id) {
+                        <li class="selected-channel" data-testid="selected-channel">
+                            <img
+                                class="selected-channel__thumb"
+                                [src]="channel.src"
+                                [alt]="channel.name" />
+                            <div class="selected-channel__text">
+                                <span class="selected-channel__name" [title]="channel.name">{{
+                                    channel.name
+                                }}</span>
+                                <span class="selected-channel__meta">{{
+                                    channelMeta(channel)
+                                }}</span>
+                            </div>
+                            <button
+                                type="button"
+                                class="selected-channel__remove"
+                                title="Remove"
+                                (click)="removeSelectedChannel(channel.id)"
+                                data-testid="selected-channel-remove">
+                                <svg>
+                                    <use [attr.href]="spritePath + '#' + icons['close']"></use>
+                                </svg>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            } @else {
+                <div
+                    class="collection-information__selected-empty"
+                    data-testid="collection-information-selected-empty">
+                    <svg class="collection-information__selected-empty-icon">
+                        <use [attr.href]="spritePath + '#' + icons['tv']"></use>
+                    </svg>
+                    <p class="collection-information__selected-empty-title">
+                        No channels selected yet
+                    </p>
+                    <p class="collection-information__selected-empty-text">
+                        Click a channel card to add it.
+                    </p>
+                </div>
+            }
+        </div>
+    </aside>
+</div>

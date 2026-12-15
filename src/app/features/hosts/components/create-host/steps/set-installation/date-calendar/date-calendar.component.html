@@ -1,0 +1,46 @@
+<div class="date-calendar" data-testid="date-calendar">
+    <div class="date-calendar__head" data-testid="date-calendar-head">
+        <button
+            type="button"
+            class="date-calendar__nav date-calendar__nav--prev"
+            (click)="shift(-1)"
+            data-testid="date-calendar-prev">
+            <svg width="12" height="12">
+                <use [attr.href]="spritePath + '#' + icons['chevronRight']" />
+            </svg>
+        </button>
+        <span class="date-calendar__month" data-testid="date-calendar-month">{{ monthLabel() }}</span>
+        <button
+            type="button"
+            class="date-calendar__nav"
+            (click)="shift(1)"
+            data-testid="date-calendar-next">
+            <svg width="12" height="12">
+                <use [attr.href]="spritePath + '#' + icons['chevronRight']" />
+            </svg>
+        </button>
+    </div>
+    <div class="date-calendar__grid" data-testid="date-calendar-grid">
+        @for (weekday of weekdays; track weekday) {
+            <span class="date-calendar__weekday">{{ weekday }}</span>
+        }
+        @for (cell of cells(); track cell.key) {
+            @if (cell.day) {
+                <button
+                    type="button"
+                    class="date-calendar__day"
+                    [class.date-calendar__day--selected]="cell.selected"
+                    [class.date-calendar__day--today]="cell.today"
+                    [class.date-calendar__day--weekend]="cell.weekend"
+                    [disabled]="cell.past"
+                    [attr.aria-label]="cell.label"
+                    (click)="pick(cell)"
+                    data-testid="date-calendar-day">
+                    {{ cell.day }}
+                </button>
+            } @else {
+                <span></span>
+            }
+        }
+    </div>
+</div>

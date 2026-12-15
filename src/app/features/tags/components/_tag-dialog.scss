@@ -1,0 +1,89 @@
+.tag-dialog {
+    @apply flex flex-col gap-5 p-5 text-primary-main;
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-6;
+    }
+
+    &__hint {
+        @apply m-0 text-xs font-normal leading-4 text-primary-600;
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+    }
+
+    &__field {
+        @apply flex flex-col gap-1;
+    }
+
+    &__error {
+        @apply m-0 text-xs text-danger-550;
+    }
+
+    &__swatches {
+        @apply flex flex-wrap items-center gap-[10px];
+    }
+
+    &__swatch {
+        @apply w-7 h-7 p-0 rounded-full border-2 border-solid border-transparent cursor-pointer;
+
+        &--selected {
+            box-shadow: 0 0 0 2px theme('colors.accent.main');
+        }
+    }
+
+    &__swatch--custom {
+        background: conic-gradient(
+            theme('colors.red.500'),
+            theme('colors.yellow.400'),
+            theme('colors.green.500'),
+            theme('colors.cyan.500'),
+            theme('colors.blue.500'),
+            theme('colors.purple.500'),
+            theme('colors.red.500')
+        );
+    }
+
+    &__preview {
+        @apply flex items-center gap-3 p-3 rounded-md border border-dashed border-primary-200;
+    }
+
+    &__pill {
+        @apply inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-full;
+    }
+
+    &__options {
+        @apply flex flex-wrap gap-2 max-h-[180px] overflow-y-auto;
+    }
+
+    &__option {
+        @apply px-3 py-1 text-xs font-semibold bg-transparent rounded-full border border-solid cursor-pointer;
+    }
+
+    &__actions {
+        @apply flex justify-end gap-3;
+    }
+}
+
+:host-context(.dark) .tag-dialog {
+    @apply text-theme-fg-primary;
+
+    &__hint,
+    &__label {
+        @apply text-theme-fg-secondary;
+    }
+}
+
+:host-context(.dark) .tag-dialog {
+    &__preview {
+        @apply border-theme-container-border;
+    }
+
+    &__error {
+        @apply text-danger-400;
+    }
+}

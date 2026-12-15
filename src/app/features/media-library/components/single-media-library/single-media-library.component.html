@@ -1,0 +1,319 @@
+@if (contentNotFound()) {
+    <div class="single-media-not-found" data-testid="single-media-library-not-found">
+        <ntv-error-states
+            [config]="notFoundState"
+            [goHomePath]="homePath"
+            (goBack)="onNotFoundGoBack()" />
+    </div>
+}
+
+<div class="single-media layout-spacing" data-testid="single-media-library">
+    <div class="single-media__file" data-testid="single-media-library-file">
+        <div class="single-media__preview" data-testid="single-media-library-preview">
+            @if (isLoadingContent()) {
+                <ntv-skeleton width="100%" height="100%" borderRadius="20px" />
+            } @else if (content(); as media) {
+                @if (isVideo()) {
+                    <video
+                        [src]="media.url"
+                        [poster]="media.thumbnail"
+                        preload="auto"
+                        autoplay
+                        controls
+                        muted
+                        loop
+                        playsinline></video>
+                } @else {
+                    <img [src]="media.url" alt="" />
+                }
+            } @else {
+                <p class="single-media__preview-empty">Preview unavailable</p>
+            }
+        </div>
+
+        <aside class="single-media__info" data-testid="single-media-library-info">
+            <div class="single-media__info-header">
+                <h2 class="single-media__info-title">Content Information</h2>
+            </div>
+
+            @for (row of contentInfoFields; track $index) {
+                <div class="single-media__info-row">
+                    @for (field of row; track field.label) {
+                        <div class="single-media__info-field">
+                            <span class="single-media__info-label">{{ field.label }}</span>
+                            @if (isLoadingContent()) {
+                                <ntv-skeleton width="80%" height="16px" borderRadius="4px" />
+                            } @else {
+                                <span
+                                    class="single-media__info-value"
+                                    [title]="resolveValue(field)">
+                                    {{ resolveValue(field) }}
+                                </span>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (isLoadingFolders()) {
+                <div class="single-media__folders" data-testid="single-media-library-folders">
+                    <p class="single-media__folders-title">Folders</p>
+
+                    <div class="single-media__folder-chips">
+                        @for (chip of [1, 2, 3]; track chip) {
+                            <ntv-skeleton width="110px" height="28px" borderRadius="6px" />
+                        }
+                    </div>
+                </div>
+            } @else if (folders().length === 0) {
+                <div class="single-media__folders" data-testid="single-media-library-folders">
+                    <p class="single-media__folders-title">
+                        Folders <span>({{ folders().length }})</span>
+                    </p>
+
+                    <div
+                        class="single-media__folders-empty"
+                        data-testid="single-media-library-folders-empty">
+                        <svg class="single-media__folders-empty-icon" width="16" height="16">
+                            <use [attr.href]="spritePath + '#folder'"></use>
+                        </svg>
+                        <p class="single-media__folders-empty-text">
+                            No folders containing this Media
+                        </p>
+                    </div>
+                </div>
+            } @else {
+                <div class="single-media__folders" data-testid="single-media-library-folders">
+                    <p class="single-media__folders-title">
+                        Folders <span>({{ folderCount() }})</span>
+                    </p>
+
+                    <div class="single-media__folder-chips">
+                        @for (folder of visibleFolders(); track folder.folderId) {
+                            <span class="single-media__folder-chip" [title]="folder.name">
+                                <svg class="single-media__folder-chip-icon" width="8" height="8">
+                                    <use [attr.href]="spritePath + '#folder'"></use>
+                                </svg>
+                                {{ truncateFolderName(folder.name) }}
+                            </span>
+                        }
+
+                        @if (hiddenFolderCount() > 0) {
+                            <button
+                                type="button"
+                                class="single-media__folder-chip single-media__folder-chip--more"
+                                data-testid="single-media-library-folders-toggle"
+                                (click)="foldersPopover.toggle($event)">
+                                +{{ hiddenFolderCount() }} More
+                                <svg
+                                    class="single-media__folder-chip-caret"
+                                    [class.single-media__folder-chip-caret--flipped]="
+                                        foldersPopover.isVisible()
+                                    "
+                                    width="10"
+                                    height="10">
+                                    <use [attr.href]="spritePath + '#chevron-right'"></use>
+                                </svg>
+                            </button>
+                        }
+                    </div>
+
+                    <ntv-popover
+                        #foldersPopover
+                        class="folders-popover"
+                        placement="bottom-end"
+                        [offset]="8"
+                        minWidth="223px"
+                        maxWidth="223px"
+                        (shown)="onFoldersPopoverShown()"
+                        (hidden)="onFoldersPopoverHidden()">
+                        <div
+                            class="folders-popover__panel"
+                            data-testid="single-media-library-folders-popover">
+                            <div class="folders-popover__header">
+                                <p class="folders-popover__title">
+                                    All Folders <span>({{ hiddenFolderCount() }})</span>
+                                </p>
+                                <button
+                                    type="button"
+                                    class="folders-popover__close"
+                                    data-testid="single-media-library-folders-popover-close"
+                                    (click)="foldersPopover.hide()">
+                                    <svg width="14" height="14">
+                                        <use [attr.href]="spritePath + '#close'"></use>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <label class="folders-popover__search">
+                                <svg class="folders-popover__search-icon" width="14" height="14">
+                                    <use [attr.href]="spritePath + '#search'"></use>
+                                </svg>
+                                <input
+                                    type="text"
+                                    placeholder="Search Folders..."
+                                    autocomplete="off"
+                                    [value]="folderSearch()"
+                                    (input)="onFolderSearch($event)" />
+                            </label>
+
+                            <div
+                                #folderList
+                                class="folders-popover__list"
+                                data-testid="single-media-library-folders-popover-list"
+                                (scroll)="onFolderListScroll()">
+                                @for (folder of searchedFolders(); track folder.folderId) {
+                                    <div class="folders-popover__item" [title]="folder.name">
+                                        <svg
+                                            class="folders-popover__item-icon"
+                                            width="14"
+                                            height="14">
+                                            <use [attr.href]="spritePath + '#folder'"></use>
+                                        </svg>
+                                        <span class="folders-popover__item-name">
+                                            {{ folder.name }}
+                                        </span>
+                                    </div>
+                                } @empty {
+                                    @if (!isLoadingMoreFolders()) {
+                                        <p class="folders-popover__empty">No folders found</p>
+                                    }
+                                }
+
+                                @if (isLoadingMoreFolders()) {
+                                    <div
+                                        class="folders-popover__loader"
+                                        data-testid="single-media-library-folders-popover-loader">
+                                        <span class="folders-popover__spinner"></span>
+                                        Loading more...
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </ntv-popover>
+                </div>
+            }
+
+            @for (row of contentInfoCounts; track $index) {
+                <div class="single-media__counts">
+                    @for (count of row; track count.label) {
+                        <div class="single-media__count">
+                            @if (isLoadingContent()) {
+                                <ntv-skeleton width="40px" height="20px" borderRadius="4px" />
+                            } @else {
+                                <span class="single-media__count-figure">
+                                    {{ resolveCount(count) }}
+                                </span>
+                            }
+                            <span class="single-media__count-label">{{ count.label }}</span>
+                        </div>
+                    }
+                </div>
+            }
+        </aside>
+    </div>
+
+    <section class="single-media__reports" data-testid="single-media-library-reports">
+        <div class="single-media__reports-header">
+            <h2 class="single-media__reports-title">Playlist Reports</h2>
+
+            <div
+                class="single-media__reports-actions"
+                data-testid="single-media-library-report-actions">
+                @for (tab of [currentReportTab()]; track tab) {
+                    <app-searchbar
+                        class="single-media__reports-search"
+                        size="md"
+                        [placeholder]="reportSearchPlaceholder()"
+                        [initialValue]="reportSearch()"
+                        [minCharacters]="1"
+                        [showClearButton]="true"
+                        [hideOuterSearchButton]="true"
+                        (searchTriggered)="onReportSearch($event)"
+                        data-testid="single-media-library-report-search" />
+                }
+
+                @if (showsDateRange()) {
+                    <app-report-date-range-picker
+                        class="single-media__reports-dates"
+                        data-testid="single-media-library-report-dates"
+                        [start]="appliedDateRange()?.start ?? null"
+                        [end]="appliedDateRange()?.end ?? null"
+                        (dates)="onDatesChange($event)" />
+                }
+
+                <app-button
+                    label="Generate Report"
+                    iconKey="copy-pdf"
+                    variant="primary"
+                    size="xl"
+                    gap="gap-5"
+                    data-testid="single-media-library-report-generate"
+                    [disabled]="!canExportReport()"
+                    [loading]="isExportingReport()"
+                    [iconSize]="{ width: 14, height: 14 }"
+                    (buttonClick)="onExportReport()" />
+            </div>
+        </div>
+
+        <div class="single-media__tabs-bar" data-testid="single-media-library-report-tabs">
+            <ntv-tabs
+                [tabs]="tabs"
+                [activeIndex]="activeTab()"
+                (tabChange)="onTabChange($event)"></ntv-tabs>
+        </div>
+
+        <div class="single-media__reports-body" data-testid="single-media-library-report-body">
+            @if (needsDateRange()) {
+                <div
+                    class="single-media__reports-empty"
+                    data-testid="single-media-library-report-prompt">
+                    <svg class="single-media__reports-empty-icon" width="32" height="32">
+                        <use [attr.href]="spritePath + '#file-x'"></use>
+                    </svg>
+                    <div class="single-media__reports-empty-copy">
+                        <p class="single-media__reports-empty-title">
+                            Select Date Range to view reports
+                        </p>
+                        <p class="single-media__reports-empty-text">
+                            Choose start and end dates above to load
+                            {{ currentReportTabLabel() }} for this content.
+                        </p>
+                    </div>
+                </div>
+            } @else if (reportTabData().length) {
+                <app-table
+                    [columns]="reportTabColumns()"
+                    [data]="reportTabData()"
+                    [totalDataLength]="reportTabTotal()"
+                    [loadingOverlay]="isLoadingTabRows()"
+                    [showColumnSettings]="false"
+                    [fitToWidth]="true"
+                    tableHeight="auto"
+                    (showMoreRequested)="onSeeMore()" />
+            } @else if (isLoadingFirstRows()) {
+                <div
+                    class="single-media__reports-loading"
+                    data-testid="single-media-library-report-loading">
+                    @for (row of reportLoadingRows; track row) {
+                        <ntv-skeleton width="100%" height="44px" borderRadius="8px" />
+                    }
+                </div>
+            } @else {
+                <div
+                    class="single-media__reports-empty"
+                    data-testid="single-media-library-report-empty">
+                    <svg class="single-media__reports-empty-icon" width="32" height="32">
+                        <use [attr.href]="spritePath + '#' + reportTabIcon()"></use>
+                    </svg>
+                    <div class="single-media__reports-empty-copy">
+                        <p class="single-media__reports-empty-title">{{ reportTabEmptyTitle() }}</p>
+                        <p class="single-media__reports-empty-text">
+                            {{ reportTabEmptyMessage() }}
+                        </p>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+</div>

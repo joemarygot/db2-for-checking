@@ -1,0 +1,52 @@
+.edit-modal {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start gap-4 relative;
+    }
+
+    &__icon-box {
+        @apply w-12 h-12 bg-[#8DCB2C] rounded-lg flex items-center justify-center shrink-0;
+
+        svg {
+            @apply text-white;
+        }
+    }
+
+    &__title-group {
+        @apply flex flex-col gap-1;
+
+        h2 {
+            @apply text-xl font-bold text-[#0f172a] m-0;
+        }
+
+        p {
+            @apply text-sm text-[#64748b] m-0;
+        }
+    }
+    &__body {
+        label {
+            @apply block text-sm font-semibold text-[#64748b] mb-2;
+        }
+    }
+
+    &__footer {
+        @apply flex justify-end gap-3;
+    }
+}
+
+:host-context(.dark) {
+    .edit-modal__title-group h2 {
+        @apply text-theme-fg-primary;
+    }
+
+    .edit-modal__title-group p,
+    .edit-modal__body label,
+    .edit-modal__close {
+        @apply text-theme-fg-secondary;
+    }
+
+    .edit-modal__close:hover {
+        @apply text-theme-fg-primary;
+    }
+}

@@ -1,0 +1,55 @@
+<div class="edit-screen" data-testid="edit-screen">
+    <ntv-tabs [tabs]="tabs" [activeIndex]="activeTab()" (tabChange)="activeTab.set($event)" />
+
+    <div class="edit-screen__tabs" data-testid="tab-content-container">
+        <app-details
+            class="edit-screen__tab"
+            [class.edit-screen__tab--hidden]="activeTab() !== 0"
+            [hostData]="hostData()"
+            data-testid="edit-screen-details-tab" />
+        <app-hours
+            class="edit-screen__tab"
+            [class.edit-screen__tab--hidden]="activeTab() !== 1"
+            [hostData]="hostData()"
+            data-testid="edit-screen-hours-tab" />
+    </div>
+
+    <div class="edit-screen__footer" data-testid="edit-screen-footer">
+        <ntv-button
+            variant="danger"
+            size="xl"
+            customHeight="40px"
+            customRadius="4px"
+            [disabled]="!hostData()"
+            (buttonClick)="deleteClick.emit()">
+            <div class="edit-screen__footer-btn-content" data-testid="edit-screen-delete-btn">
+                <span>Delete Host</span>
+                <svg width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + icons['outlineTrash']"></use>
+                </svg>
+            </div>
+        </ntv-button>
+
+        <div class="edit-screen__footer-actions" data-testid="edit-screen-footer-actions">
+            <ntv-button
+                [config]="modalButtons.cancel"
+                size="xl"
+                customHeight="40px"
+                customRadius="4px"
+                (buttonClick)="cancelClick.emit()"
+                data-testid="edit-screen-cancel-btn">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                variant="primary"
+                size="xl"
+                customHeight="40px"
+                customRadius="4px"
+                [disabled]="!hostData() || detailsTab().hasErrors() || hoursTab().hasErrors()"
+                (buttonClick)="onUpdate()"
+                data-testid="edit-screen-update-btn">
+                Update
+            </ntv-button>
+        </div>
+    </div>
+</div>

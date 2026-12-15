@@ -1,0 +1,78 @@
+<div class="channels channels--viewport-fill layout-spacing" data-testid="channels">
+    <!-- Title, actions and tabs fold away while Collections is scrolled down; back at its top they return -->
+    <div
+        class="channels-top"
+        [class.channels-top--collapsed]="isHeadCollapsed()"
+        data-testid="channels-top">
+        <div class="channels-top__inner">
+            <div class="channels-head" data-testid="channels-head">
+                <div class="channels-head__title" data-testid="channels-head-title">
+                    <h1>
+                        {{
+                            showFullChannelsUi() && activeTabIndex() === 1
+                                ? 'Collections'
+                                : 'Channels'
+                        }}
+                    </h1>
+                </div>
+
+                <div class="channels-head__btn" data-testid="channels-head-btn">
+                    @if (showShowcaseButton()) {
+                        <ntv-button variant="primary" size="xl" (click)="goToShowcase()">
+                            <span class="btn-content">
+                                Go to Showcase
+                                <svg width="14" height="14">
+                                    <use [attr.href]="spritePath + '#' + svgIcons['newTab']"></use>
+                                </svg>
+                            </span>
+                        </ntv-button>
+                    }
+                    @if (showFullChannelsUi()) {
+                        <ntv-button variant="primary" size="xl" (click)="onCreate()">
+                            <span class="btn-content">
+                                {{
+                                    activeTabIndex() === 0 ? 'Create Channel' : 'Create Collection'
+                                }}
+                                <svg width="10" height="10">
+                                    <use [attr.href]="spritePath + '#' + svgIcons['plus']"></use>
+                                </svg>
+                            </span>
+                        </ntv-button>
+                    }
+                </div>
+            </div>
+
+            <div class="channels-tabs" data-testid="channels-tabs">
+                <ntv-tabs
+                    [tabs]="tabHeaders()"
+                    [activeIndex]="activeTabIndex()"
+                    (tabChange)="onTabChange($event)">
+                </ntv-tabs>
+            </div>
+        </div>
+    </div>
+
+    <div
+        class="channels-content channels-content--viewport-fill"
+        [class.channels-content--channel-tab]="activeTabIndex() === 0"
+        [class.channels-content--collections-tab]="activeTabIndex() === 1"
+        data-testid="channels-content">
+        <!-- Channel tab: stays mounted so its state and in-flight requests survive tab switches -->
+        <div
+            class="channels-content__panel channels-content__panel--channels channels-content__panel--fill"
+            [hidden]="activeTabIndex() !== 0"
+            data-testid="channels-panel-channels">
+            <app-channel [showThumbnailTag]="false" />
+        </div>
+
+        <!-- Collections tab: never created for dealer-scoped roles, so its APIs are never called -->
+        @if (showFullChannelsUi() && hasVisitedCollectionsTab()) {
+            <div
+                class="channels-content__panel channels-content__panel--collections channels-content__panel--fill"
+                [hidden]="activeTabIndex() !== 1"
+                data-testid="channels-panel-collections">
+                <app-collections (scrolledChange)="isCollectionsScrolled.set($event)" />
+            </div>
+        }
+    </div>
+</div>

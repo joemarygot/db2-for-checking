@@ -1,0 +1,13 @@
+:host {
+    @apply flex-1 min-h-0 flex flex-col;
+}
+
+.settings {
+    @apply grid grid-cols-2 gap-5 flex-1 min-h-0 min-w-0 overflow-hidden;
+    &__left-grid {
+        @apply min-h-0 min-w-0 overflow-y-auto p-3;
+    }
+    &__right-grid {
+        @apply min-h-0 min-w-0;
+    }
+}

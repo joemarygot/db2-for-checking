@@ -1,0 +1,165 @@
+.submit-progress {
+    @apply flex max-h-[80vh] flex-col p-6;
+
+    &--plain {
+        @apply items-center gap-4 py-9 text-center;
+    }
+
+    &--plain &__heading {
+        @apply flex-none;
+    }
+
+    &__header {
+        @apply flex shrink-0 items-center gap-3;
+    }
+
+    &__loader {
+        @apply h-12 w-12 shrink-0 rounded-full border-4 border-accent-100 border-t-accent-main bg-accent-30;
+        animation: submit-progress-spin 0.9s linear infinite;
+    }
+
+    &__ring {
+        @apply h-9 w-9 shrink-0 rounded-full border-[3px] border-accent-100 border-t-accent-main bg-accent-30;
+        animation: submit-progress-spin 0.9s linear infinite;
+    }
+
+    &__heading {
+        @apply min-w-0 flex-1;
+    }
+
+    &__title {
+        @apply truncate text-[17px] font-bold leading-tight text-primary-main;
+    }
+
+    &__meta {
+        @apply mt-0.5 truncate text-[13px] text-primary-400;
+    }
+
+    &__percent {
+        @apply shrink-0 text-[22px] font-extrabold tabular-nums text-primary-main;
+    }
+
+    &__bar {
+        @apply mt-4 h-2.5 w-full shrink-0 overflow-hidden rounded-full bg-primary-100;
+    }
+
+    &__bar-fill {
+        @apply block h-full rounded-full bg-accent-main transition-[width] duration-300 ease-out;
+        background-image: repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.3) 0 3px,
+            transparent 3px 9px
+        );
+    }
+
+    &__bar--sweeping &__bar-fill {
+        animation: submit-progress-stripes 0.8s linear infinite;
+    }
+
+    &__files {
+        @apply mt-5 flex max-h-[15rem] min-h-0 flex-col gap-0.5 overflow-y-auto;
+    }
+
+    &__file {
+        @apply flex items-center gap-3 rounded-lg px-2.5 py-2;
+    }
+
+    &__file--active {
+        @apply bg-accent-30;
+    }
+
+    &__file-check {
+        @apply flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-main text-white;
+    }
+
+    &__file-ring {
+        @apply h-5 w-5 shrink-0 rounded-full border-2 border-accent-100 border-t-accent-main;
+        animation: submit-progress-spin 0.9s linear infinite;
+    }
+
+    &__file-ring--idle {
+        @apply border-primary-200;
+        animation: none;
+    }
+
+    &__file-name {
+        @apply min-w-0 flex-1 truncate text-sm text-primary-800;
+    }
+
+    &__file-size {
+        @apply shrink-0 text-[13px] tabular-nums text-primary-400;
+    }
+
+    &__footer {
+        @apply mt-5 shrink-0 border-t border-primary-100 pt-4;
+    }
+
+    &__hint {
+        @apply text-[13px] text-primary-400;
+    }
+}
+
+@keyframes submit-progress-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes submit-progress-stripes {
+    to {
+        background-position: 12px 0;
+    }
+}
+
+
+:host ::ng-deep ntv-modal.submit-progress-shell .modal__content {
+    padding: 0 !important;
+}
+
+:host ::ng-deep ntv-modal.submit-progress-shell .modal__body,
+:host ::ng-deep ntv-modal.submit-progress-shell section.modal__body {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+:host-context(.dark) {
+    .submit-progress__title,
+    .submit-progress__percent {
+        @apply text-theme-fg-primary;
+    }
+
+    .submit-progress__meta,
+    .submit-progress__hint,
+    .submit-progress__file-size {
+        @apply text-theme-fg-secondary;
+    }
+
+    .submit-progress__file-name {
+        @apply text-theme-fg-primary;
+    }
+
+    .submit-progress__ring,
+    .submit-progress__loader {
+        @apply border-primary-700 border-t-accent-main bg-transparent;
+    }
+
+    .submit-progress__file-ring {
+        @apply border-primary-700 border-t-accent-main;
+    }
+
+    .submit-progress__file-ring--idle {
+        @apply border-primary-800;
+    }
+
+    .submit-progress__bar {
+        @apply bg-theme-bg-active;
+    }
+
+    .submit-progress__file--active {
+        @apply bg-accent-900/40;
+    }
+
+    .submit-progress__footer {
+        @apply border-primary-800;
+    }
+}

@@ -1,0 +1,140 @@
+<ng-template cdkPortal>
+    <ntv-modal
+        class="bulk-hours-modal"
+        [isVisible]="isVisible()"
+        size="small"
+        modalWidth="511px"
+        modalHeight="auto"
+        [closeOnBackdrop]="false"
+        [showHeader]="false"
+        [showFooter]="false"
+        (modalClose)="modalClose.emit()">
+        <app-modal-close (closed)="modalClose.emit()" />
+        <div class="bulk-hours" data-testid="bulk-hours-modal">
+            <div class="bulk-hours__header" data-testid="bulk-hours-header">
+                <h2 class="bulk-hours__title">Bulk Edit Business Hours</h2>
+            </div>
+
+            <div class="bulk-hours__row" data-testid="bulk-hours-days-row">
+                <span class="bulk-hours__label">Select days</span>
+                <div class="bulk-hours__select-all" data-testid="bulk-hours-select-all">
+                    <span>Select all</span>
+                    <ntv-toggle-button
+                        [checked]="isAllDaysSelected()"
+                        color="custom"
+                        customColor="#d10334"
+                        (toggled)="toggleAllDays($event)" />
+                </div>
+            </div>
+
+            <div class="bulk-hours__days" data-testid="bulk-hours-days">
+                @for (day of dayChips; track day.code) {
+                    <button
+                        type="button"
+                        class="bulk-hours__day"
+                        [class.bulk-hours__day--on]="selectedDays().has(day.code)"
+                        (click)="toggleDay(day.code)"
+                        [attr.data-testid]="'bulk-hours-day-' + day.code">
+                        {{ day.short }}
+                    </button>
+                }
+            </div>
+
+            <div class="bulk-hours__row" data-testid="bulk-hours-hours-row">
+                <span class="bulk-hours__label">Select hours</span>
+                <div class="bulk-hours__modes" data-testid="bulk-hours-modes">
+                    <button
+                        type="button"
+                        class="bulk-hours__mode"
+                        [class.bulk-hours__mode--on]="hoursMode() === 'open24'"
+                        (click)="toggleHoursMode('open24')"
+                        data-testid="bulk-hours-open24-btn">
+                        <svg width="10" height="10">
+                            <use [attr.href]="spritePath + '#' + icons['clockRegular']"></use>
+                        </svg>
+                        Open 24h
+                    </button>
+                    <button
+                        type="button"
+                        class="bulk-hours__mode"
+                        [class.bulk-hours__mode--on]="hoursMode() === 'closed'"
+                        (click)="toggleHoursMode('closed')"
+                        data-testid="bulk-hours-closed-btn">
+                        <svg width="10" height="10">
+                            <use [attr.href]="spritePath + '#' + icons['lockOpen']"></use>
+                        </svg>
+                        Closed
+                    </button>
+                </div>
+            </div>
+
+            <div
+                class="bulk-hours__pickers"
+                [class.bulk-hours__pickers--disabled]="areHourFieldsDisabled()"
+                data-testid="bulk-hours-pickers">
+                <div class="bulk-hours__picker">
+                    <span class="bulk-hours__picker-label">OPENING HOURS</span>
+                    <ntv-timepicker
+                        format="12h"
+                        [config]="pickerConfig"
+                        [disabledInput]="areHourFieldsDisabled()"
+                        [ngModel]="openTime()"
+                        (timeChanged)="onTimeChanged('open', $event)"
+                        data-testid="bulk-hours-open-picker" />
+                </div>
+                <div class="bulk-hours__picker">
+                    <span class="bulk-hours__picker-label">CLOSING HOURS</span>
+                    <ntv-timepicker
+                        format="12h"
+                        [config]="pickerConfig"
+                        [disabledInput]="areHourFieldsDisabled()"
+                        [ngModel]="closeTime()"
+                        (timeChanged)="onTimeChanged('close', $event)"
+                        data-testid="bulk-hours-close-picker" />
+                </div>
+            </div>
+
+            @if (timeError()) {
+                <p class="bulk-hours__error" data-testid="bulk-hours-error">{{ timeError() }}</p>
+            }
+
+            <div class="bulk-hours__preview" data-testid="bulk-hours-preview">
+                <span class="bulk-hours__preview-label">PREVIEW</span>
+                @if (selectedDays().size) {
+                    <div class="bulk-hours__preview-text">
+                        <span>{{ previewDays() }}</span>
+                        <span>•</span>
+                        <span>{{ previewHours() }}</span>
+                    </div>
+                } @else {
+                    <span class="bulk-hours__preview-empty" data-testid="bulk-hours-preview-empty">
+                        {{ noDaysPreview }}
+                    </span>
+                }
+            </div>
+
+            <div class="bulk-hours__footer" data-testid="bulk-hours-footer">
+                <ntv-button
+                    variant="primary"
+                    color="custom"
+                    customColor="#E6E7EA"
+                    size="xl"
+                    customRadius="4px"
+                    [gradient]="false"
+                    (buttonClick)="modalClose.emit()"
+                    data-testid="bulk-hours-cancel-btn">
+                    Cancel
+                </ntv-button>
+                <ntv-button
+                    variant="primary"
+                    size="xl"
+                    customRadius="4px"
+                    [disabled]="!canSave()"
+                    (buttonClick)="onSave()"
+                    data-testid="bulk-hours-save-btn">
+                    Save
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+</ng-template>

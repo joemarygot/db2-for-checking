@@ -1,0 +1,113 @@
+.hide-template {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between gap-4;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-6 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply m-0 text-primary-600 text-xs font-normal leading-4;
+    }
+
+    &__label {
+        @apply text-sm font-semibold text-primary-600;
+    }
+
+    &__input {
+        @apply flex h-10 items-center truncate rounded border border-gray-300 bg-white px-3 text-sm text-primary-main;
+    }
+
+    &__field {
+        @apply flex flex-col gap-2;
+    }
+
+    &__summary {
+        @apply m-0 text-xs leading-4 text-primary-600;
+    }
+
+    &__actions {
+        @apply flex justify-end gap-3;
+
+        ::ng-deep ntv-button button {
+            @apply h-10;
+        }
+    }
+
+    &__field ::ng-deep app-autocomplete {
+        .ntv-autocomplete__trigger {
+            @apply h-10 rounded border-gray-300 bg-white px-3 py-0;
+        }
+
+        .ntv-autocomplete__trigger:has(.ntv-autocomplete__icon-btn) {
+            @apply border-primary-main bg-primary-30;
+        }
+
+        .ntv-autocomplete__display-value {
+            @apply text-sm font-bold leading-6 text-primary-main;
+
+            &--placeholder {
+                @apply font-normal text-primary-600;
+            }
+        }
+
+        .ntv-autocomplete__icons:has(.ntv-autocomplete__icon-btn) .ntv-autocomplete__chevron {
+            @apply hidden;
+        }
+
+        .ntv-autocomplete__icon-btn {
+            @apply text-accent-main;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .hide-template__title,
+    .hide-template__input,
+    .hide-template__close {
+        @apply text-theme-fg-primary;
+    }
+
+    .hide-template__close:hover {
+        @apply text-theme-accent-action;
+    }
+
+    .hide-template__subtitle,
+    .hide-template__label,
+    .hide-template__summary {
+        @apply text-theme-fg-secondary;
+    }
+
+    .hide-template__input {
+        @apply border-theme-container-border bg-theme-bg-app;
+    }
+
+    .hide-template__field ::ng-deep app-autocomplete {
+        .ntv-autocomplete__trigger {
+            @apply border-theme-container-border bg-theme-bg-app;
+        }
+
+        .ntv-autocomplete__trigger:has(.ntv-autocomplete__icon-btn) {
+            @apply border-theme-fg-secondary bg-theme-bg-app;
+        }
+
+        .ntv-autocomplete__display-value {
+            @apply text-theme-fg-primary;
+
+            &--placeholder {
+                @apply text-theme-fg-secondary;
+            }
+        }
+
+        .ntv-autocomplete__icon-btn {
+            @apply text-theme-accent-action;
+        }
+    }
+}

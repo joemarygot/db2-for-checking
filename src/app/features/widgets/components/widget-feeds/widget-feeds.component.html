@@ -1,0 +1,254 @@
+<div class="widget-feeds layout-spacing" data-testid="widget-feeds">
+    <section class="widget-feeds__head" data-testid="widget-feeds-head">
+        <div class="widget-feeds__head-main">
+            <span class="widget-feeds__icon" [class]="'widget-tone--' + kindMeta().tone">
+                <svg width="28" height="28">
+                    <use [attr.href]="spritePath + '#' + kindMeta().icon" />
+                </svg>
+            </span>
+            <div class="widget-feeds__head-text">
+                <h1 class="widget-feeds__title">
+                    {{ kindMeta().label }}
+                    @if (widget(); as item) {
+                        <span class="widget-tag" [class]="'widget-tone--' + categoryTone()">{{
+                            item.category
+                        }}</span>
+                    }
+                </h1>
+                <p class="widget-feeds__hint">{{ widget()?.summary }}</p>
+                <p class="widget-feeds__meta" data-testid="widget-feeds-meta">
+                    <span
+                        >Version <b>{{ widget()?.version ?? '—' }}</b></span
+                    >
+                    <span
+                        >Updated <b>{{ updatedAt() }}</b></span
+                    >
+                    @if (hasTemplates()) {
+                        <span
+                            >Templates <b>{{ templates().length }}</b></span
+                        >
+                    } @else {
+                        <span
+                            >Feed types <b>{{ filterOptions()[0].children?.length ?? 0 }}</b></span
+                        >
+                    }
+                </p>
+            </div>
+        </div>
+        <ntv-button
+            variant="primary"
+            size="lg"
+            data-testid="widget-feeds-create"
+            (buttonClick)="createFeed()">
+            Create a {{ kindMeta().label }} Widget
+        </ntv-button>
+    </section>
+
+    <div class="widget-feeds__toolbar toolbar-outlined" data-testid="widget-feeds-toolbar">
+        <app-table-toolbar
+            [filterDropdownRef]="filterDropdown()"
+            [placeholder]="
+                isDealer() ? kindMeta().dealerSearchPlaceholder : kindMeta().searchPlaceholder
+            "
+            [buttons]="[]"
+            (searchValueChange)="onSearch($event)">
+            <ng-container leftActions>
+                <app-filter-dropdown
+                    type="grouped"
+                    data-testid="widget-feeds-type"
+                    [groupedOptions]="filterOptions()"
+                    (groupedOptionsChanged)="onFilterChange($event)" />
+            </ng-container>
+        </app-table-toolbar>
+        <div class="widget-views" data-testid="widget-feeds-views">
+            <button
+                type="button"
+                class="widget-views__button"
+                [class.widget-views__button--active]="view() === 'list'"
+                title="List view"
+                data-testid="widget-feeds-view-list"
+                (click)="view.set('list')">
+                <svg width="16" height="16">
+                    <use [attr.href]="spritePath + '#list-view-glyph'" />
+                </svg>
+            </button>
+            <button
+                type="button"
+                class="widget-views__button"
+                [class.widget-views__button--active]="view() === 'grid'"
+                title="Grid view"
+                data-testid="widget-feeds-view-grid"
+                (click)="view.set('grid')">
+                <svg width="16" height="16">
+                    <use [attr.href]="spritePath + '#grid-view-glyph'" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    @if (view() === 'list') {
+        <div class="main-table-container" data-testid="widget-feeds-list">
+            <app-table
+                [tableTitle]="kindMeta().listTitle"
+                tableHeight="560px"
+                paddingX="16px"
+                [fitToWidth]="true"
+                [columns]="columns()"
+                [data]="feedRows()"
+                [loading]="isLoading()"
+                [totalDataLength]="filteredFeeds().length"
+                [showItemCount]="false"
+                [showColumnSettings]="true"
+                [minColumnHide]="3">
+                <ng-template ntvTableCell="title" let-row="row">
+                    <span class="widget-feeds__feed" [title]="row.title">
+                        <b>{{ row.title }}</b>
+                        @if (row.description) {
+                            <small>{{ row.description }}</small>
+                        }
+                    </span>
+                </ng-template>
+                <ng-template ntvTableCell="type" let-row="row">
+                    <span class="widget-feeds__type">
+                        <span
+                            class="widget-feeds__type-icon"
+                            [class]="'widget-tone--' + row.typeTone">
+                            <svg width="14" height="14">
+                                <use [attr.href]="spritePath + '#' + row.typeIcon" />
+                            </svg>
+                        </span>
+                        <span class="widget-tag" [class]="'widget-tone--' + row.typeTone">{{
+                            row.type
+                        }}</span>
+                    </span>
+                </ng-template>
+                <ng-template ntvTableCell="templateName" let-row="row">
+                    <span class="widget-feeds__template" [title]="row.templateName">
+                        @if (row.imageUrl) {
+                            <img [src]="row.imageUrl" alt="" />
+                        }
+                        <span>{{ row.templateName }}</span>
+                    </span>
+                </ng-template>
+                <ng-template ntvTableCell="actions" let-row="row">
+                    <span class="widget-feeds__actions">
+                        <button
+                            type="button"
+                            class="widget-icon-button"
+                            [title]="'Edit ' + row.title"
+                            data-testid="widget-feeds-edit"
+                            (click)="editFeed(row.id)">
+                            <svg width="16" height="16">
+                                <use [attr.href]="spritePath + '#pencil-square'" />
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            class="widget-icon-button"
+                            title="Preview in a new tab"
+                            data-testid="widget-feeds-open"
+                            (click)="openFeed(row)">
+                            <svg width="16" height="16">
+                                <use [attr.href]="spritePath + '#eye-glyph'" />
+                            </svg>
+                        </button>
+                    </span>
+                </ng-template>
+            </app-table>
+        </div>
+    } @else {
+        <section class="widget-feeds__panel" data-testid="widget-feeds-grid">
+            <h2 class="widget-feeds__heading">{{ kindMeta().listTitle }}</h2>
+            <div class="widget-feeds__cards">
+                @for (row of feedRows(); track row.id) {
+                    <article class="widget-feeds__card" data-testid="widget-feeds-card">
+                        @if (row.imageUrl && hasTemplates()) {
+                            <img class="widget-feeds__card-img" [src]="row.imageUrl" alt="" />
+                        } @else {
+                            <div
+                                class="widget-feeds__card-banner"
+                                [class]="'widget-tone--' + row.typeTone">
+                                <svg width="40" height="40">
+                                    <use [attr.href]="spritePath + '#' + row.typeIcon" />
+                                </svg>
+                            </div>
+                        }
+                        <div class="widget-feeds__card-body">
+                            <h3 class="widget-feeds__card-title" [title]="row.title">
+                                {{ row.title }}
+                            </h3>
+                            @if (row.description) {
+                                <p class="widget-feeds__hint" [title]="row.description">
+                                    {{ row.description }}
+                                </p>
+                            }
+                            <dl class="widget-feeds__info">
+                                <dt>{{ hasTemplates() ? 'Type' : 'Feed Type' }}</dt>
+                                <dd>{{ row.type }}</dd>
+                                @if (hasTemplates()) {
+                                    <dt>Template</dt>
+                                    <dd [title]="row.templateName">{{ row.templateName }}</dd>
+                                }
+                                @if (!isDealer()) {
+                                    <dt>Dealer</dt>
+                                    <dd [title]="row.dealerName">{{ row.dealerName }}</dd>
+                                }
+                                <dt>
+                                    {{
+                                        widgetKind() === 'weather'
+                                            ? 'Location'
+                                            : widgetKind() === 'news'
+                                              ? 'Source'
+                                              : 'Feed URL'
+                                    }}
+                                </dt>
+                                <dd [title]="row.source">{{ row.source }}</dd>
+                            </dl>
+                        </div>
+                        <div class="widget-feeds__card-foot">
+                            <span>{{ row.created }}</span>
+                            <span class="widget-feeds__actions">
+                                <button
+                                    type="button"
+                                    class="widget-icon-button"
+                                    [title]="'Edit ' + row.title"
+                                    (click)="editFeed(row.id)">
+                                    <svg width="16" height="16">
+                                        <use [attr.href]="spritePath + '#pencil-square'" />
+                                    </svg>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="widget-icon-button"
+                                    title="Preview in a new tab"
+                                    (click)="openFeed(row)">
+                                    <svg width="16" height="16">
+                                        <use [attr.href]="spritePath + '#eye-glyph'" />
+                                    </svg>
+                                </button>
+                            </span>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+
+    @if (!isLoading() && filteredFeeds().length === 0) {
+        <div class="widget-feeds__empty" data-testid="widget-feeds-empty">
+            <svg width="28" height="28">
+                <use [attr.href]="spritePath + '#' + kindMeta().icon" />
+            </svg>
+            <b>No {{ kindMeta().listTitle.toLowerCase() }} found</b>
+            <span>Try another search or type filter.</span>
+        </div>
+    }
+
+    @if (filteredFeeds().length > 0) {
+        <app-pagination-info
+            [shownCount]="feedRows().length"
+            [totalCount]="filteredFeeds().length"
+            [disabled]="isLoading()"
+            (showMore)="showMore()" />
+    }
+</div>

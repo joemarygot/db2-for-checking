@@ -1,0 +1,25 @@
+<div class="create-screen-step" data-testid="create-screen-step">
+    @if (activeSubStep() !== 'choose-demo') {
+        <div class="create-screen-step__substepper" data-testid="create-screen-substepper">
+            <ntv-stepper
+                [steps]="steps()"
+                [currentStep]="activeIndex()"
+                [config]="stepperConfig"
+                (stepClick)="onStepClick($event)" />
+        </div>
+    }
+
+    <div class="create-screen-step__body">
+        @switch (activeSubStep()) {
+            @case ('screen-details') {
+                <app-screen-details />
+            }
+            @case ('choose-demo') {
+                <app-screen-details />
+            }
+            @case ('assign-playlist') {
+                <app-assign-playlist />
+            }
+        }
+    </div>
+</div>

@@ -1,0 +1,97 @@
+<ntv-modal
+    class="edit-duration-modal-shell"
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    size="small"
+    modalWidth="500px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="edit-duration-modal" data-testid="edit-duration-modal">
+        <div class="edit-duration-modal__header">
+            <div class="edit-duration-modal__heading">
+                <h2 class="edit-duration-modal__title">Edit Duration</h2>
+                <p class="edit-duration-modal__subtitle">
+                    Modify the duration of the {{ isVideoContent() ? 'video' : 'image' }} content.
+                </p>
+            </div>
+        </div>
+
+        @if (isVideoContent()) {
+            <!-- Video content — duration is determined by the media file, nothing to edit -->
+            <div class="edit-duration-modal__notice" data-testid="edit-duration-modal-notice">
+                <svg width="24" height="24">
+                    <use [attr.href]="spritePath + '#' + icons['infoCircle']"></use>
+                </svg>
+                <p>You can't edit video duration as it's determined by the media file itself.</p>
+            </div>
+
+            <div class="edit-duration-modal__actions">
+                <ntv-button
+                    size="xl"
+                    rounded="md"
+                    variant="primary"
+                    color="custom"
+                    customColor="#E6E7EA"
+                    textColor="#091635"
+                    [gradient]="false"
+                    (buttonClick)="onCancel()">
+                    <span data-testid="edit-duration-modal-back">Back to contents</span>
+                </ntv-button>
+            </div>
+        } @else {
+            <!-- Image content — duration is an editable value -->
+            <div class="edit-duration-modal__field" data-testid="edit-duration-modal-field">
+                <label class="edit-duration-modal__label">
+                    Image Duration, default is {{ defaultDurationSeconds }} sec
+                </label>
+                <ntv-input
+                    [nativeAutocomplete]="false"
+                    type="number"
+                    size="md"
+                    borderRadius="md"
+                    [minValue]="1"
+                    [formControl]="durationControl" />
+            </div>
+
+            <app-checkbox-card
+                label="Apply to all image assets"
+                data-testid="edit-duration-modal-apply-all"
+                [(checked)]="applyToAll" />
+
+            @if (errorMessage()) {
+                <p class="edit-duration-modal__error" data-testid="edit-duration-modal-error">
+                    {{ errorMessage() }}
+                </p>
+            }
+
+            <div class="edit-duration-modal__actions">
+                <ntv-button
+                    size="xl"
+                    rounded="md"
+                    variant="primary"
+                    color="custom"
+                    customColor="#E6E7EA"
+                    textColor="#091635"
+                    [gradient]="false"
+                    [disabled]="isSaving()"
+                    (buttonClick)="onCancel()">
+                    <span data-testid="edit-duration-modal-cancel">Cancel</span>
+                </ntv-button>
+
+                <ntv-button
+                    [config]="modalButtons.confirm"
+                    size="xl"
+                    rounded="md"
+                    [disabled]="!canSave()"
+                    (buttonClick)="onSave()">
+                    <span data-testid="edit-duration-modal-save">
+                        {{ isSaving() ? 'Saving...' : 'Save' }}
+                    </span>
+                </ntv-button>
+            </div>
+        }
+    </div>
+</ntv-modal>

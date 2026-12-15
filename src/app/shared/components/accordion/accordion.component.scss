@@ -1,0 +1,99 @@
+.accordion {
+    @apply bg-white rounded-xl border border-transparent transition-all duration-300 overflow-clip;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+
+    &--expanded {
+        @apply border-gray-100;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    &__header {
+        @apply flex flex-col p-5 cursor-pointer select-none transition-colors rounded-xl;
+        &:hover {
+            @apply bg-gray-50/50;
+        }
+    }
+
+    &__header-content {
+        @apply flex items-center gap-5;
+    }
+
+    &__header-left {
+        @apply flex-shrink-0 flex items-center justify-center;
+    }
+
+    &__header-main {
+        @apply flex-grow flex flex-col justify-center min-w-0;
+    }
+
+    &__header-title {
+        @apply truncate;
+        ::ng-deep * {
+            @apply m-0;
+        }
+    }
+
+    &__header-description {
+        @apply flex items-center gap-3 mt-1;
+        ::ng-deep * {
+            @apply m-0;
+        }
+    }
+
+    &__header-right {
+        @apply flex-shrink-0 flex flex-col items-end justify-between self-stretch py-1;
+    }
+
+    &__header-top {
+        @apply flex items-center;
+    }
+
+    &__chevron {
+        @apply transition-transform duration-300 flex items-center justify-center;
+        &--expanded {
+            @apply rotate-180;
+        }
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__header-bottom {
+        @apply mt-auto text-xs;
+        ::ng-deep * {
+            @apply m-0;
+        }
+    }
+
+    &__body {
+        @apply overflow-hidden transition-all ease-in-out pointer-events-none;
+        &--expanded {
+            @apply pointer-events-auto opacity-100;
+        }
+    }
+
+    &__body-content {
+        @apply bg-gray-100;
+    }
+}
+
+:host-context(.dark) .accordion {
+    @apply bg-theme-bg-surface;
+
+    box-shadow: none;
+
+    &--expanded {
+        @apply border-theme-container-border;
+
+        box-shadow: none;
+    }
+
+    &__header:hover {
+        @apply bg-theme-bg-active;
+    }
+
+    &__body-content {
+        @apply bg-theme-bg-app;
+    }
+}

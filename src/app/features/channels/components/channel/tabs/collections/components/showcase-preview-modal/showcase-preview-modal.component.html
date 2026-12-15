@@ -1,0 +1,99 @@
+<ntv-modal
+    class="showcase-preview-modal"
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    size="large"
+    modalWidth="92vw"
+    modalHeight="92vh"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="showcase-preview" data-testid="showcase-preview-modal">
+        <div class="showcase-preview__header" data-testid="showcase-preview-header">
+            <div class="showcase-preview__heading">
+                <h2 class="showcase-preview__title">{{ copy.title }}</h2>
+                <p class="showcase-preview__subtitle">{{ copy.subtitle }}</p>
+            </div>
+            <div class="showcase-preview__actions">
+                @for (action of actions(); track action.id) {
+                    <button
+                        type="button"
+                        class="showcase-preview__action"
+                        [title]="action.title"
+                        (click)="onAction(action.id)"
+                        [attr.data-testid]="'showcase-preview-' + action.id">
+                        <svg width="14" height="14">
+                            <use [attr.href]="spritePath + '#' + action.iconKey"></use>
+                        </svg>
+                    </button>
+                }
+                @if (actions().length) {
+                    <span class="showcase-preview__divider"></span>
+                }
+            </div>
+        </div>
+
+        <div class="showcase-preview__stage" data-testid="showcase-preview-stage">
+            @if (frameUrl(); as src) {
+                <div class="showcase-preview__fit" #fitArea>
+                    <div
+                        class="showcase-preview__window"
+                        [class.showcase-preview__window--ready]="scale() > 0"
+                        [style.width.px]="windowWidth()"
+                        data-testid="showcase-preview-window">
+                        <div class="showcase-preview__chrome">
+                            <span class="showcase-preview__dots">
+                                @for (dot of dots; track dot) {
+                                    <span
+                                        class="showcase-preview__dot"
+                                        [class]="'showcase-preview__dot--' + dot"></span>
+                                }
+                            </span>
+                            <span class="showcase-preview__address" [title]="url()">
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons.globe"></use>
+                                </svg>
+                                <span class="showcase-preview__address-text">{{
+                                    displayUrl()
+                                }}</span>
+                            </span>
+                        </div>
+
+                        <div
+                            class="showcase-preview__screen"
+                            [style.height.px]="screenHeight()"
+                            data-testid="showcase-preview-screen">
+                            @for (key of [frameKey()]; track key) {
+                                <iframe
+                                    class="showcase-preview__frame"
+                                    [src]="src"
+                                    [style.width.px]="frameWidth"
+                                    [style.height.px]="frameHeight()"
+                                    [style.transform]="'scale(' + scale() + ')'"
+                                    (load)="onFrameLoad()"
+                                    data-testid="showcase-preview-frame"></iframe>
+                            }
+
+                            @if (isLoading()) {
+                                <div
+                                    class="showcase-preview__loading"
+                                    data-testid="showcase-preview-loading">
+                                    <span class="showcase-preview__spinner"></span>
+                                    <span>{{ copy.loading }}</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            } @else {
+                <div class="showcase-preview__empty" data-testid="showcase-preview-empty">
+                    <svg width="24" height="24">
+                        <use [attr.href]="spritePath + '#' + icons.globe"></use>
+                    </svg>
+                    <p class="showcase-preview__empty-title">{{ copy.emptyTitle }}</p>
+                    <p class="showcase-preview__empty-text">{{ copy.emptyText }}</p>
+                </div>
+            }
+        </div>
+    </div>
+</ntv-modal>

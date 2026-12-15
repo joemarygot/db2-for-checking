@@ -1,0 +1,47 @@
+<div class="dealer-advertisers-tab" data-testid="dealer-advertisers-tab">
+    <app-table-toolbar
+        [placeholder]="searchPlaceholder"
+        [buttons]="toolbarButtons"
+        (searchValueChange)="onSearch($event)"
+        (actionClick)="onToolbarAction($event)" />
+
+    <div
+        class="dealer-advertisers-tab__table main-table-container"
+        data-testid="dealer-advertisers-table">
+        <app-table
+            [columns]="columns"
+            [headerDividers]="true"
+            [data]="rows()"
+            [totalDataLength]="totalCount()"
+            [loading]="isLoading()"
+            [fitToWidth]="true"
+            tableTitle="Advertiser List"
+            [showColumnSettings]="true"
+            tableHeight="auto"
+            (actionClick)="onActionClick($event)"
+            (showMoreRequested)="onShowMore()">
+            <ng-template ntvTableCell="advertiserName" let-row="row">
+                <span class="dealer-advertisers-tab__name">
+                    <span class="dealer-advertisers-tab__label">{{ row.advertiserName }}</span>
+                    <span
+                        class="dealer-advertisers-tab__dot"
+                        [class.dealer-advertisers-tab__dot--active]="row.isActive"></span>
+                </span>
+            </ng-template>
+        </app-table>
+    </div>
+</div>
+
+@if (pendingDelete(); as advertiser) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [showCancelButton]="true"
+        type="delete"
+        title="Delete Advertiser"
+        [message]="'Delete ' + advertiser.advertiserName + '? This action cannot be undone.'"
+        confirmText="Delete"
+        cancelText="Cancel"
+        (confirm)="confirmDelete()"
+        (cancel)="pendingDelete.set(null)"
+        (modalClose)="pendingDelete.set(null)" />
+}

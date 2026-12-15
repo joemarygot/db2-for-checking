@@ -1,0 +1,76 @@
+<div class="impersonate-log" data-testid="dealer-impersonate-log">
+    <app-table-panel
+        [columns]="columns"
+        [data]="rows()"
+        [totalDataLength]="totalCount()"
+        [loading]="isLoading()"
+        [loadingOverlay]="isLoadingMore()"
+        [toolbarButtons]="toolbarButtons()"
+        placeholder="Search Impersonator or Date"
+        tableTitle="Impersonate Log"
+        [tableHeight]="rows().length > 10 ? '560px' : 'auto'"
+        [hasCheckBox]="true"
+        [headerDividers]="true"
+        (selectionChange)="onSelectionChange($event)"
+        (searchValueChange)="onSearch($event)"
+        (toolbarAction)="onToolbarAction($event)"
+        (tableStateChange)="onTableStateChange($event)"
+        (showMoreRequested)="onShowMore()">
+        <div
+            toolbar-actions
+            class="impersonate-log__filters"
+            data-testid="dealer-impersonate-log-filters">
+            <app-report-date-range-picker
+                class="impersonate-log__dates"
+                [start]="dateRange().start"
+                [end]="dateRange().end"
+                (dates)="onDatesChange($event)"
+                data-testid="dealer-impersonate-log-dates" />
+        </div>
+
+        <ng-template ntvTableCell="actions" let-row="row">
+            <div class="impersonate-log__actions" data-testid="dealer-impersonate-log-actions">
+                <button
+                    type="button"
+                    class="impersonate-log__action"
+                    title="Play session"
+                    (click)="$event.stopPropagation(); openSession(row)"
+                    data-testid="dealer-impersonate-log-play">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['play']"></use>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    class="impersonate-log__action impersonate-log__action--delete"
+                    title="Delete session"
+                    (click)="$event.stopPropagation(); askDelete(row)"
+                    data-testid="dealer-impersonate-log-delete">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['delete']"></use>
+                    </svg>
+                </button>
+            </div>
+        </ng-template>
+    </app-table-panel>
+</div>
+
+@if (activeSession(); as session) {
+    <app-impersonation-session-modal [session]="session" (closed)="closeSession()" />
+}
+
+@if (pendingDelete()) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        type="warning"
+        [title]="deleteTitle()"
+        [message]="deleteMessage()"
+        confirmText="Delete"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        [isLoading]="isDeleting()"
+        (confirm)="confirmDelete()"
+        (cancel)="cancelDelete()"
+        (modalClose)="cancelDelete()" />
+}

@@ -1,0 +1,193 @@
+.single-user {
+    @apply flex flex-col gap-5 max-w-[1140px] mx-auto w-full;
+
+    ::ng-deep ntv-card > .card {
+        @apply rounded-[10px] border border-solid border-theme-container-border shadow-none #{!important};
+    }
+
+    &__header {
+        @apply flex items-center gap-6 px-5 py-4;
+    }
+
+    &__avatar-wrap {
+        @apply relative shrink-0 w-[132px] h-[132px];
+    }
+
+    &__avatar {
+        @apply relative flex items-center justify-center w-full h-full rounded-full overflow-hidden bg-slate-100 text-slate-400 border-4 border-accent-base;
+
+        img {
+            @apply w-full h-full object-cover;
+        }
+    }
+
+    &__avatar-loading {
+        @apply absolute inset-0 flex items-center justify-center bg-black/40;
+    }
+
+    &__avatar-spinner {
+        @apply w-8 h-8 rounded-full border-4 border-white/40 border-t-white animate-spin;
+    }
+
+    &__avatar-edit {
+        @apply absolute bottom-1 right-1 flex items-center justify-center w-10 h-10 rounded-full bg-accent-main border-2 border-white text-white shadow-md cursor-pointer transition-transform hover:scale-110 active:scale-95;
+
+        &--disabled {
+            @apply opacity-60 cursor-not-allowed hover:scale-100;
+        }
+    }
+
+    &__avatar-edit-icon {
+        @apply w-5 h-5;
+    }
+
+    &__avatar-input {
+        @apply hidden;
+    }
+
+    &__summary {
+        @apply flex flex-col min-w-0 flex-1;
+    }
+
+    &__not-found {
+        @apply flex flex-col items-start gap-3 p-5;
+    }
+
+    &__title-row {
+        @apply flex items-center gap-2.5 flex-wrap;
+    }
+
+    &__name {
+        @apply text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+
+    &__role {
+        @apply inline-flex items-center h-6 px-3 text-xs font-semibold text-white rounded-md;
+    }
+
+    &__status {
+        @apply flex items-center gap-1.5 text-xs leading-5 text-success-main;
+
+        &--disabled {
+            @apply text-slate-400;
+
+            .single-user__status-dot {
+                @apply bg-slate-400;
+            }
+        }
+    }
+
+    &__status-dot {
+        @apply w-2 h-2 rounded-full bg-success-main;
+    }
+
+    &__facts {
+        @apply grid grid-cols-2 lg:grid-cols-4 gap-4 mt-3;
+    }
+
+    &__fact {
+        @apply flex flex-col gap-0.5;
+
+        dt {
+            @apply text-xs leading-5 text-theme-fg-secondary;
+        }
+
+        dd {
+            @apply text-sm font-semibold leading-6 text-theme-fg-primary;
+        }
+    }
+
+    &__tabs {
+        @apply border-b border-theme-container-border;
+    }
+
+    &__card {
+        @apply flex flex-col gap-5 p-5;
+
+        ::ng-deep ntv-button .btn {
+            @apply h-10 font-semibold;
+        }
+    }
+
+    &__card-header {
+        @apply flex items-start justify-between gap-4;
+    }
+
+    &__card-title {
+        @apply text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+
+    &__card-subtitle {
+        @apply text-sm leading-6 text-theme-fg-secondary;
+    }
+
+    &__button-label {
+        @apply flex items-center gap-5;
+
+        svg {
+            @apply w-3.5 h-3.5 fill-current;
+        }
+    }
+
+    &__actions {
+        @apply flex items-center gap-3;
+
+        &--end {
+            @apply justify-end;
+        }
+    }
+
+    &__form {
+        @apply grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4;
+
+        ::ng-deep .input__header label {
+            @apply text-sm font-bold leading-6 text-theme-fg-secondary #{!important};
+        }
+
+        ::ng-deep .input__wrapper {
+            @apply h-10 px-3 #{!important};
+        }
+
+        ::ng-deep .input__wrapper input {
+            @apply text-sm font-normal text-theme-fg-primary #{!important};
+        }
+
+        &--readonly {
+            ::ng-deep .input__wrapper {
+                @apply border-theme-container-border #{!important};
+            }
+
+            ::ng-deep .input__wrapper input {
+                @apply text-theme-fg-faint #{!important};
+            }
+        }
+    }
+
+    &__row {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    &__row-text {
+        @apply flex flex-col min-w-0;
+    }
+
+    &__row-title {
+        @apply flex items-center gap-2 text-sm font-bold leading-6 text-theme-fg-primary;
+    }
+
+    &__row-hint {
+        @apply text-xs leading-5 text-theme-fg-secondary;
+    }
+
+    &__chip {
+        @apply px-2 text-[10px] font-semibold leading-5 rounded;
+    }
+
+    &__row ::ng-deep .btn.btn--danger:not(:disabled):not(.btn--disabled) {
+        @apply border border-transparent bg-danger-550 text-white #{!important};
+    }
+
+    &__dialog {
+        @apply flex flex-col gap-4 p-6;
+    }
+}

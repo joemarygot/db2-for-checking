@@ -1,0 +1,100 @@
+.avatar-uploader {
+    @apply mb-8;
+
+    &--sidebar {
+        @apply mb-0 w-full flex justify-center;
+
+        .avatar-uploader__container {
+            @apply flex-col gap-0;
+        }
+
+        .avatar-uploader__profile {
+            @apply w-64 h-64 border-4;
+        }
+
+        .avatar-uploader__edit {
+            @apply bottom-2 right-2 h-12 w-12 border-4 border-white;
+
+            &-icon {
+                @apply w-8 h-8;
+            }
+        }
+
+        .avatar-uploader__placeholder {
+            &-icon {
+                @apply h-full w-full;
+            }
+        }
+    }
+
+    &__container {
+        @apply flex items-center gap-6;
+    }
+
+    &__profile {
+        @apply relative rounded-full w-32 aspect-square border-2 border-accent-main bg-white shadow-sm;
+    }
+
+    &__image-wrapper {
+        @apply w-full h-full rounded-full overflow-hidden flex items-center justify-center;
+    }
+
+    &__image {
+        @apply h-full w-full object-cover;
+    }
+
+    &__placeholder {
+        @apply flex h-full w-full items-center justify-center bg-slate-50 text-slate-200;
+
+        &-icon {
+            @apply h-full w-full block;
+        }
+    }
+
+    &__edit {
+        @apply absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent-main border-2 border-white text-white shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer z-10;
+
+        &-icon {
+            @apply h-5 w-5;
+        }
+
+        &-input {
+            @apply absolute inset-0 h-full w-full cursor-pointer opacity-0;
+        }
+    }
+
+    &__info {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-lg font-bold text-slate-800 leading-tight;
+    }
+
+    &__subtitle {
+        @apply text-sm text-slate-400 font-medium leading-normal;
+    }
+}
+
+:host-context(.dark) .avatar-uploader {
+    &--sidebar .avatar-uploader__edit,
+    &__edit {
+        @apply border-theme-bg-surface;
+    }
+
+    &__profile {
+        @apply bg-theme-bg-surface;
+    }
+
+    &__placeholder {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    &__title {
+        @apply text-theme-fg-primary;
+    }
+
+    &__subtitle {
+        @apply text-theme-fg-secondary;
+    }
+}

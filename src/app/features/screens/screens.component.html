@@ -1,0 +1,103 @@
+<div class="screens layout-spacing">
+    <!-- The to be projected content into the subnavbar -->
+    <ng-template #subNavBarContent>
+        <ntv-button size="xl" rounded="md" variant="primary" (buttonClick)="onCreateScreen()">
+            <div class="main-btn">
+                <span>New Screen</span>
+                <svg width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + icons.plus"></use>
+                </svg>
+            </div>
+        </ntv-button>
+    </ng-template>
+
+    <div class="screens__stats">
+        @if (isStatsLoading()) {
+            @for (skeleton of [1, 2, 3]; track skeleton) {
+                <app-stats-card width="100%" [isLoading]="true" [hasTotal]="true" />
+            }
+        } @else {
+            @for (screen of statsData(); track screen.title + $index) {
+                <app-stats-card
+                    width="100%"
+                    [statsData]="screen"
+                    [hasTotal]="true"
+                    [groupSingleTrend]="true"
+                    [showTrendSign]="true"
+                    [showIcon]="screen.showIcon ?? true" />
+            }
+        }
+    </div>
+
+    <div class="screens__table">
+        <div class="screens__table-header toolbar-outlined">
+            <app-table-toolbar
+                [placeholder]="'Search Screen Name or Dealer name'"
+                [buttons]="toolbarButtons()"
+                (actionClick)="onToolbarAction($event)"
+                (searchValueChange)="onSearch($event)">
+                <app-filter-dropdown
+                    leftActions
+                    type="grouped"
+                    [groupedOptions]="filterOptions()"
+                    (groupedOptionsChanged)="onFilterChange($event)" />
+            </app-table-toolbar>
+        </div>
+        <div class="screens__table-body">
+            <div class="screens__content-table main-table-container">
+                <app-table
+                    [columns]="screensColumns"
+                    [data]="screensData()"
+                    [totalDataLength]="totalCount()"
+                    [loading]="isLoading()"
+                    [loadingOverlay]="isShowMoreLoading()"
+                    [tableTitle]="'Screen Data'"
+                    [tableHeight]="'680px'"
+                    [hasCheckBox]="true"
+                    [fitToWidth]="true"
+                    [sortArrows]="true"
+                    [paddingY]="'14px'"
+                    [paddingX]="'15px'"
+                    (actionClick)="onActionClick($event)"
+                    (cellClick)="onCellClick($event)"
+                    (selectionChange)="onSelectionChange($event)"
+                    (tableStateChange)="onTableStateChange($event)"
+                    (showMoreRequested)="onShowMore()">
+                </app-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (screenToDelete(); as screen) {
+    <app-confirmation-modal
+        type="warning"
+        [isVisible]="true"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        confirmColor="#e73535"
+        [closeOnBackdrop]="false"
+        title="Delete Screen"
+        [message]="'Are you sure you want to delete ' + screen.screenName + '?'"
+        confirmText="Delete"
+        cancelText="Cancel"
+        [isLoading]="isDeleting()"
+        (confirm)="onConfirmDelete()"
+        (cancel)="onDeleteModalClose()"
+        (modalClose)="onDeleteModalClose()"
+        data-testid="screens-delete-modal" />
+}
+
+@if (showDeleteSuccessModal()) {
+    <app-confirmation-modal
+        type="success"
+        [isVisible]="true"
+        title="Screen Deleted"
+        message="Your screen has been successfully deleted."
+        [primaryConfirm]="true"
+        confirmText="Ok"
+        [closeOnBackdrop]="false"
+        (confirm)="onDeleteSuccessModalClose()"
+        (modalClose)="onDeleteSuccessModalClose()"
+        data-testid="screens-delete-success-modal" />
+}

@@ -1,0 +1,639 @@
+<section class="channel-contents" data-testid="channel-contents">
+    <div
+        class="content-card"
+        [style.height]="contentCardHeight() || null"
+        data-testid="content-card">
+        <div class="content-card__filter-bar" data-testid="content-card-filter-bar">
+            <div class="content-card__header" data-testid="content-card-header">
+                <h2 class="content-card__title">Channel Contents</h2>
+                <span class="content-card__count" data-testid="content-card-count">
+                    All contents ({{ totalContentsCount() }})
+                </span>
+            </div>
+
+            <div class="content-card__toolbar" data-testid="content-card-toolbar">
+                <div class="filter-fab" data-testid="filter-fab">
+                    <ntv-button
+                        variant="secondary"
+                        size="xl"
+                        [active]="selectedMediaType() !== 'all'"
+                        [disabled]="isReorderMode()"
+                        (buttonClick)="toggleFilterDropdown()"
+                        data-testid="content-card-filter-toggle">
+                        <span class="content-card__btn-content">
+                            <svg width="14" height="14">
+                                <use [attr.href]="spritePath + '#' + icons['filterSolid']"></use>
+                            </svg>
+                            @if (selectedMediaType() === 'all') {
+                                <span>Filter by</span>
+                            } @else {
+                                <span>{{
+                                    selectedMediaType() === 'image' ? 'Image' : 'Video'
+                                }}</span>
+                            }
+                        </span>
+                    </ntv-button>
+
+                    @if (isFilterDropdownOpen()) {
+                        <div
+                            class="filter-fab__backdrop"
+                            (click)="closeFilterDropdown()"
+                            data-testid="filter-fab-backdrop"></div>
+                        <div class="filter-fab__panel" data-testid="filter-fab-panel">
+                            @for (option of mediaTypeOptions; track option.value) {
+                                <button
+                                    type="button"
+                                    class="filter-fab__option"
+                                    [class.filter-fab__option--active]="
+                                        selectedMediaType() === option.value
+                                    "
+                                    (click)="selectMediaType(option.value)"
+                                    data-testid="filter-fab-option">
+                                    {{ option.label }}
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (!readOnly()) {
+                    @if (!isReorderMode()) {
+                        <ntv-button
+                            variant="secondary"
+                            size="xl"
+                            (buttonClick)="requestReorderMode()"
+                            data-testid="content-card-reorder">
+                            <span class="content-card__btn-content">
+                                <svg width="12" height="7">
+                                    <use [attr.href]="spritePath + '#' + icons['reorder']"></use>
+                                </svg>
+                                <span>Reorder</span>
+                            </span>
+                        </ntv-button>
+                    } @else {
+                        <ntv-button
+                            [variant]="reorderCancelButton.variant"
+                            [color]="reorderCancelButton.color"
+                            [customColor]="reorderCancelButton.customColor"
+                            [textColor]="reorderCancelButton.textColor"
+                            size="xl"
+                            [disabled]="isSavingReorder()"
+                            (buttonClick)="cancelReorder()"
+                            data-testid="content-card-reorder-cancel">
+                            Cancel
+                        </ntv-button>
+                        <ntv-button
+                            variant="primary"
+                            size="xl"
+                            [gradient]="true"
+                            [loading]="isSavingReorder()"
+                            [disabled]="isSavingReorder()"
+                            (buttonClick)="saveReorder()"
+                            data-testid="content-card-reorder-save">
+                            Save Order
+                        </ntv-button>
+                    }
+                }
+
+                <div class="content-card__actions" data-testid="content-card-actions">
+                    <div
+                        class="content-card__search"
+                        [class.content-card__search--disabled]="isReorderMode()"
+                        [attr.inert]="isReorderMode() ? '' : null"
+                        data-testid="content-card-search">
+                        <app-searchbar
+                            size="md"
+                            placeholder="Search Channel Content"
+                            [minCharacters]="1"
+                            [debounceTime]="800"
+                            [showClearButton]="true"
+                            [hideOuterSearchButton]="true"
+                            (searchValueChange)="onSearchValueChanged($event)"
+                            (searchTriggered)="onSearchTriggered($event)" />
+                    </div>
+
+                    @if (!readOnly()) {
+                        <ntv-button
+                            size="xl"
+                            variant="primary"
+                            [class.content-card__btn--solid]="
+                                bulkSelectMode() || hasSelectedItems()
+                            "
+                            [disabled]="isReorderMode() || isPreparingMarkAll()"
+                            (buttonClick)="toggleMarkAll()"
+                            data-testid="content-card-mark-all">
+                            <span class="content-card__btn-content">
+                                <svg width="14" height="14">
+                                    <use
+                                        [attr.href]="
+                                            spritePath +
+                                            '#' +
+                                            icons[hasSelectedItems() ? 'close' : 'checkSolid']
+                                        "></use>
+                                </svg>
+                                <span>{{ hasSelectedItems() ? 'Unmark All' : 'Mark All' }}</span>
+                            </span>
+                        </ntv-button>
+
+                        <ntv-button
+                            [class.content-card__btn--solid-danger]="hasSelectedItems()"
+                            [variant]="hasSelectedItems() ? 'danger' : 'secondary'"
+                            size="xl"
+                            [disabled]="!hasSelectedItems() || isReorderMode()"
+                            (buttonClick)="bulkDelete()"
+                            data-testid="content-card-bulk-delete">
+                            <span class="content-card__btn-content">
+                                <svg width="14" height="14">
+                                    <use [attr.href]="spritePath + '#' + icons['trash']"></use>
+                                </svg>
+                                <span>Bulk Delete</span>
+                            </span>
+                        </ntv-button>
+                    }
+
+                    <div class="view-toggle" data-testid="content-card-view-toggle">
+                        <button
+                            type="button"
+                            class="view-toggle__button"
+                            [class.view-toggle__button--active]="viewMode() === 'grid'"
+                            [disabled]="
+                                isReorderMode() || (viewMode() === 'list' && hasSelectedItems())
+                            "
+                            (click)="setViewMode('grid')"
+                            data-testid="content-card-view-grid">
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#' + icons['gridViewGlyph']"></use>
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            class="view-toggle__button"
+                            [class.view-toggle__button--active]="viewMode() === 'list'"
+                            [disabled]="
+                                isReorderMode() || (viewMode() === 'grid' && hasSelectedItems())
+                            "
+                            (click)="setViewMode('list')"
+                            data-testid="content-card-view-list">
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#' + icons['listViewGlyph']"></use>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (isPreparingReorder()) {
+            <div class="content-card__reorder-loader" data-testid="content-card-reorder-loader">
+                <app-auth-loader size="120px" caption="Loading every content item…" />
+            </div>
+        } @else if (isLoading() || isApplyingMediaTypeFilter() || visibleContents().length > 0) {
+            @if (viewMode() === 'list') {
+                <app-content-list
+                    [items]="displayContents()"
+                    [selectedIds]="selectedItemIds()"
+                    [activeId]="selectedContent()?.id ?? null"
+                    [hasMore]="hasMoreContents()"
+                    [isLoadingMore]="isLoadingMoreContents()"
+                    [totalCount]="totalContentsCount()"
+                    [readOnly]="readOnly()"
+                    (rowClick)="onItemClick($event)"
+                    (rowCheckedChange)="onRowCheckedChange($event)"
+                    (allCheckedChange)="onAllCheckedChange($event)"
+                    (showMore)="loadMoreRequested.emit()"
+                    (editClick)="onEditClick($event)"
+                    (deleteClick)="onDeleteClick($event)"
+                    data-testid="content-card-list" />
+            } @else if (isLoading() || isApplyingMediaTypeFilter()) {
+                <div class="content-card__skeleton" data-testid="content-card-skeleton">
+                    <div
+                        class="content-card__skeleton-grid"
+                        data-testid="content-card-skeleton-grid">
+                        @for (item of skeletonTiles; track item) {
+                            <div class="skeleton-tile" data-testid="skeleton-tile">
+                                <div class="skeleton-tile__media">
+                                    <ntv-skeleton
+                                        class="skeleton-tile__image"
+                                        width="100%"
+                                        height="100%"
+                                        borderRadius="6px" />
+                                    <ntv-skeleton
+                                        class="skeleton-tile__tag"
+                                        width="44px"
+                                        height="18px"
+                                        borderRadius="9999px" />
+                                </div>
+                                <div class="skeleton-tile__info">
+                                    <ntv-skeleton
+                                        class="skeleton-tile__title"
+                                        width="100%"
+                                        height="12px"
+                                        borderRadius="4px" />
+                                    <ntv-skeleton width="32px" height="10px" borderRadius="4px" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            } @else {
+                <app-channel-library-gallery
+                    [items]="displayContents()"
+                    [activeItemId]="selectedContent()?.id ?? null"
+                    [isLoading]="false"
+                    [isLoadingMore]="isLoadingMoreContents()"
+                    [hasMoreItems]="hasMoreContents()"
+                    [displayTotalCount]="totalContentsCount().toString()"
+                    [bulkSelectMode]="bulkSelectMode()"
+                    [galleryColumns]="galleryColumns"
+                    [skeletonCount]="skeletonCount"
+                    [hoverEffects]="true"
+                    [showDuration]="true"
+                    [showThumbnailTag]="true"
+                    [showActionButtons]="!readOnly()"
+                    [showFooter]="true"
+                    [showItemCount]="true"
+                    itemLabel="contents"
+                    [clickable]="true"
+                    [nameClickable]="false"
+                    [selectable]="bulkSelectMode() && !isReorderMode()"
+                    [hoverSelect]="!isReorderMode() && !readOnly()"
+                    [multiSelect]="true"
+                    [selectedIds]="selectedItemIds()"
+                    [thumbnailConfig]="galleryThumbnailConfig"
+                    [showLabels]="true"
+                    [showMetadata]="false"
+                    [draggable]="isReorderMode()"
+                    (itemClick)="onItemClick($event)"
+                    (selectionToggle)="onSelectionToggle($event)"
+                    (editClick)="onEditClick($event)"
+                    (deleteClick)="onDeleteClick($event)"
+                    (showMore)="loadMoreRequested.emit()"
+                    (reorder)="onGalleryReorder($event)"
+                    data-testid="content-card-gallery" />
+            }
+        } @else {
+            <div class="content-empty" data-testid="content-card-empty">
+                @if (isFiltered()) {
+                    <svg class="content-empty__icon" width="32" height="32">
+                        <use [attr.href]="spritePath + '#' + icons['fileX']"></use>
+                    </svg>
+                } @else {
+                    <svg class="content-empty__icon" width="24" height="28">
+                        <use [attr.href]="spritePath + '#' + icons['playSolid']"></use>
+                    </svg>
+                }
+                <p class="content-empty__title">
+                    {{ isFiltered() ? 'No matching content' : 'Add Content to get started.' }}
+                </p>
+                <p class="content-empty__message">
+                    {{
+                        isFiltered()
+                            ? 'Try a different search term or clear the filter.'
+                            : 'Click on the Add Content button above to start adding contents.'
+                    }}
+                </p>
+            </div>
+        }
+    </div>
+
+    <aside #previewPanel class="preview-panel" data-testid="preview-panel">
+        @if (isLoading()) {
+            <ntv-skeleton
+                class="preview-panel__media-skeleton"
+                width="100%"
+                height="264px"
+                borderRadius="10px" />
+            <ntv-skeleton width="100%" height="88px" borderRadius="10px" />
+            <ntv-skeleton width="100%" height="72px" borderRadius="10px" />
+            <ntv-skeleton width="100%" height="220px" borderRadius="10px" />
+        } @else {
+            @if (selectedContent(); as item) {
+                <div class="preview-media" data-testid="preview-media">
+                    @if (isVideo(item)) {
+                        <video
+                            class="preview-media__el"
+                            [src]="item.url || item.thumbnailUrl"
+                            [poster]="item.thumbnailUrl"
+                            controls></video>
+                    } @else {
+                        <img
+                            class="preview-media__el"
+                            [src]="item.thumbnailUrl"
+                            [alt]="item.title" />
+                    }
+
+                    <div class="preview-media__overlay" data-testid="preview-media-overlay">
+                        <ntv-tag
+                            [label]="isVideo(item) ? 'VIDEO' : 'IMAGE'"
+                            [variant]="isVideo(item) ? 'video' : 'image'"
+                            size="xs"
+                            borderRadius="full" />
+
+                        @if (item.durationTimecode) {
+                            <span
+                                class="preview-media__duration"
+                                data-testid="preview-media-duration">
+                                <svg width="8" height="8">
+                                    <use [attr.href]="spritePath + '#' + icons['clock']"></use>
+                                </svg>
+                                {{ item.durationTimecode }}
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="preview-meta" data-testid="preview-meta">
+                    <div class="preview-meta__info" data-testid="preview-meta-info">
+                        <h3 class="preview-meta__title" [title]="item.title">{{ item.title }}</h3>
+                        <span class="preview-meta__byline">
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#' + icons['user']"></use>
+                            </svg>
+                            {{ item.uploadedBy }} ·
+                            {{ (item.createdAt | date: 'MMM dd, yyyy') || '—' }}
+                        </span>
+                    </div>
+                    <ntv-button
+                        class="preview-meta__link"
+                        variant="primary"
+                        size="xs"
+                        (buttonClick)="openContent(item)"
+                        data-testid="preview-meta-link">
+                        <svg width="10" height="10">
+                            <use [attr.href]="spritePath + '#' + icons['externalLink']"></use>
+                        </svg>
+                    </ntv-button>
+                </div>
+
+                <div class="preview-stats" data-testid="preview-stats">
+                    <div class="preview-stats__cell">
+                        <span class="preview-stats__label">
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#' + icons['clock']"></use>
+                            </svg>
+                            Content Duration
+                        </span>
+                        <span class="preview-stats__value">{{ item.durationLabel || '—' }}</span>
+                    </div>
+                    <div class="preview-stats__cell">
+                        <span class="preview-stats__label">
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#' + icons['hardDrive']"></use>
+                            </svg>
+                            Content Size
+                        </span>
+                        <span class="preview-stats__value">{{ item.sizeLabel || '—' }}</span>
+                    </div>
+                </div>
+            } @else {
+                <div class="preview-empty" data-testid="preview-empty">
+                    <svg class="preview-empty__icon" width="32" height="32">
+                        <use [attr.href]="spritePath + '#' + icons['infoCircle']"></use>
+                    </svg>
+                    <p class="preview-empty__title">
+                        Click on a media item to view comprehensive details
+                    </p>
+                    <p class="preview-empty__message">Includes uploader, duration, and size</p>
+                </div>
+            }
+
+            @if (channel(); as info) {
+                <div class="channel-info-card" data-testid="channel-info-card">
+                    <div class="channel-info-card__header">
+                        <div class="channel-info-card__identity">
+                            <span class="channel-info-card__icon">
+                                <svg width="20" height="20">
+                                    <use [attr.href]="spritePath + '#' + icons['globe']"></use>
+                                </svg>
+                            </span>
+                            <span class="channel-info-card__name" [title]="info.name">{{
+                                info.name
+                            }}</span>
+                            @if (!readOnly()) {
+                                <ntv-button
+                                    class="channel-info-card__edit"
+                                    variant="ghost"
+                                    size="xs"
+                                    (buttonClick)="editChannelRequested.emit()"
+                                    data-testid="channel-info-card-edit">
+                                    <svg width="14" height="14">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['pencilSquare']
+                                            "></use>
+                                    </svg>
+                                </ntv-button>
+                            }
+                        </div>
+
+                        <div class="channel-info-card__genre-measure" aria-hidden="true">
+                            @for (genre of info.genreObjects; track genre.genreId) {
+                                <span #genreMeasureTag class="channel-info-card__genre-pill">
+                                    {{ genre.genreName }}
+                                </span>
+                            }
+                            <button
+                                #genreMeasureTrigger
+                                type="button"
+                                class="channel-info-card__genre-overflow-trigger">
+                                +{{ info.genreObjects.length }}
+                            </button>
+                        </div>
+
+                        <div
+                            #genreRow
+                            class="channel-info-card__genres"
+                            data-testid="channel-info-card-genres">
+                            <div
+                                class="channel-info-card__genre-tags"
+                                data-testid="channel-info-card-genre-tags">
+                                @for (genre of genreRowDisplay().visible; track genre.genreId) {
+                                    <span
+                                        class="channel-info-card__genre-pill"
+                                        [style.backgroundColor]="
+                                            genre.bgColor || genreTagColors.BACKGROUND
+                                        "
+                                        [style.color]="genre.textColor || genreTagColors.TEXT">
+                                        {{ genre.genreName }}
+                                    </span>
+                                }
+                            </div>
+                            @if (genreRowDisplay().overflow.length > 0) {
+                                <div
+                                    class="channel-info-card__genre-overflow-wrapper"
+                                    data-testid="channel-info-card-genre-overflow-wrapper">
+                                    <button
+                                        type="button"
+                                        class="channel-info-card__genre-overflow-trigger"
+                                        (click)="toggleGenrePopover($event)"
+                                        [attr.aria-expanded]="isGenrePopoverOpen()"
+                                        aria-haspopup="true"
+                                        data-testid="channel-info-card-genre-overflow-trigger">
+                                        +{{ genreRowDisplay().overflow.length }}
+                                    </button>
+                                    @if (isGenrePopoverOpen()) {
+                                        <div
+                                            class="channel-info-card__genre-popover"
+                                            [class.channel-info-card__genre-popover--top]="
+                                                genrePopoverPlacement() === 'top'
+                                            "
+                                            (click)="$event.stopPropagation()"
+                                            role="dialog"
+                                            aria-label="All genres"
+                                            data-testid="channel-info-card-genre-popover">
+                                            @for (genre of info.genreObjects; track genre.genreId) {
+                                                <span
+                                                    class="channel-info-card__genre-pill"
+                                                    [style.backgroundColor]="
+                                                        genre.bgColor || genreTagColors.BACKGROUND
+                                                    "
+                                                    [style.color]="
+                                                        genre.textColor || genreTagColors.TEXT
+                                                    ">
+                                                    {{ genre.genreName }}
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="channel-info-card__stats">
+                        <div class="channel-info-card__stat">
+                            <span class="channel-info-card__stat-label">
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons['user']"></use>
+                                </svg>
+                                Created by
+                            </span>
+                            <span class="channel-info-card__stat-value">{{ info.createdBy }}</span>
+                        </div>
+                        <div class="channel-info-card__stat">
+                            <span class="channel-info-card__stat-label">
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons['calendar']"></use>
+                                </svg>
+                                Date created
+                            </span>
+                            <span class="channel-info-card__stat-value">
+                                {{ (info.createdAt | date: 'MMM dd, yyyy') || '—' }}
+                            </span>
+                        </div>
+                        <div class="channel-info-card__stat">
+                            <span class="channel-info-card__stat-label">
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons['clock']"></use>
+                                </svg>
+                                Channel Duration
+                            </span>
+                            <span class="channel-info-card__stat-value">
+                                {{ info.durationLabel }}
+                            </span>
+                        </div>
+                        <div class="channel-info-card__stat">
+                            <span class="channel-info-card__stat-label">
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#' + icons['hardDrive']"></use>
+                                </svg>
+                                Channel Size
+                            </span>
+                            <span class="channel-info-card__stat-value">{{ info.sizeLabel }}</span>
+                        </div>
+                    </div>
+
+                    @if (!readOnly()) {
+                        <div class="change-thumbnail" data-testid="change-thumbnail">
+                            <div
+                                class="change-thumbnail__preview-wrap"
+                                data-testid="change-thumbnail-preview">
+                                <img
+                                    class="change-thumbnail__preview"
+                                    [src]="info.thumbnailUrl"
+                                    [alt]="info.name" />
+                                @if (isThumbnailPending()) {
+                                    <span
+                                        class="change-thumbnail__spinner"
+                                        data-testid="change-thumbnail-spinner"></span>
+                                }
+                            </div>
+                            <div class="change-thumbnail__copy">
+                                <span class="change-thumbnail__title">Change Thumbnail</span>
+                                <span class="change-thumbnail__message">
+                                    {{
+                                        isThumbnailPending()
+                                            ? 'Applying the new image…'
+                                            : 'Upload or generate a new image for this channel'
+                                    }}
+                                </span>
+                            </div>
+                            <div class="change-thumbnail__actions">
+                                <ntv-button
+                                    class="change-thumbnail__action change-thumbnail__action--upload"
+                                    variant="primary"
+                                    size="xs"
+                                    rounded="full"
+                                    [disabled]="isThumbnailPending()"
+                                    (buttonClick)="onChangeThumbnailClick()"
+                                    data-testid="change-thumbnail-upload">
+                                    <svg width="12" height="12">
+                                        <use [attr.href]="spritePath + '#' + icons['upload']"></use>
+                                    </svg>
+                                </ntv-button>
+                                <ntv-button
+                                    class="change-thumbnail__action change-thumbnail__action--generate"
+                                    variant="primary"
+                                    size="xs"
+                                    rounded="full"
+                                    [disabled]="isThumbnailPending()"
+                                    (buttonClick)="onGenerateThumbnailClick()"
+                                    data-testid="change-thumbnail-generate">
+                                    @if (isThumbnailPending()) {
+                                        <span
+                                            class="change-thumbnail__btn-spinner"
+                                            data-testid="change-thumbnail-btn-spinner"></span>
+                                    } @else {
+                                        <svg width="12" height="12">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['sparkles']
+                                                "></use>
+                                        </svg>
+                                    }
+                                </ntv-button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </aside>
+
+    <app-edit-duration-modal
+        [isVisible]="isEditModalVisible()"
+        [item]="editingItem()"
+        (save)="onEditDurationSave($event)"
+        (cancel)="closeEditModal()"
+        (modalClose)="closeEditModal()"
+        data-testid="edit-duration-modal" />
+
+    <app-uploader
+        [(showUploader)]="showThumbnailUploader"
+        [maxFilesToUpload]="1"
+        [restrictToImages]="true"
+        [suggestNameSource]="'channel-library'"
+        (onUploadSuccess)="onThumbnailUploadSuccess($event)"
+        data-testid="change-thumbnail-uploader" />
+
+    <app-ai-image-modal
+        #aiImageModal
+        (imageGenerated)="onAiThumbnailGenerated($event)"
+        data-testid="change-thumbnail-ai-modal" />
+
+    <app-saving-modal
+        [isVisible]="isThumbnailPending()"
+        title="Updating Thumbnail"
+        message="Please wait while your new channel thumbnail is being applied."
+        data-testid="thumbnail-saving-modal" />
+</section>

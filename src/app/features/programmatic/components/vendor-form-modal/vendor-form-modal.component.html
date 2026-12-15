@@ -1,0 +1,107 @@
+<ntv-modal
+    [isVisible]="true"
+    (modalClose)="closed.emit()"
+    size="medium"
+    modalWidth="602px"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="closed.emit()" />
+    <div class="vendor-form" data-testid="vendor-form">
+        <div class="vendor-form__heading">
+            <h2 class="vendor-form__title">
+                {{ vendor() ? 'Update Programmatic' : 'Create Programmatic' }}
+            </h2>
+            <p class="vendor-form__hint">
+                Add an ad source players can request programmatic ads from.
+            </p>
+        </div>
+
+        <div class="vendor-form__body" data-testid="vendor-form-body">
+            <ntv-input
+                label="Name"
+                maxlength="80"
+                placeholder="e.g. Skyline Ad Network"
+                [nativeAutocomplete]="false"
+                data-testid="vendor-form-name"
+                [ngModel]="fields().name"
+                (input)="onField('name', $event)" />
+            <ntv-input
+                label="Vendor Key"
+                maxlength="80"
+                placeholder="skylineAdNetwork"
+                [nativeAutocomplete]="false"
+                [error]="isKeyTaken() ? 'Vendor key already exists' : ''"
+                data-testid="vendor-form-key"
+                [ngModel]="fields().vendorKey"
+                (input)="onField('vendorKey', $event)" />
+            <ntv-textarea
+                [label]="'Description (' + fields().description.length + '/500)'"
+                [maxlength]="500"
+                placeholder="What this vendor is used for"
+                data-testid="vendor-form-description"
+                [ngModel]="fields().description"
+                (input)="onField('description', $event)" />
+            <ntv-input
+                label="API URL"
+                placeholder="https://api.vendor.example.com/v1"
+                [nativeAutocomplete]="false"
+                [error]="isUrlInvalid() ? 'Enter a full address starting with https://' : ''"
+                data-testid="vendor-form-url"
+                [ngModel]="fields().apiUrl"
+                (input)="onField('apiUrl', $event)" />
+
+            <div class="vendor-form__rows" data-testid="vendor-form-rows">
+                <b class="vendor-form__subtitle">Key Value (Key must be unique)</b>
+                <p class="vendor-form__rows-hint">Not currently used for storing API Keys</p>
+                @for (row of rows(); track $index) {
+                    <div class="vendor-form__row">
+                        <ntv-input
+                            placeholder="Key"
+                            [nativeAutocomplete]="false"
+                            [ngModel]="row.key"
+                            (input)="onRow($index, 'key', $event)" />
+                        <ntv-input
+                            placeholder="Value"
+                            [nativeAutocomplete]="false"
+                            [ngModel]="row.value"
+                            (input)="onRow($index, 'value', $event)" />
+                        @if ($last) {
+                            <button
+                                type="button"
+                                class="vendor-form__row-button"
+                                aria-label="Add key value row"
+                                (click)="addRow()">
+                                +
+                            </button>
+                        } @else {
+                            <button
+                                type="button"
+                                class="vendor-form__row-button"
+                                [attr.aria-label]="'Remove key value row ' + ($index + 1)"
+                                (click)="removeRow($index)">
+                                −
+                            </button>
+                        }
+                    </div>
+                }
+                @if (hasDuplicateRows()) {
+                    <p class="vendor-form__error" role="alert">Key must be unique</p>
+                }
+            </div>
+        </div>
+
+        <div class="vendor-form__actions">
+            <ntv-button [config]="modalButtons.cancel" size="lg" (buttonClick)="closed.emit()">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                variant="primary"
+                size="lg"
+                [disabled]="!canSave()"
+                (buttonClick)="onSave()">
+                {{ vendor() ? 'Save Changes' : 'Save' }}
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

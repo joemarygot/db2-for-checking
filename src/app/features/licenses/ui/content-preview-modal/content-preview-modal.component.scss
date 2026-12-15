@@ -1,0 +1,50 @@
+.content-preview {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between gap-4;
+    }
+
+    &__heading {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-primary-600 text-xs font-normal leading-4;
+    }
+
+        &__stage {
+        @apply relative w-full overflow-hidden rounded-lg bg-primary-50;
+        aspect-ratio: 16 / 9;
+
+        ntv-screen-template {
+            @apply block size-full;
+        }
+    }
+
+    &__skeleton {
+        @apply block size-full;
+    }
+}
+
+:host-context(.dark) {
+    .content-preview__title {
+        @apply text-theme-fg-primary;
+    }
+
+    .content-preview__subtitle {
+        @apply text-theme-fg-secondary;
+    }
+
+    .content-preview__close {
+        @apply text-theme-fg-primary hover:bg-theme-bg-active hover:text-theme-accent-action;
+    }
+
+    .content-preview__stage {
+        @apply bg-theme-bg-app;
+    }
+}

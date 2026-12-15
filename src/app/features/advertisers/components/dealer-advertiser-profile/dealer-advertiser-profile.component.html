@@ -1,0 +1,658 @@
+<ng-template #subNavBarContent>
+    <span class="advertiser-profile__logs" data-testid="advertiser-profile-logs">{{
+        logsAge()
+    }}</span>
+</ng-template>
+
+<div class="advertiser-profile layout-spacing" data-testid="advertiser-profile">
+    @if (header(); as header) {
+        <section
+            class="advertiser-profile__card advertiser-profile__card--header"
+            data-testid="advertiser-profile-header">
+            <div class="advertiser-profile__head" data-testid="advertiser-profile-head">
+                <div class="advertiser-profile__cover" data-testid="advertiser-profile-id">
+                    @if (header.logoUrl) {
+                        <img [src]="header.logoUrl" [alt]="header.name" />
+                    } @else {
+                        <span class="advertiser-profile__logo">{{ header.initials }}</span>
+                    }
+                </div>
+                <div class="advertiser-profile__body">
+                    <div class="advertiser-profile__top">
+                        <div class="advertiser-profile__name-row">
+                            <h3 class="advertiser-profile__name">{{ header.name }}</h3>
+                            <div
+                                class="advertiser-profile__status"
+                                [class.advertiser-profile__status--inactive]="
+                                    header.status === 'Inactive'
+                                "
+                                data-testid="advertiser-profile-status">
+                                <i></i>
+                                <span>{{ header.status }}</span>
+                            </div>
+                            @if (!header.alert) {
+                                <span class="advertiser-profile__tag">No ads playing</span>
+                            }
+                        </div>
+                        <div
+                            class="advertiser-profile__actions"
+                            data-testid="advertiser-profile-actions">
+                            <ntv-button
+                                variant="primary"
+                                size="xl"
+                                data-testid="advertiser-profile-generate-report"
+                                [disabled]="isGeneratingReport()"
+                                (buttonClick)="isReportRequestOpen.set(true)">
+                                <span class="advertiser-profile__label">
+                                    Generate Proof of Play Report
+                                    <svg>
+                                        <use
+                                            [attr.href]="spritePath + '#' + icons['copyPdf']"></use>
+                                    </svg>
+                                </span>
+                            </ntv-button>
+                            <div class="advertiser-profile__more">
+                                <button
+                                    type="button"
+                                    class="advertiser-profile__more-button"
+                                    title="More actions"
+                                    data-testid="advertiser-profile-more"
+                                    (click)="isMenuOpen.set(!isMenuOpen())">
+                                    <svg>
+                                        <use [attr.href]="spritePath + '#ellipsis'"></use>
+                                    </svg>
+                                </button>
+                                @if (isMenuOpen()) {
+                                    <div
+                                        class="advertiser-profile__backdrop"
+                                        (click)="isMenuOpen.set(false)"></div>
+                                    <div
+                                        class="advertiser-profile__menu"
+                                        data-testid="advertiser-profile-menu">
+                                        <button
+                                            type="button"
+                                            class="advertiser-profile__menu-item advertiser-profile__menu-item--edit"
+                                            (click)="open('modify')"
+                                            data-testid="advertiser-profile-edit">
+                                            <svg>
+                                                <use [attr.href]="spritePath + '#pencil-box'"></use>
+                                            </svg>
+                                            <span>Edit</span>
+                                        </button>
+                                        @if (isAdminView()) {
+                                            <button
+                                                type="button"
+                                                class="advertiser-profile__menu-item advertiser-profile__menu-item--dealers"
+                                                (click)="open('dealers')"
+                                                data-testid="advertiser-profile-dealers">
+                                                <svg>
+                                                    <use [attr.href]="spritePath + '#users'"></use>
+                                                </svg>
+                                                <span>Assigned Dealer</span>
+                                            </button>
+                                        }
+                                        @if (prospect(); as request) {
+                                            <button
+                                                type="button"
+                                                class="advertiser-profile__menu-item advertiser-profile__menu-item--prospect"
+                                                [disabled]="request.isRequested && !isAdminView()"
+                                                (click)="onProspect()"
+                                                data-testid="advertiser-profile-request-prospect">
+                                                <svg>
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#sparkles'
+                                                        "></use>
+                                                </svg>
+                                                <span>{{
+                                                    isAdminView()
+                                                        ? 'Analyze in Prospect Analyzer'
+                                                        : request.isRequested
+                                                          ? request.label
+                                                          : 'Request Analysis'
+                                                }}</span>
+                                            </button>
+                                        }
+                                        <button
+                                            type="button"
+                                            class="advertiser-profile__menu-item advertiser-profile__menu-item--scan"
+                                            (click)="scanSuggestions()"
+                                            data-testid="advertiser-profile-scan">
+                                            <svg>
+                                                <use [attr.href]="spritePath + '#lightbulb'"></use>
+                                            </svg>
+                                            <span>Scan Suggestions</span>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="advertiser-profile__info">
+                        <div
+                            class="advertiser-profile__details"
+                            data-testid="advertiser-profile-details">
+                            @for (detail of header.details; track detail.label) {
+                                <div
+                                    class="advertiser-profile__detail"
+                                    data-testid="advertiser-profile-detail">
+                                    <p class="advertiser-profile__detail-label">
+                                        {{ detail.label }}
+                                    </p>
+                                    <span
+                                        class="advertiser-profile__detail-value"
+                                        [title]="detail.value">
+                                        {{ detail.value }}
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                        <div class="advertiser-profile__social">
+                            <div class="advertiser-profile__group">
+                                <p class="advertiser-profile__detail-label">Social Media</p>
+                                @if (profile()?.advertiser?.socialLinks?.length) {
+                                    <div
+                                        class="advertiser-profile__chips"
+                                        data-testid="advertiser-profile-social-links">
+                                        @for (
+                                            link of profile()?.advertiser?.socialLinks;
+                                            track link
+                                        ) {
+                                            <a
+                                                class="advertiser-profile__social-chip"
+                                                [href]="socialHref(link)"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                [title]="link">
+                                                @if (socialIcon(link); as icon) {
+                                                    <img [src]="icon" alt="" />
+                                                } @else {
+                                                    <span>{{ socialInitials(link) }}</span>
+                                                }
+                                                {{ socialPlatform(link) }}
+                                            </a>
+                                        }
+                                    </div>
+                                } @else {
+                                    <p
+                                        class="advertiser-profile__social-empty"
+                                        data-testid="advertiser-profile-social-empty">
+                                        No social media links provided
+                                    </p>
+                                }
+                            </div>
+                            <div class="advertiser-profile__group">
+                                <p class="advertiser-profile__detail-label">Tags</p>
+                                @if (profile()?.advertiser?.tags?.length) {
+                                    <div
+                                        class="advertiser-profile__chips"
+                                        data-testid="advertiser-profile-tags">
+                                        @for (
+                                            tag of profile()?.advertiser?.tags;
+                                            track tag;
+                                            let index = $index
+                                        ) {
+                                            <span
+                                                [class]="
+                                                    'advertiser-profile__tag-chip advertiser-profile__tag-chip--' +
+                                                    (index % 5)
+                                                "
+                                                >{{ tag }}</span
+                                            >
+                                        }
+                                    </div>
+                                } @else {
+                                    <p
+                                        class="advertiser-profile__social-empty"
+                                        data-testid="advertiser-profile-tags-empty">
+                                        No tags assigned
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="advertiser-profile__foot" data-testid="advertiser-profile-foot">
+                @if (header.source) {
+                    <p class="advertiser-profile__source" data-testid="advertiser-profile-source">
+                        <svg>
+                            <use [attr.href]="spritePath + '#refresh'"></use>
+                        </svg>
+                        {{ header.source }}
+                        @if (restorable()) {
+                            ·
+                            <button type="button" (click)="open('restore')">Revert changes</button>
+                        }
+                    </p>
+                } @else {
+                    <p
+                        class="advertiser-profile__source advertiser-profile__source--empty"
+                        data-testid="advertiser-profile-source-empty">
+                        No ad-derived updates yet
+                    </p>
+                }
+                @if (header.alert; as alert) {
+                    <p
+                        class="advertiser-profile__alert"
+                        [class.advertiser-profile__alert--playing]="alert.isPlaying"
+                        data-testid="advertiser-profile-alert">
+                        <i></i>
+                        <b>{{ alert.title }}</b>
+                        <button type="button" (click)="seeLocations()">See locations</button>
+                    </p>
+                } @else {
+                    <p
+                        class="advertiser-profile__alert advertiser-profile__alert--empty"
+                        data-testid="advertiser-profile-alert-empty">
+                        <i></i>
+                        <b>No delivery locations assigned</b>
+                    </p>
+                }
+            </div>
+        </section>
+
+        <div class="advertiser-profile__tabs" data-testid="advertiser-profile-tabs">
+            <ntv-tabs
+                [tabs]="tabs()"
+                [activeIndex]="tabIndex()"
+                (tabChange)="tabIndex.set($event)" />
+            @if (activeTab() === 'delivery') {
+                <ntv-button
+                    variant="primary"
+                    size="xl"
+                    data-testid="advertiser-profile-analytics"
+                    (buttonClick)="toggleAnalytics()">
+                    <span class="advertiser-profile__label">
+                        <svg>
+                            <use [attr.href]="spritePath + '#' + icons['reports']"></use>
+                        </svg>
+                        {{ showAnalytics() ? 'Hide Analytics' : 'Show Analytics' }}
+                        <svg
+                            class="advertiser-profile__chevron"
+                            [class.advertiser-profile__chevron--open]="showAnalytics()">
+                            <use [attr.href]="spritePath + '#' + icons['chevronDown']"></use>
+                        </svg>
+                    </span>
+                </ntv-button>
+            }
+        </div>
+
+        @if (profile(); as profile) {
+            @switch (activeTab()) {
+                @case ('delivery') {
+                    <app-advertiser-delivery
+                        [profile]="profile"
+                        [range]="range()"
+                        [isLoading]="isLoading()"
+                        [isAdminView]="isAdminView()"
+                        [showAnalytics]="showAnalytics()"
+                        (rangeChange)="range.set($event)"
+                        (refresh)="reload()" />
+                }
+                @case ('content') {
+                    <app-advertiser-content
+                        [profile]="profile"
+                        [isAdminView]="isAdminView()"
+                        (uploadMedia)="openUpload()" />
+                }
+                @case ('opportunities') {
+                    @if (isScanning()) {
+                        <div class="advertiser-profile__scan" data-testid="advertiser-scan">
+                            <p class="advertiser-profile__note">
+                                Checking details, content and delivery…
+                            </p>
+                            <div class="advertiser-profile__opportunities">
+                                @for (item of [1, 2, 3]; track item) {
+                                    <ntv-skeleton width="100%" height="234px" borderRadius="10px" />
+                                }
+                            </div>
+                        </div>
+                    } @else if (!hasScanned()) {
+                        <div class="advertiser-profile__empty" data-testid="advertiser-scan-empty">
+                            <strong>No suggestions yet</strong>
+                            <span>
+                                Click Scan Suggestions in the menu to check this advertiser's
+                                details, content and delivery.
+                            </span>
+                        </div>
+                    } @else {
+                        <div
+                            class="advertiser-profile__opportunities"
+                            data-testid="advertiser-opportunities">
+                            @for (card of suggestionCards(); track card.key) {
+                                <section
+                                    class="advertiser-profile__card opportunity"
+                                    data-testid="advertiser-opportunity">
+                                    <div class="opportunity__head">
+                                        <span
+                                            [class]="
+                                                'opportunity__tile opportunity__tile--' + card.key
+                                            ">
+                                            <svg>
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + card.icon
+                                                    "></use>
+                                            </svg>
+                                        </span>
+                                        <span
+                                            [class]="
+                                                'opportunity__tag opportunity__tile--' + card.key
+                                            "
+                                            >{{ card.tag }}</span
+                                        >
+                                    </div>
+                                    <h2 class="opportunity__title">{{ card.title }}</h2>
+                                    <p class="opportunity__text">{{ card.text }}</p>
+
+                                    @if (card.actionLabel || card.hasDetails) {
+                                        <div class="opportunity__actions">
+                                            @if (card.actionLabel) {
+                                                <ntv-button
+                                                    variant="secondary"
+                                                    size="lg"
+                                                    [disabled]="card.isDone ?? false"
+                                                    (buttonClick)="onSuggestion(card.key)">
+                                                    {{ card.actionLabel }}
+                                                </ntv-button>
+                                            }
+                                            @if (card.hasDetails) {
+                                                <button
+                                                    type="button"
+                                                    class="opportunity__link"
+                                                    data-testid="advertiser-opportunity-details"
+                                                    (click)="onDetails(card.key)">
+                                                    {{ card.detailsLabel }}
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+                                </section>
+                            } @empty {
+                                <p class="advertiser-profile__card advertiser-profile__note">
+                                    No new suggestions right now. Their supplied online details are
+                                    complete and no new host fits their category.
+                                </p>
+                            }
+                        </div>
+                    }
+                }
+                @case ('history') {
+                    <div
+                        class="main-table-container main-table-container--no-margin"
+                        data-testid="advertiser-history">
+                        <app-table
+                            tableTitle="Change history"
+                            tableHeight="auto"
+                            [columns]="historyColumns"
+                            [data]="historyRows()"
+                            [totalDataLength]="profile.history.length"
+                            [headerDividers]="true"
+                            [sortArrows]="true"
+                            (tableStateChange)="onHistorySort($event)"
+                            [showColumnSettings]="true"
+                            [showItemCount]="false">
+                            <ng-template ntvTableCell="changedAt" let-row="row">
+                                {{ formatDate(row.changedAt) }}
+                            </ng-template>
+                            <ng-template ntvTableCell="source" let-row="row">
+                                <span [class.advertiser-profile__mine]="row.isByDealer">{{
+                                    row.source
+                                }}</span>
+                            </ng-template>
+                            <ng-template ntvTableCell="actions" let-row="row">
+                                @if (row.restorablePhone) {
+                                    <button
+                                        type="button"
+                                        class="advertiser-profile__wrong"
+                                        (click)="open('restore')">
+                                        Revert changes
+                                    </button>
+                                } @else {
+                                    —
+                                }
+                            </ng-template>
+                        </app-table>
+                    </div>
+                    <p class="advertiser-profile__note">
+                        Details change when a newer ad is approved, or when you edit or revert them.
+                    </p>
+                }
+            }
+        }
+    } @else if (hasError()) {
+        <section class="advertiser-profile__card" data-testid="advertiser-profile-error">
+            <p class="advertiser-profile__note">
+                This advertiser could not be loaded.
+                <a routerLink="/advertisers">Back to Advertisers</a>
+            </p>
+        </section>
+    } @else {
+        <ntv-skeleton width="100%" height="180px" borderRadius="10px" />
+        <ntv-skeleton width="100%" height="360px" borderRadius="10px" />
+    }
+</div>
+
+@if (dialog() === 'details' && header()) {
+    <ntv-modal
+        [isVisible]="true"
+        (modalClose)="dialog.set(null)"
+        size="medium"
+        modalWidth="420px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="dialog.set(null)" />
+        <div class="advertiser-dialog" data-testid="suggestion-details-modal">
+            <div class="advertiser-dialog__heading">
+                <h2 class="advertiser-dialog__title">Online details</h2>
+                <p class="advertiser-dialog__hint">
+                    What was found for {{ header()!.name }} in their ads.
+                </p>
+            </div>
+            <div class="advertiser-profile__checks">
+                @for (check of prospectChecks(); track check.text) {
+                    <span class="opportunity__check" [class.opportunity__check--ok]="check.isOk">
+                        <svg>
+                            <use
+                                [attr.href]="
+                                    spritePath +
+                                    (check.isOk ? '#check-circle' : '#circle-exclamation')
+                                "></use>
+                        </svg>
+                        {{ check.text }}
+                    </span>
+                }
+            </div>
+            <div class="advertiser-dialog__actions">
+                <ntv-button
+                    [config]="modalButtons.cancel"
+                    size="lg"
+                    (buttonClick)="dialog.set(null)">
+                    Close
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (dialog() === 'dealers' && profile()) {
+    <ntv-modal
+        [isVisible]="true"
+        (modalClose)="dialog.set(null)"
+        size="medium"
+        modalWidth="440px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="dialog.set(null)" />
+        <div class="advertiser-dialog" data-testid="assigned-dealers-modal">
+            <div class="advertiser-dialog__header">
+                <div class="advertiser-dialog__heading">
+                    <h2 class="advertiser-dialog__title">Assigned Dealer</h2>
+                    <p class="advertiser-dialog__hint">
+                        The dealer that can see {{ header()?.name }} and run their ads.
+                    </p>
+                </div>
+            </div>
+            <div class="advertiser-profile__dealers" data-testid="assigned-dealers-list">
+                @if (profile()!.advertiser.dealer; as dealer) {
+                    <div class="advertiser-profile__dealer" data-testid="assigned-dealer">
+                        <span class="advertiser-profile__dealer-name">{{
+                            dealer.businessName
+                        }}</span>
+                        @if (dealer.region) {
+                            <span class="advertiser-profile__dealer-region">{{
+                                dealer.region
+                            }}</span>
+                        }
+                    </div>
+                } @else {
+                    <p class="advertiser-profile__note">No dealer is assigned yet.</p>
+                }
+            </div>
+            <div class="advertiser-dialog__actions">
+                <ntv-button
+                    [config]="modalButtons.cancel"
+                    size="lg"
+                    (buttonClick)="dialog.set(null)">
+                    Close
+                </ntv-button>
+                <ntv-button variant="primary" size="lg" (buttonClick)="editDealers()">
+                    Edit
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (dialog() === 'hosts' && profile()) {
+    <ntv-modal
+        [isVisible]="true"
+        (modalClose)="dialog.set(null)"
+        size="medium"
+        modalWidth="520px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="dialog.set(null)" />
+        <div class="advertiser-dialog" data-testid="host-suggestions-modal">
+            <div class="advertiser-dialog__heading">
+                <h2 class="advertiser-dialog__title">Suggested hosts</h2>
+                <p class="advertiser-dialog__hint">
+                    Suggested by category compatibility and distance. Existing hosts and the
+                    advertiser’s own business are left out.
+                </p>
+            </div>
+            <div class="advertiser-profile__checks">
+                @for (match of profile()!.hostMatches; track match.hostLocationId) {
+                    <div class="opportunity__fact">
+                        <span>
+                            <a [routerLink]="['/hosts', match.hostLocationId]">{{
+                                match.hostName
+                            }}</a>
+                            · {{ match.category }} · {{ match.distanceMiles }} mi away
+                        </span>
+                        <span class="opportunity__pill">Not showing yet</span>
+                    </div>
+                    <span class="opportunity__reason">{{ match.matchReason }}</span>
+                }
+            </div>
+            <div class="advertiser-dialog__actions">
+                <ntv-button
+                    [config]="modalButtons.cancel"
+                    size="lg"
+                    (buttonClick)="dialog.set(null)">
+                    Close
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (dialog() === 'modify' && profile()) {
+    <app-advertiser-form-modal
+        [advertiser]="profile()!.advertiser"
+        [focusField]="modifyFocus()"
+        [isSaving]="isSaving()"
+        (saved)="save($event)"
+        (closed)="dialog.set(null)" />
+}
+
+@if (dialog() === 'prospect' && header()) {
+    <app-prospect-request-modal
+        [advertiserName]="header()!.name"
+        [isSending]="isSaving()"
+        (sent)="sendProspectRequest($event)"
+        (closed)="dialog.set(null)" />
+}
+
+@if (isReportRequestOpen() && header(); as profileHeader) {
+    <app-proof-report-request-modal
+        [advertiserName]="profileHeader.name"
+        (requested)="generateReport($event)"
+        (closed)="isReportRequestOpen.set(false)" />
+}
+
+@if (reportPreview(); as report) {
+    <ntv-modal
+        [isVisible]="true"
+        (modalClose)="reportPreview.set(null)"
+        size="medium"
+        modalWidth="880px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="reportPreview.set(null)" />
+        <app-proof-report-preview [report]="report" (closed)="reportPreview.set(null)" />
+    </ntv-modal>
+}
+
+@if (dialog() === 'restore' && restorable(); as change) {
+    <ntv-modal
+        [isVisible]="true"
+        (modalClose)="dialog.set(null)"
+        size="medium"
+        modalWidth="520px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="dialog.set(null)" />
+        <div class="advertiser-dialog" data-testid="restore-phone-modal">
+            <div class="advertiser-dialog__heading">
+                <h2 class="advertiser-dialog__title">Revert to the previous phone number?</h2>
+                <p class="advertiser-dialog__hint">
+                    The phone number changed when an ad was approved on
+                    {{ formatDate(change.changedAt) }}.
+                </p>
+            </div>
+            <div class="advertiser-dialog__diff" data-testid="restore-phone-diff">
+                <span>Now</span>
+                <b>{{ profile()!.advertiser.phone }}</b>
+                <span>Before</span>
+                <b>{{ change.restorablePhone }}</b>
+            </div>
+            <div class="advertiser-dialog__actions" data-testid="restore-phone-actions">
+                <ntv-button
+                    [config]="modalButtons.cancel"
+                    size="lg"
+                    (buttonClick)="dialog.set(null)">
+                    Cancel
+                </ntv-button>
+                <ntv-button variant="primary" size="lg" (buttonClick)="restore()">
+                    Revert changes
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (profile(); as current) {
+    <app-advertiser-media-upload
+        [advertiser]="{
+            id: current.advertiser.advertiserId,
+            name: current.advertiser.businessName,
+        }"
+        (uploaded)="reload()" />
+}

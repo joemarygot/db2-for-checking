@@ -1,0 +1,321 @@
+<section class="calendar" data-testid="playlist-calendar">
+    <div class="calendar__head" data-testid="playlist-calendar-head">
+        <h2 class="calendar__title">Content Schedule</h2>
+
+        <div class="calendar__nav" data-testid="playlist-calendar-nav">
+            <button
+                type="button"
+                class="calendar__arrow"
+                data-testid="playlist-calendar-prev"
+                (click)="onStep(-1)">
+                <svg class="calendar__arrow-icon calendar__arrow-icon--prev">
+                    <use [attr.href]="spritePath + '#' + icons['chevronRight']" />
+                </svg>
+            </button>
+            @if (view() === 'day') {
+                <div class="calendar__date" data-testid="playlist-calendar-date">
+                    <ntv-date-picker
+                        [fullWidth]="true"
+                        minWidth="0"
+                        [canSelectPrevDates]="true"
+                        [previousDateSelect]="anchor()"
+                        [placeholder]="formatPickerDate(anchor())"
+                        (selectDate)="onDayPicked($event)" />
+                </div>
+            } @else {
+                <span class="calendar__range" data-testid="playlist-calendar-range">
+                    {{ rangeLabel() }}
+                </span>
+            }
+            <button
+                type="button"
+                class="calendar__arrow"
+                data-testid="playlist-calendar-next"
+                (click)="onStep(1)">
+                <svg class="calendar__arrow-icon">
+                    <use [attr.href]="spritePath + '#' + icons['chevronRight']" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="calendar__meta" data-testid="playlist-calendar-meta">
+            <span class="calendar__count" data-testid="playlist-calendar-count">
+                <b>{{ playingCount() }} of {{ rows().length }}</b> playing now
+            </span>
+            @if (view() !== 'month') {
+                <span class="calendar__legend" data-testid="playlist-calendar-legend">
+                    @for (item of legend; track item.status) {
+                        <span class="calendar__legend-item">
+                            <i class="calendar__dot" [class]="'calendar__dot--' + item.status"></i>
+                            {{ item.label }}
+                        </span>
+                    }
+                    <span class="calendar__legend-item">
+                        <i class="calendar__now-key"></i>
+                        Now
+                    </span>
+                </span>
+            }
+        </div>
+
+        <div class="calendar__views" data-testid="playlist-calendar-views">
+            @for (item of views; track item.value) {
+                <button
+                    type="button"
+                    class="calendar__view"
+                    [class.calendar__view--active]="view() === item.value"
+                    data-testid="playlist-calendar-view"
+                    (click)="onViewChange(item.value)">
+                    {{ item.label }}
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (isLoading()) {
+        <div class="calendar__skeleton" data-testid="playlist-calendar-loading">
+            @for (s of [1, 2, 3, 4]; track s) {
+                <div class="calendar__skeleton-row"></div>
+            }
+        </div>
+    } @else if (!rows().length) {
+        <p class="calendar__empty" data-testid="playlist-calendar-empty">
+            Add content to the playlist to see its schedule here.
+        </p>
+    } @else {
+        <div class="calendar__scroll" data-testid="playlist-calendar-body">
+            @switch (view()) {
+                @case ('week') {
+                    <div class="calendar__grid calendar__grid--week">
+                        <div class="calendar__corner calendar__corner--week">
+                            Content (play order)
+                        </div>
+                        @for (head of weekHeaders(); track head.key) {
+                            <div
+                                class="calendar__day-head"
+                                [class.calendar__day-head--today]="head.isToday">
+                                <b>{{ head.name }}</b>
+                                <span class="calendar__day-date">{{ head.day }}</span>
+                                <div class="calendar__ticks">
+                                    @for (tick of weekTicks; track tick.label) {
+                                        <span class="calendar__tick" [style.left.%]="tick.left">
+                                            {{ tick.label }}
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        @for (line of weekGrid(); track line.row.key) {
+                            <ng-container
+                                [ngTemplateOutlet]="who"
+                                [ngTemplateOutletContext]="{ $implicit: line.row }" />
+                            @for (cellTrack of line.tracks; track $index) {
+                                <div
+                                    class="calendar__cell"
+                                    [class.calendar__cell--today]="$index === todayIndex()">
+                                    <div class="calendar__in">
+                                        <ng-container
+                                            [ngTemplateOutlet]="trackTpl"
+                                            [ngTemplateOutletContext]="{
+                                                $implicit: cellTrack,
+                                                row: line.row,
+                                                isDay: false,
+                                            }" />
+                                        @if ($index === todayIndex()) {
+                                            <span
+                                                class="calendar__now-line"
+                                                [style.left.%]="nowLeft()"></span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+                @case ('day') {
+                    <div class="calendar__grid calendar__grid--day">
+                        <div class="calendar__corner">Content (play order)</div>
+                        <div class="calendar__ticks calendar__ticks--day">
+                            @for (tick of dayTicks; track tick.label) {
+                                <span class="calendar__tick" [style.left.%]="tick.left">
+                                    {{ tick.label }}
+                                </span>
+                            }
+                        </div>
+                        @for (line of dayGrid(); track line.row.key) {
+                            <ng-container
+                                [ngTemplateOutlet]="who"
+                                [ngTemplateOutletContext]="{ $implicit: line.row }" />
+                            <div class="calendar__cell">
+                                <div class="calendar__in">
+                                    <ng-container
+                                        [ngTemplateOutlet]="trackTpl"
+                                        [ngTemplateOutletContext]="{
+                                            $implicit: line.track,
+                                            row: line.row,
+                                            isDay: true,
+                                        }" />
+                                    @if (isAnchorToday()) {
+                                        <span
+                                            class="calendar__now-line"
+                                            [style.left.%]="nowLeft()"></span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                @case ('month') {
+                    <div class="calendar__month" data-testid="playlist-calendar-month">
+                        @for (name of weekdayNames; track name) {
+                            <span class="calendar__month-dow">{{ name }}</span>
+                        }
+                        @for (day of monthDays(); track day.key) {
+                            <div
+                                class="calendar__month-day"
+                                [class.calendar__month-day--out]="day.isOut"
+                                [class.calendar__month-day--today]="day.isToday"
+                                data-testid="playlist-calendar-month-day">
+                                <b class="calendar__month-date">{{ day.date.getDate() }}</b>
+                                @if (!day.isOut) {
+                                    <div class="calendar__chips">
+                                        @for (chip of day.chips; track chip.key) {
+                                            <span
+                                                class="calendar__chip"
+                                                [class]="'calendar__chip--' + chip.status"
+                                                [attr.title]="chip.tip">
+                                                {{ chip.title }}
+                                            </span>
+                                        }
+                                    </div>
+                                    @if (day.summary) {
+                                        <button
+                                            type="button"
+                                            class="calendar__more"
+                                            [class.calendar__more--open]="
+                                                popDay()?.date === day.date
+                                            "
+                                            data-testid="playlist-calendar-more"
+                                            (click)="onOpenPop(day, $event)">
+                                            {{ day.summary }}
+                                        </button>
+                                    }
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    }
+</section>
+
+<ng-template #who let-row>
+    <div
+        class="calendar__who"
+        [class.calendar__who--playing]="row.isPlaying"
+        data-testid="playlist-calendar-row">
+        <span class="calendar__position">{{ row.position }}</span>
+        @if (row.image) {
+            <img class="calendar__thumb" [src]="row.image" alt="" />
+        } @else {
+            <span class="calendar__thumb"></span>
+        }
+        <span class="calendar__text">
+            <span class="calendar__name-line">
+                @if (row.isBlock) {
+                    <em
+                        class="calendar__tag calendar__tag--block"
+                        data-testid="playlist-calendar-block-tag">
+                        Block · {{ row.itemCount }}
+                    </em>
+                }
+                <b class="calendar__name" [attr.title]="row.title">{{ row.title }}</b>
+            </span>
+            <small class="calendar__caption" [attr.title]="row.caption">{{ row.caption }}</small>
+        </span>
+    </div>
+</ng-template>
+
+<ng-template #trackTpl let-track let-row="row" let-isDay="isDay">
+    @switch (track.kind) {
+        @case ('all') {
+            <span class="calendar__track calendar__track--all">
+                @if (isDay) {
+                    <em class="calendar__bar-text">All Day</em>
+                }
+            </span>
+        }
+        @case ('bar') {
+            <span class="calendar__track">
+                <span
+                    class="calendar__bar"
+                    [class]="'calendar__bar--' + row.status"
+                    [style.left.%]="track.left"
+                    [style.width]="'max(' + track.width + '%, 14px)'"
+                    [attr.title]="track.label">
+                    @if (isDay) {
+                        <em class="calendar__bar-text">{{ track.label }}</em>
+                    }
+                </span>
+            </span>
+        }
+        @default {
+            @if (isDay) {
+                <span class="calendar__skip">
+                    {{ track.kind === 'off' ? 'Do Not Play' : 'Not scheduled' }} · skipped
+                </span>
+            } @else {
+                <span class="calendar__track"></span>
+            }
+        }
+    }
+</ng-template>
+
+<ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="popDay()?.origin!"
+    [cdkConnectedOverlayOpen]="!!popDay()"
+    [cdkConnectedOverlayPositions]="popPositions"
+    [cdkConnectedOverlayViewportMargin]="16"
+    (overlayOutsideClick)="onPopOutsideClick($event)"
+    (overlayKeydown)="$event.key === 'Escape' && popDay.set(null)"
+    (detach)="popDay.set(null)">
+    <div class="calendar__pop" data-testid="playlist-calendar-pop">
+        <div class="calendar__pop-head">
+            <b>{{ popTitle() }}</b>
+            <small>{{ popSummary() }}</small>
+        </div>
+        @for (group of popGroups(); track group.key) {
+            <div class="calendar__pop-group">
+                <div class="calendar__pop-group-head">
+                    <span class="calendar__pop-group-name">
+                        @if (group.time) {
+                            <em
+                                class="calendar__pop-time"
+                                [class]="'calendar__pop-time--' + group.status">
+                                {{ group.time }}
+                            </em>
+                        }
+                        <b>{{ group.name }}</b>
+                    </span>
+                    <small>{{ group.repeat }}</small>
+                </div>
+                @for (row of group.rows; track row.key) {
+                    <div class="calendar__pop-item">
+                        <span class="calendar__pop-position">{{ row.position }}</span>
+                        @if (row.image) {
+                            <img class="calendar__pop-thumb" [src]="row.image" alt="" />
+                        } @else {
+                            <i class="calendar__pop-thumb"></i>
+                        }
+                        <b class="calendar__pop-name" [attr.title]="row.title">{{ row.title }}</b>
+                        @if (row.isBlock) {
+                            <em class="calendar__tag calendar__tag--block">Block</em>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</ng-template>

@@ -1,0 +1,15 @@
+.terminal {
+    @apply flex gap-5;
+
+    &-card {
+        @apply p-5 flex flex-col h-full;
+
+        h3 {
+            @apply text-xl font-bold text-primary-main;
+        }
+    }
+
+    &__logs {
+        @apply flex-1;
+    }
+}

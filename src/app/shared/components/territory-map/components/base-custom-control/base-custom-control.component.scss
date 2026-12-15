@@ -1,0 +1,56 @@
+.custom-control {
+    @apply bg-white p-4 rounded-xl;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    button {
+        @apply p-2.5 rounded-lg bg-primary-main text-white;
+
+        &[data-delete-btn--disabled='true'] {
+            @apply bg-gray-400 text-gray-500;
+            cursor: not-allowed;
+        }
+
+        &[data-delete-btn--disabled='false'] {
+            @apply bg-red-500 text-white;
+        }
+
+        &:active {
+            @apply bg-accent-main text-white;
+        }
+    }
+
+    &--divider {
+        @apply w-full h-[2px] rounded-full bg-gray-200;
+    }
+
+    .map-control--active {
+        @apply bg-accent-main text-white;
+    }
+}
+
+:host-context(.dark) .custom-control {
+    @apply bg-theme-bg-surface;
+
+    button {
+        @apply bg-theme-bg-active text-theme-fg-primary;
+
+        &[data-delete-btn--disabled='true'] {
+            @apply bg-theme-bg-disabled text-theme-fg-disabled;
+        }
+
+        &:active {
+            @apply bg-theme-accent-action text-theme-bg-app;
+        }
+    }
+
+    &--divider {
+        @apply bg-theme-container-border;
+    }
+
+    .map-control--active {
+        @apply bg-theme-accent-action text-theme-bg-app;
+    }
+}

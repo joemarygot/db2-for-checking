@@ -1,0 +1,278 @@
+<ng-template #colorField let-label="label">
+    <div class="props__field">
+        <label class="props__label" for="props-hex">{{ label }}</label>
+        <div class="props__color-box">
+            <div class="props__color-row">
+                <button
+                    type="button"
+                    class="props__picker"
+                    [attr.aria-label]="label"
+                    data-testid="props-color-picker"
+                    (click)="toggleColorPicker()">
+                    <span
+                        class="props__picker-fill"
+                        [style.background-color]="currentColor()"></span>
+                </button>
+                <input
+                    #hex
+                    id="props-hex"
+                    type="text"
+                    class="props__input"
+                    maxlength="7"
+                    [value]="currentColor()"
+                    data-testid="props-color-hex"
+                    (focus)="onFieldFocus()"
+                    (change)="onHexChange(hex)" />
+            </div>
+            @if (isColorPickerOpen()) {
+                <app-color-picker
+                    class="props__color-pop"
+                    [value]="currentColor()"
+                    (pickStart)="onFieldFocus()"
+                    (colorChange)="onColor($event, false)" />
+            }
+        </div>
+        <div class="props__swatches">
+            @for (swatch of swatches; track swatch) {
+                <button
+                    type="button"
+                    class="props__swatch"
+                    [class.props__swatch--on]="isSwatchOn(swatch)"
+                    [style.background-color]="swatch"
+                    [attr.aria-label]="swatch"
+                    (click)="onColor(swatch, true)"></button>
+            }
+        </div>
+    </div>
+</ng-template>
+
+@if (templateEditorStateService.selectedZone(); as zone) {
+    <h4 class="props__heading" data-testid="props-zone">
+        <span class="props__chip" [style.background-color]="zone.color"></span>
+        <span class="props__heading-text">{{ zone.name || labels.zone }}</span>
+    </h4>
+    <div class="props__divider props__divider--head"></div>
+
+    <div class="props__field">
+        <label class="props__label" for="props-name">{{ labels.name }}</label>
+        <input
+            id="props-name"
+            type="text"
+            class="props__input"
+            [maxLength]="nameMaxLength"
+            [value]="zone.name"
+            data-testid="props-zone-name"
+            (focus)="onFieldFocus()"
+            (input)="onZoneName($any($event.target).value)" />
+    </div>
+
+    <div class="props__field props__field--row" data-testid="props-main-zone">
+        <span class="props__label props__label--inline">{{ labels.mainZone }}</span>
+        <ntv-toggle-button
+            [checked]="zone.isMainZone"
+            color="accent_color"
+            (checkedChange)="onMainZone($event)" />
+    </div>
+
+    <div class="props__divider props__divider--head"></div>
+
+    @for (group of metricGroups; track group.label) {
+        <div class="props__field">
+            <span class="props__label">{{ group.label }}</span>
+            <div class="props__two">
+                @for (field of group.fields; track field.metric) {
+                    <label class="props__number">
+                        <span>{{ field.label }}</span>
+                        <input
+                            #metric
+                            type="number"
+                            class="props__input"
+                            [value]="zone[field.metric]"
+                            [disabled]="zone.isLocked"
+                            [attr.aria-label]="group.label + ' ' + field.label"
+                            [attr.data-testid]="'props-' + field.metric"
+                            (focus)="onFieldFocus()"
+                            (input)="onMetricInput(field.metric, metric.value)"
+                            (change)="onMetricChange(field.metric, metric)" />
+                    </label>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="props__field">
+        <span class="props__label">{{ labels.alignOnScreen }}</span>
+        <div class="props__align">
+            @for (option of alignOptions; track option.alignment) {
+                <button
+                    type="button"
+                    class="props__icon-btn"
+                    [disabled]="zone.isLocked"
+                    [title]="option.label"
+                    [attr.aria-label]="option.label"
+                    (click)="templateEditorStateService.alignSelected(option.alignment)">
+                    <svg width="16" height="16">
+                        <use [attr.href]="spritePath + '#' + option.icon" />
+                    </svg>
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="props__field">
+        <span class="props__label">{{ labels.stretch }}</span>
+        <div class="props__two">
+            @for (option of stretchOptions; track option.alignment) {
+                <button
+                    type="button"
+                    class="props__btn"
+                    [disabled]="zone.isLocked"
+                    (click)="templateEditorStateService.alignSelected(option.alignment)">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + option.icon" />
+                    </svg>
+                    {{ option.label }}
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="props__field">
+        <span class="props__label">{{ labels.actions }}</span>
+        <div class="props__actions">
+            @for (option of zoneActions; track option.action) {
+                @let isLocked = option.action === 'lock' && zone.isLocked;
+                <button
+                    type="button"
+                    class="props__btn"
+                    [class.props__btn--on]="isLocked"
+                    [class.props__btn--danger]="option.isDanger"
+                    [attr.data-testid]="'props-' + option.action"
+                    (click)="onZoneAction(zone.id, option.action)">
+                    <svg width="14" height="14">
+                        <use
+                            [attr.href]="
+                                spritePath + '#' + (isLocked ? icons.lockClosed : option.icon)
+                            " />
+                    </svg>
+                    {{ isLocked ? labels.unlock : option.label }}
+                </button>
+            }
+        </div>
+    </div>
+
+    <ng-container
+        [ngTemplateOutlet]="colorField"
+        [ngTemplateOutletContext]="{ label: labels.colour }" />
+} @else {
+    <h4 class="props__heading" data-testid="props-template">
+        <svg width="18" height="18"><use [attr.href]="spritePath + '#' + icons.gear" /></svg>
+        {{ labels.templateSettings }}
+    </h4>
+    <div class="props__divider props__divider--head"></div>
+
+    <div class="props__field">
+        <label class="props__label" for="props-description">{{ labels.description }}</label>
+        <textarea
+            id="props-description"
+            class="props__input props__input--area"
+            [placeholder]="labels.descriptionPlaceholder"
+            [value]="templateEditorStateService.template().description"
+            data-testid="props-description"
+            (focus)="onFieldFocus()"
+            (input)="onDescription($any($event.target).value)"></textarea>
+    </div>
+
+    <div class="props__field">
+        <span class="props__label">{{ labels.resolution }}</span>
+        <div class="props__two props__presets" data-testid="props-aspect-presets">
+            @for (preset of aspectPresets; track preset.label) {
+                <button
+                    type="button"
+                    class="props__btn"
+                    [class.props__btn--on]="activeAspect() === preset.label"
+                    [title]="preset.size.width + ' × ' + preset.size.height"
+                    [attr.data-testid]="preset.testId"
+                    (click)="onAspectPreset(preset)">
+                    <span
+                        class="props__ratio"
+                        [class.props__ratio--portrait]="preset.isPortrait"></span>
+                    {{ preset.label }}
+                </button>
+            }
+        </div>
+        <div class="props__two">
+            <label class="props__number">
+                <span>W</span>
+                <input
+                    #resW
+                    type="number"
+                    class="props__input"
+                    [min]="resolution.min"
+                    [max]="resolution.max"
+                    [value]="templateEditorStateService.template().width"
+                    aria-label="Resolution width"
+                    data-testid="props-res-width"
+                    (change)="onResolutionChange(resW, resH)" />
+            </label>
+            <label class="props__number">
+                <span>H</span>
+                <input
+                    #resH
+                    type="number"
+                    class="props__input"
+                    [min]="resolution.min"
+                    [max]="resolution.max"
+                    [value]="templateEditorStateService.template().height"
+                    aria-label="Resolution height"
+                    data-testid="props-res-height"
+                    (change)="onResolutionChange(resW, resH)" />
+            </label>
+        </div>
+    </div>
+
+    <div class="props__divider props__divider--head"></div>
+
+    <ng-container
+        [ngTemplateOutlet]="colorField"
+        [ngTemplateOutletContext]="{ label: labels.background }" />
+
+    <div class="props__field props__field--row" data-testid="props-background-zone">
+        <span class="props__label props__label--inline">{{ labels.backgroundZone }}</span>
+        <ntv-toggle-button
+            [checked]="!!templateEditorStateService.backgroundZone()"
+            color="accent_color"
+            (checkedChange)="onBackgroundZone($event)" />
+    </div>
+    <p class="props__tip">{{ labels.backgroundZoneHint }}</p>
+
+    <div class="props__callout" data-testid="props-settings-tip">
+        <svg class="props__callout-icon" width="22" height="22">
+            <use [attr.href]="spritePath + '#' + icons.lightbulb" />
+        </svg>
+        <p class="props__callout-text">
+            <span class="props__callout-title">{{ labels.settingsTipLabel }}</span>
+            {{ labels.settingsTip }}
+        </p>
+    </div>
+}
+
+<div class="props__spacer"></div>
+<div class="props__footer">
+    @if (isShortcutsOpen()) {
+        <p class="props__keys" data-testid="props-shortcuts">
+            @for (hint of shortcuts; track hint[0]; let last = $last) {
+                <b>{{ hint[0] }}</b> {{ hint[1] }}{{ last ? '' : ' · ' }}
+            }
+        </p>
+    }
+    <ntv-button
+        class="props__footer-btn"
+        size="xl"
+        rounded="md"
+        variant="secondary"
+        data-testid="props-shortcuts-toggle"
+        (buttonClick)="toggleShortcuts()">
+        {{ labels.keyboardShortcuts }}
+    </ntv-button>
+</div>

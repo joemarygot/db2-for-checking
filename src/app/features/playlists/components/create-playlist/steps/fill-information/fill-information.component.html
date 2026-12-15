@@ -1,0 +1,23 @@
+<div class="fill-information" [formGroup]="fillInformationForm">
+    @for (input of fillInformationStepInputs; track input.id) {
+        @if (input.type === 'autocomplete') {
+            <div>
+                <label class="fill-information__label">{{ input.label }}</label>
+                <app-dealer-dropdown
+                    [formControlName]="input.id"
+                    [attr.data-testid]="input.id"
+                    [errorMessage]="getErrorMessage(input.id)"
+                    [autocompleteConfig]="{ multiple: false, showLabel: false, showError: true }" />
+            </div>
+        } @else {
+            <ntv-input
+                [nativeAutocomplete]="false"
+                [formControlName]="input.id"
+                [attr.data-testid]="input.id"
+                [label]="input.label"
+                [placeholder]="input.placeholder"
+                [required]="input.required"
+                [error]="getErrorMessage(input.id)"></ntv-input>
+        }
+    }
+</div>

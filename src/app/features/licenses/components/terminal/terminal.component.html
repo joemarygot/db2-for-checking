@@ -1,0 +1,61 @@
+<div class="terminal">
+    <div class="terminal__script">
+        <ntv-card variant="elevated" rounded="xl">
+            <div class="terminal-card">
+                <div class="terminal__script-header">
+                    <h3>Remote Terminal</h3>
+                    <p>Write a short script and send it to the player to run.</p>
+                </div>
+                <div class="terminal__script-content">
+                    <div class="terminal-editor">
+                        <span class="terminal-editor__prompt">></span>
+                        <textarea
+                            class="terminal-editor__input"
+                            placeholder="Script..."
+                            spellcheck="false"
+                            readonly
+                            [value]="terminalLogs()"></textarea>
+                    </div>
+                </div>
+                <div class="terminal__script-command">
+                    <ntv-input
+                        [nativeAutocomplete]="false"
+                        class="flex-1"
+                        placeholder="Enter Command..."
+                        size="md"
+                        rounded="md"
+                        textColor="#8DCB2C"
+                        [(ngModel)]="command"
+                        (keyup.enter)="runCommand()"></ntv-input>
+                    <ntv-button
+                        variant="accent"
+                        size="xl"
+                        rounded="md"
+                        (buttonClick)="runCommand()">
+                        <div class="flex items-center gap-5">
+                            <span>RUN</span>
+                            <svg width="7" height="11">
+                                <use [attr.href]="spritePath + '#chevron-right'"></use>
+                            </svg>
+                        </div>
+                    </ntv-button>
+                </div>
+            </div>
+        </ntv-card>
+    </div>
+    <div class="terminal__logs">
+        <ntv-card variant="elevated" rounded="xl">
+            <div class="terminal-card">
+                <app-table
+                    [columns]="activityLogColumns"
+                    [data]="activityLogData"
+                    [tableTitle]="'Activity Log'"
+                    [tableHeight]="'510px'"
+                    [hasCheckBox]="false"
+                    paddingY="12px"
+                    paddingX="15px">
+                </app-table>
+            </div>
+        </ntv-card>
+    </div>
+</div>

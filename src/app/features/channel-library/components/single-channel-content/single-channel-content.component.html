@@ -1,0 +1,267 @@
+<div class="single-channel-content" data-testid="single-channel-content">
+    <section class="single-channel-content__top" data-testid="single-channel-content-top">
+        <div class="single-channel-content__preview" data-testid="single-channel-content-preview">
+            @if (isLoading()) {
+                <ntv-skeleton
+                    class="single-channel-content__preview-skeleton"
+                    width="100%"
+                    height="100%"
+                    borderRadius="10px"
+                    data-testid="single-channel-content-preview-skeleton" />
+            } @else if (content(); as item) {
+                @if (getContentTypeIsVideo()) {
+                    <video
+                        class="single-channel-content__media"
+                        [src]="item.url"
+                        [poster]="item.thumbnail || ''"
+                        controls></video>
+                } @else {
+                    <img
+                        class="single-channel-content__media"
+                        [src]="item.thumbnail || item.url"
+                        [alt]="item.title" />
+                }
+            }
+        </div>
+
+        <aside class="content-info" data-testid="content-info">
+            <h2 class="content-info__title">Content Information</h2>
+
+            @if (isLoading()) {
+                <div class="content-info__meta" data-testid="content-info-meta-skeleton">
+                    @for (i of [1, 2, 3, 4]; track i) {
+                        <div class="content-info__cell">
+                            <ntv-skeleton width="80px" height="12px" borderRadius="4px" />
+                            <ntv-skeleton width="140px" height="12px" borderRadius="4px" />
+                        </div>
+                    }
+                </div>
+
+                <div class="content-info__counts" data-testid="content-info-counts-skeleton">
+                    @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                        <div class="content-info__count">
+                            <ntv-skeleton width="40px" height="24px" borderRadius="4px" />
+                            <ntv-skeleton width="100px" height="12px" borderRadius="4px" />
+                        </div>
+                    }
+                </div>
+            } @else if (content(); as item) {
+                <div class="content-info__meta" data-testid="content-info-meta">
+                    <div class="content-info__cell">
+                        <span class="content-info__label">Filename</span>
+                        <span class="content-info__value" [title]="item.title">
+                            {{ fileNameLabel() }}
+                        </span>
+                    </div>
+                    <div class="content-info__cell">
+                        <span class="content-info__label">Filetype</span>
+                        <span class="content-info__value">{{ fileTypeLabel() }}</span>
+                    </div>
+                    <div class="content-info__cell">
+                        <span class="content-info__label">Uploaded by</span>
+                        <span class="content-info__value">{{ uploadedBy() }}</span>
+                    </div>
+                    <div class="content-info__cell">
+                        <span class="content-info__label">Date Uploaded</span>
+                        <span class="content-info__value">
+                            {{ (item.createdAt | date: 'MMM dd, yyyy') || '—' }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="content-info__counts" data-testid="content-info-counts">
+                    @for (count of counts(); track count.label) {
+                        <div class="content-info__count">
+                            <span class="content-info__count-value">{{ count.value }}</span>
+                            <span class="content-info__count-label">{{ count.label }}</span>
+                        </div>
+                    }
+                </div>
+            }
+        </aside>
+    </section>
+
+    <section class="channel-reports" data-testid="channel-reports">
+        @if (isLoading()) {
+            <div class="channel-reports__header" data-testid="channel-reports-header-skeleton">
+                <ntv-skeleton width="220px" height="28px" borderRadius="4px" />
+
+                <div
+                    class="channel-reports__actions"
+                    data-testid="channel-reports-actions-skeleton">
+                    <ntv-skeleton width="350px" height="40px" borderRadius="10px" />
+                    <ntv-skeleton width="320px" height="40px" borderRadius="10px" />
+                    <ntv-skeleton width="190px" height="40px" borderRadius="10px" />
+                </div>
+            </div>
+
+            <div class="channel-reports__tabs-skeleton" data-testid="channel-reports-tabs-skeleton">
+                @for (i of [1, 2]; track i) {
+                    <ntv-skeleton width="90px" height="18px" borderRadius="4px" />
+                }
+            </div>
+
+            <ntv-skeleton
+                width="100%"
+                height="300px"
+                borderRadius="10px"
+                data-testid="channel-reports-body-skeleton" />
+        } @else {
+            <div class="channel-reports__header" data-testid="channel-reports-header">
+                <h2 class="channel-reports__title">Channel Reports</h2>
+
+                <div class="channel-reports__actions" data-testid="channel-reports-actions">
+                    @for (tab of [currentReportTab()]; track tab) {
+                        <app-searchbar
+                            class="channel-reports__search"
+                            size="md"
+                            [placeholder]="reportSearchPlaceholder()"
+                            [initialValue]="reportSearch()"
+                            [minCharacters]="1"
+                            [showClearButton]="true"
+                            [hideOuterSearchButton]="true"
+                            (searchTriggered)="onReportSearch($event)"
+                            data-testid="channel-reports-search" />
+                    }
+
+                    @if (showsDateRange()) {
+                        <app-report-date-range-picker
+                            class="channel-reports__dates"
+                            data-testid="channel-reports-dates"
+                            [start]="selectedDateRange()?.start ?? null"
+                            [end]="selectedDateRange()?.end ?? null"
+                            (dates)="onDatesChange($event)" />
+                    }
+
+                    <app-button
+                        label="Generate Report"
+                        iconKey="copy-pdf"
+                        variant="primary"
+                        size="xl"
+                        gap="gap-5"
+                        data-testid="channel-reports-generate"
+                        [disabled]="!canExportReport()"
+                        [loading]="isExportingReport()"
+                        [iconSize]="{ width: 14, height: 14 }"
+                        (buttonClick)="exportReport()" />
+                </div>
+            </div>
+
+            <div class="channel-reports__tabs" data-testid="channel-reports-tabs">
+                <ntv-tabs
+                    [tabs]="reportTabs"
+                    [activeIndex]="currentReportTab()"
+                    (tabChange)="setReportTab($event)"></ntv-tabs>
+            </div>
+
+            @switch (reportView()) {
+                @case ('cards') {
+                    @if (!isInChannelLoading() && inChannelCards().length === 0) {
+                        <div class="channel-reports__empty" data-testid="in-channel-empty">
+                            <svg class="channel-reports__empty-icon" width="32" height="32">
+                                <use [attr.href]="spritePath + '#' + icons['fileX']"></use>
+                            </svg>
+                            <div class="channel-reports__empty-copy">
+                                @if (reportSearch()) {
+                                    <p class="channel-reports__empty-title">No Matching Results</p>
+                                    <p class="channel-reports__empty-text">
+                                        Nothing in In Channel matches “{{ reportSearch() }}”.
+                                    </p>
+                                } @else {
+                                    <p class="channel-reports__empty-title">
+                                        Not in any channel yet
+                                    </p>
+                                    <p class="channel-reports__empty-text">
+                                        Channels that play this content will show up here.
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    } @else {
+                        <div class="in-channel" data-testid="in-channel">
+                            <app-channel-gallery
+                                [items]="inChannelCards()"
+                                [isLoading]="isInChannelLoading()"
+                                [columns]="inChannelColumns"
+                                [selectable]="false"
+                                [multiSelect]="false"
+                                [showActionButtons]="false"
+                                [previewMode]="'channel-rotation'"
+                                [showEditButton]="false"
+                                [showDeleteButton]="false"
+                                [showDuration]="false"
+                                [showTotalMins]="false"
+                                [showTotalContents]="false"
+                                [thumbnailWidth]="inChannelTileWidth"
+                                [showFooter]="false"
+                                [skeletonCount]="inChannelColumns"
+                                (itemClick)="onChannelCardClick($event.item)"
+                                [config]="{
+                                    clickable: true,
+                                    showLabels: true,
+                                    showMetadata: false,
+                                    showFileSize: false,
+                                    showModified: false,
+                                    showThumbnailTag: false,
+                                    showThumbnailInfoTag: false,
+                                    layout: 'grid',
+                                    gap: '10px',
+                                }" />
+                        </div>
+                    }
+                }
+                @default {
+                    @if (!hasReportRange()) {
+                        <div class="channel-reports__empty" data-testid="channel-reports-empty">
+                            <svg class="channel-reports__empty-icon" width="32" height="32">
+                                <use [attr.href]="spritePath + '#' + icons['fileX']"></use>
+                            </svg>
+                            <div class="channel-reports__empty-copy">
+                                <p class="channel-reports__empty-title">
+                                    Select Date Range to view reports
+                                </p>
+                                <p class="channel-reports__empty-text">
+                                    Choose start and end dates above to load play activity for this
+                                    content.
+                                </p>
+                            </div>
+                        </div>
+                    } @else if (hasReportError()) {
+                        <div class="channel-reports__empty" data-testid="channel-reports-error">
+                            <svg class="channel-reports__empty-icon" width="32" height="32">
+                                <use [attr.href]="spritePath + '#' + icons['fileX']"></use>
+                            </svg>
+                            <div class="channel-reports__empty-copy">
+                                <p class="channel-reports__empty-title">Couldn't load the report</p>
+                                <p class="channel-reports__empty-text">
+                                    Something went wrong while loading it. Apply the dates again to
+                                    retry.
+                                </p>
+                            </div>
+                        </div>
+                    } @else if (isReportLoading() || reportData().length) {
+                        <app-table
+                            [columns]="reportColumns()"
+                            [data]="reportData()"
+                            [loading]="isReportLoading()"
+                            [showColumnSettings]="false"
+                            [showItemCount]="false"
+                            tableHeight="auto" />
+                    } @else {
+                        <div class="channel-reports__empty" data-testid="channel-reports-no-data">
+                            <svg class="channel-reports__empty-icon" width="32" height="32">
+                                <use [attr.href]="spritePath + '#file-excel'"></use>
+                            </svg>
+                            <div class="channel-reports__empty-copy">
+                                <p class="channel-reports__empty-title">{{ reportEmptyTitle() }}</p>
+                                <p class="channel-reports__empty-text">
+                                    {{ reportEmptyMessage() }}
+                                </p>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+        }
+    </section>
+</div>

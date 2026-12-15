@@ -1,0 +1,146 @@
+.user-dealers {
+    @apply flex flex-col gap-5 rounded-[10px] border border-solid border-theme-container-border bg-theme-bg-surface p-5;
+
+    &__head {
+        @apply flex flex-col;
+    }
+
+    &__title {
+        @apply text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+
+    &__subtitle {
+        @apply text-sm leading-6 text-theme-fg-secondary;
+    }
+
+    &__bar {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    &__search {
+        @apply flex h-10 w-full max-w-[400px] cursor-text items-center gap-2 rounded border border-solid border-primary-main bg-theme-bg-surface px-3;
+
+        &--full {
+            @apply max-w-none;
+        }
+    }
+
+    &__search-icon {
+        @apply h-4 w-4 shrink-0 text-theme-fg-primary;
+    }
+
+    &__search-input {
+        @apply h-full w-full bg-transparent text-sm text-theme-fg-primary outline-none placeholder:text-primary-500;
+    }
+
+    &__empty {
+        @apply flex flex-col items-center justify-center gap-2 rounded-md border border-solid border-theme-container-border p-10 text-center;
+    }
+
+    &__empty-icon {
+        @apply h-6 w-6 text-theme-fg-primary;
+    }
+
+    &__empty-title {
+        @apply text-sm font-bold text-theme-fg-primary;
+    }
+
+    &__empty-text {
+        @apply text-xs text-theme-fg-secondary;
+    }
+
+    &__table {
+        @apply flex flex-col gap-4;
+    }
+}
+
+.add-dealers {
+    @apply flex flex-col gap-5 p-5;
+
+    &__head {
+        @apply flex items-start justify-between gap-4;
+    }
+
+    &__title {
+        @apply text-base font-bold leading-6 text-theme-fg-primary;
+    }
+
+    &__subtitle {
+        @apply mt-1 text-xs text-theme-fg-secondary;
+    }
+
+    &__close {
+        @apply flex h-6 w-6 items-center justify-center text-theme-fg-primary;
+    }
+
+    &__close-icon {
+        @apply h-4 w-4;
+    }
+
+    &__list {
+        @apply flex max-h-[216px] flex-col overflow-y-auto;
+    }
+
+    &__item {
+        @apply flex h-10 w-full shrink-0 items-center gap-3 rounded-md px-2.5 text-left transition-colors hover:bg-primary-50;
+
+        &--checked {
+            @apply bg-primary-50;
+        }
+    }
+
+    &__box {
+        @apply flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border border-solid border-primary-400 bg-primary-30;
+    }
+
+    &__item--checked &__box {
+        @apply border-accent-base bg-accent-base text-white;
+    }
+
+    &__box-icon {
+        @apply h-2.5 w-2.5;
+    }
+
+    &__name {
+        @apply flex-1 truncate text-sm text-theme-fg-primary;
+    }
+
+    &__meta {
+        @apply shrink-0 text-[10px] text-theme-fg-secondary;
+    }
+
+    &__hint {
+        @apply py-6 text-center text-xs text-theme-fg-secondary;
+    }
+
+    &__foot {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    &__count {
+        @apply text-xs text-theme-fg-secondary;
+    }
+
+    &__actions {
+        @apply flex items-center gap-2.5;
+
+        ::ng-deep button.ntv-button.btn.btn--secondary {
+            @apply border-0 bg-primary-100 text-primary-main shadow-none #{!important};
+        }
+
+        ::ng-deep .btn {
+            @apply font-semibold;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .user-dealers__search {
+        @apply border-theme-container-border;
+    }
+
+    .add-dealers__item:hover,
+    .add-dealers__item--checked {
+        @apply bg-theme-bg-active;
+    }
+}

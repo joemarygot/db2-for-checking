@@ -1,0 +1,23 @@
+.checkbox-card {
+    @apply flex w-full cursor-pointer items-center rounded-md border border-solid border-transparent bg-information-50 px-3 py-2 text-sm font-semibold text-primary-main transition-colors;
+
+    ntv-checkbox {
+        @apply pointer-events-none flex items-center;
+    }
+
+    &--selected {
+        @apply border-information-main;
+    }
+}
+
+:host-context(.dark) .checkbox-card {
+    @apply bg-theme-bg-active text-theme-fg-primary;
+
+    &--selected {
+        @apply border-theme-accent-action;
+    }
+}
+
+:host ::ng-deep .checkbox-card .ntv-checkbox-text {
+    @apply leading-5 text-inherit;
+}

@@ -1,0 +1,34 @@
+<div class="name-list-cell" data-testid="name-list-cell">
+    @for (item of visible(); track item.name) {
+        <span class="name-list-cell__item" data-testid="name-list-cell-item">
+            <span class="name-list-cell__name" [attr.title]="item.name">{{ item.name }}</span>
+            @if (item.tag) {
+                <span class="name-list-cell__tag">{{ item.tag }}</span>
+            }
+        </span>
+    } @empty {
+        <span class="name-list-cell__empty">—</span>
+    }
+    @if (hiddenCount() > 0) {
+        <span
+            #trigger
+            class="name-list-cell__more"
+            data-testid="name-list-cell-more"
+            (mouseenter)="morePopover.show(trigger)"
+            (mouseleave)="morePopover.hide()">
+            +{{ hiddenCount() }} more
+        </span>
+        <ntv-popover #morePopover [config]="popoverConfig">
+            <div class="name-list-cell__list" data-testid="name-list-cell-list">
+                @for (item of items(); track item.name) {
+                    <div class="name-list-cell__row">
+                        <span>{{ item.name }}</span>
+                        @if (item.tag) {
+                            <span class="name-list-cell__tag">{{ item.tag }}</span>
+                        }
+                    </div>
+                }
+            </div>
+        </ntv-popover>
+    }
+</div>

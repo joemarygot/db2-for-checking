@@ -1,0 +1,27 @@
+:host {
+    @apply block;
+}
+
+.alert-card {
+    @apply flex items-center gap-4 p-4;
+
+    &__icon {
+        @apply flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md;
+    }
+
+    &__glyph {
+        @apply h-[14px] w-[14px];
+    }
+
+    &__text {
+        @apply min-w-0 flex-1;
+    }
+
+    &__title {
+        @apply text-sm font-semibold leading-5 text-primary-main dark:text-theme-fg-primary;
+    }
+
+    &__description {
+        @apply text-[10px] leading-3 text-primary-600 dark:text-theme-fg-secondary;
+    }
+}

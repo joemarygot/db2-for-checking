@@ -1,0 +1,134 @@
+.dealers {
+    @apply flex flex-col gap-5;
+
+    &__stats {
+        @apply grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3;
+
+        app-stats-card {
+            @apply h-full flex flex-col min-w-0;
+        }
+    }
+
+    &__table {
+        @apply flex flex-col;
+    }
+
+    &__analytics {
+        @apply opacity-0 overflow-hidden pointer-events-none;
+        @apply -mx-5 px-5 py-6 -mt-11 -mb-6;
+        display: grid;
+        grid-template-rows: 0fr;
+        transition:
+            grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+            margin-top 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+            opacity 0.3s ease;
+
+        &--visible {
+            @apply opacity-100 pointer-events-auto -mt-6;
+            grid-template-rows: 1fr;
+        }
+
+        &-inner {
+            @apply grid grid-cols-1 xl:grid-cols-2 gap-5 min-h-0;
+        }
+    }
+
+    &__analytics-btn {
+        @apply flex items-center gap-2;
+
+        &-content {
+            @apply flex items-center gap-2;
+        }
+
+        &-label {
+            @apply flex items-center gap-2;
+
+            span {
+                @apply font-normal;
+            }
+        }
+
+        &-chevron {
+            @apply flex-shrink-0 transition-transform duration-300 stroke-white;
+
+            &--open {
+                @apply rotate-180;
+            }
+        }
+    }
+}
+
+:host ::ng-deep .date-range--wrapper {
+    @apply text-[13px];
+}
+
+:host ::ng-deep .date__picker--trigger {
+    @apply py-2.5 text-gray-400;
+}
+
+:host ::ng-deep {
+    .table {
+        th:last-child,
+        td:last-child {
+            width: 120px !important;
+            min-width: 120px !important;
+            max-width: 120px !important;
+            padding: 0 8px !important;
+            text-align: center;
+
+            .action-buttons {
+                justify-content: center;
+            }
+        }
+
+        th:last-child {
+            font-size: 11px;
+        }
+    }
+}
+
+:host ::ng-deep .dealers__saving-modal {
+    .modal__loading-card {
+        @apply max-w-none gap-4 p-6;
+    }
+
+    .modal__loading-icon {
+        @apply h-auto w-auto;
+    }
+
+    .modal__loading-animation-container {
+        @apply h-48 w-48;
+
+        svg {
+            [fill]:not([fill='none']) {
+                @apply fill-accent-main;
+            }
+
+            [stroke]:not([stroke='none']) {
+                @apply stroke-accent-main;
+            }
+        }
+    }
+
+    .modal__loading-title {
+        @apply text-2xl font-bold;
+    }
+
+    .modal__loading-description {
+        @apply text-sm;
+    }
+}
+
+:host-context(.dark) ::ng-deep .dealers__saving-modal {
+    .modal__loading-card {
+        @apply bg-theme-bg-surface;
+    }
+
+    .modal__loading-title {
+        @apply text-theme-fg-primary;
+    }
+
+    .modal__loading-description {
+        @apply text-theme-fg-secondary;
+    }
+}

@@ -1,0 +1,87 @@
+:host {
+    @apply block;
+}
+
+.programmatic {
+    @apply flex flex-col gap-4;
+
+    &__toolbar {
+        @apply flex justify-end;
+    }
+
+    &__search {
+        @apply block w-full sm:w-[296px];
+    }
+
+    &__card {
+        @apply flex flex-col items-center gap-4 self-stretch rounded-[10px] border border-solid border-gray-200 bg-white p-5;
+        @apply dark:border-theme-container-border dark:bg-theme-bg-surface;
+    }
+
+    &__header {
+        @apply flex w-full items-center justify-between gap-3;
+    }
+
+    &__title {
+        @apply m-0 text-sm font-bold text-primary-main;
+        @apply dark:text-theme-fg-primary;
+    }
+
+    &__toggle-all {
+        @apply flex cursor-pointer items-center gap-2 text-[11px] text-primary-main;
+        @apply dark:text-theme-fg-primary;
+    }
+
+    &__list {
+        @apply flex w-full flex-col rounded-md border border-solid border-primary-100;
+        @apply dark:border-theme-container-border;
+    }
+
+    &__provider +&__provider,
+    &__provider &__row--host {
+        @apply border-0 border-t border-solid border-primary-100;
+        @apply dark:border-theme-container-border;
+    }
+
+    &__row {
+        @apply flex min-h-[38px] items-center gap-3 px-2.5 py-1.5;
+
+        & + & {
+            @apply border-0 border-t border-solid border-primary-100;
+            @apply dark:border-theme-container-border;
+        }
+
+        &--host {
+            @apply pl-3.5;
+        }
+    }
+
+    &__name {
+        @apply min-w-0 flex-1 truncate text-[11px] text-primary-main;
+        @apply dark:text-theme-fg-primary;
+    }
+
+    &__expand {
+        @apply flex h-6 w-6 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 text-accent-main transition-transform duration-200;
+        @apply hover:bg-primary-50 dark:hover:bg-theme-bg-active;
+
+        &--open {
+            @apply rotate-180;
+        }
+    }
+
+    &__empty {
+        @apply text-[11px] text-primary-500;
+    }
+
+    &__count {
+        @apply text-[11px] text-primary-500;
+        @apply dark:text-theme-fg-secondary;
+    }
+}
+
+:host-context(.dark) ::ng-deep {
+    .toggle__button--checked {
+        --toggle-active-color: var(--accent-action) !important;
+    }
+}

@@ -1,0 +1,89 @@
+<ntv-modal
+    class="content-type-modal-shell"
+    size="small"
+    modalHeight="auto"
+    [modalWidth]="modalWidth()"
+    [isVisible]="isVisible()"
+    [closeOnBackdrop]="closeOnBackdrop()"
+    [showHeader]="false"
+    [showFooter]="false"
+    (modalClose)="onClose()">
+    <app-modal-close (closed)="onClose()" />
+    <div class="content-type-modal" data-testid="content-type-modal">
+        <!-- Header -->
+        <div class="content-type-modal__header" data-testid="content-type-modal-header">
+            <div class="content-type-modal__heading">
+                <h2 class="content-type-modal__title">{{ title() }}</h2>
+                <p class="content-type-modal__subtitle">{{ subtitle() }}</p>
+            </div>
+        </div>
+
+        <!-- Content type cards -->
+        <div class="content-type-modal__options" data-testid="content-type-modal-options">
+            @for (option of options(); track option.value) {
+                <button
+                    type="button"
+                    class="content-type-card"
+                    [class.content-type-card--selected]="selection() === option.value"
+                    [disabled]="option.disabled ?? false"
+                    [attr.data-testid]="'content-type-card-' + option.value"
+                    (click)="onSelect(option)">
+                    @switch (option.illustration) {
+                        @case ('block') {
+                            <span
+                                class="content-type-card__illustration content-type-card__illustration--block">
+                                <span
+                                    class="content-type-card__shape content-type-card__shape--wide"></span>
+                                <span
+                                    class="content-type-card__shape content-type-card__shape--tile"></span>
+                                <span
+                                    class="content-type-card__shape content-type-card__shape--tile"></span>
+                            </span>
+                        }
+                        @case ('slot') {
+                            <span class="content-type-card__illustration">
+                                <span
+                                    class="content-type-card__shape content-type-card__shape--slot">
+                                    <svg width="16" height="16">
+                                        <use [attr.href]="spritePath + '#' + icons['plus']"></use>
+                                    </svg>
+                                </span>
+                            </span>
+                        }
+                        @default {
+                            <span class="content-type-card__illustration">
+                                <span
+                                    class="content-type-card__shape content-type-card__shape--image"></span>
+                            </span>
+                        }
+                    }
+                    <span class="content-type-card__label">{{ option.label }}</span>
+                </button>
+            }
+        </div>
+
+        <!-- Footer -->
+        <div class="content-type-modal__actions" data-testid="content-type-modal-actions">
+            <button
+                type="button"
+                class="content-type-modal__cancel"
+                data-testid="content-type-modal-cancel"
+                [disabled]="isLoading()"
+                (click)="onCancel()">
+                {{ cancelText() }}
+            </button>
+
+            <ntv-button
+                class="content-type-modal__submit"
+                size="xl"
+                variant="primary"
+                customHeight="40px"
+                customRadius="4px"
+                [loading]="isLoading()"
+                [disabled]="!canSubmit()"
+                (buttonClick)="onSubmit()">
+                <span data-testid="content-type-modal-submit">{{ confirmText() }}</span>
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

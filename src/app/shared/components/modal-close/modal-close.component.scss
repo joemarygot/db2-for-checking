@@ -1,0 +1,15 @@
+:host {
+    @apply absolute right-5 top-[27px] z-10 flex;
+}
+
+.modal-close {
+    @apply -m-1 flex cursor-pointer items-center justify-center border-0 bg-transparent p-1 text-primary-main transition-colors hover:text-accent-main;
+
+    svg {
+        @apply fill-current;
+    }
+}
+
+:host-context(.dark) .modal-close {
+    @apply text-theme-fg-primary hover:text-theme-accent-action;
+}

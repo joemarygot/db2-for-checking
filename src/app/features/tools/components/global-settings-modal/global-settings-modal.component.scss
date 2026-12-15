@@ -1,0 +1,26 @@
+.global-settings {
+    @apply flex flex-col gap-5 p-5 text-primary-main;
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-6;
+    }
+
+    &__hint {
+        @apply m-0 text-primary-600 text-xs font-normal leading-4;
+    }
+
+    &__actions {
+        @apply flex justify-end gap-3;
+    }
+}
+
+:host-context(.dark) .global-settings {
+    @apply text-theme-fg-primary;
+
+    &__hint {
+        @apply text-theme-fg-secondary;
+    }
+}

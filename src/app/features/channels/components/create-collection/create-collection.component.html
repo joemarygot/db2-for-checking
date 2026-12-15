@@ -1,0 +1,161 @@
+@if (showError()) {
+    @for (key of [toastKey()]; track key) {
+        <ntv-toast
+            variant="error"
+            position="top-right"
+            [dismissible]="true"
+            [showProgress]="true"
+            [message]="errorMessage()"
+            [duration]="5000"
+            (closed)="onToastClosed()">
+        </ntv-toast>
+    }
+}
+<div class="create-collection layout-spacing max-screen-width" data-testid="create-collection">
+    <div class="create-collection__head" data-testid="create-collection-head">
+        <div class="create-collection__head__text" data-testid="create-collection-head-text">
+            <p>Create Collection</p>
+            <span>Simply enter the collection details to get started</span>
+        </div>
+
+        <ntv-button variant="primary" size="xl" (buttonClick)="onBackToChannels()">
+            Go Back to Collection
+        </ntv-button>
+    </div>
+
+    <div class="create-collection__steps" data-testid="create-collection-steps">
+        <div class="collection__card" data-testid="collection-card">
+            <ntv-stepper
+                [clickable]="true"
+                [steps]="steps"
+                [currentStep]="currentStep()"
+                (stepClick)="onStepClick($event)">
+            </ntv-stepper>
+        </div>
+    </div>
+
+    <div class="create-collection-step__content" data-testid="create-collection-step-content">
+        <div class="step-content" data-testid="step-content">
+            <div class="step-content-main" data-testid="step-content-main">
+                <div [class.hidden]="currentStep() !== 0" data-testid="step-collection-information">
+                    <app-collection-information [isActive]="currentStep() === 0" />
+                </div>
+                <div [class.hidden]="currentStep() !== 1" data-testid="step-collection-preview">
+                    <app-collection-preview
+                        [isActive]="currentStep() === 1"
+                        (editName)="onEditName()" />
+                </div>
+            </div>
+
+            <div class="create-collection-btn" data-testid="create-collection-btn">
+                @if (!isFirstStep()) {
+                    <ntv-button
+                        variant="secondary"
+                        size="xl"
+                        data-testid="create-collection-previous"
+                        (buttonClick)="onPreviousStep()">
+                        <span class="create-collection__btn-label">
+                            <svg
+                                class="create-collection__chevron create-collection__chevron--back icon-svg--sm">
+                                <use [attr.href]="spritePath + '#' + icons['chevronRight']"></use>
+                            </svg>
+                            Previous
+                        </span>
+                    </ntv-button>
+                }
+                <ntv-button
+                    variant="primary"
+                    size="xl"
+                    [disabled]="!isStepValid(currentStep())"
+                    [loading]="isSubmitting()"
+                    data-testid="create-collection-next"
+                    (buttonClick)="onNextStep()">
+                    <span
+                        class="create-collection__create-label"
+                        [class.create-collection__create-label--held]="isHoldingCreate()"
+                        [attr.aria-busy]="isHoldingCreate()">
+                        <span class="create-collection__btn-label create-collection__create-text">
+                            {{ isLastStep() ? 'Create Collection' : 'Next' }}
+                            @if (!isLastStep()) {
+                                <svg class="create-collection__chevron icon-svg--sm">
+                                    <use
+                                        [attr.href]="
+                                            spritePath + '#' + icons['chevronRight']
+                                        "></use>
+                                </svg>
+                            }
+                        </span>
+                        @if (isHoldingCreate()) {
+                            <span
+                                class="create-collection__create-spinner"
+                                role="status"
+                                aria-label="Checking the collection name"
+                                data-testid="create-collection-create-spinner"></span>
+                        }
+                    </span>
+                </ntv-button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (showSuccessModal()) {
+    <app-confirmation-modal
+        [isVisible]="showSuccessModal()"
+        [type]="'success'"
+        [title]="'Success!'"
+        [primaryConfirm]="true"
+        [confirmText]="'Continue'"
+        [closeOnBackdrop]="false"
+        [message]="successMessage()"
+        (confirm)="onSuccessModalClose()"
+        (modalClose)="onSuccessModalClose()"></app-confirmation-modal>
+}
+
+@if (showCreateModal()) {
+    <app-confirmation-modal
+        [isVisible]="showCreateModal()"
+        [emphasizeConfirm]="true"
+        [type]="'warning'"
+        [title]="'Create Collection?'"
+        [message]="createModalMessage()"
+        [confirmText]="'Create'"
+        [cancelText]="'Cancel'"
+        [showCancelButton]="true"
+        [closeOnBackdrop]="false"
+        [closeOnEscape]="false"
+        [primaryConfirm]="true"
+        (confirm)="onCreateModalConfirm()"
+        (cancel)="onCreateModalCancel()"
+        (modalClose)="onCreateModalCancel()"></app-confirmation-modal>
+}
+
+@if (pendingReorderAction()) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [type]="'warning'"
+        [title]="unsavedOrderCopy.UNSAVED_ORDER_TITLE"
+        [message]="unsavedOrderCopy.UNSAVED_ORDER_MESSAGE"
+        [confirmText]="unsavedOrderCopy.UNSAVED_ORDER_SAVE"
+        [cancelText]="unsavedOrderCopy.UNSAVED_ORDER_DISCARD"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [closeOnBackdrop]="false"
+        (confirm)="onUnsavedOrderSave()"
+        (cancel)="onUnsavedOrderDiscard()"
+        (modalClose)="onUnsavedOrderStay()"></app-confirmation-modal>
+}
+
+@if (showUnsavedModal()) {
+    <app-confirmation-modal
+        [isVisible]="showUnsavedModal()"
+        [type]="'warning'"
+        [title]="'Unsaved Changes'"
+        [message]="'Unsaved changes will not be saved once you leave this page. Are you sure you want to proceed?'"
+        [confirmText]="'Leave'"
+        [cancelText]="'Cancel'"
+        [showCancelButton]="true"
+        (confirm)="onUnsavedModalConfirm(true)"
+        (cancel)="onUnsavedModalConfirm(false)"
+        (modalClose)="onUnsavedModalConfirm(false)"></app-confirmation-modal>
+}

@@ -1,0 +1,38 @@
+<div class="licenses">
+    <div class="licenses__content">
+        <app-table-toolbar
+            [placeholder]="'Search Host Name, Address, City, Postal Code, DMA Name or #Tag '"
+            [buttons]="toolbarButtons()"
+            (actionClick)="onToolbarAction($event)">
+            <ntv-button leftActions variant="accent" size="xl" rounded="md">
+                <div class="main-btn text-white">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['filter']"></use>
+                    </svg>
+                    <span>Quick actions</span>
+                </div>
+            </ntv-button>
+
+            <ntv-button leftActions variant="primary" size="xl" rounded="md">
+                <div class="main-btn text-white">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['filter']"></use>
+                    </svg>
+                    <span>Assign License</span>
+                </div>
+            </ntv-button>
+        </app-table-toolbar>
+
+        <div class="licenses__content-table">
+            <app-table
+                [columns]="licenseColumns"
+                [data]="licenseData"
+                [tableTitle]="'Licenses'"
+                [tableHeight]="'600px'"
+                [hasCheckBox]="true"
+                (cellClick)="onCellClick($event)"
+                (selectionChange)="onSelectionChange($event)">
+            </app-table>
+        </div>
+    </div>
+</div>

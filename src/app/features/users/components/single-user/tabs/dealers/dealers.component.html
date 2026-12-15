@@ -1,0 +1,173 @@
+<section class="user-dealers" data-testid="single-user-dealers">
+    <div class="user-dealers__head">
+        <h2 class="user-dealers__title">Manage Dealers</h2>
+        <p class="user-dealers__subtitle">Change dealer admin’s associate dealers.</p>
+    </div>
+
+    <div class="user-dealers__bar">
+        <label class="user-dealers__search">
+            <svg class="user-dealers__search-icon">
+                <use href="assets/icons/icons-sprite.svg#search" />
+            </svg>
+            <input
+                type="text"
+                class="user-dealers__search-input"
+                placeholder="Search assigned dealers..."
+                data-testid="single-user-dealers-search"
+                [value]="search()"
+                (input)="onSearch($any($event.target).value)" />
+        </label>
+        <app-button
+            label="Add Dealer"
+            iconKey="plus"
+            [iconSize]="{ width: 14, height: 14 }"
+            variant="accent"
+            size="xl"
+            gap="gap-4"
+            data-testid="single-user-dealers-add"
+            (buttonClick)="openAddDialog()" />
+    </div>
+
+    @if (!isLoading() && assignedDealers().length === 0) {
+        <div class="user-dealers__empty" data-testid="single-user-dealers-empty">
+            <svg class="user-dealers__empty-icon">
+                <use href="assets/icons/icons-sprite.svg#briefcase" />
+            </svg>
+            <strong class="user-dealers__empty-title">No dealers assigned yet</strong>
+            <span class="user-dealers__empty-text">
+                Click on the Add Dealer button above to start managing dealers.
+            </span>
+        </div>
+    } @else {
+        <div class="user-dealers__table" data-testid="single-user-dealers-table">
+            <app-table
+                tableTitle=""
+                [columns]="tableColumns"
+                [data]="visibleDealers()"
+                [totalDataLength]="filteredDealers().length"
+                [loading]="isLoading()"
+                [loadingOverlay]="isSaving()"
+                [showColumnSettings]="false"
+                [showItemCount]="false"
+                tableHeight="auto"
+                (actionClick)="onActionClick($event)">
+                <ng-template ntvTableCell="dateAdded" let-row="row">
+                    {{ row.dateAdded | date: 'MM/dd/yy hh:mm a' }}
+                </ng-template>
+            </app-table>
+            <app-pagination-info
+                itemLabel="dealers"
+                [shownCount]="visibleDealers().length"
+                [totalCount]="filteredDealers().length"
+                [disabled]="isLoading()"
+                (showMore)="onShowMore()"
+                data-testid="single-user-dealers-showing" />
+        </div>
+    }
+</section>
+
+@if (isAddDialogOpen()) {
+    <ntv-modal
+        [isVisible]="true"
+        size="medium"
+        modalWidth="500px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false"
+        (modalClose)="closeAddDialog()">
+        <div class="add-dealers" data-testid="single-user-add-dealers-dialog">
+            <div class="add-dealers__head">
+                <div>
+                    <h2 class="add-dealers__title">Add Dealers</h2>
+                    <p class="add-dealers__subtitle">Assign dealers to this admin</p>
+                </div>
+                <button
+                    type="button"
+                    class="add-dealers__close"
+                    data-testid="single-user-add-dealers-close"
+                    (click)="closeAddDialog()">
+                    <svg class="add-dealers__close-icon">
+                        <use href="assets/icons/icons-sprite.svg#close" />
+                    </svg>
+                </button>
+            </div>
+
+            <label class="user-dealers__search user-dealers__search--full">
+                <svg class="user-dealers__search-icon">
+                    <use href="assets/icons/icons-sprite.svg#search" />
+                </svg>
+                <input
+                    type="text"
+                    class="user-dealers__search-input"
+                    placeholder="Search dealers to add..."
+                    data-testid="single-user-add-dealers-search"
+                    [value]="dialogSearch()"
+                    (input)="dialogSearch.set($any($event.target).value)" />
+            </label>
+
+            <div class="add-dealers__list" data-testid="single-user-add-dealers-list">
+                @if (isLoadingAllDealers()) {
+                    <p class="add-dealers__hint">Loading dealers...</p>
+                } @else {
+                    @for (dealer of availableDealers(); track dealer.value) {
+                        <button
+                            type="button"
+                            class="add-dealers__item"
+                            data-testid="single-user-add-dealers-item"
+                            [class.add-dealers__item--checked]="isPending(dealer.value)"
+                            (click)="togglePending(dealer.value)">
+                            <span class="add-dealers__box">
+                                @if (isPending(dealer.value)) {
+                                    <svg class="add-dealers__box-icon">
+                                        <use href="assets/icons/icons-sprite.svg#check" />
+                                    </svg>
+                                }
+                            </span>
+                            <span class="add-dealers__name">{{ dealer.label }}</span>
+                            <span class="add-dealers__meta">{{ dealer.hostCount ?? 0 }} hosts</span>
+                        </button>
+                    } @empty {
+                        <p class="add-dealers__hint">No dealers to add.</p>
+                    }
+                }
+            </div>
+
+            <div class="add-dealers__foot">
+                <span class="add-dealers__count" data-testid="single-user-add-dealers-count">
+                    {{ pendingIds().length }} selected
+                </span>
+                <div class="add-dealers__actions">
+                    <app-button
+                        label="Cancel"
+                        variant="secondary"
+                        size="xl"
+                        data-testid="single-user-add-dealers-cancel"
+                        (buttonClick)="closeAddDialog()" />
+                    <app-button
+                        label="Add Selected"
+                        variant="accent"
+                        size="xl"
+                        data-testid="single-user-add-dealers-confirm"
+                        [disabled]="pendingIds().length === 0 || isSaving()"
+                        (buttonClick)="addSelected()" />
+                </div>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (dealerToRemove()) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [isLoading]="isSaving()"
+        [showCancelButton]="true"
+        size="medium"
+        type="delete"
+        title="Remove Dealer"
+        [message]="removeMessage()"
+        confirmText="Remove"
+        cancelText="Cancel"
+        (confirm)="confirmRemove()"
+        (cancel)="cancelRemove()"
+        (modalClose)="cancelRemove()" />
+}

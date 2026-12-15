@@ -1,0 +1,7 @@
+:host {
+    display: contents;
+}
+
+.advertiser-filter-chips {
+    @apply flex flex-wrap items-center gap-2;
+}

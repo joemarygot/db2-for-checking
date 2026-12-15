@@ -1,0 +1,35 @@
+.activity {
+    @apply relative p-5 rounded-[10px] border border-solid border-theme-container-border bg-theme-bg-surface;
+
+    &__header {
+        @apply pointer-events-none absolute left-5 right-16 top-5 z-10 flex h-14 items-center justify-between gap-4;
+    }
+
+    &__title {
+        @apply text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+
+    &__subtitle {
+        @apply text-sm leading-6 text-theme-fg-secondary;
+    }
+
+    &__refresh {
+        @apply pointer-events-auto;
+    }
+
+    ::ng-deep .table-header-controls {
+        @apply mb-4 h-14 items-center justify-end #{!important};
+    }
+
+    ::ng-deep .table-title-group {
+        @apply hidden;
+    }
+}
+
+:host ::ng-deep .activity__refresh .btn {
+    @apply h-8 w-8 p-0;
+}
+
+:host ::ng-deep .activity:has(ntv-skeleton) app-table {
+    @apply block pt-[72px];
+}

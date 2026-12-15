@@ -1,0 +1,78 @@
+:host {
+    @apply block w-full;
+}
+
+.schedule-picker {
+    &__button {
+        @apply flex h-10 w-full items-center justify-between gap-3 rounded border border-theme-fg-secondary bg-theme-bg-surface px-3 py-2 text-left text-sm leading-6 text-theme-fg-primary transition-colors;
+
+        &:hover,
+        &--open {
+            @apply border-theme-accent-action;
+        }
+    }
+
+    &__value {
+        @apply min-w-0 truncate;
+    }
+
+    &__chevron {
+        @apply h-3.5 w-3.5 shrink-0 transition-transform duration-200;
+
+        &--open {
+            @apply rotate-180;
+        }
+    }
+
+    &__menu {
+        @apply flex w-full flex-col gap-1.5 rounded border border-theme-container-border bg-theme-bg-surface pb-1 pt-2.5 shadow-lg;
+
+        &--tight {
+            @apply pt-1;
+        }
+    }
+
+    &__search {
+        @apply mx-2.5 flex h-10 items-center gap-1.5 rounded border border-theme-fg-secondary px-2.5 text-theme-fg-primary;
+    }
+
+    &__search-icon {
+        @apply h-3.5 w-3.5 shrink-0;
+    }
+
+    &__search-input {
+        @apply min-w-0 flex-auto border-0 bg-transparent text-sm leading-6 text-theme-fg-primary outline-none placeholder:text-theme-fg-secondary;
+    }
+
+    &__new {
+        @apply flex h-8 items-center gap-2 px-3.5 text-left text-sm font-bold leading-5 text-theme-accent-action;
+    }
+
+    &__new-icon {
+        @apply h-3 w-3;
+    }
+
+    &__list {
+        @apply flex max-h-[200px] flex-col overflow-y-auto;
+    }
+
+    &__option {
+        @apply flex min-h-10 w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-sm leading-5 text-theme-fg-secondary transition-colors hover:bg-theme-bg-filter-option;
+
+        &--selected {
+            @apply bg-theme-bg-disabled text-theme-fg-primary hover:bg-theme-bg-disabled;
+        }
+    }
+
+    &__option-name {
+        @apply min-w-0 truncate;
+    }
+
+    &__check {
+        @apply h-3.5 w-3.5 shrink-0;
+    }
+
+    &__empty {
+        @apply px-3.5 py-2 text-sm leading-5 text-theme-fg-secondary;
+    }
+}

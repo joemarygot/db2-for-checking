@@ -1,0 +1,762 @@
+<div class="single-screen layout-spacing" data-testid="single-screen">
+    <!-- Breadcrumb (scrolls with the page; the shared sticky sub-navbar is hidden here) -->
+    <ntv-breadcrumbs
+        class="single-screen__breadcrumb"
+        variant="minimal"
+        separator="CHEVRON_RIGHT"
+        [items]="breadcrumbItems()"
+        data-testid="single-screen-breadcrumb" />
+
+    @if (isLoading()) {
+        <!-- Page Skeleton -->
+        <div class="single-screen__skeleton" data-testid="single-screen-skeleton">
+            <div class="single-screen__header" data-testid="single-screen-skeleton-header">
+                <div class="single-screen__heading" data-testid="single-screen-skeleton-heading">
+                    <ntv-skeleton class="skeleton" variant="custom" width="256px" height="32px" />
+                    <ntv-skeleton
+                        class="skeleton skeleton--subtitle"
+                        variant="custom"
+                        width="320px"
+                        height="16px" />
+                </div>
+                <div class="single-screen__actions" data-testid="single-screen-skeleton-actions">
+                    @for (button of [1, 2, 3]; track button) {
+                        <ntv-skeleton
+                            class="skeleton"
+                            variant="custom"
+                            width="140px"
+                            height="40px" />
+                    }
+                </div>
+            </div>
+
+            <div class="single-screen__grid" data-testid="single-screen-skeleton-grid">
+                <div
+                    class="single-screen__preview single-screen__cell--preview"
+                    data-testid="single-screen-skeleton-preview">
+                    <div class="single-screen__preview-skeleton">
+                        <ntv-skeleton
+                            class="skeleton skeleton--fill"
+                            variant="custom"
+                            width="100%"
+                            height="100%"
+                            borderRadius="10px" />
+                    </div>
+                </div>
+
+                <div
+                    class="single-screen__card single-screen__cell--info"
+                    data-testid="single-screen-skeleton-info">
+                    <ntv-skeleton class="skeleton" variant="custom" width="192px" height="32px" />
+                    @for (field of [1, 2, 3, 4]; track field) {
+                        <div class="skeleton-field" data-testid="single-screen-skeleton-field">
+                            <ntv-skeleton
+                                class="skeleton"
+                                variant="custom"
+                                width="96px"
+                                height="16px" />
+                            <ntv-skeleton
+                                class="skeleton"
+                                variant="custom"
+                                width="100%"
+                                height="40px" />
+                        </div>
+                    }
+                    <ntv-skeleton class="skeleton" variant="custom" width="100%" height="100px" />
+                </div>
+
+                <div
+                    class="single-screen__card single-screen__card--fixed single-screen__cell--zones"
+                    data-testid="single-screen-skeleton-zones">
+                    <ntv-skeleton class="skeleton" variant="custom" width="192px" height="32px" />
+                    @for (zone of [1, 2, 3, 4, 5]; track zone) {
+                        <ntv-skeleton
+                            class="skeleton"
+                            variant="custom"
+                            width="100%"
+                            height="74px"
+                            borderRadius="6px" />
+                    }
+                </div>
+
+                <div
+                    class="single-screen__card single-screen__card--fixed single-screen__cell--licenses"
+                    data-testid="single-screen-skeleton-licenses">
+                    <ntv-skeleton class="skeleton" variant="custom" width="192px" height="32px" />
+                    @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+                        <ntv-skeleton
+                            class="skeleton"
+                            variant="custom"
+                            width="100%"
+                            height="48px" />
+                    }
+                </div>
+            </div>
+        </div>
+    } @else if (screenNotFound()) {
+        <div class="single-screen__not-found" data-testid="single-screen-not-found">
+            <ntv-error-states
+                [config]="notFoundConfig"
+                [goHomePath]="'/dashboard'"
+                (goBack)="onNotFoundGoBack()" />
+        </div>
+    } @else {
+        <div class="single-screen__header" data-testid="single-screen-header">
+            <div class="single-screen__heading" data-testid="single-screen-heading">
+                <div class="single-screen__title-row" data-testid="single-screen-title-row">
+                    <h1 class="single-screen__title">{{ screen()?.screenName || '—' }}</h1>
+                    <svg class="single-screen__title-icon">
+                        <use [attr.href]="spritePath + '#' + icons['tag']" />
+                    </svg>
+                </div>
+                @if (screen()?.description) {
+                    <p class="single-screen__subtitle">{{ screen()?.description }}</p>
+                }
+            </div>
+
+            <div class="single-screen__actions" data-testid="single-screen-actions">
+                @for (button of headerButtons(); track button.action) {
+                    <ntv-button
+                        class="single-screen__button"
+                        [class.single-screen__button--save]="button.modifier === 'save'"
+                        variant="primary"
+                        size="lg"
+                        [disabled]="!!button.disabled"
+                        [loading]="!!button.loading"
+                        (buttonClick)="onHeaderAction(button.action)"
+                        [attr.data-testid]="button.testId">
+                        <span class="single-screen__action">
+                            {{ button.label }}
+                            @if (button.icon) {
+                                <svg class="single-screen__action-icon">
+                                    <use [attr.href]="spritePath + '#' + icons[button.icon]" />
+                                </svg>
+                            }
+                        </span>
+                    </ntv-button>
+                }
+            </div>
+        </div>
+
+        <div class="single-screen__grid" data-testid="single-screen-grid">
+            <!-- Template Preview -->
+            <section
+                class="single-screen__preview single-screen__cell--preview"
+                data-testid="single-screen-preview">
+                <!-- Preview heading: screen name and description, with Select Background -->
+                <div class="single-screen__preview-head" data-testid="single-screen-preview-head">
+                    <div
+                        class="single-screen__preview-heading"
+                        data-testid="single-screen-preview-heading">
+                        <h3 class="single-screen__preview-title">
+                            {{ screen()?.screenName || '—' }}
+                        </h3>
+                        <span class="single-screen__card-subtitle">
+                            {{ screen()?.description || '—' }}
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        class="single-screen__select-background"
+                        [disabled]="!backgroundZoneId()"
+                        (click)="onSelectBackground()"
+                        data-testid="single-screen-select-background">
+                        Select Background
+                    </button>
+                </div>
+
+                @if (template(); as screenTemplate) {
+                    @if (isPreviewLoading()) {
+                        <ng-container [ngTemplateOutlet]="zoneSkeleton" />
+                    } @else {
+                        <!-- Playback is the heaviest part of the page: it mounts once the page is idle. -->
+                        @defer (on idle) {
+                            <ntv-screen-template
+                                mode="edit"
+                                [zones]="canvasZones()"
+                                [availablePlaylists]="availablePlaylists()"
+                                [canvasWidth]="screenTemplate.canvasWidth ?? 1920"
+                                [canvasHeight]="screenTemplate.canvasHeight ?? 1080"
+                                [showLabels]="false"
+                                [playback]="true"
+                                [selectedZone]="selectedZone()"
+                                (zoneSelected)="onPreviewZoneSelected($event)"
+                                data-testid="single-screen-preview-template" />
+                        } @placeholder {
+                            <ng-container [ngTemplateOutlet]="zoneSkeleton" />
+                        }
+                    }
+
+                    <!-- Preview Skeleton: one box per zone, laid out like the template -->
+                    <ng-template #zoneSkeleton>
+                        <div
+                            class="single-screen__zone-skeleton"
+                            [style.aspect-ratio]="
+                                (screenTemplate.canvasWidth ?? 1920) +
+                                ' / ' +
+                                (screenTemplate.canvasHeight ?? 1080)
+                            "
+                            data-testid="single-screen-preview-zone-skeleton">
+                            @for (zone of previewSkeletonZones(); track zone.key) {
+                                <div
+                                    class="single-screen__zone-skeleton-item"
+                                    [style.left.%]="zone.left"
+                                    [style.top.%]="zone.top"
+                                    [style.width.%]="zone.width"
+                                    [style.height.%]="zone.height">
+                                    <ntv-skeleton
+                                        class="skeleton skeleton--fill"
+                                        variant="custom"
+                                        width="100%"
+                                        height="100%"
+                                        borderRadius="6px" />
+                                </div>
+                            }
+                        </div>
+                    </ng-template>
+                } @else if (isTemplateLoading()) {
+                    <div
+                        class="single-screen__preview-skeleton"
+                        data-testid="single-screen-preview-skeleton">
+                        <ntv-skeleton
+                            class="skeleton skeleton--fill"
+                            variant="custom"
+                            width="100%"
+                            height="100%"
+                            borderRadius="10px" />
+                    </div>
+                } @else {
+                    <div
+                        class="single-screen__preview-empty"
+                        data-testid="single-screen-preview-empty">
+                        The screen's template could not be loaded.
+                    </div>
+                }
+            </section>
+
+            <!-- Screen Information -->
+            <section
+                class="single-screen__card single-screen__cell--info"
+                data-testid="single-screen-info">
+                <div class="single-screen__card-head" data-testid="single-screen-info-head">
+                    <h3 class="single-screen__card-title">Screen Information</h3>
+                    <span class="single-screen__card-subtitle">Edit Screen Data</span>
+                </div>
+
+                <div class="single-screen__fields" data-testid="single-screen-fields">
+                    @for (field of textFields; track field.key) {
+                        <app-input-field
+                            type="text"
+                            [label]="field.label"
+                            [placeholder]="field.placeholder"
+                            [value]="info()[field.key]"
+                            (valueChange)="updateInfo(field.key, $event)"
+                            [attr.data-testid]="field.testId" />
+                    }
+
+                    <div
+                        class="single-screen__row single-screen__row--thirds"
+                        data-testid="single-screen-row-type">
+                        <ntv-dropdown
+                            class="single-screen__dropdown"
+                            label="Screen Type"
+                            borderRadius="4px"
+                            [options]="screenTypeOptions()"
+                            [config]="screenTypeConfig"
+                            [value]="info().screenTypeId || null"
+                            (valueChange)="onScreenTypeChange($event)"
+                            data-testid="single-screen-type-field" />
+
+                        <app-input-field
+                            type="text"
+                            label="Published By"
+                            [value]="screen()?.createdByName || '—'"
+                            [isDisabled]="true"
+                            data-testid="single-screen-published-by-field" />
+
+                        <app-async-autocomplete
+                            label="Business Name"
+                            [fetcher]="fetchDealers"
+                            [resolveOption]="resolveDealer"
+                            [pageSize]="dealerPageSize"
+                            [config]="dealerConfig"
+                            [ngModel]="info().ownerId || null"
+                            (selectionChange)="onDealerSelected($event)"
+                            data-testid="single-screen-business-name-field" />
+                    </div>
+
+                    <div
+                        class="single-screen__row single-screen__row--halves"
+                        data-testid="single-screen-row-host">
+                        <app-async-autocomplete
+                            label="Host"
+                            [fetcher]="fetchHosts"
+                            [resolveOption]="resolveHost"
+                            [reloadKey]="info().ownerId"
+                            [pageSize]="hostPageSize"
+                            [config]="hostConfig"
+                            [ngModel]="info().hostLocationId || null"
+                            (selectionChange)="onHostSelected($event)"
+                            data-testid="single-screen-host-field" />
+
+                        <app-input-field
+                            type="text"
+                            label="Template"
+                            [value]="screen()?.templateName || template()?.name || '—'"
+                            [isDisabled]="true"
+                            data-testid="single-screen-template-field" />
+                    </div>
+
+                    <label class="single-screen__notes" data-testid="single-screen-notes">
+                        <span class="single-screen__notes-label">Notes</span>
+                        <textarea
+                            class="single-screen__notes-input"
+                            rows="4"
+                            [value]="info().notes"
+                            (input)="updateInfo('notes', $any($event.target).value)"
+                            data-testid="single-screen-notes-input"></textarea>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Template Zones -->
+            <section
+                class="single-screen__card single-screen__card--fixed single-screen__cell--zones"
+                data-testid="single-screen-template">
+                <div
+                    class="single-screen__card-head single-screen__card-head--split"
+                    data-testid="single-screen-template-head">
+                    <div
+                        class="single-screen__card-heading"
+                        data-testid="single-screen-template-heading">
+                        <h3 class="single-screen__card-title single-screen__card-title--lg">
+                            {{ template()?.name || screen()?.templateName || 'Template' }}
+                        </h3>
+                        <span class="single-screen__card-subtitle">
+                            Below are the zones of
+                            {{ template()?.name || screen()?.templateName || 'this template' }}.
+                            Click a Zone to edit its Playlist
+                        </span>
+                    </div>
+                    <ntv-button
+                        class="single-screen__button"
+                        variant="primary"
+                        size="lg"
+                        [disabled]="!template()"
+                        (buttonClick)="onChangeTemplate()"
+                        data-testid="single-screen-change-template">
+                        Change Template
+                    </ntv-button>
+                </div>
+
+                <div class="single-screen__zones" data-testid="single-screen-zones">
+                    @for (zone of zoneRows(); track zone.zoneId) {
+                        <app-create-screen-zone-item
+                            [name]="zone.name"
+                            [subtitle]="zoneSubtitles()[zone.zoneId]"
+                            [assigned]="!!zone.playlistId"
+                            [expanded]="expandedZone() === zone.zoneId"
+                            (zoneToggle)="toggleZone(zone.zoneId)"
+                            data-testid="single-screen-zone-row">
+                            <app-zone-playlist-editor
+                                [selected]="zoneDraftPlaylists()[zone.zoneId] ?? null"
+                                [options]="playlistOptions()"
+                                [loading]="isPlaylistsLoading()"
+                                (searchInput)="onPlaylistSearchInput($event)"
+                                (playlistRemove)="onZonePlaylistRemove(zone.zoneId)"
+                                (playlistSelect)="onZonePlaylistSelect(zone.zoneId, $event)"
+                                data-testid="single-screen-zone-editor" />
+                        </app-create-screen-zone-item>
+                    } @empty {
+                        @if (isTemplateLoading()) {
+                            @for (skeleton of [1, 2, 3]; track skeleton) {
+                                <ntv-skeleton
+                                    class="skeleton"
+                                    variant="custom"
+                                    width="100%"
+                                    height="74px"
+                                    borderRadius="6px"
+                                    data-testid="single-screen-zone-skeleton" />
+                            }
+                        } @else {
+                            <p class="single-screen__empty" data-testid="single-screen-zones-empty">
+                                This template has no zones.
+                            </p>
+                        }
+                    }
+                </div>
+            </section>
+
+            <!-- License List -->
+            <section
+                class="single-screen__card single-screen__card--fixed single-screen__cell--licenses"
+                data-testid="single-screen-licenses">
+                <div
+                    class="single-screen__card-head single-screen__card-head--split"
+                    data-testid="single-screen-licenses-head">
+                    <div
+                        class="single-screen__card-heading"
+                        data-testid="single-screen-licenses-heading">
+                        <h3 class="single-screen__card-title">License List</h3>
+                        <span class="single-screen__card-subtitle">
+                            Playing in {{ licenseTotal() }} license(s)
+                        </span>
+                    </div>
+                    <div
+                        class="single-screen__card-actions"
+                        data-testid="single-screen-licenses-actions">
+                        @for (button of licenseButtons; track button.action) {
+                            <ntv-button
+                                class="single-screen__button"
+                                variant="primary"
+                                size="lg"
+                                [attr.data-testid]="button.testId"
+                                (buttonClick)="onLicenseAction(button.action)">
+                                <span class="single-screen__action">
+                                    {{ button.label }}
+                                    @if (button.icon) {
+                                        <svg class="single-screen__action-icon">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons[button.icon]
+                                                " />
+                                        </svg>
+                                    }
+                                </span>
+                            </ntv-button>
+                        }
+                    </div>
+                </div>
+
+                <div class="single-screen__table" data-testid="single-screen-licenses-table">
+                    @defer (on idle) {
+                        <app-table
+                            [columns]="licenseColumns"
+                            [data]="licenseRows()"
+                            [totalDataLength]="licenseTotal()"
+                            [loading]="isLicensesLoading()"
+                            [loadingOverlay]="isLicensesLoadingMore()"
+                            [tableTitle]="'Licenses'"
+                            [tableHeight]="licenseTableHeight"
+                            [paddingY]="'8px'"
+                            [hasCheckBox]="false"
+                            [showColumnSettings]="false"
+                            [showItemCount]="false"
+                            [sortArrows]="true"
+                            [fitToWidth]="true"
+                            (tableStateChange)="onLicenseTableStateChange($event)">
+                            <ng-template ntvTableCell="licenseKey" let-row="row">
+                                <span
+                                    class="license-key-cell"
+                                    data-testid="single-screen-license-key">
+                                    <span
+                                        class="license-key-cell__dot"
+                                        [style.background-color]="row.statusColor"></span>
+                                    <a
+                                        class="license-key-cell__text license-key-cell__link"
+                                        [routerLink]="['/licenses', row.id]"
+                                        target="_blank"
+                                        data-testid="single-screen-license-link"
+                                        >{{ row.licenseKey }}</a
+                                    >
+                                </span>
+                            </ng-template>
+
+                            <ng-template ntvTableCell="alias" let-row="row">
+                                <span class="alias-cell" data-testid="single-screen-license-alias">
+                                    <span class="alias-cell__text">{{ row.alias }}</span>
+                                    <button
+                                        type="button"
+                                        class="alias-cell__edit"
+                                        title="Edit Alias"
+                                        (click)="$event.stopPropagation(); onEditAliasClick(row)"
+                                        data-testid="single-screen-license-alias-edit">
+                                        <svg class="alias-cell__icon">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['editPencil']
+                                                " />
+                                        </svg>
+                                    </button>
+                                </span>
+                            </ng-template>
+
+                            <ng-template ntvTableCell="internetSpeed" let-row="row">
+                                <span
+                                    class="speed-cell"
+                                    [style.color]="row.internetSpeed.color"
+                                    [style.background-color]="row.internetSpeed.background"
+                                    data-testid="single-screen-license-speed">
+                                    {{ row.internetSpeed.label }}
+                                </span>
+                            </ng-template>
+
+                            <ng-template ntvTableCell="action" let-row="row">
+                                <ntv-toggle-button
+                                    [checked]="row.isActivated"
+                                    color="custom"
+                                    customColor="#d10334"
+                                    data-testid="single-screen-license-action" />
+                            </ng-template>
+                        </app-table>
+                    } @placeholder {
+                        <div
+                            class="single-screen__table-placeholder"
+                            data-testid="single-screen-licenses-placeholder">
+                            @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+                                <ntv-skeleton
+                                    class="skeleton"
+                                    variant="custom"
+                                    width="100%"
+                                    height="48px" />
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="single-screen__card-footer" data-testid="single-screen-licenses-footer">
+                    <app-pagination-info
+                        [shownCount]="licenseRows().length"
+                        [totalCount]="licenseTotal()"
+                        [isLoading]="isLicensesLoadingMore()"
+                        [disabled]="isLicensesLoading()"
+                        (showMore)="onLicensesShowMore()" />
+                </div>
+            </section>
+        </div>
+    }
+
+    <!-- Change Template Modal -->
+    @if (showChangeTemplateModal()) {
+        <app-change-template-modal
+            [isVisible]="showChangeTemplateModal()"
+            [currentTemplate]="template()"
+            [currentZones]="zoneRows()"
+            [dealerId]="screen()?.ownerId ?? ''"
+            [isConfirming]="!!pendingTemplateChange()"
+            (modalClose)="showChangeTemplateModal.set(false)"
+            (saveChanges)="onTemplateChangeSaved($event)"
+            data-testid="single-screen-change-template-modal" />
+    }
+
+    <!-- Change Template Confirmation Modal -->
+    @if (pendingTemplateChange()) {
+        <app-change-template-confirm-modal
+            [isVisible]="!!pendingTemplateChange()"
+            (confirm)="onConfirmTemplateChange()"
+            (cancel)="pendingTemplateChange.set(null)"
+            data-testid="single-screen-change-template-confirm" />
+    }
+
+    @if (showTemplateChangedModal()) {
+        <app-confirmation-modal
+            [isVisible]="showTemplateChangedModal()"
+            [type]="'success'"
+            [title]="'Template Changed'"
+            [message]="'Your template has been changed successfully!'"
+            [primaryConfirm]="true"
+            [confirmText]="'Ok'"
+            [closeOnBackdrop]="false"
+            (confirm)="showTemplateChangedModal.set(false)"
+            (modalClose)="showTemplateChangedModal.set(false)"
+            data-testid="single-screen-template-changed-modal" />
+    }
+
+    @if (showCloneModal()) {
+        <app-clone-screen-modal
+            [isVisible]="showCloneModal()"
+            [screenName]="screen()?.screenName ?? ''"
+            [screenTypeOptions]="screenTypeOptions()"
+            (modalClose)="showCloneModal.set(false)"
+            (proceed)="onCloneProceed()"
+            data-testid="single-screen-clone-modal" />
+    }
+
+    @if (showCloneSuccessModal()) {
+        <app-confirmation-modal
+            [isVisible]="showCloneSuccessModal()"
+            [type]="'success'"
+            [title]="'Screen Created'"
+            [message]="'Your new screen has been created successfully!'"
+            [primaryConfirm]="true"
+            [confirmText]="'Ok'"
+            [closeOnBackdrop]="false"
+            (confirm)="showCloneSuccessModal.set(false)"
+            (modalClose)="showCloneSuccessModal.set(false)"
+            data-testid="single-screen-clone-success-modal" />
+    }
+
+    <!-- Delete Screen Confirmation Modal -->
+    @if (showDeleteModal()) {
+        <app-confirmation-modal
+            type="warning"
+            [isVisible]="showDeleteModal()"
+            [showCancelButton]="true"
+            [emphasizeConfirm]="true"
+            confirmColor="#e73535"
+            [closeOnBackdrop]="false"
+            [title]="'Delete Screen'"
+            [message]="'Are you sure you want to delete this screen?'"
+            [confirmText]="'Delete'"
+            [cancelText]="'Cancel'"
+            [isLoading]="isDeleting()"
+            (confirm)="onConfirmDelete()"
+            (cancel)="onDeleteModalClose()"
+            (modalClose)="onDeleteModalClose()"
+            data-testid="single-screen-delete-modal" />
+    }
+
+    <!-- Screen Deleted Modal -->
+    @if (showDeleteSuccessModal()) {
+        <app-confirmation-modal
+            [isVisible]="showDeleteSuccessModal()"
+            [type]="'success'"
+            [title]="'Screen Deleted'"
+            [message]="'Your screen has been successfully deleted.'"
+            [primaryConfirm]="true"
+            [confirmText]="'Ok'"
+            [closeOnBackdrop]="false"
+            (confirm)="onDeleteSuccessModalClose()"
+            (modalClose)="onDeleteSuccessModalClose()"
+            data-testid="single-screen-delete-success-modal" />
+    }
+
+    @if (showAssignModal()) {
+        <app-license-picker-modal
+            data-testid="single-screen-assign-modal"
+            [title]="assignPicker.title"
+            [subtitle]="assignPicker.subtitle"
+            [submitText]="assignPicker.submitText"
+            [emptyText]="assignPicker.emptyText"
+            [licenses]="assignableLicenses()"
+            [isLoading]="isAssignableLoading()"
+            (submitted)="onAssignLicenses($event)"
+            (modalClose)="onAssignModalClose()" />
+    }
+
+    <app-saving-modal
+        data-testid="single-screen-assign-loading"
+        [isVisible]="isAssigning()"
+        [title]="assignLoading.title"
+        [message]="assignLoading.message" />
+
+    @if (assignResult() && !isAssigning()) {
+        <app-confirmation-modal
+            data-testid="single-screen-assign-result-modal"
+            [isVisible]="true"
+            [type]="assignResult() === 'success' ? 'success' : 'error'"
+            [title]="
+                assignResult() === 'success'
+                    ? assignResultCopy.successTitle
+                    : assignResultCopy.errorTitle
+            "
+            [message]="
+                assignResult() === 'success'
+                    ? assignResultCopy.successMessage
+                    : assignErrorMessage()
+            "
+            [primaryConfirm]="true"
+            [confirmText]="'Ok'"
+            [closeOnBackdrop]="false"
+            (confirm)="onAssignResultClose()"
+            (modalClose)="onAssignResultClose()" />
+    }
+
+    @if (showUnassignModal()) {
+        <app-license-picker-modal
+            data-testid="single-screen-unassign-modal"
+            [title]="unassignPicker.title"
+            [subtitle]="unassignPicker.subtitle"
+            [submitText]="unassignPicker.submitText"
+            [emptyText]="unassignPicker.emptyText"
+            [licenses]="unassignableLicenses()"
+            [isLoading]="isUnassignableLoading()"
+            (submitted)="onUnassignSubmitted($event)"
+            (modalClose)="onUnassignModalClose()" />
+    }
+
+    @if (pendingUnassignIds().length) {
+        <app-confirmation-modal
+            type="warning"
+            data-testid="single-screen-unassign-confirm-modal"
+            [isVisible]="true"
+            [showCancelButton]="true"
+            [primaryConfirm]="true"
+            [closeOnBackdrop]="false"
+            [title]="unassignConfirm.title"
+            [message]="unassignConfirm.message"
+            [confirmText]="unassignConfirm.confirmText"
+            [cancelText]="unassignConfirm.cancelText"
+            (confirm)="onConfirmUnassign()"
+            (cancel)="onUnassignConfirmClose()"
+            (modalClose)="onUnassignConfirmClose()" />
+    }
+
+    <app-saving-modal
+        data-testid="single-screen-unassign-loading"
+        [isVisible]="isUnassigning()"
+        [title]="unassignLoading.title"
+        [message]="unassignLoading.message" />
+
+    @if (unassignResult() && !isUnassigning()) {
+        <app-confirmation-modal
+            data-testid="single-screen-unassign-result-modal"
+            [isVisible]="true"
+            [type]="unassignResult() === 'success' ? 'success' : 'error'"
+            [title]="
+                unassignResult() === 'success'
+                    ? unassignResultCopy.successTitle
+                    : unassignResultCopy.errorTitle
+            "
+            [message]="
+                unassignResult() === 'success'
+                    ? unassignResultCopy.successMessage
+                    : unassignErrorMessage()
+            "
+            [primaryConfirm]="true"
+            [confirmText]="'Ok'"
+            [closeOnBackdrop]="false"
+            (confirm)="onUnassignResultClose()"
+            (modalClose)="onUnassignResultClose()" />
+    }
+
+    <!-- Screen Updated Modal -->
+    @if (showSaveSuccessModal()) {
+        <app-confirmation-modal
+            [isVisible]="showSaveSuccessModal()"
+            [type]="'success'"
+            [title]="'Screen Updated'"
+            [message]="'Your screen has been successfully updated.'"
+            [primaryConfirm]="true"
+            [confirmText]="'Ok'"
+            [closeOnBackdrop]="false"
+            (confirm)="onSaveSuccessModalClose()"
+            (modalClose)="onSaveSuccessModalClose()"
+            data-testid="single-screen-save-success-modal" />
+    }
+
+    @if (editingAliasRow()) {
+        <app-edit-license-alias-modal
+            [isVisible]="true"
+            [currentAlias]="editingAliasValue()"
+            [isSaving]="isSavingAlias()"
+            [errorMessage]="aliasSaveError()"
+            (save)="onAliasSave($event)"
+            (cancel)="closeAliasModal()"
+            (modalClose)="closeAliasModal()"
+            data-testid="single-screen-alias-modal" />
+    }
+
+    @if (showAliasSuccessModal()) {
+        <app-confirmation-modal
+            [isVisible]="showAliasSuccessModal()"
+            size="small"
+            [type]="'success'"
+            [title]="'License Alias Updated'"
+            [message]="'The license alias has been successfully updated.'"
+            [confirmText]="'Close'"
+            (confirm)="closeAliasSuccessModal()"
+            (modalClose)="closeAliasSuccessModal()"
+            data-testid="single-screen-alias-success-modal" />
+    }
+</div>

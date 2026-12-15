@@ -1,0 +1,283 @@
+<div class="channels-tab" data-testid="channels-tab">
+    <div class="channels-toolbar" data-testid="channels-toolbar">
+        <div class="channels-toolbar__primary" data-testid="channels-toolbar-primary">
+            <app-filter-dropdown
+                type="grouped"
+                label="Filter by"
+                icon="filter"
+                panelClass="popover--flat-type"
+                [maxHeight]="300"
+                [minWidth]="200"
+                [groupedOptions]="filterTree()"
+                (treeCheckedChange)="onFilterChange($event)"
+                (treeExpandedChange)="onFilterExpandToggle($event)"
+                (clearAll)="clearAllFilters()">
+            </app-filter-dropdown>
+
+            <app-filter-dropdown
+                type="grouped"
+                label="Sort by"
+                icon="sort-updown"
+                panelClass="popover--flat-type"
+                [maxHeight]="300"
+                [minWidth]="200"
+                [countRadioSelections]="false"
+                [groupedOptions]="sortTree()"
+                (treeCheckedChange)="onSortChange($event)"
+                (treeExpandedChange)="onFilterExpandToggle($event)">
+            </app-filter-dropdown>
+        </div>
+
+        @if (activeFilters().length > 0) {
+            <div class="active-filters" data-testid="active-filters">
+                @for (filter of visibleFiltersAndOverflow().visible; track filter.id) {
+                    <span
+                        class="filter-chip"
+                        [style.--chip-color]="chipColor(filter.groupLabel)"
+                        [style.--chip-bg]="chipBackground(filter.groupLabel)"
+                        data-testid="filter-chip">
+                        @if (filter.groupLabel) {
+                            <span class="filter-chip__group">{{ filter.groupLabel }}:</span>
+                        }
+                        <span>{{ filter.label }}</span>
+                        <button
+                            class="filter-chip__remove"
+                            type="button"
+                            (click)="removeFilter(filter)"
+                            aria-label="Remove filter"
+                            data-testid="filter-chip-remove">
+                            &times;
+                        </button>
+                    </span>
+                }
+                @if (visibleFiltersAndOverflow().overflow.length > 0) {
+                    <div
+                        class="active-filters__overflow-wrapper"
+                        data-testid="active-filters-overflow-wrapper">
+                        <button
+                            type="button"
+                            class="active-filters__overflow-trigger"
+                            (click)="filtersPopoverOpen.set(!filtersPopoverOpen())"
+                            [attr.aria-expanded]="filtersPopoverOpen()"
+                            aria-haspopup="true"
+                            data-testid="active-filters-overflow-trigger">
+                            +{{ visibleFiltersAndOverflow().overflow.length }} more
+                        </button>
+                        @if (filtersPopoverOpen()) {
+                            <div
+                                class="active-filters__popover-backdrop"
+                                (click)="closeFiltersPopover()"
+                                aria-hidden="true"
+                                data-testid="active-filters-popover-backdrop"></div>
+                            <div
+                                class="active-filters__popover"
+                                (click)="$event.stopPropagation()"
+                                role="dialog"
+                                aria-label="More filters"
+                                data-testid="active-filters-popover">
+                                <div
+                                    class="active-filters__popover-header"
+                                    data-testid="active-filters-popover-header">
+                                    <span class="active-filters__popover-title">More filters</span>
+                                    <button
+                                        type="button"
+                                        class="active-filters__popover-close"
+                                        (click)="closeFiltersPopover()"
+                                        aria-label="Close"
+                                        data-testid="active-filters-popover-close">
+                                        <svg width="14" height="14">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + svgIcons['close']
+                                                "></use>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div
+                                    class="active-filters__popover-body"
+                                    data-testid="active-filters-popover-body">
+                                    @for (
+                                        filter of visibleFiltersAndOverflow().overflow;
+                                        track filter.id
+                                    ) {
+                                        <span
+                                            class="filter-chip"
+                                            [style.--chip-color]="chipColor(filter.groupLabel)"
+                                            [style.--chip-bg]="chipBackground(filter.groupLabel)"
+                                            data-testid="filter-chip">
+                                            @if (filter.groupLabel) {
+                                                <span class="filter-chip__group"
+                                                    >{{ filter.groupLabel }}:</span
+                                                >
+                                            }
+                                            <span>{{ filter.label }}</span>
+                                            <button
+                                                class="filter-chip__remove"
+                                                type="button"
+                                                (click)="removeFilter(filter)"
+                                                aria-label="Remove filter"
+                                                data-testid="filter-chip-remove">
+                                                &times;
+                                            </button>
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <button
+                    class="filter-chip__clear-all"
+                    (click)="clearAllFilters()"
+                    data-testid="clear-all-filters">
+                    Clear All
+                </button>
+            </div>
+        }
+
+        <div class="channels-toolbar__secondary" data-testid="channels-toolbar-secondary">
+            <div class="channels-search" data-testid="channels-search">
+                <app-searchbar
+                    class="channels-search__input"
+                    placeholder="Search Channels"
+                    size="md"
+                    [minCharacters]="3"
+                    [debounceTime]="500"
+                    [hideOuterSearchButton]="true"
+                    [showClearButton]="true"
+                    [initialValue]="searchQuery()"
+                    (searchValueChange)="searchQuery.set($event)"
+                    (searchTriggered)="onSearchValueChange($event)"
+                    (keyup)="onKeyup($event)"
+                    data-testid="channels-search-input" />
+            </div>
+
+            <div class="view-toggle" data-testid="view-toggle">
+                <button
+                    type="button"
+                    class="view-toggle__button"
+                    [class.view-toggle__button--active]="viewMode() === 'grid'"
+                    (click)="setViewMode('grid')"
+                    data-testid="view-toggle-button">
+                    <svg width="12" height="12">
+                        <use [attr.href]="spritePath + '#' + svgIcons['gridViewGlyph']"></use>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    class="view-toggle__button"
+                    [class.view-toggle__button--active]="viewMode() === 'list'"
+                    (click)="setViewMode('list')"
+                    data-testid="view-toggle-button">
+                    <svg width="12" height="12">
+                        <use [attr.href]="spritePath + '#' + svgIcons['listViewGlyph']"></use>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="channels-tab__body" data-testid="channels-tab-body">
+        <div
+            #channelContentWrapper
+            class="channel-content-wrapper"
+            data-testid="channel-content-wrapper">
+            @if (isEmpty()) {
+                <div class="channel-empty" data-testid="channel-empty">
+                    <app-empty
+                        [title]="isFiltered() ? 'No Channels Found' : 'No Channels Yet'"
+                        [description]="
+                            isFiltered()
+                                ? 'Try a different search term or clear the filters.'
+                                : 'Channels will appear here once they are created.'
+                        "
+                        animationFilename="no-items-found-branded.json"
+                        animationWidth="200px"
+                        animationHeight="200px" />
+                </div>
+            } @else if (viewMode() === 'grid') {
+                <app-channel-gallery
+                    class="channel-gallery--channel-card"
+                    [items]="channelGalleryItems()"
+                    [isLoading]="isLoading()"
+                    [selectable]="false"
+                    [multiSelect]="false"
+                    [showActionButtons]="showActions()"
+                    [showEditButton]="showActions()"
+                    [showDeleteButton]="showActions()"
+                    [showDuration]="false"
+                    [showTotalMins]="true"
+                    [showTotalContents]="true"
+                    [thumbnailHeight]="thumbnailTileHeight()"
+                    [thumbnailWidth]="thumbnailTileWidth()"
+                    [columns]="galleryColumns()"
+                    [hasMore]="hasMoreItems()"
+                    [isLoadingMore]="isLoadingMore()"
+                    [totalItems]="totalItems()"
+                    [showFooter]="false"
+                    [config]="{
+                        clickable: true,
+                        showLabels: true,
+                        showMetadata: true,
+                        showThumbnailTag: false,
+                        layout: 'grid',
+                        gap: '0.75rem',
+                    }"
+                    (itemClick)="onChannelClick($event)"
+                    (actionClick)="onActionClick($event)"
+                    (itemDeleted)="onChannelDeleted()"
+                    (loadMore)="loadMore()">
+                </app-channel-gallery>
+            } @else {
+                <app-channels-list
+                    [channels]="visibleChannelItems()"
+                    [isLoading]="isLoading()"
+                    [isDeleting]="isDeletingChannel()"
+                    [hasMore]="listHasMore()"
+                    [isLoadingMore]="isLoadingMore()"
+                    [totalItems]="totalItems()"
+                    (edit)="openEditModal($event)"
+                    (delete)="onActionClick({ action: 'delete', item: $event })"
+                    (rowClick)="onListRowClick($event)"
+                    (loadMore)="loadMore()">
+                </app-channels-list>
+            }
+        </div>
+
+        <div class="pagination-footer" data-testid="pagination-footer">
+            <p class="pagination-footer__info" data-testid="pagination-footer-info">
+                @if (isLoading() && totalItems() === 0) {
+                    Loading…
+                } @else {
+                    Showing {{ shownItemCount() }} of {{ totalItems() }} channels
+                }
+            </p>
+            @if (viewMode() === 'list' ? listHasMore() : hasMoreItems()) {
+                <button
+                    type="button"
+                    class="pagination-footer__link"
+                    [class.loading]="isLoadingMore()"
+                    [disabled]="isLoadingMore()"
+                    (click)="loadMore()"
+                    data-testid="pagination-footer-link">
+                    @if (isLoadingMore()) {
+                        <span class="loading-spinner"></span>
+                        <span>Loading...</span>
+                    } @else {
+                        <span>Show More</span>
+                    }
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (showEditChannelModal()) {
+        <app-edit-channel-modal
+            [isVisible]="showEditChannelModal()"
+            [channel]="editingChannel()"
+            [genres]="genres()"
+            (channelUpdated)="onChannelUpdated()"
+            (modalClose)="onEditModalClosed()" />
+    }
+</div>

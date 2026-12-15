@@ -1,0 +1,885 @@
+<div class="playlist-content-layout">
+    <div
+        class="playlist-content"
+        data-testid="single-playlist-content"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)">
+        <!-- Media Contents toolbar -->
+        <section class="playlist-content__toolbar" data-testid="single-playlist-toolbar">
+            <div class="playlist-content__toolbar-header">
+                <h4 class="playlist-content__toolbar-title">Media Contents</h4>
+                <div class="playlist-content__toolbar-meta">
+                    <ul
+                        class="playlist-content__legend"
+                        data-testid="single-playlist-schedule-legend">
+                        @for (item of scheduleLegend; track item.id) {
+                            <li
+                                class="playlist-content__legend-item"
+                                [title]="item.tip"
+                                [attr.data-testid]="'single-playlist-legend-' + item.id">
+                                <span
+                                    class="playlist-content__legend-dot"
+                                    [attr.data-tone]="item.tone"></span>
+                                {{ item.label }}
+                            </li>
+                        }
+                    </ul>
+                    <p class="playlist-content__toolbar-count" data-testid="single-playlist-count">
+                        All contents ({{ playlistTotal() }})
+                    </p>
+                </div>
+            </div>
+
+            <div class="playlist-content__toolbar-controls">
+                <div class="playlist-content__toolbar-group">
+                    <app-filter-dropdown
+                        #contentFilterDropdown
+                        type="grouped"
+                        [groupedOptions]="contentFiltersGroup"
+                        [maxHeight]="480"
+                        [disabled]="isReorderMode()"
+                        (groupedOptionsChanged)="onFilterChange($event)" />
+
+                    @if (viewMode() === 'grid') {
+                        @if (isReorderMode()) {
+                            <ntv-button
+                                variant="secondary"
+                                size="xl"
+                                [disabled]="isSavingReorder()"
+                                data-testid="single-playlist-reorder-cancel"
+                                (buttonClick)="onCancelReorder()">
+                                Cancel
+                            </ntv-button>
+                            <ntv-button
+                                variant="primary"
+                                size="xl"
+                                [gradient]="true"
+                                [disabled]="!hasReorderChanges()"
+                                data-testid="single-playlist-reorder-save"
+                                (buttonClick)="onSaveReorder()">
+                                Save
+                            </ntv-button>
+                        } @else {
+                            <ntv-button
+                                variant="secondary"
+                                size="xl"
+                                [title]="
+                                    isNarrowed()
+                                        ? 'Clear the search and filters to reorder'
+                                        : 'Drag cards to a new position'
+                                "
+                                data-testid="single-playlist-reorder"
+                                (buttonClick)="onStartReorder()">
+                                <span class="playlist-content__btn-content">
+                                    <svg width="12" height="7">
+                                        <use href="assets/icons/icons-sprite.svg#reorder"></use>
+                                    </svg>
+                                    <span>Reorder</span>
+                                </span>
+                            </ntv-button>
+                        }
+                    }
+                </div>
+
+                <div class="playlist-content__toolbar-group">
+                    <div
+                        class="playlist-content__toolbar-search"
+                        [class.playlist-content__toolbar-search--disabled]="isReorderMode()">
+                        <app-searchbar
+                            placeholder="Search Playlist Content"
+                            (searchValueChange)="onSearchValueChange($event)" />
+                    </div>
+
+                    @for (action of toolbarActions(); track action.id) {
+                        <ntv-button
+                            size="xl"
+                            [variant]="action.variant"
+                            [class.playlist-content__btn--solid]="action.solid === 'navy'"
+                            [class.playlist-content__btn--solid-danger]="action.solid === 'danger'"
+                            [disabled]="action.disabled"
+                            [attr.data-testid]="'single-playlist-' + action.id"
+                            (buttonClick)="action.onClick?.()">
+                            <span class="playlist-content__btn-content">
+                                <svg width="14" height="14">
+                                    <use
+                                        [attr.href]="
+                                            'assets/icons/icons-sprite.svg#' + action.icon
+                                        "></use>
+                                </svg>
+                                <span>{{ action.label }}</span>
+                            </span>
+                        </ntv-button>
+                    }
+
+                    <div
+                        class="playlist-content__view-toggle"
+                        data-testid="single-playlist-view-toggle">
+                        @for (option of viewModeOptions; track option.mode) {
+                            <ntv-button
+                                size="md"
+                                [variant]="viewMode() === option.mode ? 'primary' : 'ghost'"
+                                [class.playlist-content__btn--solid]="viewMode() === option.mode"
+                                [disabled]="isReorderMode()"
+                                [title]="option.title"
+                                (buttonClick)="onViewModeChange(option.mode)">
+                                <svg width="14" height="14">
+                                    <use
+                                        [attr.href]="
+                                            'assets/icons/icons-sprite.svg#' + option.icon
+                                        "></use>
+                                </svg>
+                            </ntv-button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (contentFilterDropdown.activeFilterChips().length > 0) {
+                <div
+                    class="playlist-content__active-filters"
+                    data-testid="single-playlist-active-filters">
+                    @for (
+                        chip of contentFilterDropdown.activeFilterChips();
+                        track chip.option.id || chip.label
+                    ) {
+                        <span
+                            class="filter-chip"
+                            [style.--chip-color]="chipColor(chip.groupLabel)"
+                            [style.--chip-bg]="chipBackground(chip.groupLabel)">
+                            @if (chip.groupLabel) {
+                                <span class="filter-chip__group">{{ chip.groupLabel }}:</span>
+                            }
+                            <span>{{ chip.label }}</span>
+                            <button
+                                class="filter-chip__remove"
+                                type="button"
+                                (click)="contentFilterDropdown.onRemoveFilter(chip.option)">
+                                &times;
+                            </button>
+                        </span>
+                    }
+                    <button
+                        class="filter-chip__clear-all"
+                        type="button"
+                        (click)="contentFilterDropdown.onClearAll()">
+                        Clear All
+                    </button>
+                </div>
+            }
+        </section>
+
+        @if (isPreparingReorder()) {
+            <div
+                class="playlist-content__reorder-loader"
+                data-testid="single-playlist-reorder-loader">
+                <app-auth-loader size="120px" caption="Loading every content item…" />
+            </div>
+        } @else if (isLoadingContents() && !isLoadingMoreContents()) {
+            <app-thumbnail-skeleton [skeletonCount]="40" skeletonSize="content-grid" />
+        } @else if (cards().length > 0) {
+            @if (viewMode() === 'grid') {
+                <div
+                    class="playlist-content__grid"
+                    [class.playlist-content__grid--reorder]="canReorder()"
+                    data-testid="single-playlist-grid"
+                    [style.--grid-columns]="gridColumns">
+                    @for (cell of gridCells(); track cell.key) {
+                        @if (cell.kind === 'block') {
+                            <!-- A Block that does not fit its row is cut here and carries on in the next row -->
+                            <app-block-card
+                                data-testid="single-playlist-block-card"
+                                [items]="cell.items"
+                                [name]="cell.card.name"
+                                [color]="scheduleColorOf(cell.card)"
+                                [part]="cell.part"
+                                [columns]="cell.span"
+                                [totalItems]="cell.card.totalContent ?? cell.card.items.length"
+                                [totalDuration]="cell.card.totalDuration"
+                                [selectable]="false"
+                                [active]="
+                                    hoveredBlockIndex() === cell.index || isMenuOwner(cell.card)
+                                "
+                                [showDetails]="overlayTargetKey(cell) === cell.key"
+                                [attr.data-card-index]="cell.index"
+                                [attr.draggable]="canReorder() ? 'true' : null"
+                                [class.is-dragging]="isPreviewedCard(cell.card.id)"
+                                (dragstart)="onCardDragStart($event, cell.card)"
+                                (dragend)="onCardDragEnd()"
+                                (hoverChange)="onBlockHover($event, cell)"
+                                (menuClick)="
+                                    onOpenCardMenu(cell.card, $event, cardMenu, cell.key)
+                                " />
+                        } @else if (isPlaceholder(cell.card)) {
+                            <div
+                                class="content-card content-card--slot"
+                                [class.content-card--programmatic]="isProgrammatic(cell.card)"
+                                [class.content-card--menu-open]="isMenuOwner(cell.card)"
+                                [class.is-dragging]="isPreviewedCard(cell.card.id)"
+                                [attr.draggable]="canReorder() ? 'true' : null"
+                                [attr.data-testid]="
+                                    isProgrammatic(cell.card)
+                                        ? 'single-playlist-programmatic-card'
+                                        : 'single-playlist-slot-card'
+                                "
+                                (dragstart)="onCardDragStart($event, cell.card)"
+                                (dragend)="onCardDragEnd()"
+                                [attr.data-card-index]="cell.index">
+                                @if (isProgrammatic(cell.card)) {
+                                    <span class="card-tag" data-type="slot">Slot</span>
+                                    <span class="slot-face slot-face--network">
+                                        <span class="slot-face__icon">
+                                            <svg width="16" height="16" aria-hidden="true">
+                                                <use
+                                                    href="assets/icons/icons-sprite.svg#message-ad"></use>
+                                            </svg>
+                                        </span>
+                                    </span>
+                                    <span class="slot-footer" [title]="cell.card.name">
+                                        {{ cell.card.position }} {{ cell.card.name }}
+                                    </span>
+                                } @else {
+                                    <span class="slot-face">
+                                        <svg width="24" height="24" aria-hidden="true">
+                                            <use
+                                                href="assets/icons/icons-sprite.svg#square-plus"></use>
+                                        </svg>
+                                        <span class="slot-face__name">{{ cell.card.name }}</span>
+                                    </span>
+                                }
+                                <button
+                                    type="button"
+                                    class="card-menu card-menu--hover"
+                                    title="Slot actions"
+                                    aria-label="Slot actions"
+                                    data-testid="single-playlist-slot-menu"
+                                    (click)="onOpenCardMenu(cell.card, $event, cardMenu)">
+                                    <svg width="10" height="10">
+                                        <use href="assets/icons/icons-sprite.svg#ellipsis"></use>
+                                    </svg>
+                                </button>
+                            </div>
+                        } @else {
+                            <div
+                                class="content-card"
+                                [class.content-card--menu-open]="isMenuOwner(cell.card)"
+                                [class.is-dragging]="isPreviewedCard(cell.card.id)"
+                                [attr.draggable]="canReorder() ? 'true' : null"
+                                data-testid="single-playlist-card"
+                                [attr.data-schedule]="scheduleColorOf(cell.card)"
+                                (dragstart)="onCardDragStart($event, cell.card)"
+                                (dragend)="onCardDragEnd()"
+                                [attr.data-card-index]="cell.index">
+                                <ntv-thumbnail-item
+                                    [size]="'sm'"
+                                    [customWidth]="'100%'"
+                                    [customHeight]="'var(--card-height)'"
+                                    [customTextSize]="'12px'"
+                                    [eyeIconVariant]="'fullscreen'"
+                                    [showThumbnailTag]="true"
+                                    [showThumbnailInfoTag]="false"
+                                    [showMetadata]="false"
+                                    [showDuration]="false"
+                                    [showActionButtons]="false"
+                                    [menuOptionVisible]="false"
+                                    [eyeIconVisible]="true"
+                                    [disableRightClick]="true"
+                                    [selectable]="true"
+                                    [fullscreen]="!!cell.card.isFullscreen"
+                                    [item]="thumbnailOf(cell.card)"
+                                    [selectedIds]="selectedContentIds()"
+                                    (selectionToggle)="onTileSelectionToggle($event)"
+                                    (fullscreenToggle)="onFullscreenIconClick(cell.card)" />
+                                <button
+                                    type="button"
+                                    class="card-menu card-menu--hover"
+                                    title="More options"
+                                    data-testid="single-playlist-card-menu"
+                                    (click)="onOpenCardMenu(cell.card, $event, cardMenu)">
+                                    <svg width="10" height="10">
+                                        <use href="assets/icons/icons-sprite.svg#ellipsis"></use>
+                                    </svg>
+                                </button>
+                            </div>
+                        }
+                    }
+                </div>
+            } @else {
+                <div class="playlist-content__list" data-testid="single-playlist-list">
+                    <div class="list-table" role="table">
+                        <div class="list-table__row list-table__row--head" role="row">
+                            <div class="list-table__cell list-table__cell--fixed">
+                                <ntv-checkbox
+                                    size="sm"
+                                    color="accent"
+                                    title="Select all"
+                                    data-testid="single-playlist-list-select-all"
+                                    [checked]="allSelected()"
+                                    (checkedChange)="onToggleAllRows()" />
+                            </div>
+                            @for (column of listColumns; track column) {
+                                <div class="list-table__cell">{{ column }}</div>
+                            }
+                            <div class="list-table__cell list-table__cell--fixed">Actions</div>
+                        </div>
+
+                        @for (card of cards(); track card.id + $index; let i = $index) {
+                            <div
+                                class="list-table__row"
+                                role="row"
+                                data-testid="single-playlist-list-row"
+                                [attr.data-card-index]="i"
+                                [attr.data-schedule]="scheduleColorOf(card)"
+                                [class.list-table__row--selected]="
+                                    selectedContentIds().has(card.id)
+                                "
+                                [class.list-table__row--menu-open]="isMenuOwner(card)">
+                                <div class="list-table__cell list-table__cell--fixed">
+                                    @if (card.kind === 'single' && !isPlaceholder(card)) {
+                                        <ntv-checkbox
+                                            size="sm"
+                                            color="accent"
+                                            data-testid="single-playlist-list-check"
+                                            [checked]="selectedContentIds().has(card.id)"
+                                            (checkedChange)="onToggleCard(card.id)" />
+                                    }
+                                </div>
+                                <div class="list-table__cell">
+                                    @if (isPlaceholder(card)) {
+                                        <span
+                                            class="list-thumb list-thumb--slot"
+                                            data-testid="single-playlist-list-slot-thumbnail">
+                                            <svg width="16" height="16" aria-hidden="true">
+                                                <use
+                                                    [attr.href]="
+                                                        'assets/icons/icons-sprite.svg#' +
+                                                        (isProgrammatic(card)
+                                                            ? 'message-ad'
+                                                            : 'square-plus')
+                                                    "></use>
+                                            </svg>
+                                        </span>
+                                    } @else {
+                                        <button
+                                            type="button"
+                                            class="list-thumb"
+                                            [class.list-thumb--playable]="
+                                                card.kind === 'single' &&
+                                                card.type === 'video' &&
+                                                !!card.mediaUrl
+                                            "
+                                            [title]="playingCardId() === card.id ? 'Stop' : 'Play'"
+                                            data-testid="single-playlist-list-thumbnail"
+                                            (click)="onToggleRowPlayback(card)">
+                                            @if (listThumbnail(card)) {
+                                                <img
+                                                    [src]="listThumbnail(card)"
+                                                    [alt]="card.name"
+                                                    loading="lazy" />
+                                            }
+                                            @if (
+                                                card.kind === 'single' &&
+                                                playingCardId() === card.id
+                                            ) {
+                                                <!-- Plays in the thumbnail itself, as a tile does in the grid -->
+                                                <video
+                                                    class="list-thumb__video"
+                                                    [src]="card.mediaUrl"
+                                                    autoplay
+                                                    muted
+                                                    loop
+                                                    playsinline></video>
+                                            } @else if (
+                                                card.kind === 'single' &&
+                                                card.type === 'video' &&
+                                                card.mediaUrl
+                                            ) {
+                                                <span class="list-thumb__play">
+                                                    <svg width="10" height="10">
+                                                        <use
+                                                            href="assets/icons/icons-sprite.svg#play"></use>
+                                                    </svg>
+                                                </span>
+                                            }
+                                        </button>
+                                    }
+                                </div>
+                                <div class="list-table__cell list-table__cell--name">
+                                    <span [title]="card.name">{{ card.name }}</span>
+                                </div>
+                                <div class="list-table__cell">
+                                    <span
+                                        class="card-tag card-tag--inline"
+                                        [attr.data-type]="typeLabel(card)">
+                                        {{ typeLabel(card) }}
+                                    </span>
+                                </div>
+                                <div class="list-table__cell list-table__cell--text">
+                                    {{ formatLongDuration(listDuration(card)) }}
+                                </div>
+                                <div class="list-table__cell list-table__cell--text">
+                                    {{ formatDateAdded(card.dateAdded) }}
+                                </div>
+                                <div class="list-table__cell list-table__cell--text">
+                                    {{ card.uploader || '—' }}
+                                </div>
+                                <div
+                                    class="list-table__cell list-table__cell--fixed list-table__cell--actions">
+                                    @if (card.kind === 'single' && !isPlaceholder(card)) {
+                                        <button
+                                            type="button"
+                                            class="list-fullscreen"
+                                            [title]="
+                                                card.isFullscreen
+                                                    ? 'Fullscreen on'
+                                                    : 'Fullscreen off'
+                                            "
+                                            data-testid="single-playlist-list-fullscreen"
+                                            (click)="onFullscreenIconClick(card)">
+                                            <svg width="14" height="14">
+                                                <use
+                                                    [attr.href]="
+                                                        'assets/icons/icons-sprite.svg#' +
+                                                        (card.isFullscreen
+                                                            ? listFullscreenIcons.on
+                                                            : listFullscreenIcons.off)
+                                                    "></use>
+                                            </svg>
+                                        </button>
+                                    }
+                                    <button
+                                        type="button"
+                                        class="list-actions"
+                                        title="More options"
+                                        data-testid="single-playlist-list-actions"
+                                        (click)="onOpenCardMenu(card, $event, cardMenu)">
+                                        <svg width="14" height="14">
+                                            <use
+                                                href="assets/icons/icons-sprite.svg#ellipsis"></use>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        } @else if (isNarrowed()) {
+            <app-empty title="No Records Found" animationWidth="300px" animationHeight="300px" />
+        } @else {
+            <div class="playlist-content__empty" data-testid="single-playlist-empty-state">
+                <svg class="playlist-content__empty-icon" width="40" height="40">
+                    <use href="assets/icons/icons-sprite.svg#play"></use>
+                </svg>
+                <p class="playlist-content__empty-title">
+                    Welcome to your new playlist! Add Content or drag items here to get started
+                </p>
+                <p class="playlist-content__empty-subtitle">
+                    Click on the Add Content button above to start adding contents.
+                </p>
+            </div>
+        }
+
+        @if (cards().length > 0) {
+            <div class="playlist-content__pagination">
+                <p class="playlist-content__pagination-text">
+                    Showing <strong>{{ cards().length }}</strong> of
+                    {{ paginationMeta().totalCount }} items
+                </p>
+                @if (paginationMeta().hasNextPage) {
+                    <button class="playlist-content__pagination-btn" (click)="onNextPage()">
+                        {{ isLoadingMoreContents() ? 'Loading...' : 'Show More...' }}
+                    </button>
+                }
+            </div>
+        }
+    </div>
+    <app-playlist-content-library
+        [dealerId]="dealerId()"
+        (contentAdd)="onLibraryAdd($event)"
+        (itemDragStart)="onLibraryDragStart($event)"
+        (itemDragEnd)="onLibraryDragEnd()"
+        data-testid="playlist-content-library-host" />
+</div>
+
+<!-- 3-dot menu shared by every card, in grid and list view. Quick Move, Settings, Swap Content and the Block actions are wired. -->
+<ntv-popover
+    #cardMenu
+    placement="bottom-end"
+    [offset]="8"
+    minWidth="0"
+    (shown)="isCardMenuOpen.set(true)"
+    (hidden)="onCardMenuHidden()">
+    <ul class="card-menu-list" data-testid="single-playlist-card-menu-list">
+        @for (option of menuOptions(); track option.key) {
+            @if (option.divider) {
+                <li class="card-menu-list__divider" role="separator"></li>
+            }
+            <li>
+                <button
+                    type="button"
+                    class="card-menu-list__item"
+                    [attr.data-tone]="option.tone"
+                    [attr.data-testid]="'single-playlist-menu-' + option.key"
+                    [disabled]="!!option.disabled"
+                    (click)="onCardMenuSelect(option, cardMenu)">
+                    <svg
+                        class="card-menu-list__icon"
+                        width="12"
+                        height="12"
+                        viewBox="0 0 12 12"
+                        aria-hidden="true">
+                        <use [attr.href]="'assets/icons/icons-sprite.svg#' + option.icon"></use>
+                    </svg>
+                    <span>{{ option.label }}</span>
+                </button>
+            </li>
+        }
+    </ul>
+</ntv-popover>
+
+<!-- Quick Move Modal -->
+@if (quickMove(); as target) {
+    <app-quick-move-modal
+        [isVisible]="true"
+        [contentName]="target.card.name"
+        [currentPosition]="target.position"
+        [positionLimit]="cards().length"
+        [isMoving]="isQuickMoving()"
+        [moveError]="quickMoveError()"
+        (move)="onQuickMove($event)"
+        (cancel)="closeQuickMove()"
+        (modalClose)="closeQuickMove()" />
+}
+
+<!-- Settings Modal -->
+@if (contentSettingsCard(); as card) {
+    <app-content-settings-modal
+        [isVisible]="true"
+        [card]="card"
+        [initialData]="contentSettingsInitialData()"
+        [playlistId]="playlistId"
+        [isSaving]="isSavingSettings() || settingsLicensesResource.isLoading()"
+        [saveError]="settingsSaveError()"
+        [canNavigatePrev]="canNavigatePrevSettings()"
+        [canNavigateNext]="canNavigateNextSettings()"
+        [contentPosition]="settingsCarouselIndex() + 1"
+        [contentTotal]="settingsCarousel().length"
+        (save)="onSaveContentSettings($event)"
+        (cancel)="closeContentSettings()"
+        (modalClose)="closeContentSettings()"
+        (navigatePrev)="onNavigateSettings(-1)"
+        (navigateNext)="onNavigateSettings(1)" />
+}
+
+<!-- Reorder Confirm Modal -->
+@if (pendingReorderCards()) {
+    <app-confirmation-modal
+        type="warning"
+        [isVisible]="true"
+        title="Save New Order"
+        message="Save the new content order for this playlist?"
+        confirmText="Save"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [isLoading]="isSavingReorder()"
+        data-testid="single-playlist-reorder-confirm-modal"
+        (confirm)="confirmReorder()"
+        (cancel)="closeReorderConfirmModal()"
+        (modalClose)="closeReorderConfirmModal()" />
+}
+
+@if (bulkModifyCards(); as bulkCards) {
+    <app-content-settings-modal
+        [isVisible]="true"
+        [title]="bulkModifyTitle"
+        [bulkCards]="bulkCards"
+        [mixedFields]="bulkModifyMixedFields()"
+        [initialData]="bulkModifyInitialData()"
+        [playlistId]="playlistId"
+        [isSaving]="isSavingBulkModify() || bulkModifySettingsResource.isLoading()"
+        [saveError]="bulkModifySaveError()"
+        (bulkSave)="onSaveBulkModify($event)"
+        (cardRemove)="onRemoveBulkModifyCard($event)"
+        (cancel)="closeBulkModify()"
+        (modalClose)="closeBulkModify()" />
+}
+
+<!-- Reorder Success Modal -->
+@if (showReorderSuccessModal()) {
+    <app-confirmation-modal
+        type="success"
+        [isVisible]="showReorderSuccessModal()"
+        title="Order Saved"
+        message="The playlist's content order was successfully updated."
+        confirmText="Close"
+        data-testid="single-playlist-reorder-success-modal"
+        (confirm)="showReorderSuccessModal.set(false)"
+        (modalClose)="showReorderSuccessModal.set(false)" />
+}
+
+<!-- Swap Content — reuses the Add Content wizard's picker, one step, one pick at a time. -->
+@if (showSwapContentModal()) {
+    <app-add-content
+        title="Swap Content"
+        customClass="swap-content-modal"
+        modalHeight="640px"
+        [showAddContentModal]="showSwapContentModal()"
+        [showStepper]="false"
+        [showPreviewStep]="false"
+        [showSettingsStep]="false"
+        [selfSubmit]="false"
+        [singleSelect]="true"
+        [selectedContentType]="'single'"
+        [showSelectAssetsTabs]="true"
+        [dealerId]="dealerId()"
+        selectAssetsSubtitle="Select an asset to replace the current content in your playlist."
+        selectAssetsSearchPlaceholder="Search Asset"
+        confirmLabel="Swap"
+        confirmButtonVariant="primary"
+        [closeOnSubmit]="false"
+        (mediaContentsSelected)="onSwapContentSelected($event)"
+        (modalClose)="onSwapContentModalClose()"
+        data-testid="single-playlist-swap-content-modal" />
+}
+
+@if (slotToFill()) {
+    <app-add-content
+        title="Configure Slot"
+        customClass="swap-content-modal"
+        modalHeight="640px"
+        [showAddContentModal]="!!slotToFill()"
+        [showStepper]="false"
+        [showPreviewStep]="false"
+        [showSettingsStep]="false"
+        [selfSubmit]="false"
+        [singleSelect]="true"
+        [selectedContentType]="'single'"
+        [showSelectAssetsTabs]="true"
+        [showProgrammaticTab]="true"
+        [initialDraft]="slotPickerDraft()"
+        [dealerId]="dealerId()"
+        selectAssetsSubtitle="Select an asset or ad network you wish to put in the slot."
+        selectAssetsSearchPlaceholder="Search Asset"
+        confirmLabel="Set as Slot Content"
+        confirmButtonVariant="primary"
+        (draftSubmitted)="onSlotDraftSubmitted($event)"
+        (modalClose)="onSlotPickerClose()"
+        data-testid="single-playlist-modify-slot-modal" />
+}
+
+<!-- Swap Content confirmation — stacked above the still-open picker, so Cancel returns to it. -->
+@if (pendingSwapAsset()) {
+    <app-confirmation-modal
+        class="playlist-content__stacked-modal"
+        type="warning"
+        title="Swap Content?"
+        confirmText="Swap"
+        cancelText="Cancel"
+        [message]="swapConfirmMessage()"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isVisible]="!!pendingSwapAsset()"
+        [isLoading]="isSwapping()"
+        data-testid="single-playlist-swap-confirm-modal"
+        (confirm)="onConfirmSwap()"
+        (cancel)="onCancelSwap()"
+        (modalClose)="onCancelSwap()" />
+}
+
+<!-- Swap Content failure — also above the picker, which stays open for another try. -->
+@if (swapError(); as error) {
+    <app-confirmation-modal
+        class="playlist-content__stacked-modal"
+        type="error"
+        title="Swap Failed"
+        confirmText="Close"
+        [message]="error"
+        [isVisible]="true"
+        data-testid="single-playlist-swap-error-modal"
+        (confirm)="onSwapErrorModalClose()"
+        (modalClose)="onSwapErrorModalClose()" />
+}
+
+<!-- Swap Content success — reuses the shared confirmation modal, same as every other outcome in the app. -->
+@if (showSwapSuccessModal()) {
+    <app-confirmation-modal
+        type="success"
+        [isVisible]="showSwapSuccessModal()"
+        title="Content Swapped"
+        message="The content has been successfully swapped."
+        confirmText="Close"
+        (confirm)="onSwapSuccessModalClose()"
+        (modalClose)="onSwapSuccessModalClose()"
+        data-testid="single-playlist-swap-success-modal" />
+}
+
+<!-- Modify Block — the Add Content - Block wizard, opened on the Block's own content and settings -->
+@if (blockToEdit()) {
+    <app-add-content
+        title="Modify Block"
+        [showAddContentModal]="!!blockToEdit()"
+        [selectedContentType]="'block'"
+        [showSelectAssetsTabs]="true"
+        [dealerId]="dealerId()"
+        [playlistId]="playlistId"
+        [selfSubmit]="false"
+        [initialDraft]="modifyBlockDraft()"
+        [blockId]="blockToEdit()?.blockId ?? null"
+        [pickerNote]="modifyBlockNote"
+        [requireChanges]="true"
+        [confirmDiscard]="true"
+        [externalSaving]="isSavingBlockEdit()"
+        [closeOnSubmit]="false"
+        confirmLabel="Save"
+        (draftSubmitted)="onModifyBlockSubmit($event)"
+        (modalClose)="blockToEdit.set(null)"
+        data-testid="single-playlist-modify-block-modal" />
+}
+
+<!-- Delete Block Confirmation Modal -->
+@if (blockToDelete()) {
+    <app-confirmation-modal
+        type="warning"
+        title="Delete Block"
+        message="Are you sure you want to delete this block?"
+        confirmText="Delete"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isVisible]="!!blockToDelete()"
+        [isLoading]="isDeletingBlock()"
+        data-testid="single-playlist-delete-block-modal"
+        (confirm)="onConfirmDeleteBlock()"
+        (cancel)="onCancelDeleteBlock()"
+        (modalClose)="onCancelDeleteBlock()" />
+}
+
+<!-- Bulk Delete (Remove Content) Confirmation Modal -->
+@if (showBulkDeleteModal()) {
+    <app-confirmation-modal
+        type="warning"
+        title="Remove Content"
+        confirmText="Remove"
+        cancelText="Cancel"
+        confirmColor="#e73535"
+        data-testid="single-playlist-bulk-delete-modal"
+        [message]="bulkDeleteMessage()"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        [closeOnBackdrop]="false"
+        [isVisible]="showBulkDeleteModal()"
+        [isLoading]="isBulkDeleting()"
+        (confirm)="onConfirmBulkDelete()"
+        (cancel)="onCancelBulkDelete()"
+        (modalClose)="onCancelBulkDelete()" />
+}
+
+<!-- Block Delete / Edit, Bulk Delete and Bulk Modify Result Modal -->
+@if (blockResult(); as result) {
+    <app-confirmation-modal
+        data-testid="single-playlist-delete-block-result-modal"
+        [confirmText]="result.confirmText ?? 'Close'"
+        [isVisible]="true"
+        [type]="result.type"
+        [title]="result.title"
+        [message]="result.message"
+        [primaryConfirm]="true"
+        (confirm)="onBlockResultClose()"
+        (modalClose)="onBlockResultClose()" />
+}
+
+<!-- Settings save success — same shared confirmation modal. -->
+@if (showSettingsSuccessModal()) {
+    <app-confirmation-modal
+        type="success"
+        [isVisible]="showSettingsSuccessModal()"
+        [primaryConfirm]="true"
+        title="Settings Saved"
+        message="The content's settings have been successfully updated."
+        confirmText="Close"
+        (confirm)="onSettingsSuccessModalClose()"
+        (modalClose)="onSettingsSuccessModalClose()"
+        data-testid="single-playlist-settings-success-modal" />
+}
+
+<!-- Fullscreen confirmation — set or unset, from a card's fullscreen icon in grid or list view. -->
+@if (fullscreenTargetCard()) {
+    <app-confirmation-modal
+        type="warning"
+        [isVisible]="true"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isLoading]="isTogglingFullscreen()"
+        [title]="fullscreenConfirm().title"
+        [message]="fullscreenConfirm().message"
+        [confirmText]="fullscreenConfirm().confirmText"
+        cancelText="Cancel"
+        (confirm)="onConfirmFullscreen()"
+        (cancel)="onCancelFullscreen()"
+        (modalClose)="onCancelFullscreen()"
+        data-testid="single-playlist-fullscreen-confirm-modal" />
+}
+
+<!-- Fullscreen toggle success — single content cards only; Blocks don't offer Fullscreen from their menu. -->
+@if (showFullscreenSuccessModal()) {
+    <app-confirmation-modal
+        type="success"
+        [isVisible]="showFullscreenSuccessModal()"
+        [primaryConfirm]="true"
+        title="Fullscreen Updated"
+        [message]="fullscreenSuccessMessage()"
+        confirmText="Close"
+        (confirm)="onFullscreenSuccessModalClose()"
+        (modalClose)="onFullscreenSuccessModalClose()"
+        data-testid="single-playlist-fullscreen-success-modal" />
+}
+
+<!-- Fullscreen failure — the card is already back to its saved value. -->
+@if (fullscreenError(); as error) {
+    <app-confirmation-modal
+        type="error"
+        title="Fullscreen Failed"
+        confirmText="Close"
+        [message]="error"
+        [isVisible]="true"
+        data-testid="single-playlist-fullscreen-error-modal"
+        (confirm)="onFullscreenErrorModalClose()"
+        (modalClose)="onFullscreenErrorModalClose()" />
+}
+
+<!-- Quick Move success — same shared confirmation modal. -->
+@if (showQuickMoveSuccessModal()) {
+    <app-confirmation-modal
+        type="success"
+        [isVisible]="showQuickMoveSuccessModal()"
+        [primaryConfirm]="true"
+        title="Content Moved"
+        message="The content has been successfully moved to its new position."
+        confirmText="Close"
+        (confirm)="onQuickMoveSuccessModalClose()"
+        (modalClose)="onQuickMoveSuccessModalClose()"
+        data-testid="single-playlist-quick-move-success-modal" />
+}
+
+<!-- Remove, confirmed — removes only the row from this playlist, not the underlying asset. -->
+@if (showDeleteConfirmModal()) {
+    <app-confirmation-modal
+        type="warning"
+        [isVisible]="showDeleteConfirmModal()"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isLoading]="isDeletingContent()"
+        [title]="deleteTargetCard()?.isSlot ? 'Remove Slot' : 'Remove Content'"
+        [message]="
+            deleteTargetCard()?.isSlot
+                ? 'Are you sure you want to remove this empty slot from the playlist?'
+                : 'Are you sure you want to remove this content from the playlist?'
+        "
+        confirmText="Remove"
+        cancelText="Cancel"
+        (confirm)="onConfirmDeleteContent()"
+        (cancel)="onCancelDeleteContent()"
+        (modalClose)="onCancelDeleteContent()"
+        data-testid="single-playlist-delete-confirm-modal" />
+}

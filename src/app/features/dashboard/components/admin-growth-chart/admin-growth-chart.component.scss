@@ -1,0 +1,213 @@
+
+:host {
+    @apply flex flex-col h-full min-w-0;
+}
+
+.growth-chart {
+    @apply flex flex-col flex-1 gap-5 p-5 min-w-0 rounded-[10px] border border-solid;
+    background: var(--dash-surface);
+    border-color: var(--dash-border);
+    color: var(--dash-fg);
+
+    &__header {
+        @apply flex flex-wrap items-center justify-between gap-3;
+    }
+
+    &__heading {
+        @apply flex items-center gap-4 min-w-0;
+    }
+
+    &__title {
+        @apply m-0 text-base font-bold;
+        color: var(--dash-fg);
+    }
+
+    &__description {
+        @apply m-0 text-xs leading-5;
+        color: var(--dash-fg-secondary);
+    }
+
+    &__active {
+        @apply pl-4 text-sm font-bold whitespace-nowrap border-0 border-l border-solid;
+        border-color: var(--dash-border);
+
+        b {
+            @apply text-lg;
+            color: var(--dash-success);
+        }
+    }
+
+    &__tools {
+        @apply flex flex-wrap items-center gap-[10px];
+    }
+
+    &__legend {
+        @apply inline-flex gap-[10px] mr-1 text-sm font-bold;
+    }
+
+    &__legend-item {
+        @apply inline-flex items-center gap-1;
+
+        &::before {
+            content: '';
+            @apply inline-block w-2 h-2 rounded-full;
+        }
+
+        &--growth::before {
+            background: var(--dash-success);
+        }
+
+        &--downturn::before {
+            background: var(--dash-orange);
+        }
+    }
+
+    &__select {
+        @apply block flex-none;
+    }
+
+    &__body {
+        @apply grid gap-2 flex-1 min-h-[310px];
+        grid-template-columns: 44px minmax(0, 1fr);
+    }
+
+    &__y-axis {
+        @apply flex flex-col justify-between;
+        margin: -7px 0 17px;
+
+        span {
+            @apply text-xs text-right tabular-nums;
+            line-height: 14px;
+            color: var(--dash-fg-secondary);
+        }
+    }
+
+    &__area {
+        @apply flex flex-col gap-[10px] min-w-0;
+    }
+
+    &__plot {
+        @apply relative flex-1;
+    }
+
+    &__svg {
+        @apply absolute inset-0 block w-full h-full overflow-visible;
+    }
+
+    &__gridline {
+        fill: none;
+        stroke: var(--dash-border);
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+    }
+
+    &__line {
+        fill: none;
+        stroke-width: 3;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+
+        &--growth {
+            stroke: var(--dash-success);
+        }
+
+        &--downturn {
+            stroke: var(--dash-orange);
+        }
+    }
+
+    &__stop--growth {
+        stop-color: var(--dash-success);
+    }
+
+    &__stop--downturn {
+        stop-color: var(--dash-orange);
+    }
+
+    &__columns {
+        @apply absolute inset-0 flex;
+    }
+
+    &__column {
+        @apply relative flex-1 min-w-0;
+
+        &:hover {
+            background: color-mix(in srgb, var(--dash-fg) 4%, transparent);
+        }
+    }
+
+    &__bars {
+        @apply absolute top-0 bottom-0 flex items-end gap-[3px];
+        left: 16%;
+        right: 16%;
+    }
+
+    &__bar {
+        @apply flex-1 rounded-t-[3px];
+        min-width: 1px;
+
+        &--growth {
+            background: var(--dash-success);
+        }
+
+        &--downturn {
+            background: var(--dash-orange);
+        }
+    }
+
+    &__guide {
+        @apply hidden absolute top-0 bottom-0 left-1/2 border-0 border-l border-dashed;
+        border-color: var(--dash-fg-secondary);
+    }
+
+    &__dot {
+        @apply hidden absolute left-1/2 w-3 h-3 box-border rounded-full border-2 border-solid border-white;
+        transform: translate(-50%, 50%);
+
+        &--growth {
+            background: var(--dash-success);
+        }
+
+        &--downturn {
+            background: var(--dash-orange);
+        }
+    }
+
+    &__tooltip {
+        @apply hidden absolute top-3 z-10 min-w-[170px] px-3 py-[10px] rounded-lg border border-solid pointer-events-none;
+        left: calc(50% + 14px);
+        background: var(--dash-surface);
+        border-color: var(--dash-border);
+        box-shadow: var(--dash-shadow);
+
+        &--right {
+            left: auto;
+            right: calc(50% + 14px);
+        }
+    }
+
+    &__tooltip-title {
+        @apply block mb-1 text-xs font-bold text-center;
+    }
+
+    &__tooltip-row {
+        @apply flex items-center justify-between gap-4 text-xs leading-5 whitespace-nowrap;
+    }
+
+    &__column:hover &__tooltip,
+    &__column--line:hover &__guide,
+    &__column--line:hover &__dot {
+        @apply block;
+    }
+
+    &__x-axis {
+        @apply flex;
+
+        span {
+            @apply flex-1 min-w-0 text-xs text-center whitespace-nowrap;
+            line-height: 14px;
+            color: var(--dash-fg-secondary);
+        }
+    }
+}

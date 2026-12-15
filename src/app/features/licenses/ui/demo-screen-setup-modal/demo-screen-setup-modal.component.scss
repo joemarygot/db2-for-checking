@@ -1,0 +1,182 @@
+.demo-setup {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-center justify-between;
+
+        h2 {
+            @apply m-0 text-base font-bold text-primary-main;
+        }
+    }
+    &__info {
+        @apply m-0 rounded-lg bg-info-50 px-4 py-3 text-center text-xs text-information-main;
+    }
+
+    &__steps {
+        @apply m-0 flex list-none items-center gap-4 rounded-[10px] border border-solid border-gray-200 bg-white px-5 py-4;
+    }
+
+    &__step {
+        @apply flex items-center gap-3;
+
+        &-number {
+            @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-200 text-xs font-bold text-primary-main;
+        }
+
+        &-label {
+            @apply whitespace-nowrap text-sm font-medium text-primary-main;
+        }
+
+        &--active &-number {
+            @apply bg-gradient-sunset text-white;
+        }
+
+        &--done &-number {
+            @apply bg-accent-main text-white;
+        }
+    }
+
+    &__line {
+        @apply h-px flex-1 bg-gray-200;
+
+        &--done {
+            @apply bg-accent-main;
+        }
+    }
+
+    &__panel {
+        @apply max-h-[34rem] overflow-y-auto rounded-[10px] border border-solid border-gray-200 bg-white p-4;
+    }
+
+    &__grid {
+        @apply grid grid-cols-2 gap-4 lg:grid-cols-4;
+    }
+
+    &__mini {
+        @apply absolute inset-0 block bg-slate-200;
+
+        &-zone {
+            @apply absolute bg-cover bg-center;
+        }
+    }
+
+    &__tile {
+        @apply relative aspect-video cursor-pointer overflow-hidden rounded-md border-2 border-solid border-transparent bg-gray-100 p-0 transition-shadow;
+
+        &:hover {
+            @apply shadow-lg;
+        }
+
+        &--selected {
+            @apply border-accent-main shadow-lg;
+        }
+
+        &-name {
+            @apply absolute bottom-0 left-0 right-0 z-[100] bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-6 text-left text-sm font-semibold text-white;
+        }
+    }
+
+    &__empty {
+        @apply col-span-full m-0 py-10 text-center text-sm text-slate-400;
+    }
+
+    &__preview {
+        @apply mx-auto w-full max-w-[640px];
+    }
+
+    &__bg-button {
+        @apply flex shrink-0 cursor-pointer items-center justify-center gap-[10px] rounded border border-gray-200 bg-select-background px-2 py-1 text-sm font-semibold leading-5 text-white;
+    }
+
+    &__preview-header {
+        @apply mb-3 flex items-center justify-between gap-4;
+    }
+
+    &__preview-name {
+        @apply text-base font-bold text-primary-main;
+    }
+
+    &__preview-description {
+        @apply text-xs text-slate-500;
+    }
+
+    &__screen {
+        @apply relative mb-4 aspect-video w-full overflow-hidden bg-cover bg-center;
+
+        &--framed {
+            @apply border-2 border-solid border-transparent;
+        }
+
+        &--selected {
+            @apply border-accent-main;
+        }
+
+        &-inner {
+            @apply absolute inset-0;
+        }
+    }
+
+    &__zone {
+        @apply absolute cursor-pointer border-2 border-solid border-transparent bg-cover bg-center p-0;
+
+        &--selected {
+            @apply border-accent-main;
+        }
+    }
+
+    &__contents {
+        @apply rounded-[10px] border border-solid border-gray-200 p-4;
+
+        &-header {
+            @apply mb-3 flex items-center justify-between;
+
+            h3 {
+                @apply m-0 text-base font-bold text-primary-main;
+            }
+        }
+    }
+
+    &__showing {
+        @apply text-sm text-slate-400;
+
+        strong {
+            @apply font-semibold text-accent-main;
+        }
+    }
+
+    &__strip {
+        @apply flex gap-3 overflow-x-auto pb-2;
+    }
+
+    &__content {
+        @apply flex w-40 shrink-0 flex-col overflow-hidden rounded-lg border border-solid border-gray-200 bg-white;
+
+        &-picture {
+            @apply relative aspect-video w-full;
+
+            img {
+                @apply h-full w-full object-cover;
+            }
+        }
+
+        &-name {
+            @apply truncate px-2 py-2 text-xs text-primary-main;
+        }
+    }
+
+    &__tag {
+        @apply absolute left-1 top-1 rounded bg-white px-1.5 py-0.5 text-[9px] font-bold uppercase text-information-main;
+
+        &--video {
+            @apply text-danger-main;
+        }
+
+        &--widget {
+            @apply text-info_alert-main;
+        }
+    }
+
+    &__footer {
+        @apply flex items-center justify-end gap-3;
+    }
+}

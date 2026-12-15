@@ -1,0 +1,47 @@
+.name-list-cell {
+    @apply flex w-full min-w-0 items-center gap-2;
+
+    &__item {
+        @apply flex min-w-0 items-center gap-2;
+    }
+
+    &__name {
+        @apply min-w-0 truncate;
+    }
+
+    &__tag,
+    &__more {
+        @apply h-5 shrink-0 rounded-[6px] px-2 py-1 text-[10px] font-semibold leading-3 bg-primary-50 text-primary-600 whitespace-nowrap;
+    }
+
+    &__more {
+        @apply cursor-pointer transition-colors duration-150 hover:bg-primary-100;
+    }
+
+    &__empty {
+        @apply text-slate-400;
+    }
+
+    &__list {
+        @apply flex flex-col gap-2 px-3 py-2 text-xs;
+    }
+
+    &__row {
+        @apply flex items-center justify-between gap-3;
+    }
+}
+
+:host-context(.dark) .name-list-cell {
+    &__tag,
+    &__more {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    &__more {
+        @apply hover:bg-theme-bg-disabled;
+    }
+
+    &__empty {
+        @apply text-theme-fg-secondary;
+    }
+}

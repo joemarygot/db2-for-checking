@@ -1,0 +1,7 @@
+.tooltip-panel {
+    @apply pointer-events-none max-w-[260px] break-words rounded bg-slate-800 px-2 py-1 text-xs font-medium leading-4 text-white shadow-md;
+}
+
+:host-context(.dark) .tooltip-panel {
+    @apply border border-solid border-theme-container-border bg-theme-bg-active text-theme-fg-primary;
+}

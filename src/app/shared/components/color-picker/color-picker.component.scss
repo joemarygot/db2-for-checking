@@ -1,0 +1,88 @@
+:host {
+    @apply block w-[200px];
+}
+
+.color-picker {
+    @apply box-border flex w-[200px] flex-col items-center gap-2.5 rounded-md border border-gray-300 bg-white p-2.5;
+
+    &__area {
+        @apply relative h-[180px] w-full flex-none cursor-crosshair touch-none self-stretch rounded-lg;
+    }
+
+    &__slider {
+        @apply relative h-4 w-full flex-none cursor-pointer touch-none self-stretch rounded-lg;
+
+        &--alpha {
+            @apply cursor-not-allowed opacity-60;
+            background-image: conic-gradient(
+                theme('colors.gray.200') 25%,
+                transparent 0 50%,
+                theme('colors.gray.200') 0 75%,
+                transparent 0
+            );
+            background-size: 8px 8px;
+        }
+    }
+
+    &__fill {
+        @apply absolute inset-0 rounded-lg;
+    }
+
+    &__handle {
+        @apply pointer-events-none absolute top-1/2 box-border h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-swatch-strong;
+    }
+
+    &__row {
+        @apply flex h-7 w-full flex-none items-center gap-2.5 self-stretch;
+    }
+
+    &__dropper {
+        @apply grid h-7 w-7 flex-none cursor-pointer place-items-center rounded-sm border-0 bg-transparent p-1 text-primary-main;
+
+        &:hover:not(:disabled) {
+            @apply bg-gray-100;
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed opacity-35;
+        }
+    }
+
+    &__field {
+        @apply flex h-5 min-w-0 flex-1 items-center rounded-md bg-gray-100;
+    }
+
+    &__hex {
+        @apply h-5 min-w-0 flex-1 border-0 border-r border-white bg-transparent px-2 text-[10px] font-medium uppercase leading-3 text-primary-main outline-none;
+    }
+
+    &__opacity {
+        @apply flex-none px-2 text-[10px] font-medium leading-3 text-primary-main;
+    }
+}
+
+:host-context(.dark) {
+    .color-picker {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &__dropper {
+            @apply text-theme-fg-secondary;
+
+            &:hover:not(:disabled) {
+                @apply bg-theme-bg-active;
+            }
+        }
+
+        &__field {
+            @apply bg-theme-bg-app;
+        }
+
+        &__hex {
+            @apply border-theme-container-border text-theme-fg-primary;
+        }
+
+        &__opacity {
+            @apply text-theme-fg-primary;
+        }
+    }
+}

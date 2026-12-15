@@ -1,0 +1,277 @@
+@use '../../styles/locator';
+
+:host {
+    @apply absolute top-3 right-3 bottom-3 z-[600] flex w-[440px] max-w-[calc(100%-1.5rem)];
+    animation: locator-slide-in 0.22s ease-out;
+}
+
+.territory-panel {
+    @apply flex flex-col flex-1 gap-3 min-w-0 p-3 rounded-[10px] border border-solid shadow-main;
+    background: var(--loc-surface);
+    border-color: var(--loc-border);
+    color: var(--loc-fg);
+
+    &__head {
+        @apply flex items-start gap-3;
+    }
+
+    &__id {
+        @apply flex flex-col flex-1 min-w-0;
+    }
+
+    &__name {
+        @apply m-0 text-lg font-bold leading-7 truncate;
+    }
+
+    &__meta {
+        @apply flex flex-wrap items-center gap-x-3 gap-y-1;
+    }
+
+    &__dealer {
+        @apply inline-flex items-center gap-1 text-xs font-semibold;
+
+        i {
+            @apply inline-block w-2 h-2 rounded-full;
+        }
+
+        &--none {
+            @apply text-alert;
+        }
+    }
+
+    &__more-wrap {
+        @apply relative flex-none;
+    }
+
+    &__more {
+        @apply inline-flex items-center justify-center w-8 h-8 bg-transparent rounded border border-solid cursor-pointer;
+        border-color: var(--loc-border);
+        color: var(--loc-fg);
+    }
+
+    &__scroll {
+        @apply flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto;
+    }
+
+    &__toggle {
+        @apply flex items-center justify-between p-0 text-sm font-bold bg-transparent border-0 cursor-pointer;
+        color: var(--loc-fg);
+    }
+
+    &__row {
+        @apply flex justify-between gap-3 text-xs leading-5;
+    }
+
+    &__unassigned {
+        @apply items-center text-center;
+
+        p {
+            @apply m-0;
+        }
+    }
+
+    &__cardhead {
+        @apply flex flex-wrap items-center justify-between gap-2;
+    }
+
+    &__big {
+        @apply flex items-baseline gap-2 m-0 text-xs;
+
+        strong {
+            @apply text-[28px] font-extrabold leading-8;
+        }
+    }
+
+    &__bar {
+        @apply flex h-[6px] overflow-hidden rounded-full bg-primary-100;
+    }
+
+    &__counts {
+        @apply grid grid-cols-4 gap-1;
+    }
+
+    &__count {
+        @apply flex flex-col items-start p-1 text-left bg-transparent rounded border border-solid border-transparent cursor-pointer transition-[border-color,background-color] duration-200 ease-out;
+        color: var(--loc-fg);
+
+        &--active {
+            border-color: var(--loc-muted);
+        }
+    }
+
+    &__number {
+        @apply inline-flex items-center gap-1 text-sm font-bold;
+    }
+
+    &__hosts {
+        @apply flex-auto min-h-[250px];
+    }
+
+    &__search {
+        @apply flex items-start gap-[10px];
+    }
+
+    &__field {
+        @apply flex items-center gap-2 flex-1 h-10 px-3 rounded border border-solid transition-colors duration-150 focus-within:border-sunset-crimson;
+        background: var(--loc-surface);
+        border-color: var(--loc-border);
+
+        input {
+            @apply flex-1 min-w-0 text-sm bg-transparent border-0 outline-none;
+            color: var(--loc-fg);
+
+            &::placeholder {
+                color: var(--loc-muted);
+            }
+        }
+
+        .locator-icon {
+            color: var(--loc-fg);
+        }
+    }
+
+    &__filter {
+        @apply flex-none;
+
+        ::ng-deep .btn {
+            @apply relative w-10 h-10 p-0 overflow-visible;
+        }
+
+        ::ng-deep .main-btn__count {
+            @apply absolute -top-[6px] -right-[6px] z-[2] min-w-4 h-4 px-1 text-[10px] leading-4 bg-sunset-crimson pointer-events-none;
+        }
+    }
+
+    &__list {
+        @apply flex flex-col gap-[10px] flex-1 min-h-[120px] overflow-y-auto overscroll-contain;
+    }
+}
+
+.territory-host {
+    @apply flex flex-col flex-none px-3 pt-[10px] rounded-lg border border-solid;
+    background: var(--loc-surface);
+    border-color: var(--loc-border);
+
+    @apply transition-[border-color,background-color] duration-200 ease-out;
+    animation: locator-fade-up 0.22s ease-out both;
+
+    &--selected {
+        @apply border-danger-main;
+        background: var(--loc-selected);
+    }
+
+    &__summary {
+        @apply flex items-center gap-[10px] w-full min-h-9 pb-[10px] text-left bg-transparent border-0 cursor-pointer;
+        color: var(--loc-fg);
+    }
+
+    &__pin {
+        @apply w-5 h-5 flex-none fill-current;
+
+        &--online {
+            @apply text-success-main;
+        }
+
+        &--pending {
+            @apply text-warning-main;
+        }
+
+        &--offline {
+            @apply text-danger-main;
+        }
+
+        &--inactive {
+            @apply text-primary-400;
+        }
+    }
+
+    &__text {
+        @apply flex flex-col flex-1 gap-[2px] min-w-0;
+    }
+
+    &__name {
+        @apply flex items-center gap-2 min-w-0 text-xs font-bold leading-[18px];
+    }
+
+    &__label {
+        @apply truncate;
+    }
+
+    &__licenses {
+        @apply flex-none text-[11px] whitespace-nowrap;
+    }
+
+    &__chevron {
+        @apply transition-transform duration-300 ease-in-out;
+
+        &--open {
+            @apply rotate-180;
+        }
+    }
+
+    &__collapse {
+        @apply grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out;
+
+        &--open {
+            @apply grid-rows-[1fr];
+        }
+    }
+
+    &__clip {
+        @apply min-h-0 overflow-hidden;
+    }
+
+    &__more {
+        @apply grid grid-cols-[1fr_1.25fr] gap-3 py-[10px] px-1 text-[11px] leading-4 border-0 border-t border-solid;
+        border-color: var(--loc-border);
+        color: var(--loc-muted);
+
+        strong {
+            color: var(--loc-fg);
+        }
+    }
+
+    &__column {
+        @apply flex flex-col items-start gap-[3px] min-w-0;
+
+        strong:not(:first-child) {
+            @apply mt-[6px];
+        }
+    }
+
+    &__license {
+        @apply inline-flex items-center gap-2;
+    }
+
+    &__page {
+        @apply mt-[6px];
+    }
+
+    &__hours {
+        @apply grid grid-cols-[auto_1fr] gap-x-2 text-[11px] leading-[17px];
+    }
+
+    &__foot {
+        @apply flex items-center justify-between gap-2 min-h-[30px] text-[10px] border-0 border-t border-solid;
+        border-color: var(--loc-border);
+        color: var(--loc-muted);
+    }
+
+    &__locate {
+        @apply inline-flex items-center gap-1 p-0 text-[10px] bg-transparent border-0 cursor-pointer;
+        color: var(--loc-muted);
+
+        span {
+            @apply opacity-0 transition-opacity;
+        }
+
+        &:hover,
+        &:focus-visible {
+            @apply text-accent-main;
+
+            span {
+                @apply opacity-100;
+            }
+        }
+    }
+}

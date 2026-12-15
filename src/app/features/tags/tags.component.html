@@ -1,0 +1,223 @@
+<ng-template #subNavBarContent>
+    <ntv-button variant="primary" size="lg" (buttonClick)="editingTag.set(null)">
+        Create Tag
+    </ntv-button>
+</ng-template>
+
+<div class="tags layout-spacing" data-testid="tags">
+    <!-- Stat cards filter Tags Data by kind -->
+    <div class="tags__stats" data-testid="tags-stats">
+        @for (card of statCards(); track card.kind) {
+            <button
+                type="button"
+                class="tags__stat"
+                [class.tags__stat--selected]="kindFilter() === card.kind"
+                [attr.aria-pressed]="kindFilter() === card.kind"
+                [attr.data-testid]="'tags-stat-' + card.kind"
+                (click)="onStatClick(card.kind)">
+                <app-stats-card
+                    width="100%"
+                    height="140px"
+                    [statsData]="card.data"
+                    [isLoading]="isLoading() && stats().length === 0"
+                    [hasTotal]="true"
+                    [showTrendSign]="true" />
+            </button>
+        }
+    </div>
+
+    <div class="tags__panels" data-testid="tags-panels">
+        <!-- Tags Data -->
+        <div class="tags__data" data-testid="tags-data">
+            <div class="tags__toolbar toolbar-outlined" data-testid="tags-toolbar">
+                <app-table-toolbar
+                    [placeholder]="searchPlaceholder"
+                    [buttons]="toolbarButtons()"
+                    (actionClick)="onToolbarAction($event)"
+                    (searchValueChange)="onSearch($event)">
+                    <ntv-button
+                        leftActions
+                        variant="primary"
+                        size="lg"
+                        (buttonClick)="showAssignModal.set(true)">
+                        Assign Tags
+                    </ntv-button>
+                </app-table-toolbar>
+            </div>
+
+            <div class="main-table-container" data-testid="tags-data-table">
+                <h2 class="tags__panel-title">Tags Data</h2>
+                <app-table
+                    tableTitle="Tags Data"
+                    tableHeight="560px"
+                    paddingX="16px"
+                    [fitToWidth]="true"
+                    [columns]="assignmentColumns"
+                    [data]="assignmentRows()"
+                    [totalDataLength]="filteredAssignments().length"
+                    [loading]="isLoading() && assignments().length === 0"
+                    [hasCheckBox]="true"
+                    [sortArrows]="true"
+                    [showItemCount]="false"
+                    [showColumnSettings]="false"
+                    (selectionChange)="selectedRows.set($event)">
+                    <ng-template ntvTableCell="tags" let-row="row">
+                        <span class="tags__pills">
+                            @for (tag of row.tags; track tag.tagId) {
+                                <span
+                                    class="tags__pill"
+                                    [style.background]="tag.color"
+                                    [style.color]="tag.textColor">
+                                    {{ tag.name }}
+                                    @if (!tag.isSystem) {
+                                        <button
+                                            type="button"
+                                            class="tags__pill-remove"
+                                            [attr.aria-label]="'Remove ' + tag.name"
+                                            (click)="removeTag(row, tag.tagId)">
+                                            ×
+                                        </button>
+                                    }
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+
+                    <ng-template ntvTableCell="actions" let-row="row">
+                        <button
+                            type="button"
+                            class="tags__icon-button"
+                            [attr.aria-label]="'Remove tags from ' + row.name"
+                            (click)="rowsToClear.set([row])">
+                            <svg width="14" height="14">
+                                <use [attr.href]="spritePath + '#trash'"></use>
+                            </svg>
+                        </button>
+                    </ng-template>
+                </app-table>
+            </div>
+            <app-pagination-info
+                [shownCount]="assignmentRows().length"
+                [totalCount]="filteredAssignments().length"
+                [disabled]="isLoading()"
+                (showMore)="showMoreAssignments()" />
+        </div>
+
+        <!-- Tags Management -->
+        <div class="tags__management" data-testid="tags-management">
+            <div class="main-table-container">
+                <h2 class="tags__panel-title">Tags Management</h2>
+                <app-table
+                    tableTitle="Tags Management"
+                    tableHeight="560px"
+                    paddingX="16px"
+                    [fitToWidth]="true"
+                    [columns]="tagColumns"
+                    [data]="tagRows()"
+                    [totalDataLength]="tags().length"
+                    [loading]="isLoading() && tags().length === 0"
+                    [sortArrows]="true"
+                    [showItemCount]="false"
+                    [showColumnSettings]="false">
+                    <ng-template ntvTableCell="name" let-row="row">
+                        <span
+                            class="tags__pill"
+                            [style.background]="row.color"
+                            [style.color]="row.textColor"
+                            >{{ row.name }}</span
+                        >
+                    </ng-template>
+
+                    <ng-template ntvTableCell="actions" let-row="row">
+                        @if (row.isSystem) {
+                            <span class="tags__system" title="System tags cannot be changed">
+                                <svg width="12" height="12">
+                                    <use [attr.href]="spritePath + '#lock-open'"></use>
+                                </svg>
+                                System
+                            </span>
+                        } @else {
+                            <span class="tags__row-actions">
+                                <button
+                                    type="button"
+                                    class="tags__icon-button"
+                                    [attr.aria-label]="'Edit ' + row.name"
+                                    (click)="editingTag.set(row)">
+                                    <svg width="14" height="14">
+                                        <use [attr.href]="spritePath + '#pencil-edit'"></use>
+                                    </svg>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="tags__icon-button"
+                                    [attr.aria-label]="'Delete ' + row.name"
+                                    (click)="tagToDelete.set(row)">
+                                    <svg width="14" height="14">
+                                        <use [attr.href]="spritePath + '#trash'"></use>
+                                    </svg>
+                                </button>
+                            </span>
+                        }
+                    </ng-template>
+                </app-table>
+            </div>
+            <app-pagination-info
+                [shownCount]="tagRows().length"
+                [totalCount]="tags().length"
+                [disabled]="isLoading()"
+                (showMore)="showMoreTags()" />
+        </div>
+    </div>
+</div>
+
+@if (editingTag() !== undefined) {
+    <app-tag-form-modal
+        [tag]="editingTag() ?? null"
+        [takenNames]="takenNames()"
+        [isSaving]="isSaving()"
+        (save)="saveTag($event)"
+        (closed)="editingTag.set(undefined)" />
+}
+
+@if (showAssignModal()) {
+    <app-assign-tags-modal
+        [assignments]="assignments()"
+        [tags]="tags()"
+        [isSaving]="isSaving()"
+        (save)="assignTags($event)"
+        (closed)="showAssignModal.set(false)" />
+}
+
+@if (tagToDelete(); as tag) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        type="delete"
+        title="Delete Tag?"
+        [message]="
+            'Delete ' + tag.name + '? It will be removed from ' + tag.total + ' assigned item(s).'
+        "
+        confirmText="Delete"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isLoading]="isSaving()"
+        (confirm)="confirmDeleteTag()"
+        (cancel)="tagToDelete.set(null)"
+        (modalClose)="tagToDelete.set(null)" />
+}
+
+@if (rowsToClear().length > 0) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        type="warning"
+        title="Remove Tags?"
+        [message]="clearMessage()"
+        confirmText="Remove"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isLoading]="isSaving()"
+        (confirm)="confirmClear()"
+        (cancel)="rowsToClear.set([])"
+        (modalClose)="rowsToClear.set([])" />
+}

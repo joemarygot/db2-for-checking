@@ -1,0 +1,206 @@
+.bulk-hours {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-center justify-between;
+    }
+
+    &__title {
+        @apply m-0 flex h-10 items-center gap-[10px] text-base font-bold text-primary-main;
+
+        &::before {
+            @apply h-10 w-[2px] bg-accent-main content-[''];
+        }
+    }
+
+        &__row {
+        @apply flex items-center justify-between;
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__select-all {
+        @apply flex w-[107px] items-center justify-between text-xs font-bold leading-4 text-primary-500;
+    }
+
+    &__days {
+        @apply flex items-center justify-between;
+    }
+
+    &__day {
+        @apply flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-solid border-gray-200 bg-white text-sm font-bold leading-6 text-primary-600;
+
+        &--on {
+            @apply border-transparent bg-gradient-sunset text-white;
+        }
+    }
+
+    &__modes {
+        @apply flex items-center gap-2;
+    }
+
+    &__mode {
+        @apply flex h-6 cursor-pointer items-center gap-2 rounded border border-solid border-primary-600 bg-white px-2 py-1 text-[10px] font-bold leading-3 text-primary-600;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &--on {
+            @apply border-primary-main bg-primary-main text-white;
+        }
+    }
+
+    &__pickers {
+        @apply flex items-start gap-5;
+
+        &--disabled {
+            @apply pointer-events-none cursor-not-allowed opacity-50;
+        }
+    }
+
+    &__picker {
+        @apply flex flex-col gap-[5px];
+    }
+
+    &__picker-label {
+        @apply text-[10px] font-bold leading-3 text-primary-500;
+    }
+
+    &__error {
+        @apply m-0 text-xs text-red-600;
+    }
+
+    &__preview {
+        @apply flex flex-col justify-center rounded-lg bg-[#ffebdc] p-4 text-xs font-bold;
+    }
+
+    &__preview-label {
+        @apply leading-5 text-accent-main;
+    }
+
+    &__preview-empty {
+        @apply font-semibold leading-[18px] text-primary-500;
+    }
+
+    &__preview-text {
+        @apply flex items-start gap-2 leading-[18px] text-primary-900;
+    }
+
+    &__footer {
+        @apply flex items-start justify-end gap-4;
+
+        ::ng-deep .btn {
+            @apply w-[84px];
+        }
+    }
+}
+
+ntv-modal.bulk-hours-modal ::ng-deep {
+    .modal__body,
+    section.modal__body {
+        max-width: none;
+        max-height: none;
+        overflow: visible;
+        padding: 0 !important;
+    }
+
+    .modal__backdrop {
+        z-index: 600;
+    }
+}
+
+:host-context(.dark) {
+    .bulk-hours__title,
+    .bulk-hours__label {
+        @apply text-theme-fg-primary;
+    }
+
+    .bulk-hours__close {
+        @apply text-theme-accent-action;
+    }
+
+    .bulk-hours__title::before {
+        @apply bg-theme-accent-action;
+    }
+
+    .bulk-hours__select-all,
+    .bulk-hours__picker-label,
+    .bulk-hours__preview-empty {
+        @apply text-theme-fg-secondary;
+    }
+
+    .bulk-hours__day {
+        @apply border-theme-container-border bg-theme-bg-active text-theme-fg-primary;
+    }
+
+    .bulk-hours__day--on {
+        @apply border-transparent bg-gradient-sunset text-white;
+    }
+
+    .bulk-hours__mode {
+        @apply border-theme-container-border bg-theme-bg-active text-theme-fg-primary;
+    }
+
+    .bulk-hours__mode--on {
+        @apply border-theme-accent-action bg-theme-accent-action text-white;
+    }
+
+    .bulk-hours__error {
+        @apply text-red-400;
+    }
+
+    .bulk-hours__preview {
+        @apply bg-theme-bg-active;
+    }
+
+    .bulk-hours__preview-label {
+        @apply text-theme-accent-action;
+    }
+
+    .bulk-hours__preview-text {
+        @apply text-theme-fg-primary;
+    }
+}
+
+:host-context(.dark) .bulk-hours {
+    &__title,
+    &__label {
+        @apply text-theme-fg-primary;
+    }
+
+    &__select-all,
+    &__picker-label {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__day {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-secondary;
+    }
+
+    &__day--on {
+        @apply border-transparent bg-theme-accent-action bg-none text-white;
+    }
+
+    &__mode {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-secondary;
+    }
+
+    &__mode--on {
+        @apply border-theme-accent-action bg-theme-accent-action text-white;
+    }
+
+    &__preview {
+        @apply bg-theme-accent-action/[.12];
+    }
+
+    &__preview-text {
+        @apply text-theme-fg-primary;
+    }
+
+    &__preview-empty {
+        @apply text-theme-fg-secondary;
+    }
+}

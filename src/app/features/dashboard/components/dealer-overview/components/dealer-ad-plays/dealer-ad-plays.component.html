@@ -1,0 +1,116 @@
+<section class="ad-plays" data-testid="ad-plays">
+    <div class="ad-plays__header" data-testid="ad-plays-header">
+        <div data-testid="ad-plays-heading">
+            <h2 class="ad-plays__title">Ad plays</h2>
+            <p class="ad-plays__description">How often each advertiser’s ads play</p>
+        </div>
+        <div class="ad-plays__tools" data-testid="ad-plays-tools">
+            <app-report-date-range-picker
+                class="ad-plays__picker"
+                [start]="range().start"
+                [end]="range().end"
+                (dates)="onDates($event)" />
+            <ntv-dropdown [config]="periodConfig()" (selectionChange)="onPeriodChange($event)" />
+        </div>
+    </div>
+
+    <div class="ad-plays__totals" data-testid="ad-plays-totals">
+        <div class="ad-plays__total">
+            <div>
+                <p class="ad-plays__total-value">{{ totals().plays }}</p>
+                <p class="ad-plays__description">Total ad plays</p>
+            </div>
+            <span class="ad-plays__chip" [class.ad-plays__chip--down]="totals().isDown">
+                <svg class="ad-plays__chip-icon">
+                    <use
+                        [attr.href]="
+                            spritePath + (totals().isDown ? '#trend-down' : '#trend-up')
+                        "></use>
+                </svg>
+                {{ totals().change }}
+            </span>
+        </div>
+        <div class="ad-plays__total">
+            <div>
+                <p class="ad-plays__total-value">{{ totals().advertisers }}</p>
+                <p class="ad-plays__description">Total advertisers</p>
+            </div>
+            <span class="ad-plays__chip">
+                <svg class="ad-plays__chip-icon">
+                    <use [attr.href]="spritePath + '#trend-up'"></use>
+                </svg>
+                +{{ totals().newAdvertisers }}
+            </span>
+        </div>
+        <div class="ad-plays__total">
+            <div>
+                <p class="ad-plays__total-value">{{ totals().playTime }}</p>
+                <p class="ad-plays__description">Total play time</p>
+            </div>
+        </div>
+    </div>
+
+    <ntv-tabs
+        class="ad-plays__tabs"
+        [tabs]="tabs"
+        [activeIndex]="tabIndex()"
+        (tabChange)="tabIndex.set($event)" />
+
+    @if (isLoading()) {
+        <ntv-skeleton width="100%" height="230px" borderRadius="6px" />
+    } @else {
+        <div class="ad-plays__bars" data-testid="ad-plays-bars">
+            @for (bar of chart().bars; track bar.id) {
+                <a class="ad-plays__row" routerLink="/advertisers" [title]="bar.tooltip">
+                    <span class="ad-plays__name">{{ bar.name }}</span>
+                    <span class="ad-plays__track">
+                        <span
+                            class="ad-plays__bar"
+                            [class.ad-plays__bar--drop]="tabIndex() === 1"
+                            [style.width]="bar.width"></span>
+                    </span>
+                    <span class="ad-plays__value">{{ bar.value }}</span>
+                    <span class="ad-plays__chip" [class.ad-plays__chip--down]="bar.isDown">
+                        <svg class="ad-plays__chip-icon">
+                            <use
+                                [attr.href]="
+                                    spritePath + (bar.isDown ? '#trend-down' : '#trend-up')
+                                "></use>
+                        </svg>
+                        {{ bar.change }}
+                    </span>
+                </a>
+            } @empty {
+                <p class="ad-plays__empty">No ad plays in this period.</p>
+            }
+            <div class="ad-plays__axis-row" data-testid="ad-plays-axis">
+                <div class="ad-plays__axis">
+                    @for (tick of chart().ticks; track tick.offset) {
+                        <span class="ad-plays__tick" [style.left]="tick.offset">{{
+                            tick.label
+                        }}</span>
+                    }
+                </div>
+            </div>
+            <p class="ad-plays__footnote">{{ chart().footnote }}</p>
+        </div>
+    }
+
+    <div class="ad-plays__footer" data-testid="ad-plays-footer">
+        <p class="ad-plays__summary">
+            {{ chart().summary }}
+            @if (chart().summaryChange) {
+                <span class="ad-plays__chip" [class.ad-plays__chip--down]="chart().isSummaryDown">
+                    {{ chart().summaryChange }}
+                </span>
+                <span class="ad-plays__description">{{ comparison() }}</span>
+            }
+        </p>
+        <a class="dealer-cta" routerLink="/advertisers" data-testid="ad-plays-see-all">
+            See all advertisers
+            <svg class="dealer-cta__icon">
+                <use [attr.href]="spritePath + '#chevron-right'"></use>
+            </svg>
+        </a>
+    </div>
+</section>

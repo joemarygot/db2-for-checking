@@ -1,0 +1,980 @@
+@use '../../../../_view-toggle' as vt;
+
+:host {
+    @apply flex min-h-0 flex-1 flex-col;
+}
+
+.collections {
+    @apply flex max-h-[830px] min-h-0 flex-1 flex-col gap-5 overflow-y-auto [-ms-overflow-style:none] [scrollbar-width:none] xl:flex-row xl:items-start [&::-webkit-scrollbar]:hidden;
+
+    &__main {
+        @apply flex min-w-0 shrink-0 flex-col gap-5 xl:flex-1 xl:shrink;
+    }
+
+    &__info {
+        @apply flex min-h-[320px] w-full shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-gray-200 bg-white p-5 xl:sticky xl:top-0 xl:h-full xl:max-h-none xl:min-h-0 xl:w-[550px];
+
+        &--selected {
+            @apply h-[785px] max-h-[785px] min-h-[785px] items-stretch justify-start xl:h-full xl:max-h-none xl:min-h-0;
+        }
+    }
+
+    &__info-empty {
+        @apply flex flex-col items-center text-center text-primary-main;
+    }
+
+    &__info-title {
+        @apply text-lg font-bold leading-7 text-primary-main;
+    }
+
+    &__info-subtitle {
+        @apply text-sm leading-5 text-primary-600;
+    }
+}
+
+.collections-button {
+    @apply block shrink-0;
+
+    ::ng-deep button {
+        @apply rounded px-3.5 py-2.5 text-sm font-semibold leading-5;
+    }
+
+    &__content {
+        @apply flex items-center gap-2.5;
+
+        svg {
+            @apply shrink-0;
+        }
+    }
+    &--dark {
+        ::ng-deep button {
+            @apply px-4 font-medium;
+        }
+
+        .collections-button__content {
+            @apply gap-2;
+        }
+    }
+}
+
+.hero-contents {
+    @apply flex shrink-0 flex-col gap-3 overflow-hidden rounded-[10px] border border-gray-200 bg-white p-5;
+
+    &__header {
+        @apply flex items-center justify-between;
+    }
+
+    &__title {
+        @apply text-lg font-bold leading-7 text-primary-main;
+    }
+
+    &__count {
+        @apply text-base font-normal leading-6 text-primary-600;
+    }
+
+    &__actions {
+        @apply flex items-center gap-2;
+
+        .collections-button ::ng-deep button {
+            @apply h-10 px-4 py-2;
+        }
+
+        .collections-button__content {
+            @apply gap-2.5;
+        }
+    }
+
+    &__empty {
+        @apply flex min-h-[13.75rem] items-center justify-center;
+    }
+}
+
+.hero-split {
+    @apply flex h-[13.75rem] min-h-0 flex-col gap-4 sm:flex-row;
+
+    &__stage {
+        @apply relative block h-full min-w-0 overflow-hidden rounded-xl bg-primary-50 sm:flex-[0_1_31.25rem];
+    }
+
+    &__slide {
+        @apply pointer-events-none absolute inset-0 scale-[1.04] opacity-0 transition-[opacity,transform] duration-[800ms];
+
+        &--on {
+            @apply pointer-events-auto scale-100 opacity-100;
+        }
+
+        video,
+        img {
+            @apply pointer-events-none absolute inset-0 h-full w-full object-cover;
+        }
+    }
+
+    &__list {
+        @apply flex min-w-0 flex-1 flex-col gap-[5px] overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+    }
+
+    &__row {
+        @apply relative flex h-10 w-full shrink-0 cursor-pointer items-center gap-3 rounded bg-transparent pl-2 pr-7 text-left transition-colors hover:bg-primary-50;
+
+        &--on {
+            @apply bg-primary-50;
+
+            .hero-split__name {
+                @apply font-semibold opacity-100;
+            }
+        }
+
+        &--reorder {
+            @apply cursor-grab bg-white;
+        }
+
+        &--add {
+            @apply text-primary-600 hover:text-accent-main;
+
+            .hero-split__name {
+                @apply font-normal opacity-100;
+            }
+        }
+
+        &.cdk-drag-preview {
+            @apply cursor-grabbing bg-white shadow-main;
+        }
+
+        &.cdk-drag-placeholder {
+            @apply opacity-40;
+        }
+
+        &.cdk-drag-animating {
+            @apply transition-transform duration-200;
+        }
+
+        &:hover .hero-split__remove {
+            @apply opacity-100;
+        }
+    }
+
+    &__bar {
+        @apply absolute inset-x-2 bottom-0 h-0.5 overflow-hidden rounded-full bg-gray-200;
+    }
+
+    &__fill {
+        @apply block h-full w-full origin-left bg-accent-main transition-transform duration-300 ease-linear;
+
+        &--timed {
+            @apply transition-none;
+
+            animation: hero-split-bar linear forwards;
+        }
+    }
+
+    &__grip {
+        @apply shrink-0 text-primary-600;
+    }
+
+    &__plus {
+        @apply shrink-0;
+    }
+
+    &__thumb {
+        @apply block h-8 w-12 shrink-0 rounded object-cover;
+        @apply bg-primary-100;
+    }
+
+    &__name {
+        @apply min-w-0 flex-1 truncate text-sm font-normal leading-5 text-primary-main opacity-80;
+    }
+
+    &__tag {
+        @apply shrink-0 rounded-full bg-accent-50 px-2 text-[10px] font-bold leading-4 text-accent-main;
+    }
+
+    &__duration {
+        @apply shrink-0 text-[10px] font-normal leading-4 text-primary-600;
+    }
+
+    &__remove {
+        @apply flex size-5 shrink-0 items-center justify-center rounded border-0 bg-transparent p-0 text-primary-600 opacity-0 transition-opacity hover:bg-red-50 hover:text-red-400 focus-visible:opacity-100 disabled:cursor-wait;
+    }
+}
+
+@keyframes hero-split-bar {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-split__slide {
+        transition: none;
+    }
+
+    .hero-split__fill--timed {
+        animation: none;
+    }
+}
+
+.collections-card {
+    @apply flex h-[576px] max-h-[576px] min-h-[576px] shrink-0 flex-col gap-5 overflow-hidden rounded-[10px] border border-gray-200 bg-white p-5;
+
+    &__head {
+        @apply flex shrink-0 flex-col gap-2.5;
+    }
+
+    &__title-row {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    &__title {
+        @apply text-lg font-bold leading-7 text-primary-main;
+    }
+
+    &__count {
+        @apply text-sm leading-5 text-primary-600;
+    }
+
+    &__toolbar {
+        @apply flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between;
+    }
+
+    &__toolbar-left,
+    &__toolbar-right {
+        @apply flex items-center gap-2.5;
+    }
+
+    &__active-filters {
+        @apply flex w-full min-w-0 flex-wrap items-center gap-2;
+    }
+
+    &__search {
+        @apply block w-full sm:w-[300px];
+
+        ::ng-deep .searchbar,
+        ::ng-deep ntv-searchbar {
+            @apply w-full;
+        }
+    }
+
+    &__list {
+        @apply flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+    }
+
+    &__empty {
+        @apply col-span-full flex flex-1 items-center justify-center py-5;
+    }
+
+    &__pagination {
+        @apply flex shrink-0 items-center justify-between;
+
+        &-text {
+            @apply text-xs text-primary-600;
+        }
+
+        &-more {
+            @apply border-none bg-transparent p-0 text-xs text-primary-600 hover:text-accent-main;
+        }
+    }
+}
+
+.collections-table {
+    @apply w-full shrink-0 overflow-clip rounded-[10px] border border-t-0 border-gray-200 bg-white;
+
+    &__head {
+        @apply sticky top-0 z-[2] flex h-12 w-full border-0 border-y border-solid border-gray-200 bg-primary-30;
+    }
+
+    &__heading {
+        @apply flex min-w-0 flex-1 items-center border-l-[0.5px] border-gray-200 px-[15px] py-[13px] text-xs font-bold leading-5 text-primary-main;
+
+        &--fixed {
+            @apply w-[100px] flex-none;
+        }
+    }
+
+    &__body {
+        @apply flex w-full flex-col;
+    }
+
+    &__row {
+        @apply flex w-full cursor-pointer select-none items-stretch border-b border-gray-200 bg-white transition-colors;
+
+        &:hover {
+            @apply bg-primary-50;
+        }
+
+        &--selected,
+        &--selected:hover {
+            @apply bg-accent-50;
+        }
+
+        &.cdk-drag-preview {
+            @apply shadow-main;
+        }
+
+        &.cdk-drag-placeholder {
+            @apply opacity-40;
+        }
+
+        &.cdk-drag-animating {
+            @apply transition-transform duration-200;
+        }
+    }
+
+    &__body.cdk-drop-list-dragging &__row:not(.cdk-drag-placeholder) {
+        @apply transition-transform duration-200;
+    }
+
+    &__cell {
+        @apply flex min-w-0 flex-1 items-center px-[15px] py-3.5 text-xs leading-4 text-primary-main;
+
+        &--fixed {
+            @apply w-[100px] flex-none;
+        }
+
+        &--center {
+            @apply justify-center;
+        }
+    }
+
+    &__name {
+        @apply truncate text-xs leading-4;
+    }
+
+    &__text {
+        @apply truncate;
+    }
+
+    &__grip {
+        @apply flex size-3.5 cursor-grab items-center justify-center text-primary-main;
+
+        &:active {
+            @apply cursor-grabbing;
+        }
+
+        &--disabled {
+            @apply cursor-not-allowed opacity-40;
+        }
+
+        svg {
+            @apply size-3.5;
+        }
+    }
+
+    &__actions {
+        @apply gap-2.5;
+    }
+
+    &__action {
+        @apply flex size-3.5 shrink-0 cursor-pointer items-center justify-center transition-opacity;
+
+        &:hover {
+            @apply opacity-75;
+        }
+
+        &--edit {
+            @apply text-info-500;
+        }
+
+        &--delete {
+            @apply text-danger-main;
+        }
+    }
+}
+
+@include vt.view-toggle;
+
+:host ::ng-deep ntv-toggle-button {
+    .toggle__thumb {
+        @apply size-[18px] bg-white shadow-none;
+    }
+
+    .toggle__root.toggle__button--checked {
+        .toggle__track {
+            @apply bg-gradient-sunset;
+        }
+
+        .toggle__thumb {
+            left: calc(100% - 18px - 3px);
+        }
+    }
+}
+
+.collection-row {
+    &__visibility {
+        @apply flex h-10 shrink-0 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-[7px] text-sm font-semibold leading-5 text-primary-main;
+    }
+
+    &__fab {
+        @apply block shrink-0;
+
+        ::ng-deep button {
+            @apply size-10 min-w-0 justify-center p-0;
+        }
+
+        svg {
+            @apply shrink-0;
+        }
+    }
+}
+
+.collection-cards {
+    @apply grid grid-cols-2 gap-3.5 p-1 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6;
+}
+
+.collection-card {
+    @apply relative min-w-0 rounded-lg;
+
+    &--active {
+        @apply ring-2 ring-accent-main;
+    }
+
+    &--draggable {
+        @apply cursor-grab active:cursor-grabbing;
+    }
+
+    &--dragging {
+        @apply opacity-50 outline-dashed outline-2 outline-offset-2 outline-table-main;
+    }
+
+    &--hidden ::ng-deep img {
+        @apply opacity-50;
+    }
+
+    ::ng-deep .thumbnail-item__stats {
+        @apply flex-wrap gap-x-1.5 gap-y-0.5;
+    }
+
+    ::ng-deep .thumbnail-item__stats-left,
+    ::ng-deep .thumbnail-item__stats-mins {
+        @apply whitespace-nowrap;
+    }
+
+    &--skeleton {
+        @apply flex flex-col gap-2;
+
+        ntv-skeleton {
+            @apply block;
+        }
+    }
+
+    &__position {
+        @apply absolute left-2 top-2 z-[1] flex h-6 min-w-6 items-center justify-center rounded-full bg-white/95 px-[7px] text-[11px] font-bold leading-[11px] text-primary-main shadow-sm;
+
+        &--edit {
+            @apply h-auto min-w-0 cursor-default rounded bg-transparent p-0 shadow-none;
+        }
+    }
+
+    &__position-input {
+        @apply h-7 w-11 rounded border border-gray-300 bg-white text-center text-sm font-semibold text-primary-main outline-none transition-colors [appearance:textfield] focus:border-accent-main disabled:cursor-wait disabled:opacity-50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
+    }
+
+    &__hidden {
+        @apply absolute left-2 top-2 z-[1] rounded-full bg-primary-600 px-2 text-[10px] font-bold leading-[18px] text-white;
+    }
+}
+
+.collection-detail {
+    @apply flex h-full min-h-0 w-full flex-col gap-3.5;
+
+    &__header {
+        @apply flex items-start justify-between gap-2.5;
+    }
+
+    &__title-block {
+        @apply flex min-w-0 flex-col;
+
+        &--skeleton {
+            @apply gap-1;
+        }
+    }
+
+    &__skeleton-fill {
+        @apply block min-w-0 flex-1;
+    }
+
+    &__title {
+        @apply truncate text-xl font-bold leading-7 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply flex items-center gap-1 text-xs font-normal leading-5 text-primary-600;
+
+        svg {
+            @apply shrink-0;
+        }
+    }
+
+    &__actions {
+        @apply flex shrink-0 items-center gap-1;
+    }
+
+    &__visibility {
+        @apply flex h-6 items-center gap-1.5 pr-1 text-xs font-semibold leading-4 text-primary-600;
+    }
+
+    &__icon-button {
+        @apply flex size-7 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 text-info-500 transition-colors hover:bg-primary-50;
+
+        &--delete {
+            @apply text-danger-main;
+        }
+    }
+
+    &__stats {
+        @apply flex w-full overflow-hidden rounded border border-gray-200 bg-primary-30;
+    }
+
+    &__stat {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5 px-4 py-2.5;
+
+        & + & {
+            @apply border-l border-gray-200;
+        }
+    }
+
+    &__stat-label {
+        @apply flex items-center gap-1 text-[11px] leading-4 text-primary-600;
+
+        svg {
+            @apply shrink-0;
+        }
+    }
+
+    &__stat-value {
+        @apply text-xs font-semibold leading-4 text-primary-main;
+    }
+
+    &__search {
+        @apply block w-full;
+
+        ::ng-deep .searchbar,
+        ::ng-deep ntv-searchbar {
+            @apply w-full;
+        }
+    }
+
+    &__channels {
+        @apply flex min-h-0 flex-1 flex-col gap-3.5;
+    }
+
+    &__channels-title {
+        @apply flex items-baseline gap-1 text-sm font-bold leading-5 text-primary-main;
+
+        span {
+            @apply text-sm font-normal leading-5 text-primary-600;
+        }
+    }
+
+    &__channel-actions {
+        @apply grid grid-cols-2 gap-3;
+    }
+
+    &__action {
+        @apply block min-w-0;
+
+        ::ng-deep button {
+            @apply h-10 w-full justify-center rounded px-4 text-sm font-semibold leading-5;
+        }
+    }
+
+    &__action-content {
+        @apply gap-2;
+    }
+
+    &__grip {
+        @apply flex size-3 shrink-0 cursor-grab items-center justify-center text-primary-600;
+
+        &:active {
+            @apply cursor-grabbing;
+        }
+    }
+
+    &__position-input {
+        @apply h-10 w-11 shrink-0 rounded border border-gray-300 bg-white text-center text-sm font-semibold text-primary-main outline-none transition-colors [appearance:textfield] focus:border-accent-main disabled:cursor-wait disabled:opacity-50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
+    }
+
+    &__list {
+        @apply flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overflow-x-hidden overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+    }
+
+    &__channel {
+        @apply flex h-14 w-full shrink-0 cursor-pointer items-center gap-3 rounded border-0 bg-white px-4 py-1.5 text-left transition-colors;
+
+        &:hover {
+            @apply bg-primary-30;
+        }
+
+        &--skeleton {
+            @apply cursor-default;
+
+            &:hover {
+                @apply bg-white;
+            }
+        }
+
+        &--reorder {
+            @apply cursor-default;
+
+            &:hover {
+                @apply bg-white;
+            }
+        }
+
+        &.cdk-drag-preview {
+            @apply shadow-main;
+        }
+
+        &.cdk-drag-placeholder {
+            @apply opacity-40;
+        }
+
+        &.cdk-drag-animating {
+            @apply transition-transform duration-200;
+        }
+    }
+
+    &__list.cdk-drop-list-dragging &__channel:not(.cdk-drag-placeholder) {
+        @apply transition-transform duration-200;
+    }
+
+    &__channel-thumb {
+        @apply relative h-11 w-[66px] shrink-0 overflow-hidden rounded bg-primary-50;
+
+        img {
+            @apply pointer-events-none absolute inset-0 h-full w-full object-cover;
+        }
+    }
+
+    &__channel-info {
+        @apply flex min-w-0 flex-1 flex-col items-start gap-1;
+    }
+    &__channel-name {
+        @apply w-full truncate text-sm font-normal leading-5 text-primary-main;
+    }
+
+    &__channel-count {
+        @apply shrink-0 text-[10px] font-normal leading-4 text-primary-600;
+    }
+
+    &__hint {
+        @apply flex shrink-0 items-start gap-2 rounded bg-information-50 p-3 text-xs leading-5 text-information-600;
+
+        svg {
+            @apply mt-[3px] shrink-0;
+        }
+    }
+
+    &__list-empty {
+        @apply py-5 text-center text-sm text-primary-600;
+    }
+
+    &__pagination {
+        @apply mt-auto flex shrink-0 items-center justify-between;
+
+        &-text {
+            @apply text-[11px] leading-4 text-primary-600;
+        }
+
+        &-more {
+            @apply border-none bg-transparent p-0 text-[11px] leading-4 text-primary-main hover:text-accent-main;
+        }
+    }
+}
+
+.channel-card {
+    &__genre {
+        @apply flex h-5 max-w-[120px] shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold leading-3;
+    }
+
+    &__genre--more {
+        @apply cursor-pointer;
+    }
+
+    &__genre-name {
+        @apply min-w-0 truncate;
+    }
+
+    &__genre-count {
+        @apply shrink-0;
+    }
+}
+
+.genre-popover {
+    @apply fixed z-[1000] flex w-[220px] max-w-[calc(100vw-16px)] flex-col gap-2 overflow-y-auto rounded border border-gray-200 bg-white px-3 py-2.5 shadow-popover;
+
+    &__header {
+        @apply flex items-center justify-between;
+    }
+
+    &__title {
+        @apply whitespace-nowrap text-xs font-semibold leading-[18px] text-primary-main;
+    }
+
+    &__close {
+        @apply flex size-3.5 shrink-0 cursor-pointer items-center justify-center text-primary-main;
+    }
+
+    &__list {
+        @apply flex flex-wrap items-center gap-x-2.5 gap-y-1.5;
+    }
+}
+
+:host-context(.dark) {
+    .hero-contents,
+    .collections-card,
+    .collections__info {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .collections__info-empty,
+    .collections__info-title {
+        @apply text-theme-fg-primary;
+    }
+
+    .collections__info-subtitle {
+        @apply text-theme-fg-secondary;
+    }
+
+    .collection-detail {
+        &__title,
+        &__channels-title,
+        &__stat-value,
+        &__grip,
+        &__channel-name {
+            @apply text-theme-fg-primary;
+        }
+
+        &__subtitle,
+        &__visibility,
+        &__stat-label,
+        &__channels-title span,
+        &__channel-count,
+        &__list-empty,
+        &__pagination-text {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__pagination-more {
+            @apply text-theme-fg-secondary hover:text-theme-accent-action;
+        }
+
+        &__stats,
+        &__stat + .collection-detail__stat {
+            @apply border-theme-container-border;
+        }
+
+        &__stats,
+        &__stat {
+            @apply bg-theme-bg-app;
+        }
+
+        &__icon-button:hover {
+            @apply bg-theme-bg-active;
+        }
+
+        &__channel {
+            @apply bg-theme-bg-surface;
+
+            &:hover {
+                @apply bg-theme-bg-active;
+            }
+
+            &--skeleton:hover,
+            &--reorder:hover {
+                @apply bg-theme-bg-surface;
+            }
+        }
+
+        &__channel-thumb {
+            @apply bg-theme-bg-active;
+        }
+    }
+
+    .hero-split__stage,
+    .hero-split__thumb {
+        @apply bg-theme-bg-active;
+    }
+
+    .hero-split__name {
+        @apply text-theme-fg-primary;
+    }
+
+    .hero-split__row:hover,
+    .hero-split__row--on {
+        @apply bg-theme-bg-active;
+    }
+
+    .hero-split__row--reorder,
+    .hero-split__row.cdk-drag-preview {
+        @apply bg-theme-bg-surface;
+    }
+
+    .hero-split__bar {
+        @apply bg-theme-container-border;
+    }
+
+    .hero-split__tag {
+        @apply bg-theme-accent-action/10 text-theme-accent-action;
+    }
+
+    .hero-split__duration,
+    .hero-split__grip,
+    .hero-split__row--add {
+        @apply text-theme-fg-secondary;
+    }
+
+    .collection-detail__action ::ng-deep .btn--outline:not(:disabled):not(.btn--disabled) {
+        @apply border-theme-accent-action text-theme-accent-action !important;
+
+        .collection-detail__action-content {
+            @apply text-theme-accent-action;
+        }
+    }
+
+    .hero-contents__count {
+        @apply text-theme-fg-secondary;
+    }
+
+    .hero-contents__title,
+    .collections-card__title,
+    .collection-row__visibility {
+        @apply text-theme-fg-primary;
+    }
+
+    .collections-card__count {
+        @apply text-theme-fg-secondary;
+    }
+
+    .collections-card__filter ::ng-deep .btn,
+    .collections-button ::ng-deep .btn--outline {
+        @apply border-theme-fg-secondary bg-theme-bg-surface text-theme-fg-secondary !important;
+
+        &:hover:not(:disabled):not(.btn--disabled) {
+            @apply bg-theme-bg-active !important;
+        }
+    }
+
+    .collection-row__fab ::ng-deep .btn--outline {
+        @apply border-theme-fg-secondary bg-theme-bg-surface text-theme-fg-primary !important;
+
+        &:hover:not(:disabled):not(.btn--disabled) {
+            @apply bg-theme-bg-active !important;
+        }
+    }
+
+    .collections-card__search ::ng-deep .input__wrapper {
+        @apply border-theme-fg-secondary bg-theme-bg-surface !important;
+
+        input::placeholder {
+            @apply text-theme-fg-secondary;
+        }
+    }
+
+    .collection-row__visibility {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .collection-card__position-input,
+    .collection-detail__position-input {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-primary;
+    }
+
+    .collections-table {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &__head {
+            @apply border-theme-container-border bg-theme-bg-active;
+        }
+
+        &__heading {
+            @apply border-theme-container-border text-theme-fg-primary;
+        }
+
+        &__row {
+            @apply border-theme-container-border bg-theme-bg-surface;
+
+            &:hover {
+                @apply bg-theme-bg-active;
+            }
+
+            &--selected,
+            &--selected:hover {
+                @apply bg-theme-bg-active;
+            }
+        }
+
+        &__cell,
+        &__grip {
+            @apply text-theme-fg-primary;
+        }
+    }
+}
+
+:host-context(.dark) .genre-popover {
+    @apply border-theme-container-border bg-theme-bg-surface shadow-none;
+
+    &__title,
+    &__close {
+        @apply text-theme-fg-primary;
+    }
+}
+
+:host-context(.dark) {
+    .channel-card__genre:not(.channel-card__genre--more) {
+        background-color: color-mix(in srgb, currentColor 16%, transparent) !important;
+        filter: brightness(2.4) saturate(1.1);
+    }
+}
+
+::ng-deep .dark {
+    .hero-split__row.cdk-drag-preview,
+    .collections-table__row.cdk-drag-preview,
+    .collection-detail__channel.cdk-drag-preview {
+        @apply border border-solid border-theme-container-border bg-theme-bg-active shadow-none #{!important};
+    }
+
+    .hero-split__row.cdk-drag-preview .hero-split__name,
+    .collections-table__row.cdk-drag-preview .collections-table__cell,
+    .collections-table__row.cdk-drag-preview .collections-table__grip,
+    .collection-detail__channel.cdk-drag-preview .collection-detail__grip,
+    .collection-detail__channel.cdk-drag-preview .collection-detail__channel-name {
+        @apply text-theme-fg-primary;
+    }
+
+    .hero-split__row.cdk-drag-preview .hero-split__duration,
+    .hero-split__row.cdk-drag-preview .hero-split__grip,
+    .collection-detail__channel.cdk-drag-preview .collection-detail__channel-count {
+        @apply text-theme-fg-secondary;
+    }
+
+    .hero-split__row.cdk-drag-preview .hero-split__thumb,
+    .collection-detail__channel.cdk-drag-preview .collection-detail__channel-thumb {
+        @apply bg-theme-bg-surface;
+    }
+
+    .collection-detail__channel.cdk-drag-preview .collection-detail__position-input {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-primary;
+    }
+
+    .collections-table__row.cdk-drag-preview .collection-row__visibility {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+}
+
+:host-context(.dark) ::ng-deep {
+    ntv-thumbnail-item .thumbnail-item__action-button.thumbnail-item__action-button--channel {
+        @apply bg-theme-bg-surface #{!important};
+
+        &:hover {
+            @apply bg-theme-bg-active #{!important};
+            filter: none;
+        }
+
+        &.thumbnail-item__action-button--delete .thumbnail-item__action-icon svg path {
+            fill: theme('colors.danger.550');
+        }
+    }
+}

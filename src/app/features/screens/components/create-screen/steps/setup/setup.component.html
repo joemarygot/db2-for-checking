@@ -1,0 +1,117 @@
+<div class="setup" data-testid="create-screen-setup">
+    <!-- Screen Details -->
+    <ntv-card
+        class="setup__card setup__card--details"
+        variant="default"
+        customRadius="10px"
+        shadow="none"
+        [fullWidth]="true"
+        data-testid="create-screen-setup-details">
+        <div class="setup__details-head" data-testid="create-screen-setup-details-head">
+            <h3 class="setup__title">Screen Details</h3>
+            <ntv-toggle-button
+                label="Tag as Demo"
+                labelPosition="left"
+                color="accent_color"
+                [checked]="setupForm().isDemo().value()"
+                (toggled)="onDemoToggle($event)"
+                data-testid="create-screen-setup-demo-toggle" />
+        </div>
+
+        <div class="setup__fields" data-testid="create-screen-setup-fields">
+            @for (field of textFields; track field.key) {
+                <app-input-field
+                    type="text"
+                    [label]="field.label"
+                    [placeholder]="field.placeholder"
+                    [charLimit]="field.maxLength"
+                    [showLimitWarning]="true"
+                    [formField]="setupForm()[field.key]"
+                    [attr.data-testid]="field.testId" />
+            }
+
+            <ntv-dropdown
+                class="setup__dropdown"
+                label="Click to Select a Screen Type"
+                borderRadius="4px"
+                [options]="screenTypeOptions()"
+                [config]="screenTypeConfig"
+                [value]="setupForm().screenType().value() || null"
+                (valueChange)="onScreenTypeChange($event)"
+                data-testid="create-screen-setup-screen-type" />
+
+            <app-async-autocomplete
+                label="Select Dealer Business Name"
+                [fetcher]="fetchDealers"
+                [resolveOption]="resolveDealer"
+                [pageSize]="dealerPageSize"
+                [config]="dealerConfig"
+                [ngModel]="setupForm().dealerId().value() || null"
+                [disabled]="setupForm().isDemo().value()"
+                (ngModelChange)="onDealerChange($event)"
+                (selectionChange)="onDealerSelected($event)"
+                data-testid="create-screen-setup-dealer" />
+        </div>
+    </ntv-card>
+
+    <!-- Choose Template -->
+    <ntv-card
+        class="setup__card setup__card--templates"
+        variant="default"
+        customRadius="10px"
+        shadow="none"
+        [fullWidth]="true"
+        data-testid="create-screen-setup-templates">
+        <div class="setup__templates-head" data-testid="create-screen-setup-templates-head">
+            <h3 class="setup__title">Choose Template</h3>
+            <span class="setup__subtitle">Pick how content is split across the screen</span>
+        </div>
+
+        <div class="setup__templates-body" data-testid="create-screen-setup-templates-body">
+            @if (isTemplatesLoading()) {
+                <div class="setup__templates-grid" data-testid="create-screen-setup-templates-grid">
+                    @for (skeleton of [1, 2, 3, 4, 5, 6]; track skeleton) {
+                        <!-- Template card skeleton: preview, title, then description -->
+                        <div
+                            class="setup__template-skeleton"
+                            data-testid="create-screen-setup-template-skeleton">
+                            <ntv-skeleton variant="custom" width="100%" height="120px" />
+                            <ntv-skeleton variant="custom" width="60%" height="16px" />
+                            <ntv-skeleton variant="custom" width="85%" height="12px" />
+                        </div>
+                    }
+                </div>
+            } @else if (templates().length) {
+                <ntv-template-picker
+                    [templates]="templates()"
+                    [columns]="3"
+                    [showTopPick]="false"
+                    [selectedTemplateId]="setupForm().templateId().value() || null"
+                    (templateSelected)="selectTemplate($event)"
+                    data-testid="create-screen-setup-template-picker" />
+            } @else {
+                <p class="setup__empty" data-testid="create-screen-setup-templates-empty">
+                    No templates available.
+                </p>
+            }
+        </div>
+    </ntv-card>
+</div>
+
+<!-- Mark Screen as Demo Confirmation Modal -->
+@if (showDemoModal()) {
+    <app-confirmation-modal
+        [isVisible]="showDemoModal()"
+        [type]="'warning'"
+        [size]="'medium'"
+        [title]="demoModalTitle"
+        [message]="demoModalMessage"
+        [confirmText]="'Proceed'"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        (confirm)="onConfirmDemo()"
+        (cancel)="closeDemoModal()"
+        (modalClose)="closeDemoModal()"
+        data-testid="create-screen-setup-demo-modal" />
+}

@@ -1,0 +1,77 @@
+.assign-host-modal {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply m-0 text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply m-0 text-[#767676] text-xs font-normal leading-4;
+    }
+
+    &__dealer {
+        @apply font-bold text-[#767676];
+    }
+    &__body {
+        @apply flex flex-col gap-3;
+    }
+
+    &__field {
+        @apply flex flex-col gap-2;
+    }
+
+    &__label {
+        @apply text-sm font-bold text-custom-media-label;
+    }
+
+    &__footer {
+        @apply flex justify-end gap-2.5;
+    }
+
+    ::ng-deep .btn {
+        @apply min-w-[100px];
+    }
+
+    ::ng-deep ntv-autocomplete {
+        ntv-input {
+            --input-focus-color: var(--accent-action) !important;
+            --input-focus-border-color: var(--accent-action) !important;
+        }
+
+        .input__wrapper input:not(:placeholder-shown) {
+            font-weight: 400 !important;
+        }
+
+        .option-label {
+            @apply text-primary-600 font-normal text-sm;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .assign-host-modal__title,
+    .assign-host-modal__label {
+        @apply text-theme-fg-primary;
+    }
+
+    .assign-host-modal__subtitle,
+    .assign-host-modal__dealer {
+        @apply text-theme-fg-secondary;
+    }
+
+    .assign-host-modal__close {
+        @apply text-theme-accent-action;
+    }
+
+    ::ng-deep ntv-autocomplete .option-label {
+        @apply text-theme-fg-primary;
+    }
+}

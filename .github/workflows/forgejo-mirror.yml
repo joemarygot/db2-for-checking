@@ -1,0 +1,71 @@
+# .github/workflows/forgejo-mirror.yml
+name: Forgejo Mirror
+
+on:
+  push:
+    branches:
+      - development
+      - staging
+      - main
+      - sync-forgejo-github
+      - feature/**
+      - bugfix/**
+      - hotfix/**
+      - releaseUI-v*
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    name: Mirror current branch to Forgejo
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git identity
+        shell: bash
+        run: |
+          set -eu
+          git config user.name "github-mirror-bot"
+          git config user.email "github-mirror-bot@local"
+
+      - name: Create temporary Git askpass helper
+        shell: bash
+        run: |
+          set -eu
+          cat > .git-askpass <<'EOF'
+          #!/usr/bin/env sh
+          case "$1" in
+            *Username*) printf '%s\n' "$FORGEJO_MIRROR_USERNAME" ;;
+            *Password*) printf '%s\n' "$FORGEJO_MIRROR_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          EOF
+          chmod 700 .git-askpass
+
+      - name: Configure Forgejo mirror remote
+        shell: bash
+        run: |
+          set -eu
+          git remote remove forgejo-mirror 2>/dev/null || true
+          git remote add forgejo-mirror https://git.clevernorthforge.xyz/NTV360/ncompasstv-dashboard.git
+
+      - name: Push current branch to Forgejo
+        shell: bash
+        env:
+          FORGEJO_MIRROR_USERNAME: ${{ secrets.FORGEJO_MIRROR_USERNAME }}
+          FORGEJO_MIRROR_TOKEN: ${{ secrets.FORGEJO_MIRROR_TOKEN }}
+          GIT_ASKPASS: ${{ github.workspace }}/.git-askpass
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          set -eu
+          git push --force forgejo-mirror "HEAD:refs/heads/${{ github.ref_name }}"
+
+      - name: Cleanup temporary credentials helper
+        if: always()
+        shell: bash
+        run: |
+          rm -f .git-askpass

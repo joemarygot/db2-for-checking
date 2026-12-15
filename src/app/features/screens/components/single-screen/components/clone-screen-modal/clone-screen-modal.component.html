@@ -1,0 +1,109 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="modalClose.emit()"
+    [closeOnBackdrop]="false"
+    size="medium"
+    [modalWidth]="modalWidth"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <div class="clone-screen" data-testid="clone-screen">
+        <div class="clone-screen__header" data-testid="clone-screen-header">
+            <div class="clone-screen__heading" data-testid="clone-screen-heading">
+                <h2 class="clone-screen__title">You are cloning “{{ screenName() }}”</h2>
+                <p class="clone-screen__subtitle">
+                    Fill the basic information to continue with the cloning process.
+                </p>
+            </div>
+            <ntv-toggle-button
+                class="clone-screen__demo"
+                label="Tag as Demo"
+                labelPosition="left"
+                color="accent_color"
+                [checked]="cloneForm.isDemo().value()"
+                (toggled)="onDemoToggle($event)"
+                data-testid="clone-screen-demo-toggle" />
+        </div>
+
+        <div class="clone-screen__fields" data-testid="clone-screen-fields">
+            @for (field of textFields; track field.key) {
+                <app-input-field
+                    type="text"
+                    [label]="field.label"
+                    [placeholder]="field.placeholder"
+                    [charLimit]="field.maxLength"
+                    [showLimitWarning]="true"
+                    [formField]="cloneForm[field.key]"
+                    [attr.data-testid]="field.testId" />
+            }
+
+            <ntv-dropdown
+                class="clone-screen__dropdown"
+                label="Click to Select a Screen Type"
+                borderRadius="4px"
+                [options]="typeOptions()"
+                [config]="screenTypeConfig"
+                [value]="cloneForm.screenTypeId().value() || null"
+                (valueChange)="onScreenTypeChange($event)"
+                data-testid="clone-screen-type" />
+
+            @if (cloneForm.dealerId().value()) {
+                <div class="clone-screen__field" data-testid="clone-screen-dealer">
+                    <span class="clone-screen__label">Select Dealer Business Name</span>
+                    <div class="clone-screen__chips">
+                        <span class="filter-chip" data-testid="clone-screen-dealer-chip">
+                            <span class="filter-chip__group">Dealer:</span>
+                            <span>{{ dealerName() }}</span>
+                            <button
+                                class="filter-chip__remove"
+                                type="button"
+                                (click)="onDealerRemove()"
+                                data-testid="clone-screen-dealer-remove">
+                                &times;
+                            </button>
+                        </span>
+                    </div>
+                </div>
+
+                <app-async-autocomplete
+                    label="Select Host"
+                    [fetcher]="fetchHosts"
+                    [pageSize]="hostPageSize"
+                    [config]="hostConfig"
+                    [ngModel]="cloneForm.hostId().value() || null"
+                    (ngModelChange)="onHostChange($event)"
+                    data-testid="clone-screen-host" />
+            } @else {
+                <app-async-autocomplete
+                    label="Select Dealer Business Name"
+                    [fetcher]="fetchDealers"
+                    [pageSize]="dealerPageSize"
+                    [config]="dealerConfig"
+                    [ngModel]="null"
+                    (selectionChange)="onDealerSelected($event)"
+                    data-testid="clone-screen-dealer-search" />
+            }
+        </div>
+
+        <div class="clone-screen__footer" data-testid="clone-screen-footer">
+            <ntv-button
+                class="clone-screen__button"
+                size="xl"
+                [config]="cancelConfig"
+                [textColor]="cancelTextColor"
+                (buttonClick)="modalClose.emit()"
+                data-testid="clone-screen-cancel">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                class="clone-screen__button"
+                size="xl"
+                [config]="proceedConfig"
+                [disabled]="!canProceed()"
+                (buttonClick)="onProceed()"
+                data-testid="clone-screen-proceed">
+                Proceed
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

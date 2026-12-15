@@ -1,0 +1,19 @@
+.duplicate-files {
+    &__replace {
+        @apply flex w-full items-center justify-center gap-2 text-sm font-bold text-primary-main;
+    }
+
+    &__list {
+        @apply flex w-full flex-col items-start gap-1.5 rounded-md bg-warning-main/10 px-2.5 py-3;
+    }
+
+    &__list-item {
+        @apply w-full whitespace-nowrap text-center text-[10px] font-normal leading-3 text-warning-400;
+    }
+}
+
+:host-context(.dark) .duplicate-files {
+    &__replace {
+        @apply text-theme-fg-primary;
+    }
+}

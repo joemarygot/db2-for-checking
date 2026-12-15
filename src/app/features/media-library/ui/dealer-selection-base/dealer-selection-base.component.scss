@@ -1,0 +1,125 @@
+.filter-modal__body {
+    @apply flex flex-col gap-4;
+}
+
+.filter-field {
+    @apply flex flex-col gap-1;
+
+    &__label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+    }
+}
+
+.filter-modal__checking {
+    @apply flex min-h-[150px] items-center justify-center;
+}
+
+.filter-modal__spinner {
+    @apply h-[60px] w-[60px];
+    animation: dealer-selection-spin 0.9s linear infinite;
+}
+
+@keyframes dealer-selection-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.filter-info-box {
+    @apply flex h-11 items-center rounded border border-information-main bg-information-main/[0.12] px-3 py-2 text-sm font-bold leading-6 text-information-main;
+}
+
+:host ::ng-deep app-autocomplete {
+    .ntv-autocomplete__trigger {
+        @apply rounded border-primary-400 px-3 py-2;
+    }
+
+    .ntv-autocomplete__trigger:has(.ntv-autocomplete__icon-btn) {
+        @apply border-primary-main bg-primary-30;
+    }
+
+    .ntv-autocomplete__display-value {
+        @apply text-sm font-bold leading-6 text-primary-main;
+
+        &--placeholder {
+            @apply font-normal text-primary-600;
+        }
+    }
+
+    .ntv-autocomplete__icons:has(.ntv-autocomplete__icon-btn) .ntv-autocomplete__chevron {
+        @apply hidden;
+    }
+
+    .ntv-autocomplete__icon-btn {
+        @apply text-accent-main;
+    }
+}
+
+.assign-to {
+    @apply flex flex-wrap items-center gap-2;
+
+    &__label {
+        @apply mr-1 text-sm font-bold leading-6 text-primary-600;
+    }
+
+    &__chip {
+        @apply inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-solid border-primary-200 bg-white px-3 text-sm font-semibold text-primary-600;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &:hover {
+            @apply border-primary-400;
+        }
+
+        &--active {
+            @apply border-accent-main bg-accent-30 text-accent-main;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .filter-field__label,
+    .assign-to__label {
+        @apply text-theme-fg-secondary;
+    }
+
+    .filter-info-box {
+        @apply text-information-400;
+    }
+
+    .assign-to__chip {
+        @apply border-theme-container-border bg-theme-bg-active text-theme-fg-secondary;
+
+        &:hover {
+            @apply border-theme-fg-secondary;
+        }
+
+        &--active {
+            @apply border-theme-accent-action bg-theme-accent-action/[.12] text-theme-accent-action;
+        }
+    }
+
+    ::ng-deep app-autocomplete {
+        .ntv-autocomplete__trigger {
+            @apply border-theme-container-border bg-theme-bg-active;
+        }
+
+        .ntv-autocomplete__trigger:has(.ntv-autocomplete__icon-btn) {
+            @apply border-theme-fg-secondary bg-theme-bg-active;
+        }
+
+        .ntv-autocomplete__display-value {
+            @apply text-theme-fg-primary;
+
+            &--placeholder {
+                @apply text-theme-fg-secondary;
+            }
+        }
+
+        .ntv-autocomplete__icon-btn {
+            @apply text-theme-accent-action;
+        }
+    }
+}

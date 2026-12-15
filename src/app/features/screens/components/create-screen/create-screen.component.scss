@@ -1,0 +1,129 @@
+:host(.create-screen-host--fill) {
+    @apply h-full overflow-hidden;
+}
+
+.create-screen {
+    @apply mx-auto flex w-full min-w-0 max-w-[1540px] flex-col gap-5 overflow-x-hidden;
+
+    &--fill {
+        @apply h-full min-h-0;
+    }
+
+    &__stepper {
+        @apply block shrink-0 rounded-[10px] border border-gray-200 bg-white p-5;
+
+        ::ng-deep {
+            .step__content {
+                @apply gap-2 pr-2;
+            }
+
+            .step__number {
+                @apply m-0 size-9 shrink-0 border-0 bg-gray-200 text-xs font-bold leading-5 text-primary-600;
+            }
+
+            .step--active .step__number,
+            .step--completed .step__number {
+                @apply border-0 bg-gradient-sunset text-white;
+            }
+
+            .step--completed .step__number {
+                @apply bg-accent-main bg-none;
+
+                > span {
+                    @apply hidden;
+                }
+
+                &::after {
+                    @apply mb-[2px] block h-[10px] w-[5px] rotate-45 border-b-2 border-r-2 border-solid border-white content-[''];
+                }
+            }
+
+            .step--active.step--active .step__label,
+            .step--completed.step--completed .step__label,
+            .step--inactive.step--inactive .step__label {
+                @apply text-sm font-medium leading-5 text-primary-main;
+            }
+
+            .step__connector:after {
+                @apply mx-0 h-px;
+            }
+        }
+    }
+
+    &__content {
+        @apply min-w-0;
+
+        .create-screen--fill > & {
+            @apply min-h-0 flex-1 overflow-hidden;
+        }
+
+        > div {
+            @apply min-h-0 w-full;
+        }
+
+        .create-screen__step--fill {
+            @apply h-full;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    }
+
+    &__footer {
+        @apply flex shrink-0 items-center justify-end gap-3;
+
+        &--narrow {
+            @apply mx-auto w-full max-w-[900px];
+        }
+    }
+
+    &__button {
+        @apply block w-[100px];
+
+        &--wide {
+            @apply w-auto;
+        }
+    }
+}
+
+:host-context(.dark) .create-screen__stepper {
+    @apply border-theme-container-border bg-theme-bg-surface;
+
+    ::ng-deep {
+        .step__number {
+            @apply bg-theme-bg-active text-theme-fg-secondary;
+        }
+
+        .step--active .step__number,
+        .step--completed .step__number {
+            @apply bg-theme-accent-action bg-none text-white;
+        }
+
+        .step--active.step--active .step__label,
+        .step--completed.step--completed .step__label,
+        .step--inactive.step--inactive .step__label {
+            @apply text-theme-fg-primary;
+        }
+
+        .step--inactive.step--inactive .step__label {
+            @apply text-theme-fg-secondary;
+        }
+
+        .step__connector:after {
+            background-color: var(--container-border);
+        }
+    }
+}
+
+:host-context(.dark) .create-screen__footer ::ng-deep [data-testid='create-screen-back'] .btn {
+    background-color: transparent !important;
+    background-image: none !important;
+    border: 1px solid var(--fg-secondary) !important;
+    color: var(--fg-secondary) !important;
+
+    &:hover {
+        border-color: var(--accent-action) !important;
+        color: var(--accent-action) !important;
+    }
+}

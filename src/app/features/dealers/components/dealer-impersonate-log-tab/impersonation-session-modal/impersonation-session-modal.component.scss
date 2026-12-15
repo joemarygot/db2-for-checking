@@ -1,0 +1,197 @@
+.session-modal {
+    @apply fixed inset-0 z-[1100] flex items-center justify-center bg-primary-950/40 p-4;
+
+    &__card {
+        @apply flex max-h-full w-full max-w-[956px] flex-col gap-4 overflow-auto rounded-xl bg-white p-4;
+        @apply dark:bg-theme-bg-surface;
+    }
+
+    &__header {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    &__title {
+        @apply m-0 truncate text-sm font-semibold text-primary-main;
+        @apply dark:text-theme-fg-primary;
+    }
+
+    &__close {
+        @apply flex cursor-pointer items-center justify-center border-0 bg-transparent p-1 text-accent-main;
+    }
+
+    &__body {
+        @apply grid gap-3 md:grid-cols-[minmax(0,1fr)_274px];
+    }
+
+    &__player {
+        @apply flex min-w-0 flex-col overflow-hidden rounded-lg border border-solid border-accent-main;
+    }
+
+    &__screen {
+        @apply relative flex flex-1 flex-col bg-white;
+    }
+
+    &__app-bar {
+        @apply flex h-[44px] items-center gap-9 bg-primary-main px-4;
+    }
+
+    &__brand {
+        @apply text-[11px] font-bold text-white;
+
+        span {
+            @apply text-accent-main;
+        }
+    }
+
+    &__nav {
+        @apply flex flex-1 gap-6;
+
+        span {
+            @apply h-[3px] w-12 rounded-full bg-primary-400;
+        }
+    }
+
+    &__role {
+        @apply text-[9px] font-semibold text-white;
+    }
+
+    &__page {
+        @apply flex flex-col gap-3 px-4 pb-3 pt-4;
+    }
+
+    &__page-title {
+        @apply text-base font-bold text-primary-main;
+    }
+
+    &__stats {
+        @apply grid grid-cols-3 gap-2;
+    }
+
+    &__stat {
+        @apply flex items-center gap-2 rounded border border-solid border-primary-100 px-2 py-1.5;
+
+        b {
+            @apply text-lg font-bold text-accent-main;
+        }
+
+        span {
+            @apply text-[9px] text-primary-main;
+        }
+    }
+
+    &__filters {
+        @apply flex items-center gap-2;
+    }
+
+    &__filter-btn {
+        @apply rounded bg-accent-main px-2 py-1 text-[8px] font-semibold text-white;
+    }
+
+    &__filter {
+        @apply h-3 w-20 rounded-sm border border-solid border-primary-100;
+    }
+
+    &__table {
+        @apply flex flex-col rounded border border-solid border-primary-100;
+    }
+
+    &__row {
+        @apply grid grid-cols-3 border-0 border-t border-solid border-primary-100 px-2 py-[7px] text-[8px] text-primary-500;
+
+        &--head {
+            @apply border-t-0 font-semibold text-primary-main;
+        }
+    }
+
+    &__big-play {
+        @apply absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-primary-700/80 text-white;
+
+        &--playing {
+            @apply opacity-0 transition-opacity;
+        }
+    }
+
+    &__screen:hover &__big-play--playing {
+        @apply opacity-100;
+    }
+
+    &__pause-icon {
+        @apply block h-3.5 w-3 border-0 border-x-[3px] border-solid border-white;
+
+        &--small {
+            @apply h-2.5 w-2 border-x-2;
+        }
+    }
+
+    &__controls {
+        @apply flex items-center gap-3 bg-primary-main px-4 py-2.5;
+    }
+
+    &__control {
+        @apply flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-white;
+    }
+
+    &__progress {
+        @apply relative h-1 flex-1 cursor-pointer overflow-hidden rounded-full bg-primary-500;
+    }
+
+    &__progress-fill {
+        @apply absolute inset-y-0 left-0 rounded-full bg-accent-main;
+    }
+
+    &__time {
+        @apply whitespace-nowrap text-[10px] font-semibold text-white;
+    }
+
+    &__details {
+        @apply flex min-w-0 flex-col gap-2 rounded-lg border border-solid border-primary-100 p-3.5;
+        @apply dark:border-theme-container-border;
+    }
+
+    &__details-title {
+        @apply m-0 border-0 border-b border-solid border-primary-100 pb-1.5 text-sm font-bold text-primary-main;
+        @apply dark:border-theme-container-border dark:text-theme-fg-primary;
+    }
+
+    &__pair {
+        @apply grid grid-cols-2 gap-3;
+
+        div {
+            @apply flex flex-col gap-1;
+        }
+    }
+
+    &__section {
+        @apply mt-1 text-xs font-bold text-primary-main;
+        @apply dark:text-theme-fg-primary;
+    }
+
+    &__label {
+        @apply text-[10px] text-primary-500;
+        @apply dark:text-theme-fg-secondary;
+    }
+
+    &__value {
+        @apply text-[11px] font-medium text-primary-main;
+        @apply dark:text-theme-fg-primary;
+    }
+
+    &__notes {
+        @apply m-0 text-[11px] text-primary-500;
+        @apply dark:text-theme-fg-secondary;
+    }
+
+    &__actions {
+        @apply m-0 flex min-h-[200px] flex-1 list-none flex-col gap-3 rounded-md border border-solid border-primary-100 p-3;
+        @apply dark:border-theme-container-border;
+
+        li {
+            @apply grid grid-cols-[58px_minmax(0,1fr)] gap-2 text-[10px] text-primary-main;
+            @apply dark:text-theme-fg-primary;
+        }
+    }
+
+    &__action-time {
+        @apply text-primary-500;
+    }
+}

@@ -1,0 +1,174 @@
+<ng-template #subNavBarContent>
+    <ntv-button
+        variant="primary"
+        size="lg"
+        data-testid="widgets-create"
+        (buttonClick)="createWidget()">
+        <span class="widgets__create">
+            <svg width="14" height="14">
+                <use [attr.href]="spritePath + '#plus'" />
+            </svg>
+            Create Widget
+        </span>
+    </ntv-button>
+</ng-template>
+
+<div class="widgets layout-spacing" data-testid="widgets">
+    <div class="widgets__stats" data-testid="widgets-stats">
+        @for (card of statCards(); track card.data.title) {
+            <div
+                class="widgets__stat"
+                [class]="'widgets__stat--' + card.tone"
+                data-testid="widgets-stat">
+                <app-stats-card
+                    width="100%"
+                    height="140px"
+                    [statsData]="card.data"
+                    [isLoading]="isLoading() && widgets().length === 0"
+                    [hasTotal]="true"
+                    [showTrendSign]="true" />
+            </div>
+        }
+    </div>
+
+    <div class="widgets__toolbar toolbar-outlined" data-testid="widgets-toolbar">
+        <app-table-toolbar
+            placeholder="Search by Widget or Category"
+            [buttons]="[]"
+            [filterDropdownRef]="filterDropdown()"
+            (searchValueChange)="onSearch($event)">
+            <ng-container leftActions>
+                <app-filter-dropdown
+                    type="grouped"
+                    data-testid="widgets-filter"
+                    [groupedOptions]="filterOptions"
+                    (groupedOptionsChanged)="onFilterChange($event)" />
+            </ng-container>
+        </app-table-toolbar>
+        <div class="widget-views" data-testid="widgets-views">
+            <button
+                type="button"
+                class="widget-views__button"
+                [class.widget-views__button--active]="view() === 'grid'"
+                title="Grid view"
+                data-testid="widgets-view-grid"
+                (click)="view.set('grid')">
+                <svg width="16" height="16">
+                    <use [attr.href]="spritePath + '#grid-view-glyph'" />
+                </svg>
+            </button>
+            <button
+                type="button"
+                class="widget-views__button"
+                [class.widget-views__button--active]="view() === 'list'"
+                title="List view"
+                data-testid="widgets-view-list"
+                (click)="view.set('list')">
+                <svg width="16" height="16">
+                    <use [attr.href]="spritePath + '#list-view-glyph'" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    @if (view() === 'grid') {
+        <div class="widgets__cards" data-testid="widgets-cards">
+            @for (widget of filteredWidgets(); track widget.id) {
+                <article
+                    class="widgets__card"
+                    [class.widgets__card--off]="!widget.isEnabled"
+                    data-testid="widgets-card">
+                    <div class="widgets__banner" [class]="'widget-tone--' + widget.tone">
+                        <svg class="widgets__ghost" width="92" height="92">
+                            <use [attr.href]="spritePath + '#' + widget.icon" />
+                        </svg>
+                    </div>
+                    <span class="widgets__icon" [class]="'widget-tone--' + widget.tone">
+                        <svg width="18" height="18">
+                            <use [attr.href]="spritePath + '#' + widget.icon" />
+                        </svg>
+                    </span>
+                    <div class="widgets__body" data-testid="widgets-card-body">
+                        <div class="widgets__name">
+                            <b>{{ widget.name }}</b>
+                            <span
+                                class="widget-tag"
+                                [class]="'widget-tone--' + toneOf(widget.category)"
+                                >{{ widget.category }}</span
+                            >
+                        </div>
+                        <p class="widgets__hint widgets__hint--clamp" [title]="widget.description">
+                            {{ widget.description }}
+                        </p>
+                    </div>
+                    <div class="widgets__footer" data-testid="widgets-card-footer">
+                        <span
+                            ><b>{{ widget.count }}</b> {{ countLabel() }}</span
+                        >
+                        <ntv-button
+                            variant="primary"
+                            size="xs"
+                            data-testid="widgets-manage"
+                            (buttonClick)="openWidget(widget.kind)">
+                            Manage →
+                        </ntv-button>
+                    </div>
+                </article>
+            } @empty {
+                @if (!isLoading()) {
+                    <p class="widgets__hint" data-testid="widgets-empty">
+                        No widgets match your search or filters.
+                    </p>
+                }
+            }
+        </div>
+    } @else {
+        <div class="main-table-container" data-testid="widgets-list">
+            <h2 class="widgets__heading">Widgets</h2>
+            <app-table
+                tableTitle="Widgets"
+                tableHeight="420px"
+                paddingX="16px"
+                [fitToWidth]="true"
+                [columns]="columns()"
+                [data]="filteredWidgets()"
+                [loading]="isLoading()"
+                [totalDataLength]="filteredWidgets().length"
+                [showItemCount]="false"
+                [showColumnSettings]="false">
+                <ng-template ntvTableCell="name" let-row="row">
+                    <span class="widgets__namecell">
+                        <span class="widgets__mini" [class]="'widget-tone--' + row.tone">
+                            <svg width="14" height="14">
+                                <use [attr.href]="spritePath + '#' + row.icon" />
+                            </svg>
+                        </span>
+                        <button type="button" class="widgets__link" (click)="openWidget(row.kind)">
+                            {{ row.name }}
+                        </button>
+                    </span>
+                </ng-template>
+                <ng-template ntvTableCell="category" let-row="row">
+                    <span class="widget-tag" [class]="'widget-tone--' + toneOf(row.category)">{{
+                        row.category
+                    }}</span>
+                </ng-template>
+                <ng-template ntvTableCell="actions" let-row="row">
+                    <button
+                        type="button"
+                        class="widget-icon-button"
+                        [title]="'View ' + row.name"
+                        (click)="openWidget(row.kind)">
+                        <svg width="16" height="16">
+                            <use [attr.href]="spritePath + '#eye-glyph'" />
+                        </svg>
+                    </button>
+                </ng-template>
+            </app-table>
+        </div>
+    }
+
+    <p class="widgets__showing" data-testid="widgets-showing">
+        Showing {{ filteredWidgets().length }} of {{ widgets().length }} widgets
+    </p>
+</div>

@@ -1,0 +1,52 @@
+<div class="table-panel" data-testid="table-panel-table-panel-div">
+    <div class="table-panel__toolbar" data-testid="table-panel-toolbar">
+        <app-table-toolbar
+            [placeholder]="placeholder()"
+            [buttons]="toolbarButtons()"
+            [filterDropdownRef]="activeFilterDropdown()"
+            [additionalChips]="additionalChips()"
+            (actionClick)="toolbarAction.emit($event)"
+            (searchValueChange)="searchValueChange.emit($event)">
+            <!--
+                Wrap projected toolbar controls in a single `leftActions` node.
+                `display: contents` removes the box from layout so each projected
+                child is still a direct flex-child of the toolbar's left rail.
+            -->
+            <div leftActions class="toolbar-actions-wrapper" data-testid="toolbar-actions-wrapper">
+                <ng-content select="[toolbar-actions]"></ng-content>
+            </div>
+        </app-table-toolbar>
+    </div>
+
+    <div
+        class="table-panel__table main-table-container"
+        data-testid="table-panel-table-panel-table-div">
+        <app-table
+            [columns]="columns()"
+            [data]="data()"
+            [totalDataLength]="totalDataLength()"
+            [filterEnabled]="filterEnabled()"
+            [sortArrows]="sortArrows()"
+            [headerDividers]="headerDividers()"
+            [stickySortOrder]="stickySortOrder()"
+            [newColumnSortOrder]="newColumnSortOrder()"
+            [loading]="loading()"
+            [loadingOverlay]="loadingOverlay()"
+            [tableTitle]="tableTitle()"
+            [tableTags]="tableTags()"
+            [paddingY]="paddingY()"
+            [rowAccentField]="rowAccentField()"
+            [rowAccentColors]="rowAccentColors()"
+            [tableHeight]="tableHeight()"
+            [fitToWidth]="fitToWidth()"
+            [hasCheckBox]="hasCheckBox()"
+            [showColumnSettings]="showColumnSettings()"
+            [cellTemplateRefs]="cellTemplates()"
+            (actionClick)="actionClick.emit($event)"
+            (cellClick)="cellClick.emit($event)"
+            (selectionChange)="selectionChange.emit($event)"
+            (showMoreRequested)="showMoreRequested.emit()"
+            (tableStateChange)="tableStateChange.emit($event)"
+            (resetClick)="resetClick.emit($event)" />
+    </div>
+</div>

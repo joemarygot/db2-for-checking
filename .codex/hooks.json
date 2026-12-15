@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'C:\\Users\\maraat\\Documents\\Jesse Files\\Projects\\ncompasstv-dashboard\\.codex\\hooks\\block-env.mjs'"
+          }
+        ]
+      }
+    ]
+  }
+}

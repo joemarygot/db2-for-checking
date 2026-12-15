@@ -1,0 +1,102 @@
+:host {
+    --tools-surface: #ffffff;
+    --tools-border: #e5e7eb;
+    --tools-text: #091635;
+    --tools-muted: #586176;
+}
+
+:host-context(.dark) {
+    --tools-surface: var(--bg-surface);
+    --tools-border: var(--container-border);
+    --tools-text: var(--fg-primary);
+    --tools-muted: var(--fg-secondary);
+}
+
+.tools {
+    @apply flex flex-col gap-5;
+    color: var(--tools-text);
+
+    &__stats {
+        @apply grid grid-cols-1 gap-5 xl:grid-cols-3;
+    }
+
+    &__filters {
+        @apply inline-flex flex-wrap gap-3;
+    }
+
+    &__control {
+        @apply w-full h-10 px-3 text-sm rounded border border-solid;
+        background: var(--tools-surface);
+        border-color: var(--tools-border);
+        color: var(--tools-text);
+        font-family: inherit;
+    }
+
+    &__heading {
+        @apply m-0 mb-1 text-base font-bold;
+        color: var(--tools-text);
+    }
+
+    &__hint {
+        @apply m-0 text-xs leading-5;
+        color: var(--tools-muted);
+    }
+
+    &__console {
+        @apply grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(340px,1fr)];
+    }
+
+    &__panel {
+        @apply flex flex-col gap-3 p-5 rounded-[10px] border border-solid;
+        background: var(--tools-surface);
+        border-color: var(--tools-border);
+    }
+
+    &__terminal {
+        @apply flex-1 min-h-[360px] p-5 text-sm leading-6 text-white rounded-md border-0 resize-none bg-primary-950;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    &__terminal-footer {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    &__action {
+        @apply flex items-center justify-between gap-4 p-4 rounded-md border border-solid;
+        border-color: var(--tools-border);
+    }
+
+    &__action-title {
+        @apply m-0 text-sm font-bold;
+    }
+
+    &__row-actions {
+        @apply inline-flex gap-2;
+    }
+
+    &__icon-button {
+        @apply inline-flex items-center justify-center w-7 h-7 p-0 bg-transparent border-0 rounded cursor-pointer text-accent-main;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &:hover {
+            @apply bg-accent-main/[.12];
+        }
+    }
+
+    &__dialog {
+        @apply flex flex-col gap-5 p-5;
+        color: var(--tools-text);
+    }
+
+}
+
+:host-context(.dark) ::ng-deep app-tabs .tab.active {
+    @apply border-theme-fg-primary text-theme-fg-primary;
+}
+
+:host ::ng-deep app-pagination-info .pagination-info {
+    @apply mt-0;
+}

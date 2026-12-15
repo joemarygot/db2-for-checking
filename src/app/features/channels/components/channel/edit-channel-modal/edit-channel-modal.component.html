@@ -1,0 +1,169 @@
+<ntv-modal
+    class="edit-channel-modal"
+    [isVisible]="isVisible()"
+    (modalClose)="onRequestClose()"
+    size="medium"
+    modalWidth="520px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onRequestClose()" />
+    <div class="edit-channel" data-testid="edit-channel-modal">
+        <div class="edit-channel__header" data-testid="edit-channel-header">
+            <div class="edit-channel__heading" data-testid="edit-channel-heading">
+                <h2 class="edit-channel__title">Channel Details</h2>
+                <p class="edit-channel__subtitle">Modify the information of this Channel.</p>
+            </div>
+        </div>
+
+        @if (saveError()) {
+            <p class="edit-channel__error" role="alert" data-testid="edit-channel-save-error">
+                {{ saveError() }}
+            </p>
+        }
+
+        <div class="edit-channel__body" data-testid="edit-channel-body">
+            <div class="edit-channel__field" data-testid="edit-channel-name-field">
+                <ntv-input
+                    [nativeAutocomplete]="false"
+                    label="Channel Name"
+                    placeholder="Enter a channel name"
+                    type="text"
+                    [maxLength]="100"
+                    [ngModel]="channelName()"
+                    (ngModelChange)="channelName.set($event)"
+                    data-testid="edit-channel-name-input"></ntv-input>
+            </div>
+
+            <div class="edit-channel__field" data-testid="edit-channel-description-field">
+                <ntv-input
+                    [nativeAutocomplete]="false"
+                    label="Description"
+                    placeholder="Describe this channel"
+                    type="text"
+                    [maxLength]="255"
+                    [ngModel]="description()"
+                    (ngModelChange)="description.set($event)"
+                    data-testid="edit-channel-description-input"></ntv-input>
+            </div>
+
+            <div
+                class="edit-channel__field edit-channel__field--genre"
+                data-testid="edit-channel-genre-field">
+                <ntv-autocomplete
+                    label="Genre"
+                    [options]="genreOptions()"
+                    [value]="selectedGenreIds()"
+                    [config]="{ multiple: true, optionCheckbox: true }"
+                    (selectionChange)="onGenreSelectionChange($event)"
+                    data-testid="edit-channel-genre-select" />
+            </div>
+
+            @if (showThumbnail()) {
+                <div class="edit-channel__field" data-testid="edit-channel-thumbnail-field">
+                    <span class="edit-channel__label">Thumbnail</span>
+                    <div class="edit-channel__thumbnail" data-testid="edit-channel-thumbnail">
+                        <img
+                            class="edit-channel__thumbnail-image"
+                            [src]="thumbnailPreview() || defaultThumbnail"
+                            alt=""
+                            (error)="onThumbnailError($event)" />
+
+                        <div
+                            class="edit-channel__thumbnail-copy"
+                            data-testid="edit-channel-thumbnail-copy">
+                            <span class="edit-channel__thumbnail-title">Change Thumbnail</span>
+                            @if (thumbnailError()) {
+                                <span
+                                    class="edit-channel__thumbnail-error"
+                                    role="alert"
+                                    data-testid="edit-channel-thumbnail-error">
+                                    {{ thumbnailError() }}
+                                </span>
+                            } @else {
+                                <span class="edit-channel__thumbnail-hint">
+                                    Upload or generate a new image for this channel
+                                </span>
+                            }
+                        </div>
+
+                        <div
+                            class="edit-channel__thumbnail-actions"
+                            data-testid="edit-channel-thumbnail-actions">
+                            <button
+                                type="button"
+                                class="edit-channel__thumbnail-action edit-channel__thumbnail-action--upload"
+                                [disabled]="isSaving()"
+                                (click)="onPickThumbnail()"
+                                title="Upload an image"
+                                data-testid="edit-channel-upload-thumbnail-btn">
+                                <svg width="15" height="15">
+                                    <use [attr.href]="spritePath + '#' + icons['upload']"></use>
+                                </svg>
+                            </button>
+                            <button
+                                type="button"
+                                class="edit-channel__thumbnail-action edit-channel__thumbnail-action--generate"
+                                [disabled]="isSaving()"
+                                (click)="onGenerateThumbnail()"
+                                title="Generate an image with AI"
+                                data-testid="edit-channel-generate-thumbnail-btn">
+                                <svg width="15" height="15">
+                                    <use [attr.href]="spritePath + '#' + icons['sparkles']"></use>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <input
+                            #thumbnailInput
+                            class="hidden"
+                            type="file"
+                            [accept]="thumbnailAccept"
+                            (change)="onThumbnailSelected($event)"
+                            data-testid="edit-channel-thumbnail-input" />
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="edit-channel__actions" data-testid="edit-channel-actions">
+            <ntv-button
+                variant="primary"
+                color="custom"
+                customColor="#e5e7eb"
+                size="xl"
+                customRadius="4px"
+                [gradient]="false"
+                [disabled]="isSaving()"
+                (buttonClick)="onRequestClose()">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                class="edit-channel__submit"
+                variant="primary"
+                size="xl"
+                customRadius="4px"
+                [disabled]="!canSave()"
+                (buttonClick)="onSave()">
+                {{ isSaving() ? 'Saving...' : 'Save' }}
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>
+
+@if (showUnsavedModal()) {
+    <app-unsaved-modal
+        [isVisible]="showUnsavedModal()"
+        title="Unsaved Changes"
+        message="You have unsaved changes to this channel. If you leave now, those changes will be lost."
+        cancelLabel="Keep Editing"
+        confirmLabel="Discard"
+        (confirm)="onUnsavedDecision($event)" />
+}
+
+<app-saving-modal
+    [isVisible]="isSaving()"
+    message="Please wait while this channel's changes are being saved." />
+
+<app-ai-image-modal #aiImageModal (imageGenerated)="onAiImageGenerated($event)" />

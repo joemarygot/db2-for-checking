@@ -1,0 +1,82 @@
+<ntv-modal
+    class="edit-collection-modal"
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    size="small"
+    modalWidth="500px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="edit-collection" data-testid="edit-collection-modal">
+        <div class="edit-collection__header" data-testid="edit-collection-header">
+            <div class="edit-collection__heading">
+                <h2 class="edit-collection__title">Edit Collection</h2>
+                <p class="edit-collection__subtitle">
+                    Modify the information or reorder this collection.
+                </p>
+            </div>
+        </div>
+
+        @if (errorMessage()) {
+            <p class="edit-collection__error" data-testid="edit-collection-error">
+                {{ errorMessage() }}
+            </p>
+        }
+
+        <div class="edit-collection__body" data-testid="edit-collection-body">
+            <!-- Collection Name -->
+            <div class="edit-collection__field" data-testid="edit-collection-name-field">
+                <ntv-input
+                    [label]="'Collection Name (' + nameMaxLength + ' characters only)'"
+                    placeholder="Enter a collection name"
+                    type="text"
+                    size="md"
+                    [maxLength]="nameMaxLength"
+                    [ngModel]="collectionName()"
+                    (ngModelChange)="collectionName.set($event)"
+                    data-testid="edit-collection-name-input" />
+            </div>
+
+            <!-- Position -->
+            <div class="edit-collection__field" data-testid="edit-collection-position-field">
+                <ntv-dropdown
+                    label="Position"
+                    [options]="positionOptions()"
+                    [value]="position()"
+                    [fullWidth]="true"
+                    [config]="dropdownConfig"
+                    minWidth="0"
+                    maxWidth="100%"
+                    (valueChange)="onPositionChange($event)"
+                    data-testid="edit-collection-position-dropdown" />
+            </div>
+        </div>
+
+        <div class="edit-collection__actions" data-testid="edit-collection-actions">
+            <ntv-button
+                variant="primary"
+                color="custom"
+                [customColor]="cancelColor"
+                size="xl"
+                customRadius="4px"
+                [gradient]="false"
+                [disabled]="isSaving()"
+                (buttonClick)="onClose()"
+                data-testid="edit-collection-cancel">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                variant="primary"
+                size="xl"
+                customRadius="4px"
+                [loading]="isSaving()"
+                [disabled]="!canSave()"
+                (buttonClick)="onSave()"
+                data-testid="edit-collection-save">
+                Save
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

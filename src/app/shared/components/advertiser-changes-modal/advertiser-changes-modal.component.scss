@@ -1,0 +1,74 @@
+.changes {
+    @apply flex flex-col gap-5 p-5;
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply m-0 text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__hint {
+        @apply m-0 text-primary-500 text-xs font-normal leading-4;
+    }
+
+    &__list {
+        @apply flex flex-col gap-2 m-0 p-0 list-none;
+    }
+
+    &__item {
+        @apply grid items-center gap-2 px-3 py-2 text-sm rounded-md border border-solid border-primary-100;
+        grid-template-columns: 5.5rem 1fr auto 1fr;
+    }
+
+    &__label {
+        @apply font-semibold text-primary-main;
+    }
+
+    &__before {
+        @apply text-primary-500 line-through break-all;
+    }
+
+    &__arrow {
+        @apply text-primary-400;
+    }
+
+    &__after {
+        @apply text-success-500 break-all;
+    }
+
+    &__actions {
+        @apply flex justify-end gap-3;
+    }
+}
+
+:host ::ng-deep .changes__actions button.btn--secondary:not(:disabled) {
+    @apply bg-transparent border-primary-300 text-primary-main !important;
+}
+
+:host-context(.dark) {
+    .changes {
+        &__title,
+        &__label {
+            @apply text-theme-fg-primary;
+        }
+
+        &__hint,
+        &__before,
+        &__arrow {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__item {
+            @apply border-theme-container-border;
+        }
+
+        &__after {
+            @apply text-success-400;
+        }
+    }
+
+    ::ng-deep .changes__actions button.btn--secondary:not(:disabled) {
+        @apply border-theme-container-border text-theme-fg-secondary #{!important};
+    }
+}

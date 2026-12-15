@@ -1,0 +1,324 @@
+<div class="publish" [class.publish--demo]="isDemo()" data-testid="create-screen-publish">
+    <div class="publish__row" data-testid="create-screen-publish-row">
+        <!-- Hosts: a demo screen isn't tied to a host, so it only gets the screen preview -->
+        @if (!isDemo()) {
+            <section
+                class="publish__card publish__card--hosts"
+                data-testid="create-screen-hosts-card">
+                <div class="publish__hosts" data-testid="create-screen-hosts-inner">
+                    <div class="publish__head" data-testid="create-screen-hosts-head">
+                        <h3 class="publish__title">Hosts</h3>
+                        <button
+                            type="button"
+                            class="publish__reload"
+                            (click)="reloadHosts()"
+                            data-testid="create-screen-reload-hosts">
+                            <span>Reload Hosts</span>
+                            <svg width="14" height="14">
+                                <use
+                                    [attr.href]="
+                                        spritePath + '#' + icons['arrowRotateRight']
+                                    "></use>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <app-async-autocomplete
+                        class="publish__host-search"
+                        [showLabel]="false"
+                        [fetcher]="fetchHosts"
+                        [reloadKey]="dealerId()"
+                        [resolveOption]="resolveHost"
+                        [pageSize]="hostPageSize"
+                        [config]="hostConfig"
+                        [ngModel]="selection().hostId || null"
+                        (selectionChange)="onHostSelected($event)"
+                        data-testid="create-screen-host-search" />
+
+                    <div class="publish__licenses" data-testid="create-screen-licenses">
+                        @if (!hostId()) {
+                            <div class="publish__empty" data-testid="create-screen-licenses-empty">
+                                <svg width="32" height="32">
+                                    <use [attr.href]="spritePath + '#' + icons['idCard']"></use>
+                                </svg>
+                                <p class="publish__empty-text">
+                                    Select a <strong>Host</strong> above to see available
+                                    <strong>Licenses</strong>.
+                                </p>
+                            </div>
+                        } @else if (isLoadingLicenses()) {
+                            <!-- License rows skeleton: section title, then toggle, key and date -->
+                            <div
+                                class="publish__skeleton"
+                                data-testid="create-screen-licenses-loading">
+                                <ntv-skeleton
+                                    class="publish__skeleton-block"
+                                    variant="custom"
+                                    width="208px"
+                                    height="20px" />
+                                @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+                                    <div
+                                        class="license-row"
+                                        data-testid="create-screen-license-skeleton">
+                                        <div class="license-row__main">
+                                            <ntv-skeleton
+                                                class="publish__skeleton-block"
+                                                variant="custom"
+                                                width="44px"
+                                                height="24px"
+                                                borderRadius="9999px" />
+                                            <ntv-skeleton
+                                                class="publish__skeleton-block"
+                                                variant="custom"
+                                                width="224px"
+                                                height="12px" />
+                                        </div>
+                                        <ntv-skeleton
+                                            class="publish__skeleton-block"
+                                            variant="custom"
+                                            width="112px"
+                                            height="12px" />
+                                    </div>
+                                }
+                            </div>
+                        } @else {
+                            <!-- Licenses at this host -->
+                            <div class="publish__actions" data-testid="create-screen-actions">
+                                <app-button
+                                    label="Generate License"
+                                    iconKey="id-card"
+                                    variant="secondary"
+                                    size="xl"
+                                    [iconSize]="{ width: 14, height: 14 }"
+                                    (buttonClick)="showGenerateModal.set(true)"
+                                    data-testid="create-screen-add-licenses" />
+                                <app-button
+                                    label="Bulk Set Installation Date"
+                                    iconKey="calendar-small"
+                                    variant="primary"
+                                    size="xl"
+                                    [iconSize]="{ width: 14, height: 14 }"
+                                    [disabled]="!selectedCount()"
+                                    (buttonClick)="
+                                        selectedCount() && openDatePicker('bulk', $event)
+                                    "
+                                    data-testid="create-screen-bulk-date" />
+                            </div>
+                            <div
+                                class="publish__section-head"
+                                data-testid="create-screen-assigned-head">
+                                <h4 class="publish__section-title">
+                                    Licenses assigned to this host
+                                </h4>
+                            </div>
+
+                            @for (row of assignedRows(); track row.licenseId) {
+                                <div
+                                    class="license-row"
+                                    [class.license-row--locked]="row.hasScreen"
+                                    [attr.data-testid]="'create-screen-license-' + row.licenseId">
+                                    <div class="license-row__main">
+                                        <ntv-toggle-button
+                                            color="accent_color"
+                                            [checked]="isSelected(row)"
+                                            [disabled]="row.hasScreen"
+                                            (toggled)="onToggle(row, $event)" />
+                                        <span class="license-row__key">{{ row.licenseKey }}</span>
+                                    </div>
+                                    @if (!row.hasScreen) {
+                                        <div class="license-row__date">
+                                            <span
+                                                class="license-row__date-text"
+                                                [class.license-row__date-text--set]="
+                                                    !!dateLabels()[row.licenseId]
+                                                ">
+                                                {{ dateLabels()[row.licenseId] ?? emptyDateLabel }}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                class="license-row__fab"
+                                                [class.license-row__fab--active]="isDateOpen(row)"
+                                                [disabled]="!isSelected(row)"
+                                                (click)="openDatePicker(row, $event)"
+                                                [attr.data-testid]="
+                                                    'create-screen-license-date-' + row.licenseId
+                                                ">
+                                                <svg
+                                                    class="license-row__fab-icon"
+                                                    width="10"
+                                                    height="10">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + icons['calendarTiny']
+                                                        "></use>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            } @empty {
+                                <p class="publish__note">This host has no licenses yet.</p>
+                            }
+
+                            <!-- Licenses at no host -->
+                            <div class="publish__section-head publish__section-head--stacked">
+                                <h4 class="publish__section-title">Unassigned Licenses</h4>
+                                <p class="publish__section-note">
+                                    Licenses not assigned to any hosts
+                                </p>
+                            </div>
+
+                            @for (row of unassignedRows(); track row.licenseId) {
+                                <!-- A license already playing a screen is locked, as in the host list. -->
+                                <div
+                                    class="license-row"
+                                    [class.license-row--locked]="row.hasScreen"
+                                    [attr.data-testid]="'create-screen-license-' + row.licenseId">
+                                    <div class="license-row__main">
+                                        <ntv-toggle-button
+                                            color="accent_color"
+                                            [checked]="isSelected(row)"
+                                            [disabled]="row.hasScreen"
+                                            (toggled)="onToggle(row, $event)" />
+                                        <span class="license-row__key">{{ row.licenseKey }}</span>
+                                    </div>
+                                    @if (!row.hasScreen) {
+                                        <div class="license-row__date">
+                                            <span
+                                                class="license-row__date-text"
+                                                [class.license-row__date-text--set]="
+                                                    !!dateLabels()[row.licenseId]
+                                                ">
+                                                {{ dateLabels()[row.licenseId] ?? emptyDateLabel }}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                class="license-row__fab"
+                                                [class.license-row__fab--active]="isDateOpen(row)"
+                                                [disabled]="!isSelected(row)"
+                                                (click)="openDatePicker(row, $event)"
+                                                [attr.data-testid]="
+                                                    'create-screen-license-date-' + row.licenseId
+                                                ">
+                                                <svg
+                                                    class="license-row__fab-icon"
+                                                    width="10"
+                                                    height="10">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + icons['calendarTiny']
+                                                        "></use>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            } @empty {
+                                <p class="publish__note">There are no unassigned licenses.</p>
+                            }
+                        }
+                    </div>
+                </div>
+            </section>
+        }
+
+        <!-- Screen -->
+        <div class="publish__screen" data-testid="create-screen-screen">
+            <div class="publish__screen-head" data-testid="create-screen-screen-head">
+                <div class="publish__screen-heading">
+                    <h3 class="publish__title">{{ screenName() || 'Untitled Screen' }}</h3>
+                    <span class="publish__subtitle">{{ description() || defaultSubtitle }}</span>
+                </div>
+                <button
+                    type="button"
+                    class="publish__background"
+                    (click)="onSelectBackground()"
+                    data-testid="create-screen-select-background">
+                    Select Background
+                </button>
+            </div>
+
+            @if (template(); as selectedTemplate) {
+                <div class="publish__canvas" data-testid="create-screen-publish-canvas">
+                    <ntv-screen-template
+                        mode="edit"
+                        [zones]="canvasZones()"
+                        [availablePlaylists]="availablePlaylists()"
+                        [canvasWidth]="selectedTemplate.canvasWidth ?? 1920"
+                        [canvasHeight]="selectedTemplate.canvasHeight ?? 1080"
+                        [showLabels]="false"
+                        [playback]="true"
+                        [(selectedZone)]="selectedZone"
+                        data-testid="create-screen-publish-template" />
+                </div>
+            }
+
+            @if (!isDemo()) {
+                <app-create-screen-content-preview
+                    [contents]="previewContents()"
+                    [limit]="previewLimit"
+                    [label]="previewLabel()"
+                    hint="(Select a zone to show its playlist)"
+                    [playlist]="previewPlaylist()"
+                    [zoneName]="previewZone()?.name ?? null"
+                    [hasAssignments]="hasAssignments()"
+                    data-testid="create-screen-publish-preview" />
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Generate License Modal -->
+@if (showGenerateModal()) {
+    <app-create-screen-generate-license-modal
+        [isVisible]="showGenerateModal()"
+        [isGenerating]="isGenerating()"
+        (modalClose)="showGenerateModal.set(false)"
+        (generate)="onGenerateLicenses($event)" />
+}
+
+<!-- Assign License to Host Confirmation Modal -->
+@if (pendingHostAssign()) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [type]="'warning'"
+        [size]="'medium'"
+        title="Assign License to Host"
+        [message]="hostAssignMessage()"
+        confirmText="Proceed"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        (confirm)="onConfirmHostAssign()"
+        (cancel)="onCancelHostAssign()"
+        (modalClose)="onCancelHostAssign()"
+        data-testid="create-screen-assign-license-modal" />
+}
+
+<!-- Installation date calendar: opens under the clicked calendar button, with no modal. A fresh
+     picker is mounted for each opening so it always starts open. -->
+@if (dateTarget()) {
+    @for (key of [dateKey()]; track key) {
+        <ntv-date-picker
+            class="publish__date-anchor"
+            width="md"
+            triggerHeight="sm"
+            placeholder="Select date"
+            [previousDateSelect]="datePickerCurrent()"
+            (selectDate)="onDateSaved($event)"
+            data-testid="create-screen-install-date-picker" />
+    }
+}
+
+<!-- Licenses Generated Toast -->
+@if (showGenerateToast()) {
+    <ntv-toast
+        variant="success"
+        message="Licenses generated successfully."
+        customBackgroundColor="#8DCB2C"
+        customTextColor="#ffffff"
+        customIconColor="#ffffff"
+        customProgressColor="#ffffff"
+        (closed)="showGenerateToast.set(false)"
+        data-testid="create-screen-generate-toast" />
+}

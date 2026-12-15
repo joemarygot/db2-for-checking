@@ -1,0 +1,157 @@
+<div class="activity-logs layout-spacing" data-testid="activity-logs">
+    <div class="activity-logs__stats" data-testid="activity-logs-stats">
+        @if (isStatsLoading()) {
+            @for (skeleton of [1, 2, 3]; track skeleton) {
+                <app-stats-card width="100%" [isLoading]="true" [hasTotal]="true" />
+            }
+        } @else {
+            @for (card of statsData(); track card.title + $index) {
+                <app-stats-card
+                    width="100%"
+                    height="140px"
+                    [statsData]="card"
+                    [hasTotal]="true"
+                    [groupSingleTrend]="true"
+                    [showTrendSign]="true"
+                    [showIcon]="card.showIcon ?? true" />
+            }
+        }
+    </div>
+
+    <div class="activity-logs__table" data-testid="activity-logs-table">
+        <div class="activity-logs__toolbar toolbar-outlined" data-testid="activity-logs-toolbar">
+            <app-table-toolbar
+                [placeholder]="searchPlaceholder"
+                [buttons]="toolbarButtons()"
+                (actionClick)="onToolbarAction($event)"
+                (searchValueChange)="onSearch($event)">
+                <app-filter-dropdown
+                    leftActions
+                    type="grouped"
+                    [groupedOptions]="filterOptions()"
+                    (groupedOptionsChanged)="onFilterChange($event)" />
+                <app-dropdown
+                    leftActions
+                    class="activity-logs__timeframe"
+                    [options]="timeframeOptions"
+                    [placeholder]="timeframePlaceholder"
+                    (selectionChange)="onTimeframeChange($event)" />
+            </app-table-toolbar>
+        </div>
+
+        <div class="activity-logs__body main-table-container" data-testid="activity-logs-body">
+            @if (isTableSkeleton()) {
+                <div
+                    class="activity-logs__loading-header"
+                    data-testid="activity-logs-loading-header">
+                    <h3 class="activity-logs__loading-title">{{ tableTitle }}</h3>
+                </div>
+            } @else {
+                <ntv-button
+                    class="activity-logs__refresh"
+                    variant="secondary"
+                    size="xs"
+                    title="Refresh"
+                    [noFocusRing]="true"
+                    (buttonClick)="onRefresh()"
+                    data-testid="activity-logs-refresh">
+                    <svg width="12" height="12">
+                        <use [attr.href]="spritePath + '#' + icons.refresh"></use>
+                    </svg>
+                </ntv-button>
+            }
+
+            <app-table
+                [tableTitle]="tableTitle"
+                tableHeight="600px"
+                paddingX="16px"
+                [fitToWidth]="true"
+                [columns]="columns"
+                [data]="rows()"
+                [totalDataLength]="displayTotal()"
+                [loading]="isLoading()"
+                [loadingOverlay]="isPageLoading()"
+                [showItemCount]="false"
+                [showColumnSettings]="true"
+                [rowDetailTemplate]="detailTemplate"
+                [expandedRowId]="expandedId()"
+                [rowChevron]="true"
+                [headerDividers]="true"
+                (rowToggle)="toggleRow($event)"
+                (showMoreRequested)="onShowMore()">
+                <ng-template ntvTableCell="role" let-row="row">
+                    <span
+                        class="activity-logs__tag"
+                        [class]="roleClass(row.role)"
+                        data-testid="activity-logs-role-tag"
+                        >{{ row.role }}</span
+                    >
+                </ng-template>
+
+                <ng-template ntvTableCell="action" let-row="row">
+                    <span
+                        class="activity-logs__tag"
+                        [class]="actionClass(row.action)"
+                        data-testid="activity-logs-action-tag"
+                        >{{ row.action }}</span
+                    >
+                </ng-template>
+            </app-table>
+        </div>
+        <app-pagination-info
+            [shownCount]="rows().length"
+            [totalCount]="displayTotal()"
+            [isLoading]="isPageLoading()"
+            [disabled]="isLoading()"
+            (showMore)="onShowMore()" />
+    </div>
+
+    <ng-template #detailTemplate let-row="row">
+        <div class="activity-logs__details" data-testid="activity-logs-details">
+            <div class="activity-logs__section" data-testid="activity-logs-event-section">
+                <p class="activity-logs__section-title">Event</p>
+                @for (field of eventFields(row); track field.label) {
+                    <div class="activity-logs__field">
+                        <span class="activity-logs__label">{{ field.label }}</span>
+                        <span class="activity-logs__value">{{ field.value }}</span>
+                    </div>
+                }
+            </div>
+
+            <div class="activity-logs__section" data-testid="activity-logs-session-section">
+                <p class="activity-logs__section-title">Session</p>
+                @for (field of sessionFields(row); track field.label) {
+                    <div class="activity-logs__field">
+                        <span class="activity-logs__label">{{ field.label }}</span>
+                        <span class="activity-logs__value">{{ field.value }}</span>
+                    </div>
+                }
+            </div>
+
+            <div class="activity-logs__section" data-testid="activity-logs-changes-section">
+                <p class="activity-logs__section-title">Changes</p>
+                @for (change of row.details.changes; track $index) {
+                    <span class="activity-logs__value">{{ change }}</span>
+                } @empty {
+                    <span class="activity-logs__label">{{ noChangesText }}</span>
+                }
+            </div>
+        </div>
+    </ng-template>
+</div>
+
+@if (showExportErrorModal()) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [showCancelButton]="true"
+        size="small"
+        type="error"
+        [primaryConfirm]="true"
+        title="Export Failed"
+        message="The activity logs could not be exported. Please try again."
+        confirmText="Retry"
+        cancelText="Close"
+        (confirm)="onExport()"
+        (cancel)="closeExportErrorModal()"
+        (modalClose)="closeExportErrorModal()" />
+}

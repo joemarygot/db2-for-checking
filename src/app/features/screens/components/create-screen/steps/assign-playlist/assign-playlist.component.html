@@ -1,0 +1,139 @@
+<!-- Zones List -->
+<ng-template #zonesCard>
+    <section class="assign__card assign__card--zones" data-testid="create-screen-zones-card">
+        <div class="assign__head" data-testid="create-screen-zones-head">
+            <h3 class="assign__title">Zones</h3>
+            @if (layout() === 'create') {
+                <button
+                    type="button"
+                    class="assign__reload"
+                    [disabled]="isReloading()"
+                    (click)="reloadPlaylists()"
+                    data-testid="create-screen-reload-playlists">
+                    <span>Reload Playlists</span>
+                    <svg
+                        class="assign__reload-icon"
+                        [class.assign__reload-icon--spinning]="isReloading()"
+                        width="14"
+                        height="14">
+                        <use [attr.href]="spritePath + '#' + icons['arrowRotateRight']"></use>
+                    </svg>
+                </button>
+            }
+        </div>
+
+        <div class="assign__zones" data-testid="create-screen-zones-list">
+            @for (zone of zoneList(); track zoneKey(zone)) {
+                <app-create-screen-zone-item
+                    [name]="zone.name"
+                    [subtitle]="zoneSubtitle(zone)"
+                    [assigned]="!!assignments()[zoneKey(zone)]"
+                    [expanded]="expandedZone() === zoneKey(zone)"
+                    [showAssignedCheck]="true"
+                    (zoneToggle)="onZoneListClick(zone)"
+                    [attr.data-testid]="'create-screen-zone-' + zoneKey(zone)">
+                    <!-- Created only while open: projected content exists even when hidden. -->
+                    @if (expandedZone() === zoneKey(zone)) {
+                        <app-create-screen-playlist-picker
+                            [options]="playlistOptions()"
+                            [selectedId]="assignments()[zoneKey(zone)]?.playlistId ?? ''"
+                            [loading]="isListLoading()"
+                            [loadingMore]="isLoadingMore()"
+                            (searchInput)="onSearchInput($event)"
+                            (listScroll)="onListScroll($event)"
+                            (selectPlaylist)="onSelectPlaylist($event)"
+                            data-testid="create-screen-zone-picker" />
+                    }
+                </app-create-screen-zone-item>
+            } @empty {
+                <p class="assign__empty" data-testid="create-screen-zones-empty">
+                    Choose a template in Setup to see its zones.
+                </p>
+            }
+        </div>
+    </section>
+</ng-template>
+
+<!-- Template Heading and Zones Assigned Counter -->
+<ng-template #canvasHead>
+    <div class="assign__head assign__head--top" data-testid="create-screen-canvas-head">
+        <div class="assign__heading">
+            <h3 class="assign__title">{{ template()?.name ?? 'Framed Split' }}</h3>
+            <span class="assign__subtitle">
+                Click on a Zone to assign a playlist to it or use the Zone list.
+            </span>
+        </div>
+        <div class="assign__counter" data-testid="create-screen-zones-assigned">
+            <span class="assign__counter-value">
+                {{ assignedCount() }} / {{ zoneList().length }}
+            </span>
+            <span class="assign__counter-label">Zones Assigned</span>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Template Editor -->
+<ng-template #canvas>
+    @if (template(); as selectedTemplate) {
+        <div class="assign__canvas" data-testid="create-screen-canvas">
+            <ntv-screen-template
+                mode="edit"
+                [zones]="canvasZones()"
+                [availablePlaylists]="availablePlaylists()"
+                [canvasWidth]="selectedTemplate.canvasWidth ?? 1920"
+                [canvasHeight]="selectedTemplate.canvasHeight ?? 1080"
+                [showLabels]="true"
+                [(selectedZone)]="selectedZone"
+                (zoneSelected)="onCanvasZoneSelected($event)"
+                (assignPlaylist)="expandZone($event)"
+                data-testid="create-screen-screen-template" />
+        </div>
+    }
+</ng-template>
+
+<!-- Playlist Content Preview -->
+<ng-template #preview>
+    <app-create-screen-content-preview
+        [contents]="previewContents()"
+        [limit]="previewLimit"
+        [label]="previewLabel()"
+        [title]="layout() === 'create' ? 'Playlist Content Preview' : 'Content Preview'"
+        [hint]="layout() === 'create' ? '(Select a zone to show its playlist)' : ''"
+        [titlePlaylist]="layout() === 'create' ? null : previewPlaylist()"
+        [zoneName]="previewZone()?.name ?? null"
+        [hasAssignments]="assignedCount() > 0"
+        data-testid="create-screen-preview-card" />
+</ng-template>
+
+@if (layout() === 'create') {
+    <div class="assign" data-testid="create-screen-assign-playlist">
+        <div class="assign__row" data-testid="create-screen-assign-playlist-row">
+            <ng-container [ngTemplateOutlet]="zonesCard" />
+
+            <section
+                class="assign__card assign__card--canvas"
+                data-testid="create-screen-canvas-card">
+                <ng-container [ngTemplateOutlet]="canvasHead" />
+                <ng-container [ngTemplateOutlet]="canvas" />
+            </section>
+        </div>
+
+        <ng-container [ngTemplateOutlet]="preview" />
+    </div>
+} @else {
+    <!-- Change Template: editor and preview on the left, caller's side card and zones on the right -->
+    <div class="assign assign--change" data-testid="create-screen-assign-playlist">
+        <section class="assign__card assign__card--main" data-testid="create-screen-canvas-card">
+            <ng-container [ngTemplateOutlet]="canvasHead" />
+            <div class="assign__scroll" data-testid="create-screen-canvas-scroll">
+                <ng-container [ngTemplateOutlet]="canvas" />
+                <ng-container [ngTemplateOutlet]="preview" />
+            </div>
+        </section>
+
+        <div class="assign__side" data-testid="create-screen-assign-side">
+            <ng-content select="[assignSide]" />
+            <ng-container [ngTemplateOutlet]="zonesCard" />
+        </div>
+    </div>
+}

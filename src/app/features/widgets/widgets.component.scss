@@ -1,0 +1,123 @@
+@use '../dark-shared' as dark;
+
+@use './widgets-shared';
+
+.widgets {
+    @apply flex flex-col gap-5;
+
+    &__create {
+        @apply inline-flex items-center gap-2;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__stats {
+        @apply grid grid-cols-1 gap-5 lg:grid-cols-3;
+    }
+
+    &__stat {
+        @apply min-w-0;
+
+        ::ng-deep .stats-card__icon {
+            @apply fill-current;
+        }
+    }
+
+    &__toolbar {
+        @apply flex items-center gap-3;
+
+        app-table-toolbar {
+            @apply flex-1 min-w-0;
+        }
+    }
+
+    &__heading {
+        @extend %widget-heading;
+        @apply mb-2;
+    }
+
+    &__cards {
+        @apply grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5;
+    }
+
+    &__card {
+        @extend %widget-surface;
+        @apply relative flex flex-col overflow-hidden;
+
+        &--off {
+            @apply opacity-70;
+        }
+    }
+
+    &__banner {
+        @apply relative h-[72px] overflow-hidden;
+    }
+
+    &__ghost {
+        @apply absolute -right-3 -top-3 fill-current opacity-20;
+    }
+
+    &__icon {
+        @apply absolute left-4 top-[52px] z-10 inline-flex items-center justify-center w-10 h-10 rounded-lg border border-solid shadow-sm bg-white border-primary-100 dark:bg-dark-bg-surface dark:border-theme-container-border;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__body {
+        @apply flex flex-col flex-1 gap-1.5 px-4 pb-3 pt-8;
+    }
+
+    &__name {
+        @apply flex flex-wrap items-center gap-2 text-sm;
+    }
+
+    &__hint {
+        @extend %widget-hint;
+
+        &--clamp {
+            @apply line-clamp-2 min-h-10;
+        }
+    }
+
+    &__footer {
+        @apply flex items-center justify-between gap-2 mx-4 px-0 py-2.5 text-xs border-0 border-t border-solid border-primary-100 text-primary-600 dark:border-theme-container-border dark:text-dark-text-muted;
+
+        b {
+            @apply text-primary-main dark:text-white;
+        }
+    }
+
+    &__namecell {
+        @apply inline-flex items-center gap-2;
+    }
+
+    &__mini {
+        @apply inline-flex items-center justify-center w-7 h-7 rounded-md;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__showing {
+        @apply m-0 text-sm text-primary-600 dark:text-dark-text-muted;
+    }
+
+    &__link {
+        @apply p-0 text-sm font-semibold bg-transparent border-0 cursor-pointer text-accent-main dark:text-dark-accent-action;
+    }
+}
+
+:host-context(.dark) {
+    .widgets {
+        &__icon {
+            @apply bg-theme-bg-surface;
+        }
+    }
+}
+
+@include dark.dark-shared;

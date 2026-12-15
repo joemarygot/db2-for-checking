@@ -1,0 +1,119 @@
+.territory-info-panel {
+    @apply bg-white rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.1)] p-4 w-[320px] max-h-[400px] flex flex-col pointer-events-auto font-sans border border-[#e2e8f0];
+
+    &__header {
+        @apply flex items-center justify-between p-0 border-none bg-transparent cursor-pointer w-full text-left text-[#1e293b];
+    }
+
+    &.is-expanded &__header {
+        @apply mb-4 pb-3 border-b border-[#e2e8f0];
+    }
+
+    &__toggle-icon {
+        @apply w-5 h-5 text-[#64748b] transition-transform duration-300 rotate-180;
+    }
+
+    &.is-expanded &__toggle-icon {
+        @apply rotate-0;
+    }
+
+    &__title {
+        @apply m-0 text-sm text-primary-main font-semibold;
+    }
+
+    &__body-wrapper {
+        @apply grid transition-[grid-template-rows] duration-300 ease-out;
+        grid-template-rows: 0fr;
+    }
+
+    &.is-expanded &__body-wrapper {
+        grid-template-rows: 1fr;
+    }
+
+    &__body-inner {
+        @apply overflow-hidden;
+    }
+
+    &__body {
+        @apply flex flex-col gap-4 max-h-[350px] overflow-y-auto;
+
+        &::-webkit-scrollbar {
+            @apply w-1;
+        }
+
+        &::-webkit-scrollbar-track {
+            @apply bg-transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            @apply bg-[#cbd5e1] rounded;
+        }
+    }
+
+    &__summary {
+        @apply flex flex-col gap-2 bg-[#f8fafc] p-3 rounded-lg border border-[#f1f5f9];
+    }
+
+    &__detail {
+        @apply flex justify-between items-center text-[13px];
+    }
+
+    &__label {
+        @apply font-medium text-[#64748b];
+    }
+
+    &__value {
+        @apply font-semibold text-[#0ea5e9];
+    }
+
+    &__coords {
+        @apply flex gap-4;
+    }
+
+    &__coords-col {
+        @apply flex-1 flex flex-col gap-2;
+    }
+
+    &__coords-label {
+        @apply text-[11px] font-semibold uppercase text-[#94a3b8] tracking-wide;
+    }
+
+    &__coord-list {
+        @apply flex flex-col gap-1.5;
+    }
+
+    &__coord-item {
+        @apply text-xs font-mono text-[#334155] bg-[#f1f5f9] py-1 px-1.5 rounded-md text-center transition-colors duration-200 hover:bg-[#e2e8f0];
+    }
+}
+
+:host-context(.dark) .territory-info-panel {
+    @apply border-theme-container-border bg-theme-bg-surface shadow-none;
+
+    &__header,
+    &__title {
+        @apply text-theme-fg-primary;
+    }
+
+    &.is-expanded &__header {
+        @apply border-theme-container-border;
+    }
+
+    &__toggle-icon,
+    &__label,
+    &__coords-label {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__body::-webkit-scrollbar-thumb {
+        @apply bg-theme-container-border;
+    }
+
+    &__summary {
+        @apply border-theme-container-border bg-theme-bg-active;
+    }
+
+    &__coord-item {
+        @apply bg-theme-bg-active text-theme-fg-primary hover:bg-theme-bg-disabled;
+    }
+}

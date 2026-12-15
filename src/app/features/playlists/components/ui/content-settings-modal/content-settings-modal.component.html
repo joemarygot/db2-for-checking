@@ -1,0 +1,212 @@
+<ntv-modal
+    class="content-settings-modal"
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    size="medium"
+    modalWidth="1340px"
+    modalHeight="auto"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="content-settings" data-testid="content-settings-modal">
+        <div class="content-settings__top">
+            <h2 class="content-settings__modal-title">{{ title() }}</h2>
+        </div>
+
+        <div class="content-settings__header" data-testid="content-settings-heading">
+            <div class="content-settings__heading">
+                <h3 class="content-settings__title">Playlist Content Settings</h3>
+                <p class="content-settings__subtitle">
+                    Set duration, whitelisting, and display mode
+                </p>
+            </div>
+
+            @if (showNavigation()) {
+                <nav class="content-settings__switch" data-testid="content-settings-switch">
+                    <button
+                        type="button"
+                        class="content-settings__switch-button"
+                        [disabled]="!canNavigatePrev() || isSaving()"
+                        data-testid="content-settings-prev-btn"
+                        (click)="navigatePrev.emit()">
+                        <svg width="12" height="12">
+                            <use [attr.href]="spritePath + '#' + icons['arrowLeft']"></use>
+                        </svg>
+                        Previous content
+                    </button>
+                    <span
+                        class="content-settings__switch-position"
+                        data-testid="content-settings-position">
+                        Content <b>{{ contentPosition() }}</b> of {{ contentTotal() }}
+                    </span>
+                    <button
+                        type="button"
+                        class="content-settings__switch-button"
+                        [disabled]="!canNavigateNext() || isSaving()"
+                        data-testid="content-settings-next-btn"
+                        (click)="navigateNext.emit()">
+                        Next content
+                        <svg class="content-settings__switch-icon--next" width="12" height="12">
+                            <use [attr.href]="spritePath + '#' + icons['arrowLeft']"></use>
+                        </svg>
+                    </button>
+                </nav>
+            }
+        </div>
+
+        @if (saveError()) {
+            <p class="content-settings__error" role="alert" data-testid="content-settings-error">
+                {{ saveError() }}
+            </p>
+        }
+
+        <div class="content-settings__body" data-testid="content-settings-body">
+            @if (bulkCards(); as cards) {
+                <div class="bulk-grid" data-testid="content-settings-bulk-grid">
+                    <p class="bulk-grid__count" data-testid="content-settings-bulk-count">
+                        Count: {{ cards.length }}
+                    </p>
+                    <div class="bulk-grid__items">
+                        @for (card of cards; track card.id) {
+                            <div class="bulk-card" data-testid="content-settings-bulk-card">
+                                <div class="bulk-card__media">
+                                    @if (card.thumbnail || card.mediaUrl) {
+                                        <img
+                                            class="bulk-card__image"
+                                            [src]="
+                                                failedThumbnailIds().has(card.id)
+                                                    ? card.mediaUrl
+                                                    : card.thumbnail || card.mediaUrl
+                                            "
+                                            alt=""
+                                            (error)="onThumbnailError(card)" />
+                                    }
+                                    <span
+                                        class="bulk-card__tag"
+                                        [class]="'bulk-card__tag--' + card.type">
+                                        {{ card.type | titlecase }}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        class="bulk-card__remove"
+                                        title="Remove from this batch"
+                                        data-testid="content-settings-bulk-card-remove"
+                                        [disabled]="isSaving()"
+                                        (click)="onRemoveCard(card.id)">
+                                        <svg class="bulk-card__remove-icon">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['close']
+                                                "></use>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <p class="bulk-card__name">{{ card.name }}</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            } @else {
+                <div class="content-settings__file-info">
+                    <div class="content-settings__media">
+                        <img
+                            class="content-settings__media-asset"
+                            [src]="card()?.thumbnail || card()?.mediaUrl"
+                            [alt]="card()?.name ?? ''" />
+                    </div>
+
+                    <div class="content-settings__details" data-testid="content-settings-details">
+                        <div class="content-settings__details-header">
+                            <h4 class="content-settings__details-name">{{ card()?.name }}</h4>
+                            @if (card()?.mediaUrl) {
+                                <a
+                                    class="content-settings__details-link"
+                                    [href]="card()?.mediaUrl"
+                                    target="_blank"
+                                    rel="noopener"
+                                    aria-label="Open original file">
+                                    <svg width="12" height="12">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['externalLink']
+                                            "></use>
+                                    </svg>
+                                </a>
+                            }
+                            <div class="content-settings__details-tags">
+                                <span
+                                    class="content-settings__media-tag"
+                                    [class.content-settings__media-tag--image]="
+                                        card()?.type === 'image'
+                                    "
+                                    >{{ mediaTypeLabel() }}</span
+                                >
+                                @if (mediaExtension()) {
+                                    <span class="content-settings__details-ext">{{
+                                        mediaExtension()
+                                    }}</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="content-settings__details-stats">
+                            @for (stat of detailStats(); track stat.label) {
+                                <div class="content-settings__details-cell">
+                                    <span class="content-settings__details-label">
+                                        <svg width="14" height="14">
+                                            <use [attr.href]="spritePath + '#' + stat.icon"></use>
+                                        </svg>
+                                        {{ stat.label }}
+                                    </span>
+                                    <span class="content-settings__details-value">{{
+                                        stat.value
+                                    }}</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="content-settings__tabs">
+                <app-playlist-settings-content
+                    [initialData]="initialData()"
+                    [whitelistScreens]="whitelistScreens()"
+                    [isWhitelistLoading]="isWhitelistLoading()"
+                    [bulkMode]="isBulk()"
+                    [mixedFields]="mixedFields()"
+                    [isDurationLocked]="isDurationLocked()"
+                    (tabChange)="onTabChange($event)"
+                    (changedFieldsChange)="onChangedFieldsChange($event)"
+                    (settingsChange)="onSettingsChange($event)" />
+            </div>
+        </div>
+
+        <div class="content-settings__actions" data-testid="content-settings-actions">
+            <ntv-button
+                variant="primary"
+                color="custom"
+                customColor="#e6e7ea"
+                [gradient]="false"
+                size="xl"
+                customRadius="4px"
+                [disabled]="isSaving()"
+                (buttonClick)="onCancel()"
+                data-testid="content-settings-cancel-btn">
+                Close
+            </ntv-button>
+            <ntv-button
+                variant="primary"
+                size="xl"
+                customRadius="4px"
+                [gradient]="true"
+                [disabled]="!canSave()"
+                [loading]="isSaving()"
+                (buttonClick)="onSave()"
+                data-testid="content-settings-save-btn">
+                Save
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

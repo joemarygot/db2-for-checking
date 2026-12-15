@@ -1,0 +1,447 @@
+.licenses {
+    @apply max-w-full overflow-hidden;
+
+    &__user-filter-content {
+        @apply flex items-center gap-[10px] whitespace-nowrap text-sm font-semibold;
+    }
+
+    &__user-filter-clear {
+        @apply flex h-4 w-4 cursor-pointer items-center justify-center rounded-full border-0 bg-accent-main p-0 text-white;
+
+        svg {
+            fill: currentColor;
+        }
+    }
+
+    &__stats {
+        @apply grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3;
+
+        app-stats-card {
+            @apply h-full flex flex-col min-w-0;
+        }
+
+        &-data {
+            @apply flex items-center justify-between w-full;
+        }
+
+        .license__stat {
+            @apply flex items-center gap-[10px];
+
+            &-label {
+                @apply text-xs  text-primary-main;
+            }
+
+            &-value {
+                @apply text-xs font-bold;
+            }
+        }
+    }
+
+    &__content {
+        @apply mt-5 w-full max-w-full min-w-0;
+
+        &-table {
+            p {
+                @apply text-gray-500 text-center py-10;
+            }
+        }
+    }
+
+    .license-btn {
+        @apply flex items-center gap-5;
+
+        span {
+            @apply text-sm;
+        }
+    }
+}
+
+:host ::ng-deep .toolbar-outlined app-filter-dropdown .btn,
+:host ::ng-deep .toolbar-outlined .licenses__user-filter .btn {
+    @apply box-border h-10;
+}
+
+:host ::ng-deep .date-range--wrapper {
+    @apply text-[13px];
+}
+
+:host ::ng-deep .date__picker--trigger {
+    @apply h-10 min-h-[40px] py-0 text-gray-400;
+}
+
+:host ::ng-deep {
+    .ntv-button {
+        @apply w-full !important;
+    }
+}
+
+.filter-children-wrapper {
+    @apply grid transition-[grid-template-rows] duration-300 ease-in-out;
+    grid-template-rows: 0fr;
+
+    &.is-expanded {
+        grid-template-rows: 1fr;
+    }
+
+    > .filter-children-list {
+        @apply overflow-hidden;
+    }
+}
+
+.custom-filter-dropdown {
+    @apply absolute top-[calc(100%+10px)] left-0 z-[1000] bg-white border border-gray-200 rounded-lg shadow-lg min-w-[280px];
+
+    &::before {
+        content: '';
+        @apply absolute -top-1.5 left-5 w-2.5 h-2.5 bg-white border-t border-l border-gray-200 rotate-45;
+    }
+}
+
+.filter-container {
+    @apply relative flex items-center;
+}
+
+.filter-btn-content {
+    @apply flex items-center gap-2 text-white;
+}
+
+.filter-dropdown-content {
+    @apply p-4 w-[280px] max-h-[350px] overflow-y-auto;
+
+    &::-webkit-scrollbar {
+        @apply w-[5px];
+    }
+    &::-webkit-scrollbar-track {
+        @apply bg-transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+        @apply bg-gray-200 rounded-[10px];
+    }
+}
+
+.filter-group {
+    @apply flex flex-col gap-3;
+}
+
+.filter-item {
+    @apply w-full;
+}
+
+.filter-node-header {
+    @apply flex items-center py-1;
+
+    ::ng-deep ntv-checkbox {
+        @apply transition-colors duration-200 flex-grow;
+
+        .ntv-checkbox__container {
+            @apply gap-3;
+        }
+        label {
+            @apply text-[#4E5D78] text-sm font-medium transition-colors duration-200;
+        }
+
+        &.is-checked {
+            .ntv-checkbox-text {
+                @apply text-[#8DCB2C] font-semibold;
+            }
+        }
+    }
+}
+
+.filter-toggle-btn {
+    @apply p-1 rounded text-gray-400 transition-colors ml-2;
+
+    &:hover {
+        @apply bg-gray-100 text-gray-600;
+    }
+}
+
+.filter-toggle-icon {
+    @apply flex items-center justify-center w-4 h-4 text-xs font-bold;
+}
+
+.filter-children-list {
+    @apply pl-[28px] flex flex-col gap-2 pt-1;
+}
+
+.alias-cell {
+    @apply flex items-center gap-3;
+
+    &__value {
+        @apply truncate;
+    }
+
+    &__edit {
+        @apply shrink-0;
+        color: #091635;
+    }
+}
+
+.screenshot-cell {
+    @apply h-[34px] w-[63px] flex-shrink-0 overflow-hidden rounded-[4px];
+
+    img {
+        @apply h-full w-full object-cover;
+    }
+
+    &__fallback {
+        @apply flex h-full w-full items-center justify-center rounded-[4px] border border-dashed bg-slate-50;
+        color: #a8a49a;
+        border-color: currentColor;
+
+        svg {
+            fill: none;
+            stroke: currentColor;
+        }
+    }
+}
+
+.anydesk-cell {
+    @apply flex flex-col gap-0.5;
+}
+
+.anydesk-item {
+    @apply flex items-center gap-1 text-xs;
+
+    &__label {
+        @apply font-semibold text-slate-500;
+    }
+
+    &__value {
+        @apply font-mono text-primary-main;
+    }
+
+    &__copy {
+        @apply flex items-center justify-center bg-transparent border-none cursor-pointer p-1 rounded hover:bg-slate-50 transition-colors;
+
+        svg {
+            @apply text-accent-main;
+        }
+    }
+}
+
+.host-cell {
+    @apply flex w-full min-w-0 items-center gap-1.5;
+
+    &__name {
+        @apply min-w-0 flex-initial truncate;
+    }
+
+    &__clock {
+        @apply flex shrink-0 cursor-pointer items-center text-red-500;
+    }
+}
+
+::ng-deep {
+    .ntv-popover:has(.business-hours-tooltip) {
+        @apply border-none bg-transparent shadow-none;
+
+        .ntv-popover__content {
+            @apply p-0;
+        }
+    }
+
+    .business-hours-tooltip {
+        @apply relative flex min-w-fit flex-col gap-1.5 rounded-lg bg-[#1F2A44] px-4 py-3 shadow-xl;
+
+        &::before {
+            @apply absolute -left-1 top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 bg-[#1F2A44] content-[''];
+        }
+
+        &__title {
+            @apply text-[13px] font-semibold text-white;
+        }
+
+        &__date {
+            @apply mb-3 -mt-0.5 leading-none text-xs font-light text-white;
+        }
+
+        &__row {
+            @apply flex items-center gap-2 text-xs text-white;
+
+            svg {
+                @apply shrink-0 text-white;
+            }
+        }
+    }
+}
+
+.tags-cell {
+    @apply flex w-full items-center justify-start gap-2.5;
+    flex-wrap: nowrap;
+    overflow: visible;
+
+    &__chips {
+        @apply flex min-w-0 flex-nowrap items-center justify-start gap-2.5 overflow-hidden;
+        flex: 0 1 auto;
+    }
+
+    &__empty {
+        @apply text-slate-400;
+    }
+}
+
+.tags-chip {
+    @apply inline-block h-5 rounded-[6px] px-2 py-1 text-center text-[10px] font-semibold leading-3;
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tags-overflow {
+    @apply relative inline-flex shrink-0;
+
+    &__trigger {
+        @apply h-5 shrink-0 rounded-[6px] px-2 py-1 text-[10px] font-semibold leading-3;
+        @apply border-0 bg-primary-50 text-primary-600 transition-colors duration-150;
+        @apply hover:bg-primary-100 focus:outline-none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    &__trigger--active {
+        @apply bg-primary-200 text-primary-700;
+    }
+}
+
+.tags-popover {
+    position: fixed;
+    z-index: 60;
+    @apply max-h-[280px] min-w-[200px] max-w-[300px];
+    @apply flex flex-col gap-2 rounded-[4px] border border-[#e5e7eb] bg-white px-3 py-2.5;
+    overflow: hidden;
+    box-shadow: 0 0 32px rgba(208, 210, 218, 0.25);
+    animation: tagsPopoverDown 0.15s ease-out;
+
+    &--top {
+        animation: tagsPopoverUp 0.15s ease-out;
+    }
+
+    &__header {
+        @apply flex w-full shrink-0 items-center justify-between;
+    }
+
+    &__title {
+        @apply text-xs font-semibold leading-[18px] text-primary-main;
+    }
+
+    &__body {
+        @apply flex w-full flex-wrap content-start items-center gap-x-2.5 gap-y-1.5 pr-1;
+        flex: 1;
+        overflow-y: auto;
+        min-height: 0;
+        overscroll-behavior: contain;
+
+        scrollbar-width: thin;
+        scrollbar-color: theme('colors.primary.300') transparent;
+
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            @apply rounded-full bg-primary-300;
+        }
+    }
+}
+
+@keyframes tagsPopoverDown {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes tagsPopoverUp {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+:host ::ng-deep {
+    .table-wrapper {
+        @apply cursor-default !important;
+    }
+    tr {
+        @apply cursor-pointer !important;
+    }
+}
+
+:host-context(.dark) {
+    .alias-cell__edit {
+        @apply text-theme-fg-secondary;
+    }
+
+    .screenshot-cell__fallback {
+        @apply border-theme-container-border bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    .anydesk-item {
+        &__label {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__value {
+            @apply text-theme-fg-primary;
+        }
+
+        &__copy {
+            @apply hover:bg-theme-bg-active;
+        }
+    }
+
+    .tags-overflow__trigger {
+        @apply bg-theme-bg-active text-theme-fg-secondary hover:bg-theme-bg-active hover:text-theme-fg-primary;
+    }
+
+    .tags-overflow__trigger--active {
+        @apply bg-theme-accent-action/[.12] text-theme-accent-action;
+    }
+
+    .tags-popover {
+        @apply border-theme-container-border bg-theme-bg-surface;
+        box-shadow: none;
+
+        &__title {
+            @apply text-theme-fg-primary;
+        }
+    }
+
+    .custom-filter-dropdown {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &::before {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+    }
+
+    .filter-node-header ::ng-deep ntv-checkbox label {
+        @apply text-theme-fg-secondary;
+    }
+
+    .filter-toggle-btn:hover {
+        @apply bg-theme-bg-active text-theme-fg-primary;
+    }
+
+    .licenses__content-table p {
+        @apply text-theme-fg-secondary;
+    }
+
+    .licenses__stats .license__stat-label {
+        @apply text-theme-fg-secondary;
+    }
+}

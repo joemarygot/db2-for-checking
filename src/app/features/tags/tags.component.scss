@@ -1,0 +1,83 @@
+.tags {
+    @apply flex flex-col gap-5;
+
+    &__stats {
+        @apply grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4;
+    }
+
+    &__stat {
+        @apply block w-full p-0 text-left bg-transparent cursor-pointer rounded-[10px] border border-solid border-transparent;
+        font-family: inherit;
+
+        &:hover,
+        &--selected {
+            @apply border-accent-main;
+        }
+    }
+
+    &__panels {
+        @apply grid grid-cols-1 gap-5 items-start;
+
+        @media (min-width: 1280px) {
+            grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+        }
+    }
+
+    &__data,
+    &__management {
+        @apply flex flex-col gap-5 min-w-0;
+    }
+
+    &__panel-title {
+        @apply m-0 mb-3 text-base font-bold text-primary-main;
+    }
+
+    &__pills {
+        @apply flex flex-wrap items-center gap-2 py-1;
+    }
+
+    &__pill {
+        @apply inline-flex items-center gap-1 px-3 py-1 text-[11px] font-semibold leading-4 rounded-full whitespace-nowrap;
+    }
+
+    &__pill-remove {
+        @apply p-0 text-sm leading-none bg-transparent border-0 cursor-pointer;
+        color: inherit;
+    }
+
+    &__row-actions {
+        @apply inline-flex items-center gap-2;
+    }
+
+    &__icon-button {
+        @apply inline-flex items-center justify-center w-7 h-7 p-0 bg-transparent border-0 rounded cursor-pointer text-accent-main;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &:hover {
+            @apply bg-accent-main/[.12];
+        }
+    }
+
+    &__system {
+        @apply inline-flex items-center gap-1 text-xs text-primary-500;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+}
+
+:host-context(.dark) .tags__panel-title {
+    @apply text-theme-fg-primary;
+}
+
+:host-context(.dark) .tags__system {
+    @apply text-theme-fg-secondary;
+}
+
+:host ::ng-deep app-pagination-info .pagination-info {
+    @apply mt-0;
+}

@@ -1,0 +1,29 @@
+<div class="top-bar" data-testid="editor-top-bar">
+    <div class="top-bar__tools" data-testid="editor-top-bar-tools">
+        <span class="top-bar__dims" data-testid="editor-dims">{{ dimensions() }}</span>
+        @for (group of toolGroups; track $index) {
+            <span class="top-bar__sep"></span>
+            @for (tool of group; track tool.action) {
+                <button
+                    type="button"
+                    class="top-bar__icon"
+                    [class.top-bar__icon--on]="pressedTools()[tool.action]"
+                    [disabled]="disabledTools()[tool.action]"
+                    [title]="tool.label"
+                    [attr.aria-label]="tool.label"
+                    [attr.aria-pressed]="pressedTools()[tool.action] ?? null"
+                    [attr.data-testid]="tool.testId"
+                    (click)="onTool(tool.action)">
+                    <svg width="18" height="18">
+                        <use [attr.href]="spritePath + '#' + tool.icon" />
+                    </svg>
+                </button>
+                @if (tool.action === 'zoomOut') {
+                    <span class="top-bar__zoom" data-testid="editor-zoom"
+                        >{{ zoomPercent() }}%</span
+                    >
+                }
+            }
+        }
+    </div>
+</div>

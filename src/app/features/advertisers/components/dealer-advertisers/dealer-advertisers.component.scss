@@ -1,0 +1,126 @@
+@use '../../../dark-shared' as dark;
+
+:host {
+    @apply block;
+}
+
+.dealer-advertisers {
+    @apply flex flex-col gap-5;
+
+    &__stats {
+        @apply grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3;
+
+        app-stats-card {
+            @apply h-full flex flex-col min-w-0;
+        }
+    }
+
+    &__actions {
+        @apply flex items-center gap-4;
+    }
+
+    &__analytics {
+        @apply -mb-5 overflow-hidden opacity-0 pointer-events-none;
+        display: grid;
+        grid-template-rows: 0fr;
+        transition:
+            grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+            margin-bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+            opacity 0.3s ease;
+
+        &--visible {
+            @apply mb-0 opacity-100 pointer-events-auto;
+            grid-template-rows: 1fr;
+        }
+
+        &-inner {
+            @apply grid min-h-0 grid-cols-1 gap-5 lg:grid-cols-3;
+        }
+    }
+
+    &__chevron {
+        @apply flex-shrink-0 transition-transform duration-300;
+
+        &--open {
+            @apply rotate-180;
+        }
+    }
+
+    &__growth {
+        @apply relative min-w-0 rounded-[10px] border border-gray-200 p-5 bg-white lg:col-span-2;
+
+        ::ng-deep .graph-header .header-controls {
+            @apply lg:mr-[240px];
+        }
+
+        &--admin ::ng-deep .graph-header .header-controls {
+            @apply lg:mr-[420px];
+        }
+
+        &-menus {
+            @apply flex flex-wrap items-center justify-end gap-2 mb-2 lg:absolute lg:top-[26px] lg:right-5 lg:z-10 lg:mb-0 lg:flex-nowrap;
+        }
+    }
+
+    &__top {
+        @apply h-[465px] min-w-0 lg:h-0 lg:min-h-full;
+    }
+
+    &__name {
+        @apply font-semibold no-underline text-inherit;
+
+        &:hover {
+            @apply text-accent-main underline;
+        }
+    }
+
+    &__count {
+        @apply m-0 text-xs text-primary-500;
+    }
+}
+
+.advertiser-tag {
+    @apply inline-flex items-center px-2 py-[2px] text-[11px] font-semibold leading-4 rounded;
+
+    &--website {
+        @apply bg-information-50 text-information-600;
+    }
+
+    &--social {
+        @apply bg-warning-50 text-warning-main;
+    }
+
+    &--address {
+        @apply bg-info_alert-50 text-info_alert-600;
+    }
+
+    &--content {
+        @apply bg-primary-100 text-primary-600;
+    }
+
+    &--stale {
+        @apply bg-warning-50 text-warning-main;
+    }
+
+    &--active {
+        @apply bg-success-50 text-success-500;
+    }
+
+    &--inactive {
+        @apply bg-danger-50 text-danger-600;
+    }
+}
+
+:host-context(.dark) ::ng-deep .table-tag {
+    @apply text-theme-fg-primary;
+}
+
+:host-context(.dark) {
+    .dealer-advertisers__growth {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        ::ng-deep .legend-text {
+            @apply text-theme-fg-primary;
+        }
+    }
+}

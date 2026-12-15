@@ -1,0 +1,22 @@
+.fill-information {
+    @apply flex flex-col gap-5;
+    &__label {
+        @apply text-sm font-bold text-custom-media-label;
+    }
+}
+
+:host ::ng-deep {
+    ntv-input .input__header > label {
+        @apply text-sm font-bold text-custom-media-label !important;
+    }
+}
+
+:host-context(.dark) {
+    .fill-information__label {
+        @apply text-theme-fg-secondary;
+    }
+
+    ::ng-deep ntv-input .input__header > label {
+        @apply text-theme-fg-secondary !important;
+    }
+}

@@ -1,0 +1,218 @@
+.confirmation-modal {
+    @apply flex h-full min-h-[320px] flex-col items-center justify-center p-5 text-center;
+
+    &__body {
+        @apply flex w-full flex-col items-center gap-5;
+    }
+
+    &--compact {
+        @apply min-h-0;
+    }
+
+    &--refined {
+        .confirmation-modal__content .confirmation-modal__title {
+            @apply text-xl leading-7;
+        }
+
+        .confirmation-modal__content .confirmation-modal__message {
+            @apply font-medium leading-5;
+        }
+
+        .confirmation-modal__disclaimer--notice {
+            @apply items-start p-2.5;
+
+            .confirmation-modal__disclaimer-icon {
+                @apply h-3.5 w-3.5;
+            }
+        }
+
+        .confirmation-modal__disclaimer-text {
+            @apply leading-4;
+
+            ::ng-deep .confirmation-modal__disclaimer-lead {
+                @apply text-danger-550;
+            }
+        }
+
+        .confirmation-modal__actions {
+            @apply flex justify-center gap-2.5;
+        }
+    }
+
+    &__icon {
+        @apply h-20 w-20 flex-none;
+
+        &--success {
+            @apply text-success-main;
+        }
+
+        &--error {
+            @apply text-danger-main;
+        }
+
+        &--warning {
+            @apply text-warning-main;
+        }
+
+        &--accent {
+            @apply text-warning-main;
+        }
+    }
+
+    &__content {
+        @apply flex w-full flex-col gap-2.5;
+
+        .confirmation-modal__title {
+            @apply m-0 text-2xl font-bold leading-[38px] text-primary-main;
+        }
+
+        .confirmation-modal__message {
+            @apply m-0 max-w-full text-sm leading-6 text-primary-600;
+
+            overflow-wrap: anywhere;
+
+            ::ng-deep .confirmation-modal__note {
+                @apply text-danger-main;
+            }
+
+            ::ng-deep .confirmation-modal__emphasis {
+                @apply font-bold text-primary-main;
+            }
+        }
+    }
+
+    &__disclaimer {
+        @apply flex w-full items-start gap-2 text-left text-sm text-primary-600;
+
+        &--danger {
+            @apply flex-col items-center gap-2 rounded-md bg-danger-main/[0.12] px-2.5 py-3 text-center text-xs text-danger-main;
+        }
+
+        &--warning {
+            @apply -mt-2 flex-col items-center justify-center rounded-md bg-warning-main/[0.12] px-2.5 py-3 text-center text-xs leading-5 text-warning-400;
+        }
+
+        &--notice {
+            @apply items-center gap-2.5 rounded-md border border-solid border-gray-200 bg-gray-50 px-3.5 py-3 text-xs;
+
+            .confirmation-modal__disclaimer-icon {
+                @apply mt-0 h-4 w-4 text-primary-main;
+            }
+        }
+    }
+
+    &__disclaimer-icon {
+        @apply mt-0.5 h-3.5 w-3.5 flex-none text-primary-500;
+    }
+
+    &__disclaimer-text {
+        @apply m-0 leading-relaxed;
+
+        ::ng-deep .confirmation-modal__disclaimer-line {
+            @apply block font-bold;
+
+            &:not(:first-child) {
+                @apply mt-2;
+            }
+        }
+
+        ::ng-deep .confirmation-modal__disclaimer-lead {
+            @apply font-bold text-danger-main;
+        }
+
+        ::ng-deep .confirmation-modal__tooltip {
+            @apply relative cursor-help font-semibold underline decoration-dotted underline-offset-2;
+
+            &:hover .confirmation-modal__tooltip-panel {
+                @apply visible opacity-100;
+            }
+        }
+
+        ::ng-deep .confirmation-modal__tooltip-panel {
+            @apply invisible absolute bottom-full left-1/2 z-10 mb-2 w-max max-w-[260px] -translate-x-1/2 whitespace-pre-line rounded-md bg-primary-main px-3 py-2 text-left text-xs font-normal leading-5 text-white no-underline opacity-0 shadow-lg transition-opacity;
+        }
+    }
+
+    &__alternative {
+        @apply m-0 flex w-full items-center justify-center gap-1 text-sm text-primary-600;
+    }
+
+    &__alternative-link {
+        @apply cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-accent-main underline underline-offset-2;
+
+        &:hover:not(:disabled) {
+            @apply text-accent-600;
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed opacity-50;
+        }
+    }
+
+    &__confirm-input {
+        @apply flex w-full flex-col items-stretch gap-3;
+    }
+
+    &__confirm-target {
+        @apply w-full rounded-md bg-primary-50 px-3 py-2 text-center font-mono text-[13px] text-primary-700;
+    }
+
+    &__input {
+        @apply w-full rounded-md border border-primary-200 px-3 py-2 text-sm text-primary-700 placeholder:text-primary-400 focus:border-accent-main focus:outline-none;
+    }
+
+    &__actions {
+        @apply grid auto-cols-fr grid-flow-col items-center gap-3;
+    }
+
+    &__button {
+        @apply block w-full;
+
+        ::ng-deep .btn {
+            @apply w-full min-w-[100px] px-3.5 text-sm font-semibold leading-5;
+        }
+    }
+}
+
+:host-context(.dark) {
+    ::ng-deep .modal__content {
+        @apply border border-solid border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .confirmation-modal__content .confirmation-modal__title {
+        @apply text-theme-fg-primary;
+    }
+
+    .confirmation-modal__content .confirmation-modal__message,
+    .confirmation-modal__disclaimer:not(.confirmation-modal__disclaimer--danger) {
+        @apply text-theme-fg-secondary;
+    }
+
+    .confirmation-modal__content
+        .confirmation-modal__message
+        ::ng-deep
+        .confirmation-modal__emphasis {
+        @apply text-theme-fg-primary;
+    }
+
+    .confirmation-modal__disclaimer-icon,
+    .confirmation-modal__disclaimer--notice .confirmation-modal__disclaimer-icon {
+        @apply text-theme-fg-secondary;
+    }
+
+    .confirmation-modal__disclaimer--notice {
+        @apply border-theme-container-border bg-theme-bg-active;
+    }
+
+    .confirmation-modal__confirm-target {
+        @apply bg-theme-bg-active text-theme-fg-primary;
+    }
+
+    .confirmation-modal__input {
+        @apply border-theme-container-border bg-transparent text-theme-fg-primary;
+    }
+
+    .confirmation-modal__disclaimer-text ::ng-deep .confirmation-modal__tooltip-panel {
+        @apply bg-theme-bg-active;
+    }
+}

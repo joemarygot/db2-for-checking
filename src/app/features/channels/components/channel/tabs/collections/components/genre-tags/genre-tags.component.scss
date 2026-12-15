@@ -1,0 +1,40 @@
+:host {
+    @apply relative block w-full min-w-0 overflow-hidden;
+}
+
+.genre-tags {
+    @apply flex flex-nowrap items-center gap-1 overflow-hidden;
+
+    &--end {
+        @apply justify-end;
+    }
+
+    &--measurer {
+        @apply pointer-events-none invisible absolute left-0 top-0 w-max overflow-visible;
+    }
+
+    &__tag {
+        @apply flex h-5 min-w-0 max-w-[120px] shrink-0 items-center rounded-md px-2 py-1 text-[10px] font-semibold leading-3;
+
+        &--more {
+            @apply cursor-pointer bg-gray-100 text-primary-600;
+        }
+    }
+
+    &__name {
+        @apply min-w-0 truncate;
+    }
+}
+
+:host-context(.dark) {
+    .genre-tags__tag--more {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+}
+
+:host-context(.dark) {
+    .genre-tags__tag:not(.genre-tags__tag--more) {
+        background-color: color-mix(in srgb, currentColor 16%, transparent) !important;
+        filter: brightness(2.4) saturate(1.1);
+    }
+}

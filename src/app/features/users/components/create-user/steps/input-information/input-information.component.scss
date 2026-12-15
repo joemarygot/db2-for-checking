@@ -1,0 +1,238 @@
+.dealer {
+    @apply flex w-full flex-col gap-5;
+
+    &__avatar {
+        @apply relative;
+
+        &--empty ::ng-deep .avatar-uploader__image {
+            @apply invisible;
+        }
+
+        ::ng-deep .avatar-uploader {
+            @apply mb-0;
+        }
+
+        ::ng-deep .avatar-uploader__container {
+            @apply gap-4;
+        }
+
+        ::ng-deep .avatar-uploader__profile {
+            @apply h-24 w-24 border-[3px] border-accent-base bg-white shadow-none #{!important};
+        }
+
+        ::ng-deep .avatar-uploader__edit {
+            @apply -bottom-1 -right-1 h-[30px] w-[30px] border-2 border-white bg-accent-base shadow-none #{!important};
+        }
+
+        ::ng-deep .avatar-uploader__edit-icon {
+            @apply h-3.5 w-3.5 #{!important};
+        }
+
+        ::ng-deep .avatar-uploader__info {
+            @apply gap-0;
+        }
+
+        ::ng-deep .avatar-uploader__title {
+            @apply text-xl font-bold leading-8 text-primary-main #{!important};
+        }
+
+        ::ng-deep .avatar-uploader__subtitle {
+            @apply text-xs font-normal leading-5 text-primary-600 #{!important};
+        }
+    }
+
+    &__avatar-placeholder {
+        @apply pointer-events-none absolute left-7 top-7 z-[1] h-10 w-10 fill-primary-main text-primary-main;
+    }
+
+    &__form-instruction {
+        @apply text-sm font-normal leading-6 text-primary-main;
+    }
+
+    &__grid {
+        @apply grid grid-cols-4 gap-x-5 gap-y-4;
+    }
+
+    &__form ::ng-deep .input__header label,
+    &__form ::ng-deep .ntv-autocomplete__label {
+        @apply text-sm font-bold leading-6 text-primary-600 #{!important};
+    }
+
+    &__form ::ng-deep .input__wrapper input {
+        @apply font-normal text-primary-main #{!important};
+    }
+
+    &__form ::ng-deep ntv-input .input__wrapper {
+        @apply px-3 #{!important};
+    }
+
+    &__field {
+        &--half {
+            @apply col-span-2;
+        }
+
+        &--quarter {
+            @apply col-span-1;
+        }
+
+        &--read-only-display {
+            ::ng-deep ntv-input input:disabled,
+            ::ng-deep ntv-input input[disabled] {
+                color: theme('colors.primary.main') !important;
+                -webkit-text-fill-color: theme('colors.primary.main') !important;
+                opacity: 1 !important;
+            }
+
+            ::ng-deep ntv-input input:disabled:placeholder-shown {
+                color: theme('colors.slate.400') !important;
+                -webkit-text-fill-color: theme('colors.slate.400') !important;
+            }
+
+            ::ng-deep ntv-input .input__wrapper:has(input:disabled:placeholder-shown) {
+                @apply border-gray-200 #{!important};
+            }
+        }
+    }
+
+    &__password-requirements {
+        @apply rounded-md border border-gray-200 bg-primary-30 p-4;
+    }
+
+    &__requirements-header {
+        @apply flex items-center gap-2;
+    }
+
+    &__requirements-icon {
+        @apply h-6 w-6 text-primary-main;
+    }
+
+    &__requirements-title {
+        @apply text-sm font-bold leading-6 text-primary-main;
+    }
+
+    &__requirements-list {
+        @apply mt-3 flex flex-col gap-1 text-sm text-primary-600;
+    }
+
+    &__requirement {
+        @apply flex items-center gap-2 leading-5;
+
+        &--met {
+            @apply text-success-main;
+        }
+    }
+
+    &__requirement-mark {
+        @apply flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-current;
+
+        svg {
+            @apply h-2.5 w-2.5;
+        }
+    }
+
+    &__requirement--met &__requirement-mark {
+        @apply border-success-main bg-success-main text-white;
+    }
+
+    &__invalid-file-modal {
+        @apply p-6 bg-white rounded-xl flex flex-col gap-4 items-stretch max-w-md;
+
+        h3 {
+            @apply text-lg font-bold text-slate-900;
+        }
+
+        p {
+            @apply text-sm text-slate-600;
+        }
+    }
+
+    &__invalid-file-backdrop {
+        @apply fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4;
+    }
+
+    &__invalid-file-button {
+        @apply bg-accent-main text-white text-sm font-semibold rounded-md px-5 py-2 hover:opacity-90 self-end;
+    }
+}
+
+:host-context(.dark) .dealer {
+    &__form-instruction,
+    &__requirements-icon,
+    &__requirements-title,
+    &__requirements-list {
+        @apply text-theme-fg-primary;
+    }
+
+    &__form ::ng-deep .input__header label,
+    &__form ::ng-deep .ntv-autocomplete__label {
+        @apply text-theme-fg-secondary #{!important};
+    }
+
+    &__form ::ng-deep .input__wrapper input {
+        @apply text-theme-fg-primary #{!important};
+    }
+
+    &__avatar ::ng-deep .avatar-uploader__profile {
+        @apply bg-theme-bg-surface #{!important};
+    }
+
+    &__avatar ::ng-deep .avatar-uploader__title {
+        @apply text-theme-fg-primary #{!important};
+    }
+
+    &__avatar ::ng-deep .avatar-uploader__subtitle {
+        @apply text-theme-fg-secondary #{!important};
+    }
+
+    &__avatar-placeholder {
+        @apply fill-theme-fg-secondary text-theme-fg-secondary;
+    }
+
+    &__field--read-only-display {
+        ::ng-deep ntv-input input:disabled,
+        ::ng-deep ntv-input input[disabled] {
+            color: var(--fg-primary) !important;
+            -webkit-text-fill-color: var(--fg-primary) !important;
+        }
+    }
+
+    &__password-requirements {
+        @apply border-theme-container-border bg-theme-bg-app;
+    }
+
+    &__invalid-file-modal {
+        @apply bg-theme-bg-surface;
+
+        h3 {
+            @apply text-theme-fg-primary;
+        }
+
+        p {
+            @apply text-theme-fg-secondary;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .dealer__field--read-only-display ::ng-deep .input__wrapper {
+        background-color: var(--bg-disabled) !important;
+        border-color: var(--container-border) !important;
+    }
+
+    ::ng-deep .ntv-autocomplete__dropdown {
+        background-color: var(--bg-surface) !important;
+        border-color: var(--container-border) !important;
+
+        .ntv-autocomplete__option {
+            color: var(--fg-primary) !important;
+
+            &:hover,
+            &--active,
+            &--highlighted,
+            &[aria-selected='true'] {
+                background-color: var(--accent-action-transparent) !important;
+                color: var(--accent-action) !important;
+            }
+        }
+    }
+}

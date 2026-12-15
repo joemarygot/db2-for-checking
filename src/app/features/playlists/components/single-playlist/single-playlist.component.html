@@ -1,0 +1,236 @@
+@if (playlistNotFound()) {
+    <div class="single-playlist-not-found" data-testid="single-playlist-not-found">
+        <ntv-error-states
+            [config]="notFoundState"
+            [goHomePath]="homePath"
+            (goBack)="onNotFoundGoBack()" />
+    </div>
+} @else {
+    <div class="single-playlist layout-spacing">
+        <ntv-breadcrumbs
+            class="single-playlist__breadcrumb"
+            data-testid="single-playlist-breadcrumb"
+            variant="minimal"
+            separator="CHEVRON_RIGHT"
+            [items]="breadcrumbItems()" />
+
+        <div class="single-playlist__header" data-testid="single-playlist-header">
+            <div class="single-playlist__header--left">
+                @if (isLoadingPlaylist()) {
+                    <div
+                        class="single-playlist__header--title-row"
+                        data-testid="single-playlist-header-skeleton">
+                        <div class="skeleton skeleton--bar skeleton--w-60 skeleton--h-7"></div>
+                    </div>
+                    <div class="skeleton skeleton--bar skeleton--w-96 skeleton--h-4 mt-1.5"></div>
+                } @else {
+                    <div class="single-playlist__header--title-row">
+                        <h3
+                            class="single-playlist__header--title"
+                            data-testid="single-playlist-title">
+                            {{ playlist()?.playlistName }}
+                        </h3>
+                        <button
+                            type="button"
+                            class="single-playlist__header--edit"
+                            title="Edit playlist info"
+                            data-testid="single-playlist-edit-info"
+                            (click)="onOpenEditPlaylist()">
+                            <svg width="16" height="16">
+                                <use href="assets/icons/icons-sprite.svg#pencil-square"></use>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="single-playlist__header--description">
+                        {{ playlist()?.description }}
+                    </p>
+                }
+            </div>
+            <div class="single-playlist__header--right">
+                <div class="single-playlist__header--actions">
+                    <app-button
+                        variant="primary"
+                        label="Push Updates"
+                        iconKey="upload"
+                        size="xl"
+                        gap="gap-3"
+                        data-testid="single-playlist-push-updates"
+                        [disabled]="isPushUpdatesDisabled()"
+                        [attr.title]="pushUpdatesTooltip()"
+                        (click)="onOpenPushUpdates()" />
+
+                    @if (!isScreensTab()) {
+                        <app-button
+                            variant="primary"
+                            label="Add Content"
+                            iconKey="plus"
+                            size="xl"
+                            gap="gap-3"
+                            data-testid="single-playlist-add-content"
+                            (buttonClick)="onAddContent()" />
+                    }
+                </div>
+
+                @if (lastPushedLabel()) {
+                    <div
+                        class="single-playlist__push-status"
+                        data-testid="single-playlist-push-status">
+                        <span class="single-playlist__push-status-label">
+                            Last pushed
+                            <span
+                                class="single-playlist__push-status-time"
+                                data-testid="single-playlist-last-pushed">
+                                {{ lastPushedLabel() }}
+                            </span>
+                        </span>
+                        <button
+                            type="button"
+                            class="single-playlist__push-status-link"
+                            data-testid="single-playlist-view-push-status"
+                            (click)="onOpenPushStatus()">
+                            View Push Status
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="single-playlist__tabs-bar" data-testid="single-playlist-tabs-bar">
+            <ntv-tabs
+                class="single-playlist__tabs"
+                data-testid="single-playlist-tabs"
+                [tabs]="tabs"
+                [activeIndex]="activeTabIndex()"
+                (tabChange)="onTabChange($event)" />
+        </div>
+
+        @switch (activeTabIndex()) {
+            @case (0) {
+                <app-playlist-content-management
+                    [dealerId]="playlist()?.clientInformation?.ownerId ?? null" />
+            }
+            @case (1) {
+                <app-playlist-calendar
+                    [playlistId]="playlist()?.playlistId ?? ''"
+                    [playlistName]="playlist()?.playlistName ?? ''" />
+            }
+            @case (2) {
+                <app-playlist-screens
+                    [playlistId]="playlist()?.playlistId ?? ''"
+                    [checkedScreens]="checkedScreens()"
+                    (checkedScreensChange)="checkedScreens.set($event)" />
+            }
+        }
+    </div>
+}
+
+@if (isPushUpdatesOpen()) {
+    <app-confirmation-modal
+        type="warning"
+        size="small"
+        cancelText="Cancel"
+        disclaimerTone="notice"
+        [confirmText]="pushUpdatesConfirmText"
+        [title]="pushUpdatesTitle"
+        [message]="pushUpdatesMessage()"
+        [disclaimer]="pushOfflineNotice()"
+        [disclaimerIcon]="offlineIcon"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [refined]="true"
+        [isVisible]="isPushUpdatesOpen()"
+        [isLoading]="isPushingUpdates()"
+        data-testid="single-playlist-push-updates-modal"
+        (confirm)="onConfirmPushUpdates()"
+        (cancel)="onClosePushUpdates()"
+        (modalClose)="onClosePushUpdates()" />
+}
+
+@if (pushResultModal(); as result) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [type]="result.type"
+        [accentIcon]="result.type === 'success'"
+        [title]="result.title"
+        [message]="result.message"
+        confirmText="Close"
+        data-testid="single-playlist-push-result-modal"
+        (confirm)="pushResultModal.set(null)"
+        (modalClose)="pushResultModal.set(null)" />
+}
+
+@if (showPushStatusModal()) {
+    <app-push-status-modal
+        [isVisible]="showPushStatusModal()"
+        [status]="pushStatus()"
+        [isRetrying]="isRetryingPush()"
+        (retry)="onRetryPush($event)"
+        (modalClose)="onClosePushStatus()" />
+}
+
+@if (showAddSlotModal()) {
+    <app-add-slot-modal
+        [isVisible]="showAddSlotModal()"
+        (add)="onAddSlots($event)"
+        (cancel)="showAddSlotModal.set(false)"
+        (modalClose)="showAddSlotModal.set(false)" />
+}
+
+@if (showEditPlaylistModal()) {
+    <app-playlist-edit-info-modal
+        [isVisible]="showEditPlaylistModal()"
+        [playlistName]="playlist()?.playlistName ?? ''"
+        [description]="playlist()?.description ?? ''"
+        [isSaving]="isSavingPlaylistInfo()"
+        [saveError]="editPlaylistError()"
+        (save)="onSavePlaylistInfo($event)"
+        (cancel)="onCancelEditPlaylist()"
+        (modalClose)="onCancelEditPlaylist()" />
+}
+
+@if (showEditSuccessModal()) {
+    <app-confirmation-modal
+        type="success"
+        [isVisible]="showEditSuccessModal()"
+        title="Playlist Updated"
+        message="The playlist name and description were successfully updated."
+        confirmText="Close"
+        (confirm)="showEditSuccessModal.set(false)"
+        (modalClose)="showEditSuccessModal.set(false)" />
+}
+
+@if (showContentTypeModal()) {
+    <app-content-type
+        [isVisible]="showContentTypeModal()"
+        [selected]="selectedContentType()"
+        [options]="contentTypeOptions()"
+        (confirm)="onContentTypeConfirm($event)"
+        (cancel)="onContentTypeModalClose()"
+        (modalClose)="onContentTypeModalClose()" />
+}
+
+@if (showAddContentModal()) {
+    <app-add-content
+        [showAddContentModal]="showAddContentModal()"
+        [title]="addContentTitle()"
+        [selectedContentType]="selectedContentType() ?? 'single'"
+        [showSelectAssetsTabs]="true"
+        [dealerId]="playlist()?.clientInformation?.ownerId ?? null"
+        [playlistId]="playlist()?.playlistId ?? null"
+        confirmLabel="Add"
+        [confirmDiscard]="true"
+        [pickerNote]="addContentNote()"
+        (contentAdded)="onContentAdded()"
+        (modalClose)="onAddContentModalClose()"
+        data-testid="single-playlist-add-content-modal">
+        <a
+            add-content-footer-start
+            class="add-content-footer-link"
+            [href]="exploreChannelsUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="single-playlist-explore-channels">
+            Explore Channels
+        </a>
+    </app-add-content>
+}

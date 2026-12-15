@@ -1,0 +1,730 @@
+<div class="channel-library" data-testid="channel-library">
+    <!-- Header -->
+    <header class="channel-library__header">
+        <h1 class="channel-library__title">Channel Library</h1>
+        @if (showUploadContentHeaderButton()) {
+            <div class="channel-library__header-upload">
+                <ntv-button
+                    type="button"
+                    [variant]="'primary'"
+                    [size]="'xl'"
+                    (buttonClick)="openCreateContentModal()">
+                    <span class="channel-library__upload-btn">
+                        Upload Content
+                        <span>
+                            <svg width="14" height="14" color="white">
+                                <use xlink:href="assets/icons/icons-sprite.svg#upload"></use>
+                            </svg>
+                        </span>
+                    </span>
+                </ntv-button>
+            </div>
+        }
+    </header>
+
+    <section class="channel-library__stats" data-testid="channel-library-stats">
+        @if (isStatsLoading()) {
+            @for (i of getSkeletonArray(statCardsCount); track i) {
+                <app-stats-card [isLoading]="true" [hasTotal]="true" width="100%" />
+            }
+        } @else {
+            @for (card of statCards(); track card.title) {
+                <app-stats-card
+                    [statsData]="card"
+                    [hasTotal]="true"
+                    [showTrendSign]="true"
+                    width="100%" />
+            }
+        }
+    </section>
+
+    <!-- Filter Bar -->
+    <section class="channel-library__filters">
+        <div class="filter-card" data-testid="filter-card">
+            @if (isFilterBarLoading()) {
+                <!-- Filter Bar Skeleton -->
+                <div class="filter-bar" data-testid="filter-bar-skeleton">
+                    <div class="filter-bar__left" data-testid="filter-bar-skeleton-left">
+                        <ntv-skeleton
+                            [height]="'44px'"
+                            [width]="'150px'"
+                            borderRadius="10px"></ntv-skeleton>
+                        <ntv-skeleton
+                            [height]="'44px'"
+                            [width]="'140px'"
+                            borderRadius="10px"></ntv-skeleton>
+                    </div>
+                    <div class="filter-bar__right" data-testid="filter-bar-skeleton-right">
+                        <ntv-skeleton
+                            [height]="'44px'"
+                            [width]="'400px'"
+                            borderRadius="10px"></ntv-skeleton>
+                        @if (showBulkSelectActions()) {
+                            <ntv-skeleton
+                                [height]="'44px'"
+                                [width]="'150px'"
+                                borderRadius="10px"></ntv-skeleton>
+                            <ntv-skeleton
+                                [height]="'44px'"
+                                [width]="'150px'"
+                                borderRadius="10px"></ntv-skeleton>
+                        }
+                    </div>
+                </div>
+            } @else {
+                <div class="filter-bar" data-testid="filter-bar">
+                    <div class="filter-bar__left" data-testid="filter-bar-left">
+                        <div class="filter-fab" data-testid="filter-fab">
+                            <ntv-button
+                                class="filter-bar__filter-by"
+                                [variant]="'secondary'"
+                                [size]="'xl'"
+                                (click)="toggleFilterDropdown()">
+                                <div
+                                    class="filter-bar__sort-toggle"
+                                    data-testid="filter-fab-toggle">
+                                    <svg width="14" height="14">
+                                        <use [attr.href]="spritePath + '#' + icons['filter']"></use>
+                                    </svg>
+                                    <span>
+                                        @if (selectedMediaType() === 'all') {
+                                            Filter by
+                                        } @else {
+                                            Content Type:
+                                            {{
+                                                selectedMediaType() === 'image' ? 'Image' : 'Video'
+                                            }}
+                                        }
+                                    </span>
+                                    @if (selectedMediaType() !== 'all') {
+                                        <button
+                                            class="filter-fab__clear"
+                                            (click)="
+                                                $event.stopPropagation(); selectMediaType('all')
+                                            "
+                                            aria-label="Clear filter"
+                                            data-testid="filter-fab-clear">
+                                            <svg width="12" height="12">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['close']
+                                                    "></use>
+                                            </svg>
+                                        </button>
+                                    }
+                                </div>
+                            </ntv-button>
+                            @if (isFilterDropdownOpen()) {
+                                <div
+                                    class="filter-fab__backdrop"
+                                    (click)="closeFilterDropdown()"
+                                    data-testid="filter-fab-backdrop"></div>
+                                <div
+                                    class="filter-fab__panel"
+                                    (click)="$event.stopPropagation()"
+                                    data-testid="filter-fab-panel">
+                                    <button
+                                        class="filter-fab__option"
+                                        (click)="selectMediaType('image'); closeFilterDropdown()"
+                                        data-testid="filter-fab-option">
+                                        <span class="filter-fab__label">Image</span>
+                                    </button>
+                                    <button
+                                        class="filter-fab__option"
+                                        (click)="selectMediaType('video'); closeFilterDropdown()"
+                                        data-testid="filter-fab-option">
+                                        <span class="filter-fab__label">Video</span>
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                        <app-filter-dropdown
+                            type="grouped"
+                            [label]="sortLabel()"
+                            icon="sort-updown"
+                            panelClass="popover--flat-type"
+                            [maxHeight]="300"
+                            [minWidth]="200"
+                            [countRadioSelections]="false"
+                            [groupedOptions]="sortTree()"
+                            (treeCheckedChange)="onSortChange($event)"
+                            (treeExpandedChange)="onSortExpandToggle($event)"
+                            data-testid="filter-bar-sort">
+                        </app-filter-dropdown>
+                    </div>
+                    <div class="filter-bar__right" data-testid="filter-bar-right">
+                        <!-- Search Bar -->
+                        <div
+                            class="filter-bar__search-wrapper"
+                            data-testid="filter-bar-search-wrapper">
+                            <app-searchbar
+                                class="filter-bar__search"
+                                size="md"
+                                placeholder="Search a Channel Content"
+                                [minCharacters]="3"
+                                [showClearButton]="true"
+                                [hideOuterSearchButton]="true"
+                                [isHiddenForNow]="false"
+                                (searchTriggered)="onSearchTriggered($event)"
+                                data-testid="filter-bar-search" />
+                            @if (searchErrorMessage()) {
+                                <div
+                                    class="filter-bar__search-error"
+                                    data-testid="filter-bar-search-error">
+                                    {{ searchErrorMessage() }}
+                                </div>
+                            }
+                        </div>
+
+                        @if (showBulkSelectActions()) {
+                            @if (hasSelectedItems()) {
+                                <ntv-button
+                                    class="filter-bar__selected"
+                                    variant="secondary"
+                                    size="xl"
+                                    (buttonClick)="clearSelection()"
+                                    data-testid="selected-items-count">
+                                    <div class="filter-bar__sort-toggle">
+                                        <span>Selected ({{ selectedItemsCount() }})</span>
+                                        <svg width="12" height="12">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['close']
+                                                "></use>
+                                        </svg>
+                                    </div>
+                                </ntv-button>
+                            }
+                            <ntv-button
+                                class="filter-bar__delete"
+                                [variant]="hasSelectedItems() ? 'danger' : 'secondary'"
+                                size="xl"
+                                [disabled]="!hasSelectedItems()"
+                                (click)="bulkDelete()">
+                                <div
+                                    class="filter-bar__sort-toggle"
+                                    data-testid="bulk-delete-toggle">
+                                    <span>Delete</span>
+                                    <svg width="14" height="14">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['outlineTrash']
+                                            "></use>
+                                    </svg>
+                                </div>
+                            </ntv-button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- Error State -->
+    @if (loadError()) {
+        <div
+            class="channel-library__error"
+            [style.height]="galleryContentHeight"
+            data-testid="channel-library-error">
+            <div class="channel-library__error-content" data-testid="channel-library-error-content">
+                <ntv-error-states variant="500" [errorMessage]="loadError()"></ntv-error-states>
+                <div
+                    class="channel-library__error-actions"
+                    data-testid="channel-library-error-actions">
+                    <ntv-button [variant]="'secondary'" [size]="'md'" (click)="retryLoad()">
+                        Retry
+                    </ntv-button>
+                </div>
+            </div>
+        </div>
+    } @else {
+        <div
+            class="channel-library__results-container"
+            [style.height]="galleryContentHeight"
+            data-testid="channel-library-results-container">
+            @if (shouldShowSkeleton()) {
+                <div
+                    class="channel-library__skeleton-card"
+                    [style.height]="galleryInnerHeight"
+                    data-testid="channel-library-skeleton-card">
+                    <div class="channel-library__grid" data-testid="channel-library-grid">
+                        @for (item of skeletonTiles; track item) {
+                            <div class="skeleton-tile" data-testid="skeleton-tile">
+                                <div class="skeleton-tile__media">
+                                    <ntv-skeleton
+                                        class="skeleton-tile__image"
+                                        width="100%"
+                                        height="100%"
+                                        borderRadius="6px" />
+                                    <ntv-skeleton
+                                        class="skeleton-tile__tag"
+                                        width="44px"
+                                        height="18px"
+                                        borderRadius="9999px" />
+                                </div>
+                                <div class="skeleton-tile__info">
+                                    <ntv-skeleton
+                                        class="skeleton-tile__title"
+                                        width="100%"
+                                        height="12px"
+                                        borderRadius="4px" />
+                                    <ntv-skeleton width="32px" height="10px" borderRadius="4px" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="channel-library__skeleton-footer" data-testid="skeleton-footer">
+                    <ntv-skeleton width="140px" height="16px" borderRadius="4px" />
+                </div>
+            } @else if (!isLoading() && displayedItems().length === 0) {
+                <!-- Shared empty state, in place of the pantry gallery's own "No Items Found" -->
+                <div class="channel-library__empty" data-testid="channel-library-empty">
+                    <app-empty animationWidth="300px" animationHeight="300px" />
+                </div>
+            } @else if (showGallery()) {
+                <app-channel-library-gallery
+                    #libraryGallery
+                    [items]="displayedItems()"
+                    [pendingConversionUuids]="pendingConversionUuids()"
+                    [uploadProgress]="uploadProgress()"
+                    [isLoading]="isLoading()"
+                    [isLoadingMore]="isLoadingMore()"
+                    [hasMoreItems]="hasMoreItems()"
+                    [bulkSelectMode]="bulkSelectMode()"
+                    [hoverEffects]="false"
+                    [showDuration]="true"
+                    [showThumbnailTag]="true"
+                    [showThumbnailInfoTag]="false"
+                    [showDeleteButton]="true"
+                    [menuOptionVisible]="false"
+                    [totalItemsCount]="totalItemsCount()"
+                    [displayTotalCount]="displayTotalCount()"
+                    [draggable]="false"
+                    [showEditButton]="true"
+                    [clickable]="true"
+                    [nameClickable]="true"
+                    [showActionButtons]="true"
+                    [selectable]="bulkSelectMode()"
+                    [hoverSelect]="showBulkSelectActions()"
+                    [multiSelect]="true"
+                    [selectedIds]="selectedItemIds()"
+                    [thumbnailConfig]="galleryThumbnailConfig"
+                    [contentHeight]="galleryInnerHeight"
+                    [showLabels]="showGalleryLabels"
+                    [showMetadata]="showGalleryMetadata"
+                    (itemClick)="onItemClick($event)"
+                    (editClick)="onEdit($event)"
+                    (deleteClick)="onDelete($event)"
+                    (actionClick)="onActionClick($event)"
+                    (selectionToggle)="onSelectionToggle($event)"
+                    (showMore)="showMoreItems()"
+                    (conversionComplete)="onGalleryConversionComplete($event)"
+                    (uploadRetry)="onUploadRetry($event)">
+                </app-channel-library-gallery>
+            }
+        </div>
+    }
+
+    <!-- Edit Content Modal -->
+    @if (editModal()) {
+        <ntv-modal
+            [isVisible]="true"
+            [closeOnBackdrop]="false"
+            modalWidth="520px"
+            modalHeight="auto"
+            [showHeader]="false"
+            [showFooter]="false"
+            (modalClose)="closeEditModal()">
+            <app-modal-close (closed)="closeEditModal()" />
+            <div class="delete-content-modal" data-testid="delete-content-modal">
+                <div
+                    class="delete-content-modal__heading"
+                    data-testid="delete-content-modal-header">
+                    <h2 class="delete-content-modal__title">Edit Content</h2>
+                    <p class="delete-content-modal__hint">
+                        Update the name shown for this content in the library.
+                    </p>
+                </div>
+
+                <div class="delete-content-modal__body" data-testid="delete-content-modal-body">
+                    <div class="edit-modal" data-testid="edit-modal">
+                        <div class="edit-modal__label-row">
+                            <span class="edit-modal__label">Content Name</span>
+                            @if (shouldShowContentNameInvalidError()) {
+                                <p class="edit-modal__error" data-testid="edit-modal-error-text">
+                                    {{ editNameErrorMessage }}
+                                </p>
+                            } @else if (shouldShowContentNameMaxLengthError()) {
+                                <p class="edit-modal__error" data-testid="edit-modal-error-text">
+                                    {{ editNameMaxLengthErrorMessage }}
+                                </p>
+                            } @else if (shouldShowContentNameDuplicateError()) {
+                                <p class="edit-modal__error" data-testid="edit-modal-error-text">
+                                    This name is already used by another content.
+                                </p>
+                            } @else if (showEditNameValidation() && isLoadingTitles()) {
+                                <span class="edit-modal__hint" data-testid="edit-modal-hint-text">
+                                    Checking existing content names...
+                                </span>
+                            }
+                        </div>
+                        <ntv-input
+                            [nativeAutocomplete]="false"
+                            type="text"
+                            placeholder="Enter content name"
+                            [maxLength]="contentNameMaxLength"
+                            [variant]="
+                                shouldShowContentNameInvalidError() ||
+                                shouldShowContentNameMaxLengthError() ||
+                                shouldShowContentNameDuplicateError()
+                                    ? 'danger'
+                                    : 'default'
+                            "
+                            [formControl]="contentNameControl" />
+                    </div>
+                </div>
+
+                <div class="delete-content-modal__footer" data-testid="delete-content-modal-footer">
+                    <ntv-button
+                        [config]="modalButtons.cancel"
+                        size="xl"
+                        customHeight="40px"
+                        type="button"
+                        (buttonClick)="closeEditModal()"
+                        [disabled]="isEditLoading()">
+                        Cancel
+                    </ntv-button>
+                    <ntv-button
+                        [config]="modalButtons.confirm"
+                        size="xl"
+                        customHeight="40px"
+                        type="button"
+                        [disabled]="isEditLoading() || !canSubmitContentName()"
+                        [loading]="isEditLoading()"
+                        (buttonClick)="saveContentName()">
+                        {{ isEditLoading() ? 'Saving...' : 'Submit' }}
+                    </ntv-button>
+                </div>
+            </div>
+        </ntv-modal>
+    }
+
+    <!-- Delete Content Modal (shows associated channels) -->
+    @if (showDeleteContentModal()) {
+        <ntv-modal
+            [isVisible]="true"
+            [closeOnBackdrop]="false"
+            modalWidth="520px"
+            modalHeight="auto"
+            [showHeader]="false"
+            [showFooter]="false"
+            (modalClose)="closeDeleteContentModal()">
+            <app-modal-close (closed)="closeDeleteContentModal()" />
+            <div class="delete-content-modal" data-testid="delete-content-modal">
+                <div
+                    class="delete-content-modal__heading"
+                    data-testid="delete-content-modal-header">
+                    <h2 class="delete-content-modal__title">Delete Content</h2>
+                    <p class="delete-content-modal__hint">
+                        Review where this content is used before deleting it.
+                    </p>
+                </div>
+
+                <div class="delete-content-modal__body" data-testid="delete-content-modal-body">
+                    @if (isLoadingAssociatedChannels()) {
+                        <div
+                            class="delete-content-modal__loading"
+                            data-testid="delete-content-modal-loading">
+                            <div
+                                class="delete-content-modal__spinner"
+                                data-testid="delete-content-modal-spinner"></div>
+                            <span>Checking associated channels...</span>
+                        </div>
+                    } @else {
+                        @if (associatedChannels().length > 0) {
+                            <div
+                                class="delete-content-modal__warning"
+                                data-testid="delete-content-modal-warning">
+                                <p class="delete-content-modal__warning-text">
+                                    This content is currently used in the following
+                                    <strong>{{ associatedChannels().length }}</strong>
+                                    channel{{ associatedChannels().length > 1 ? 's' : '' }}:
+                                </p>
+                                <ul class="delete-content-modal__channel-list">
+                                    @for (channel of associatedChannels(); track channel.id) {
+                                        <li class="delete-content-modal__channel-item">
+                                            <button
+                                                class="delete-content-modal__channel-link"
+                                                (click)="openChannelInNewTab(channel.id)"
+                                                title="Open channel in new tab"
+                                                data-testid="delete-content-modal-channel-link">
+                                                <svg width="16" height="16">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + icons['tv']
+                                                        "></use>
+                                                </svg>
+                                                <span>{{ channel.name }}</span>
+                                                <svg
+                                                    width="14"
+                                                    height="14"
+                                                    class="delete-content-modal__external-icon">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + icons['newTab']
+                                                        "></use>
+                                                </svg>
+                                            </button>
+                                            <button
+                                                class="delete-content-modal__channel-delete"
+                                                (click)="deleteContentFromChannel(channel.id)"
+                                                title="Remove from this channel only"
+                                                data-testid="delete-content-modal-channel-delete">
+                                                <svg width="14" height="14">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + icons['outlineTrash']
+                                                        "></use>
+                                                </svg>
+                                            </button>
+                                        </li>
+                                    }
+                                </ul>
+                                <p class="delete-content-modal__caution">
+                                    Deleting this content will remove it from all associated
+                                    channels above.
+                                </p>
+                            </div>
+                        } @else {
+                            <p class="delete-content-modal__no-channels">
+                                This content is not currently used in any channel.
+                            </p>
+                        }
+                    }
+                </div>
+
+                <div class="delete-content-modal__footer" data-testid="delete-content-modal-footer">
+                    <ntv-button
+                        [config]="modalButtons.cancel"
+                        size="xl"
+                        customHeight="40px"
+                        (buttonClick)="closeDeleteContentModal()">
+                        Cancel
+                    </ntv-button>
+                    <ntv-button
+                        [config]="modalButtons.danger"
+                        size="xl"
+                        customHeight="40px"
+                        [disabled]="isLoadingAssociatedChannels()"
+                        (buttonClick)="confirmDeleteFromModal()">
+                        Delete Content
+                    </ntv-button>
+                </div>
+            </div>
+        </ntv-modal>
+    }
+
+    <!-- Bulk Delete Review Modal -->
+    @if (showBulkDeleteContentModal()) {
+        <ntv-modal
+            [isVisible]="true"
+            [closeOnBackdrop]="false"
+            modalWidth="680px"
+            modalHeight="auto"
+            [showHeader]="false"
+            [showFooter]="false"
+            (modalClose)="closeBulkDeleteContentModal()">
+            <app-modal-close (closed)="closeBulkDeleteContentModal()" />
+            <div class="delete-content-modal" data-testid="bulk-delete-content-modal">
+                <div
+                    class="delete-content-modal__heading"
+                    data-testid="bulk-delete-content-modal-header">
+                    <h2 class="delete-content-modal__title">Bulk Delete Content</h2>
+                    <p class="delete-content-modal__hint">
+                        Review where the selected content is used before deleting it.
+                    </p>
+                </div>
+
+                <div
+                    class="delete-content-modal__body"
+                    data-testid="bulk-delete-content-modal-body">
+                    @if (isLoadingBulkAssociatedChannels()) {
+                        <div
+                            class="delete-content-modal__loading"
+                            data-testid="bulk-delete-content-modal-loading">
+                            <div
+                                class="delete-content-modal__spinner"
+                                data-testid="bulk-delete-content-modal-spinner"></div>
+                            <span>Checking associated channels for selected content...</span>
+                        </div>
+                    } @else {
+                        <p class="delete-content-modal__warning-text">
+                            You selected <strong>{{ selectedItemsCount() }}</strong> content item{{
+                                selectedItemsCount() > 1 ? 's' : ''
+                            }}
+                            for deletion.
+                        </p>
+                        <div class="delete-content-modal__bulk-groups">
+                            @for (
+                                contentGroup of bulkAssociatedChannelsByContent();
+                                track contentGroup.contentId
+                            ) {
+                                <div class="delete-content-modal__bulk-group">
+                                    <div class="delete-content-modal__bulk-group-preview">
+                                        <ntv-tag
+                                            class="delete-content-modal__bulk-group-badge"
+                                            [label]="
+                                                contentGroup.mediaType === 'video'
+                                                    ? 'Video'
+                                                    : 'Image'
+                                            "
+                                            [backgroundColor]="
+                                                contentGroup.mediaType === 'video'
+                                                    ? '#FDF1F1'
+                                                    : '#EEF4FE'
+                                            "
+                                            [textColor]="
+                                                contentGroup.mediaType === 'video'
+                                                    ? '#E73535'
+                                                    : '#0854E3'
+                                            "
+                                            variant="custom">
+                                        </ntv-tag>
+                                        @if (contentGroup.thumbnailUrl) {
+                                            <img
+                                                class="delete-content-modal__bulk-group-thumbnail"
+                                                [src]="contentGroup.thumbnailUrl"
+                                                [alt]="contentGroup.contentName"
+                                                loading="lazy" />
+                                        } @else {
+                                            <div
+                                                class="delete-content-modal__bulk-group-thumbnail delete-content-modal__bulk-group-thumbnail--placeholder">
+                                                <span>{{
+                                                    contentGroup.contentName.charAt(0)
+                                                }}</span>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="delete-content-modal__bulk-group-details">
+                                        <div class="delete-content-modal__bulk-group-header">
+                                            <div
+                                                class="delete-content-modal__bulk-group-header-top">
+                                                <p class="delete-content-modal__bulk-group-title">
+                                                    File name: {{ contentGroup.contentName }}
+                                                </p>
+                                                <span
+                                                    class="delete-content-modal__bulk-group-count">
+                                                    Found in:
+                                                    {{ contentGroup.channels.length }} channel{{
+                                                        contentGroup.channels.length === 1
+                                                            ? ''
+                                                            : 's'
+                                                    }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        @if (contentGroup.channels.length > 0) {
+                                            <ul class="delete-content-modal__channel-list">
+                                                @for (
+                                                    channel of contentGroup.channels;
+                                                    track channel.id
+                                                ) {
+                                                    <li class="delete-content-modal__channel-item">
+                                                        <button
+                                                            class="delete-content-modal__channel-link"
+                                                            (click)="
+                                                                openChannelInNewTab(channel.id)
+                                                            "
+                                                            title="Open channel in new tab"
+                                                            data-testid="bulk-delete-content-modal-channel-link">
+                                                            <span>{{ channel.name }}</span>
+                                                            <svg
+                                                                width="14"
+                                                                height="14"
+                                                                class="delete-content-modal__external-icon">
+                                                                <use
+                                                                    [attr.href]="
+                                                                        spritePath +
+                                                                        '#' +
+                                                                        icons['newTab']
+                                                                    "></use>
+                                                            </svg>
+                                                        </button>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        } @else {
+                                            <p class="delete-content-modal__no-channels">
+                                                Not currently used in any channel.
+                                            </p>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <p class="delete-content-modal__caution">
+                            Confirming will permanently delete all selected content and remove them
+                            from channels listed above.
+                        </p>
+                    }
+                </div>
+
+                <div
+                    class="delete-content-modal__footer"
+                    data-testid="bulk-delete-content-modal-footer">
+                    <ntv-button
+                        [config]="modalButtons.cancel"
+                        size="xl"
+                        customHeight="40px"
+                        (buttonClick)="closeBulkDeleteContentModal()">
+                        Cancel
+                    </ntv-button>
+                    <ntv-button
+                        [config]="modalButtons.danger"
+                        size="xl"
+                        customHeight="40px"
+                        [disabled]="isLoadingBulkAssociatedChannels() || isDeleteLoading()"
+                        [loading]="isDeleteLoading()"
+                        (buttonClick)="confirmBulkDeleteFromModal()">
+                        Confirm Delete
+                    </ntv-button>
+                </div>
+            </div>
+        </ntv-modal>
+    }
+
+    <!-- Delete Confirmation Modal (final step) -->
+    @if (deleteModal()) {
+        <app-confirmation-modal
+            type="warning"
+            [isVisible]="deleteModal()"
+            [dangerConfirm]="true"
+            [showCancelButton]="true"
+            [closeOnBackdrop]="false"
+            title="Confirm Deletion"
+            [message]="deleteModalMessage()"
+            confirmText="Confirm"
+            cancelText="Back"
+            [isLoading]="isDeleteLoading()"
+            (confirm)="confirmDelete()"
+            (cancel)="closeDeleteModal()"
+            (modalClose)="closeDeleteModal()"
+            data-testid="channel-library-delete-modal" />
+    }
+
+    <!-- Result Modal (delete success / error) -->
+    @if (showSuccessModal()) {
+        <app-confirmation-modal
+            [type]="resultModalType()"
+            [isVisible]="showSuccessModal()"
+            [primaryConfirm]="true"
+            [closeOnBackdrop]="false"
+            [title]="successTitle()"
+            [message]="successMessage()"
+            [confirmText]="resultModalType() === 'success' ? 'Continue' : 'Close'"
+            (confirm)="onSuccessModalContinue()"
+            (modalClose)="onSuccessModalContinue()"
+            data-testid="channel-library-result-modal" />
+    }
+</div>

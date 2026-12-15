@@ -1,0 +1,195 @@
+:host {
+    @apply pointer-events-none fixed right-4 top-[5.75rem] z-[10000] flex flex-col items-end gap-3;
+}
+
+.toast-stack {
+    @apply flex flex-col items-end gap-3;
+}
+
+.toast {
+    @apply pointer-events-auto relative flex min-w-[18rem] max-w-[400px] items-start gap-3 overflow-hidden rounded-lg border bg-white p-3 pr-2 text-sm shadow-lg [animation:toast-in_0.4s_cubic-bezier(0.22,1,0.36,1)_both];
+
+    &--success,
+    &--error,
+    &--info,
+    &--warning {
+        @apply min-w-[400px] max-w-[calc(100vw-2rem)] items-center gap-4 rounded p-4 shadow-none;
+
+        .toast__title {
+            @apply text-base font-semibold leading-6 text-current;
+        }
+
+        .toast__message {
+            @apply text-xs leading-5 text-current;
+        }
+
+        .toast__close {
+            @apply text-current hover:bg-transparent;
+        }
+    }
+
+    &--loading {
+        @apply min-w-[400px] max-w-[calc(100vw-2rem)] items-center gap-4 rounded border-information-main bg-information-50 p-4 text-information-600 shadow-none;
+
+        .toast__icon {
+            @apply mt-0 flex items-center text-information-600;
+        }
+
+        .toast__title {
+            @apply text-base font-semibold leading-6 text-current;
+        }
+
+        .toast__message {
+            @apply text-xs leading-5 text-current;
+        }
+
+        .toast__close {
+            @apply text-current hover:bg-transparent;
+        }
+    }
+
+    &__spinner {
+        @apply block size-4 animate-spin rounded-full border-2 border-solid border-current border-t-transparent;
+    }
+
+    &--success {
+        @apply border-success-600 bg-success-50 text-success-600;
+    }
+
+    &--error {
+        @apply border-danger-600 bg-danger-50 text-danger-600;
+    }
+
+    &--info {
+        @apply border-information-600 bg-information-50 text-information-600;
+    }
+
+    &--warning {
+        @apply border-warning-600 bg-warning-50 text-warning-600;
+    }
+
+    &__icon {
+        @apply mt-0.5 flex-shrink-0;
+    }
+
+    &__body {
+        @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    }
+
+    &__title {
+        @apply font-semibold text-slate-800;
+    }
+
+    &__message {
+        @apply leading-snug text-slate-700;
+    }
+
+    &__actions {
+        @apply flex flex-shrink-0 items-center gap-2;
+    }
+
+    &__action {
+        @apply text-sm font-bold leading-6 text-current underline;
+    }
+
+    &__close {
+        @apply flex-shrink-0 rounded p-1 text-slate-500 transition-colors hover:bg-slate-100;
+    }
+
+    &__progress {
+        @apply absolute bottom-0 left-0 h-0.5 w-full origin-left bg-current [animation-name:toast-progress] [animation-timing-function:linear] [animation-fill-mode:forwards];
+    }
+}
+
+@keyframes toast-progress {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateX(120%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast {
+        animation: none;
+    }
+}
+
+:host-context(.dark) .toast {
+    @apply bg-theme-bg-surface;
+
+    &--success {
+        @apply border-success-400 text-success-400;
+        background-color: color-mix(in srgb, theme('colors.success.400') 15%, var(--bg-surface));
+    }
+
+    &--error {
+        @apply border-danger-400 text-danger-400;
+        background-color: color-mix(in srgb, theme('colors.danger.400') 15%, var(--bg-surface));
+    }
+
+    &--info {
+        @apply border-information-400 text-information-400;
+        background-color: color-mix(
+            in srgb,
+            theme('colors.information.400') 15%,
+            var(--bg-surface)
+        );
+    }
+
+    &--warning {
+        @apply border-warning-400 text-warning-400;
+        background-color: color-mix(in srgb, theme('colors.warning.400') 15%, var(--bg-surface));
+    }
+
+    &--loading {
+        @apply border-information-400 text-information-400;
+        background-color: color-mix(
+            in srgb,
+            theme('colors.information.400') 15%,
+            var(--bg-surface)
+        );
+
+        .toast__icon {
+            @apply text-information-400;
+        }
+    }
+
+    &__title {
+        @apply text-theme-fg-primary;
+    }
+
+    &__message {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__close {
+        @apply text-theme-fg-secondary hover:bg-theme-bg-active;
+    }
+
+    &--success,
+    &--error,
+    &--info,
+    &--warning,
+    &--loading {
+        .toast__title,
+        .toast__message,
+        .toast__close {
+            @apply text-current;
+        }
+    }
+}

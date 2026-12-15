@@ -1,0 +1,84 @@
+.folder-form {
+    @apply flex w-full flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between;
+    }
+
+    &__title-text {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-xs font-normal leading-4 text-primary-600;
+    }
+    &__fields {
+        @apply flex flex-col gap-4;
+    }
+
+    &__field {
+        @apply flex flex-col gap-1;
+    }
+
+    &__field-label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+    }
+
+    &__field-label-optional {
+        @apply text-xs font-normal text-slate-400;
+    }
+
+    &__field-hint {
+        @apply bg-[#E6F4F1] border border-[#78C1B3] rounded-lg p-3 text-[#4A8C7E] font-medium text-xs;
+    }
+
+    &__field-empty {
+        @apply flex h-11 items-center rounded border border-accent-main bg-accent-main/[0.12] px-3 py-2 text-sm font-bold leading-6 text-accent-main;
+    }
+
+    &__name-error {
+        @apply text-xs leading-4 text-danger-main;
+    }
+
+    &__name-checking {
+        @apply flex items-center gap-1.5 text-xs leading-4 text-primary-600;
+    }
+
+    &__name-spinner {
+        @apply inline-block h-3 w-3 shrink-0 rounded-full border-2 border-gray-200 border-t-accent-main [animation:folderNameSpin_0.8s_linear_infinite] motion-reduce:[animation-duration:2s];
+    }
+
+    &__footer {
+        @apply flex items-end justify-end gap-3;
+    }
+}
+
+@keyframes folderNameSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.icon--hoverable {
+    @apply cursor-pointer transition-colors hover:text-accent-main;
+}
+
+:host-context(.dark) {
+    .folder-form__title {
+        @apply text-theme-fg-primary;
+    }
+
+    .folder-form__subtitle,
+    .folder-form__field-label,
+    .folder-form__field-label-optional {
+        @apply text-theme-fg-secondary;
+    }
+
+    .folder-form__field-hint {
+        @apply border-[#78C1B3]/40 bg-[#78C1B3]/[0.12] text-[#78C1B3];
+    }
+}

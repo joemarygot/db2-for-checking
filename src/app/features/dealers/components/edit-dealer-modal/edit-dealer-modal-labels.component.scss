@@ -1,0 +1,11 @@
+.edit-dealer__label {
+    @apply text-sm font-bold leading-6;
+
+    color: var(--edit-dealer-input-rest);
+}
+
+:host ::ng-deep .edit-dealer__grid .input__header label {
+    @apply text-sm font-bold leading-6;
+
+    color: var(--edit-dealer-input-rest) !important;
+}

@@ -1,0 +1,180 @@
+:host {
+    @apply flex flex-col flex-1 min-w-0;
+}
+
+.ad-plays {
+    @apply flex flex-col flex-1 gap-4 p-5 min-w-0 rounded-[10px] border border-solid;
+    background: var(--dash-surface);
+    border-color: var(--dash-border);
+
+    &__header {
+        @apply flex flex-wrap items-start justify-between gap-3;
+    }
+
+    &__title {
+        @apply m-0 text-base font-bold;
+        color: var(--dash-fg);
+    }
+
+    &__description {
+        @apply m-0 text-xs leading-5;
+        color: var(--dash-fg-secondary);
+    }
+
+    &__tools {
+        @apply flex flex-wrap items-center gap-3;
+    }
+
+    &__picker {
+        @apply block w-[320px];
+
+        ::ng-deep .date-range-picker,
+        ::ng-deep ntv-date-picker,
+        ::ng-deep .date__picker,
+        ::ng-deep .date__picker--trigger {
+            @apply w-full min-w-0 !important;
+        }
+
+        ::ng-deep .date__picker--trigger {
+            @apply font-normal;
+        }
+
+        ::ng-deep .date-range--wrapper {
+            @apply justify-start gap-1 px-0;
+        }
+
+        ::ng-deep .date-range--dash {
+            @apply mx-0;
+        }
+
+        ::ng-deep .date-range--start-date,
+        ::ng-deep .date-range--end-date {
+            @apply whitespace-nowrap;
+        }
+
+        ::ng-deep .date-range--clear-btn {
+            @apply hidden;
+        }
+    }
+
+    &__totals {
+        @apply grid grid-cols-1 gap-4 sm:grid-cols-3;
+    }
+
+    &__total {
+        @apply flex items-end justify-between gap-3 px-4 py-3 rounded-lg border border-solid;
+        border-color: var(--dash-border);
+    }
+
+    &__total-value {
+        @apply m-0 text-2xl font-bold leading-8 tabular-nums;
+        color: var(--dash-fg);
+    }
+
+    &__chip {
+        @apply inline-flex items-center justify-center gap-1 min-w-[67px] h-7 px-2 rounded text-[13px] font-semibold whitespace-nowrap tabular-nums bg-success-50 text-success-500;
+
+        &--down {
+            @apply bg-danger-50 text-danger-600;
+        }
+    }
+
+    &__chip-icon {
+        @apply w-[10px] h-[10px] fill-current;
+    }
+
+    &__bars {
+        @apply flex flex-col flex-1 border-0 border-t border-solid;
+        border-color: var(--dash-border);
+    }
+
+    &__row,
+    &__axis-row {
+        @apply grid items-center gap-[14px] w-full;
+        grid-template-columns: 160px minmax(0, 1fr) 80px 88px;
+    }
+
+    &__row {
+        @apply flex-1 min-h-[40px] no-underline;
+        color: var(--dash-fg);
+
+        &:hover .ad-plays__bar {
+            filter: brightness(0.92);
+        }
+    }
+
+    &__name {
+        @apply text-sm font-semibold text-right truncate;
+    }
+
+    &__track {
+        @apply flex items-center self-stretch py-[7px] border-0 border-l border-b border-solid;
+        border-left-color: var(--dash-axis);
+        border-bottom-color: var(--dash-border);
+    }
+
+    &__bar {
+        @apply block h-full min-h-[26px] rounded-r;
+        background: linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--dash-info) 35%, var(--dash-surface)),
+            var(--dash-info)
+        );
+
+        &--drop {
+            background: linear-gradient(
+                90deg,
+                color-mix(in srgb, var(--dash-warning) 35%, var(--dash-surface)),
+                var(--dash-warning)
+            );
+        }
+    }
+
+    &__value {
+        @apply text-sm font-bold text-right tabular-nums;
+    }
+
+    &__axis {
+        @apply relative h-[26px] border-0 border-t border-solid;
+        grid-column: 2;
+        border-color: var(--dash-axis);
+    }
+
+    &__tick {
+        @apply absolute top-1 -translate-x-1/2 text-[11px];
+        color: var(--dash-fg-secondary);
+    }
+
+    &__footnote,
+    &__empty {
+        @apply m-0 mt-1 text-xs text-center;
+        color: var(--dash-fg-secondary);
+    }
+
+    &__footer {
+        @apply flex flex-wrap items-center justify-between gap-3 py-[10px] pl-4 pr-3 rounded-lg border border-solid;
+        border-color: var(--dash-border);
+    }
+
+    &__summary {
+        @apply flex flex-wrap items-center gap-2 m-0 text-[13px];
+    }
+
+    @media (max-width: 760px) {
+        &__row,
+        &__axis-row {
+            @apply gap-2;
+            grid-template-columns: 110px minmax(0, 1fr) 64px 76px;
+        }
+    }
+}
+
+:host-context(.dark) {
+    .ad-plays__chip {
+        @apply bg-success-main/[.12] text-success-main;
+
+        &--down {
+            @apply bg-danger-main/[.12] text-danger-400;
+        }
+    }
+}

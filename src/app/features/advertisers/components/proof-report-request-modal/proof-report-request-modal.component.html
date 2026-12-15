@@ -1,0 +1,63 @@
+<ntv-modal
+    [isVisible]="true"
+    (modalClose)="closed.emit()"
+    size="medium"
+    modalWidth="420px"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="closed.emit()" />
+    <div class="advertiser-dialog" data-testid="proof-report-request-modal">
+        <div class="advertiser-dialog__header" data-testid="proof-report-request-header">
+            <div class="advertiser-dialog__heading">
+                <h2 class="advertiser-dialog__title">Generate Proof of Play Report</h2>
+                <p class="advertiser-dialog__hint">
+                    A report of where and how often {{ advertiserName() }}’s ads played.
+                </p>
+            </div>
+        </div>
+        <div class="advertiser-dialog__field" data-testid="proof-report-request-period">
+            <span>Report period *</span>
+            <ntv-date-range-picker
+                appDateRangeToggle
+                variant="single"
+                triggerIcon="chevron"
+                triggerRadius="md"
+                [canSelectPrevDates]="true"
+                [fullWidth]="true"
+                (dates)="onDates($event)"
+                (cleared)="onCleared()" />
+        </div>
+        <app-checkbox-card
+            label="Add a play goal to this report"
+            data-testid="proof-report-request-goal-toggle"
+            [(checked)]="hasGoal" />
+        @if (hasGoal()) {
+            <ntv-input
+                label="Play goal *"
+                placeholder="Ex. 25,000"
+                type="text"
+                [nativeAutocomplete]="false"
+                data-testid="proof-report-request-goal"
+                [ngModel]="goal()"
+                (ngModelChange)="goal.set($event)" />
+            <p class="advertiser-dialog__hint">
+                How many plays this advertiser aimed for in the period. The report shows how close
+                the plays came to it.
+            </p>
+        }
+        <div class="advertiser-dialog__actions" data-testid="proof-report-request-actions">
+            <ntv-button [config]="modalButtons.cancel" size="lg" (buttonClick)="closed.emit()">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                variant="primary"
+                size="lg"
+                data-testid="proof-report-request-generate"
+                [disabled]="!canGenerate()"
+                (buttonClick)="generate()">
+                Generate Report
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

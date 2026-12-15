@@ -1,0 +1,25 @@
+<app-confirmation-modal
+    [isVisible]="isVisible()"
+    type="warning"
+    title="Impersonate Account?"
+    message="You are about to access this user's account through an impersonation session. This session will be logged. Are you sure you want to continue?"
+    confirmText="Impersonate"
+    cancelText="Cancel"
+    [showCancelButton]="true"
+    [confirmDisabled]="!acknowledged()"
+    (confirm)="onConfirm()"
+    (cancel)="onCancel()"
+    (modalClose)="onClose()">
+    <label class="impersonate-modal__ack" data-testid="impersonate-modal-ack">
+        <ntv-checkbox
+            class="impersonate-modal__check"
+            size="sm"
+            [checked]="acknowledged()"
+            (checkedChange)="onAckChange($event)">
+        </ntv-checkbox>
+        <span class="impersonate-modal__ack-text">
+            I understand this grants temporary access to this account and all actions will be
+            recorded for audit purposes
+        </span>
+    </label>
+</app-confirmation-modal>

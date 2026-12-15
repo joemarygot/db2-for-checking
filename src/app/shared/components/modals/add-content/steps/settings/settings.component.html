@@ -1,0 +1,18 @@
+<div class="settings-step__heading" data-testid="settings-step-heading">
+    <h3 class="settings-step__heading-title">Content Settings</h3>
+    <p class="settings-step__heading-subtitle">
+        Adjust and customize options for your selected content.
+    </p>
+</div>
+<!-- Single and block share the Basics / Play Where / Schedule tabs; only Basics differs -->
+<app-playlist-settings-content
+    [visibleTabs]="settingsTabs"
+    [showPlaylistTabs]="true"
+    [contentType]="contentType()"
+    [channelInfo]="channelInfo()"
+    [initialData]="initialSettings"
+    [isDurationLocked]="isDurationLocked()"
+    [whitelistScreens]="whitelistScreens()"
+    [isWhitelistLoading]="isWhitelistLoading()"
+    (tabChange)="onTabChange($event)"
+    (settingsChange)="onSettingsChange($event)" />

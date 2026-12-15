@@ -1,0 +1,40 @@
+.screen-preview {
+    @apply flex h-[457px] w-full items-center justify-center p-[10px];
+
+    &__canvas {
+        @apply aspect-video max-h-full w-full max-w-[777px];
+
+        &--skeleton {
+            @apply animate-pulse rounded-md bg-primary-50;
+        }
+    }
+
+    &__placeholder {
+        @apply text-base font-semibold leading-6 text-primary-400;
+    }
+}
+
+:host ::ng-deep .screen-preview__canvas ntv-template {
+    .tooltip-parent,
+    .zone-dimensions-tooltip {
+        @apply hidden;
+    }
+
+    .screen-zone .playlist-indicator {
+        @apply bg-primary-main;
+    }
+
+    .screen-zone.show-hover-effects:hover::before {
+        @apply border-primary-main bg-[linear-gradient(135deg,rgba(9,22,53,0.45),rgba(9,22,53,0.2))];
+    }
+}
+
+:host-context(.dark) {
+    .screen-preview__placeholder {
+        @apply text-theme-fg-secondary;
+    }
+
+    .screen-preview__canvas--skeleton {
+        @apply bg-theme-bg-active;
+    }
+}

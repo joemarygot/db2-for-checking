@@ -1,0 +1,112 @@
+<ng-template #subNavBarContent>
+    <div class="template-editor__actions" data-testid="editor-actions">
+        <ntv-button
+            size="xl"
+            rounded="md"
+            variant="secondary"
+            data-testid="editor-preview"
+            (buttonClick)="showPreview.set(true)">
+            <span class="template-editor__btn">
+                <svg width="16" height="16">
+                    <use [attr.href]="spritePath + '#' + icons.eyeGlyph" />
+                </svg>
+                {{ labels.preview }}
+            </span>
+        </ntv-button>
+        <ntv-button
+            size="xl"
+            rounded="md"
+            variant="primary"
+            [disabled]="!canSave()"
+            data-testid="editor-save"
+            (buttonClick)="onSave()">
+            <span class="template-editor__btn">
+                <svg width="16" height="16">
+                    <use [attr.href]="spritePath + '#' + icons.floppyDisk" />
+                </svg>
+                {{ labels.save }}
+            </span>
+        </ntv-button>
+    </div>
+</ng-template>
+
+<div class="template-editor" data-testid="template-editor">
+    <div class="template-editor__body">
+        <app-editor-side-panel [layouts]="layouts()" (layoutSelected)="onLayoutSelected($event)" />
+        <div class="template-editor__center" data-testid="template-editor-center">
+            <app-editor-top-bar (snapToggled)="onSnapToggled()" />
+            <app-editor-canvas />
+        </div>
+        <app-zone-properties-panel />
+    </div>
+</div>
+
+@if (showPreview()) {
+    <app-template-preview [templates]="previewTemplates()" (closed)="showPreview.set(false)" />
+}
+
+@if (showLeaveModal()) {
+    <app-confirmation-modal
+        [isVisible]="showLeaveModal()"
+        size="small"
+        type="warning"
+        [title]="labels.leaveTitle"
+        [message]="labels.leaveMessage"
+        [confirmText]="labels.leaveConfirm"
+        [cancelText]="labels.leaveCancel"
+        [showCancelButton]="true"
+        (confirm)="onLeaveAnswer(true)"
+        (cancel)="onLeaveAnswer(false)"
+        (modalClose)="onLeaveAnswer(false)" />
+}
+
+@if (showSaveOverlapModal()) {
+    <app-confirmation-modal
+        [isVisible]="showSaveOverlapModal()"
+        size="small"
+        type="warning"
+        [title]="labels.saveOverlapTitle"
+        [message]="labels.saveOverlapMessage"
+        [confirmText]="labels.saveOverlapConfirm"
+        [cancelText]="labels.saveOverlapCancel"
+        [showCancelButton]="true"
+        (confirm)="onSaveOverlapAnswer(true)"
+        (cancel)="onSaveOverlapAnswer(false)"
+        (modalClose)="onSaveOverlapAnswer(false)" />
+}
+
+@if (pendingLayout()) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        size="small"
+        type="warning"
+        [title]="labels.switchLayoutTitle"
+        [message]="labels.switchLayoutMessage"
+        [confirmText]="labels.switchLayoutConfirm"
+        [cancelText]="labels.switchLayoutCancel"
+        [showCancelButton]="true"
+        (confirm)="onSwitchLayoutAnswer(true)"
+        (cancel)="onSwitchLayoutAnswer(false)"
+        (modalClose)="onSwitchLayoutAnswer(false)" />
+}
+
+@if (showSuccessModal()) {
+    <app-confirmation-modal
+        [isVisible]="showSuccessModal()"
+        size="small"
+        type="success"
+        [title]="labels.savedTitle"
+        [message]="labels.savedMessage"
+        [confirmText]="labels.savedConfirm"
+        (confirm)="onSuccessClose()"
+        (modalClose)="onSuccessClose()" />
+}
+
+@if (toastMessage(); as message) {
+    <ntv-toast
+        [variant]="toastVariant()"
+        position="bottom-center"
+        [message]="message"
+        [duration]="toastDuration"
+        (closed)="toastMessage.set(null)" />
+}

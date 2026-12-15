@@ -1,0 +1,43 @@
+:host {
+    @apply block;
+}
+
+.template-card {
+    @apply flex h-full w-full cursor-pointer flex-col overflow-hidden rounded border border-solid border-theme-container-border bg-theme-bg-surface p-0 text-left text-theme-fg-primary;
+
+    &:hover {
+        @apply border-theme-accent-action;
+    }
+
+    &--selected {
+        @apply border-2 border-theme-accent-action;
+    }
+
+    &__preview {
+        @apply block h-[var(--template-preview-height,162px)] w-full flex-none overflow-hidden;
+    }
+
+    &__body {
+        @apply flex flex-col gap-4 p-4;
+    }
+
+    &__head {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    &__title {
+        @apply min-w-0 text-base font-bold leading-6;
+    }
+
+    &__check {
+        @apply inline-flex size-6 flex-none items-center justify-center rounded-full bg-danger-main text-white;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__description {
+        @apply text-xs font-medium leading-5 text-theme-fg-secondary;
+    }
+}

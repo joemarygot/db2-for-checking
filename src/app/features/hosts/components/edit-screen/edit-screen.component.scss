@@ -1,0 +1,47 @@
+.edit-screen {
+    @apply flex flex-col gap-5;
+
+    &__tab {
+        @apply block;
+
+        &--hidden {
+            @apply hidden;
+        }
+    }
+
+    &__footer {
+        @apply flex items-center justify-between;
+
+        ::ng-deep .btn.btn--danger:not(:disabled):not(.btn--disabled) {
+            @apply bg-danger-550 !important;
+        }
+
+        &-actions {
+            @apply flex items-center gap-[10px];
+
+            ::ng-deep .btn {
+                @apply w-[106px];
+            }
+        }
+
+        &-btn-content {
+            @apply flex items-center gap-5 font-semibold;
+
+            svg {
+                @apply fill-current;
+            }
+        }
+    }
+}
+
+:host-context(.dark) .edit-screen__footer-actions ::ng-deep [data-testid='edit-screen-cancel-btn'] .btn {
+    background-color: transparent !important;
+    background-image: none !important;
+    border: 1px solid var(--fg-secondary) !important;
+    color: var(--fg-secondary) !important;
+
+    &:hover {
+        border-color: var(--accent-action) !important;
+        color: var(--accent-action) !important;
+    }
+}

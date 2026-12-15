@@ -1,0 +1,67 @@
+<div class="dealer-activity" data-testid="dealer-activity">
+    <div class="dealer-activity__table main-table-container" data-testid="dealer-activity-table">
+        <app-table
+            tableTitle="Activities"
+            tableHeight="680px"
+            [columns]="activityColumns"
+            [data]="activityData()"
+            [totalDataLength]="totalCount()"
+            [rowDetailTemplate]="detailTemplate"
+            [expandedRowId]="expandedId()"
+            [rowChevron]="true"
+            [headerDividers]="true"
+            (rowToggle)="toggleRow($event)"
+            (showMoreRequested)="onShowMore()">
+            <ng-template ntvTableCell="role" let-row="row">
+                <span
+                    class="dealer-activity__tag"
+                    data-testid="dealer-activity-role-tag"
+                    [class]="roleClass(row.role)"
+                    >{{ row.role }}</span
+                >
+            </ng-template>
+
+            <ng-template ntvTableCell="action" let-row="row">
+                <span
+                    class="dealer-activity__tag"
+                    data-testid="dealer-activity-action-tag"
+                    [class]="actionClass(row.action)"
+                    >{{ row.action }}</span
+                >
+            </ng-template>
+        </app-table>
+    </div>
+
+    <ng-template #detailTemplate let-row="row">
+        <div class="dealer-activity__details" data-testid="dealer-activity-details">
+            <div class="dealer-activity__section" data-testid="dealer-activity-event-section">
+                <p class="dealer-activity__section-title">Event</p>
+                @for (field of eventFields(row); track field.label) {
+                    <div class="dealer-activity__field">
+                        <span class="dealer-activity__label">{{ field.label }}</span>
+                        <span class="dealer-activity__value">{{ field.value }}</span>
+                    </div>
+                }
+            </div>
+
+            <div class="dealer-activity__section" data-testid="dealer-activity-session-section">
+                <p class="dealer-activity__section-title">Session</p>
+                @for (field of sessionFields(row); track field.label) {
+                    <div class="dealer-activity__field">
+                        <span class="dealer-activity__label">{{ field.label }}</span>
+                        <span class="dealer-activity__value">{{ field.value }}</span>
+                    </div>
+                }
+            </div>
+
+            <div class="dealer-activity__section" data-testid="dealer-activity-changes-section">
+                <p class="dealer-activity__section-title">Changes</p>
+                @for (change of row.details.changes; track $index) {
+                    <span class="dealer-activity__value">{{ change }}</span>
+                } @empty {
+                    <span class="dealer-activity__label">{{ noChangesText }}</span>
+                }
+            </div>
+        </div>
+    </ng-template>
+</div>

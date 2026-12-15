@@ -1,0 +1,284 @@
+.add-channels {
+    @apply flex h-[min(730px,80vh)] w-full flex-col gap-5 p-5;
+
+    &__top {
+        @apply flex h-8 shrink-0 items-start justify-between;
+    }
+
+    &__title {
+        @apply text-base font-bold leading-6 text-primary-main;
+    }
+
+        &__stepper {
+        @apply block shrink-0;
+
+        ::ng-deep {
+            .step__content {
+                @apply gap-2 pr-2;
+            }
+
+            .step__number {
+                @apply m-0 size-9 shrink-0 border-0 bg-gray-200 text-xs font-bold leading-5 text-primary-600;
+            }
+
+            .step--active .step__number,
+            .step--completed .step__number {
+                @apply border-0 bg-gradient-sunset text-white;
+            }
+
+            .step__label {
+                @apply text-sm font-medium leading-5 text-primary-main;
+            }
+
+            .step__connector:after {
+                @apply mx-0 h-px;
+            }
+        }
+    }
+
+    &__header {
+        @apply flex shrink-0 flex-wrap items-center justify-between gap-3;
+    }
+
+    &__heading {
+        @apply flex shrink-0 flex-col gap-1;
+    }
+
+    &__heading-title {
+        @apply text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__heading-subtitle {
+        @apply text-primary-600 text-xs font-normal leading-4;
+    }
+
+    &__search {
+        @apply block w-full sm:w-[300px];
+
+        ::ng-deep .searchbar,
+        ::ng-deep ntv-searchbar {
+            @apply w-full;
+        }
+    }
+
+    &__content {
+        @apply min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-[10px] border border-gray-200 bg-primary-30 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+    }
+
+    &__grid {
+        @apply grid auto-rows-[160.5px] grid-cols-2 gap-2.5 p-5 sm:grid-cols-3 md:grid-cols-5;
+    }
+
+    &__empty {
+        @apply flex h-full w-full items-center justify-center p-5;
+    }
+
+    &__loading-more {
+        @apply pb-5 text-center text-sm text-primary-600;
+    }
+
+    &__preview {
+        @apply flex min-h-0 flex-1 flex-col overflow-hidden rounded-[10px] border border-gray-200 bg-white;
+    }
+
+    &__count {
+        @apply shrink-0 bg-primary-30 px-5 py-2.5 text-xs font-semibold leading-4 text-primary-main;
+    }
+
+    &__preview-scroll {
+        @apply flex min-h-0 flex-1 flex-col overflow-y-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+    }
+
+    &__footer {
+        @apply flex shrink-0 items-center justify-end gap-2.5;
+    }
+
+    &__button ::ng-deep button {
+        @apply w-[100px] justify-center rounded px-3.5 py-2.5 text-sm font-semibold leading-5;
+    }
+
+    &__button--wide ::ng-deep button {
+        @apply w-auto;
+    }
+}
+
+.channel-tile {
+    @apply relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-md border-[0.5px] border-solid border-gray-200 bg-white text-left transition-shadow;
+
+    &:hover {
+        @apply shadow-main;
+    }
+
+    &--selected {
+        @apply border-accent-main ring-1 ring-accent-main;
+    }
+
+    &--skeleton {
+        @apply cursor-default;
+
+        &:hover {
+            @apply shadow-none;
+        }
+    }
+
+    &--static {
+        @apply cursor-default;
+    }
+
+    &__cover {
+        @apply relative flex min-h-0 w-full flex-1 items-start overflow-hidden bg-primary-50 p-2.5;
+
+        img {
+            @apply pointer-events-none absolute inset-0 h-full w-full object-cover;
+        }
+    }
+
+    &__skeleton-cover {
+        @apply block min-h-0 w-full flex-1;
+    }
+
+    &__tag {
+        @apply relative z-[1] flex h-4 items-center rounded-[10px] bg-warning-50 px-1.5 text-[10px] font-semibold leading-3 text-warning-main;
+    }
+
+    &__check {
+        @apply absolute left-2.5 top-2.5 z-[1] size-5 rounded bg-white text-primary-400 opacity-0 transition-opacity;
+    }
+
+    &:hover &__check,
+    &--selected &__check {
+        @apply opacity-100;
+    }
+
+    &--selected &__check {
+        @apply bg-transparent text-accent-main;
+    }
+
+    &:hover &__tag,
+    &--selected &__tag {
+        @apply opacity-0;
+    }
+
+    &__play {
+        @apply pointer-events-none absolute left-1/2 top-1/2 z-[1] flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/60 text-primary-main opacity-0 transition-opacity;
+    }
+
+    &--static &__play {
+        @apply bg-white;
+    }
+
+    &:hover &__play {
+        @apply opacity-100;
+    }
+
+    &__remove {
+        @apply absolute right-2.5 top-2.5 z-[1] flex size-6 cursor-pointer items-center justify-center rounded-full bg-danger-50 text-danger-600 opacity-0 transition-[opacity,background-color] duration-200 hover:bg-danger-100 disabled:cursor-not-allowed;
+
+        svg {
+            @apply size-2.5 shrink-0;
+        }
+    }
+
+    &:hover &__remove {
+        @apply opacity-100;
+    }
+
+    &__details {
+        @apply flex w-full shrink-0 items-center bg-primary-30 p-2.5;
+    }
+
+    &__name {
+        @apply flex h-5 min-w-0 flex-1 items-center truncate text-xs font-semibold leading-4 text-primary-main transition-colors;
+    }
+
+    &:hover &__name {
+        @apply text-accent-main;
+    }
+}
+
+:host-context(.dark) {
+    .add-channels {
+        &__title,
+        &__heading-title,
+        &__close,
+        &__count {
+            @apply text-theme-fg-primary;
+        }
+
+                &__heading-subtitle,
+        &__loading-more {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__stepper ::ng-deep {
+            .step__number {
+                @apply bg-theme-bg-active text-theme-fg-secondary;
+            }
+
+            .step--active .step__number,
+            .step--completed .step__number {
+                @apply bg-gradient-sunset text-white;
+            }
+
+            .step__label {
+                @apply text-theme-fg-primary;
+            }
+        }
+
+        &__content {
+            @apply border-theme-container-border bg-theme-bg-app;
+        }
+
+        &__preview {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        &__count {
+            @apply bg-theme-bg-app;
+        }
+    }
+
+    .channel-tile {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &--selected {
+            @apply border-theme-accent-action ring-theme-accent-action;
+        }
+
+        &__cover {
+            @apply bg-theme-bg-active;
+        }
+
+        &__check {
+            @apply bg-theme-bg-surface text-theme-fg-secondary;
+        }
+
+        &--selected &__check {
+            @apply bg-transparent text-theme-accent-action;
+        }
+
+        &__play {
+            @apply bg-theme-bg-surface/60 text-theme-fg-primary;
+        }
+
+        &--static &__play {
+            @apply bg-theme-bg-surface;
+        }
+
+        &__remove {
+            @apply bg-red-400/15 text-red-400 hover:bg-red-400/25;
+        }
+
+        &__details {
+            @apply bg-theme-bg-app;
+        }
+
+        &__name {
+            @apply text-theme-fg-primary;
+        }
+
+        &:hover &__name {
+            @apply text-theme-accent-action;
+        }
+    }
+}

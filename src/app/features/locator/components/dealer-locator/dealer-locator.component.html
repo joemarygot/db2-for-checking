@@ -1,0 +1,65 @@
+<div class="dealer-locator layout-spacing" data-testid="dealer-locator">
+    <section class="dealer-locator__card" data-testid="dealer-locator-card" #card>
+        <div class="dealer-locator__map" data-testid="dealer-locator-map" #map></div>
+
+        @if (popupRow(); as row) {
+            @if (popupPoint(); as point) {
+                <app-locator-host-popup [row]="row" [point]="point" (closed)="closePopup()" />
+            }
+        }
+
+        <div
+            class="dealer-locator__controls"
+            [class.dealer-locator__controls--shifted]="territory()"
+            data-testid="dealer-locator-controls">
+            <button type="button" title="Zoom in" (click)="zoomIn()">
+                <svg class="locator-icon">
+                    <use [attr.href]="spritePath + '#plus'"></use>
+                </svg>
+            </button>
+            <button type="button" title="Zoom out" (click)="zoomOut()">
+                <svg class="locator-icon">
+                    <use [attr.href]="spritePath + '#minus'"></use>
+                </svg>
+            </button>
+            <button type="button" title="Fit all territories" (click)="fitAll()">
+                <svg class="locator-icon">
+                    <use [attr.href]="spritePath + '#expand-diagonal'"></use>
+                </svg>
+            </button>
+            <button type="button" title="Reset map" (click)="resetView()">
+                <svg class="locator-icon">
+                    <use [attr.href]="spritePath + '#refresh'"></use>
+                </svg>
+            </button>
+        </div>
+
+        @if (isLoading()) {
+            <div class="dealer-locator__status" data-testid="dealer-locator-loading">
+                <ntv-skeleton width="240px" height="20px" borderRadius="6px" />
+            </div>
+        } @else if (hasError()) {
+            <p class="dealer-locator__status" data-testid="dealer-locator-error">
+                Your territories could not be loaded. Reload the page to try again.
+            </p>
+        } @else if (!territoryList().length) {
+            <p class="dealer-locator__status" data-testid="dealer-locator-empty">
+                You don’t have a territory yet.
+            </p>
+        } @else if (!territory()) {
+            <p class="dealer-locator__status" data-testid="dealer-locator-hint">
+                Click a territory on the map to see its hosts.
+            </p>
+        }
+
+        @if (territory(); as territory) {
+            <app-locator-territory-panel
+                overline="Your territory"
+                [territory]="territory"
+                [(filters)]="filters"
+                [(expandedKey)]="expandedKey"
+                (closed)="closePanel()"
+                (locate)="showHost($event, true)" />
+        }
+    </section>
+</div>

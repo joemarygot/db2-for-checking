@@ -1,0 +1,45 @@
+<ntv-button
+    class="business-hours-trigger"
+    variant="ghost"
+    rounded="none"
+    contentAlignment="start"
+    innerContentAlignment="start"
+    data-testid="business-hours-trigger"
+    [noFocusRing]="true"
+    [class.business-hours-trigger--open]="popover.isVisible()"
+    (buttonClick)="popover.toggle($event)">
+    <span class="business-hours-trigger__summary">{{ summary() }}</span>
+    <svg width="12" height="12" class="business-hours-trigger__chevron">
+        <use [attr.href]="spritePath + '#' + icons['chevronDown']"></use>
+    </svg>
+</ntv-button>
+
+<ntv-popover #popover [config]="popoverConfig">
+    <div class="business-hours-popover" data-testid="business-hours-popover">
+        <div class="business-hours-popover__header" data-testid="business-hours-popover-header">
+            <h4 class="business-hours-popover__title">Business Hours</h4>
+            <ntv-button
+                class="business-hours-popover__close"
+                variant="ghost"
+                rounded="none"
+                data-testid="business-hours-popover-close"
+                [noFocusRing]="true"
+                (buttonClick)="popover.hide()">
+                <svg width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + icons['close']"></use>
+                </svg>
+            </ntv-button>
+        </div>
+        <div class="business-hours-popover__list" data-testid="business-hours-popover-list">
+            @for (row of schedule(); track row.day) {
+                <div
+                    class="business-hours-popover__row"
+                    data-testid="business-hours-popover-row"
+                    [class.business-hours-popover__row--today]="row.isToday">
+                    <span class="business-hours-popover__day">{{ row.day }}</span>
+                    <span class="business-hours-popover__hours">{{ row.hours }}</span>
+                </div>
+            }
+        </div>
+    </div>
+</ntv-popover>

@@ -1,0 +1,290 @@
+@use '../../host-step-shared' as shared;
+
+@mixin bh-grid {
+    @apply grid items-center;
+    column-gap: 0;
+    justify-content: start;
+    grid-template-columns: 4.25rem 5.25rem 8.5rem 8.25rem auto;
+}
+
+:host {
+    @apply flex min-h-0 flex-col;
+}
+
+.business-hours {
+    @apply flex min-h-0 min-w-0 flex-1 flex-col gap-5;
+
+    @include shared.step-timepicker;
+
+    &__header {
+        @apply flex shrink-0 flex-wrap items-center justify-between gap-3;
+    }
+
+    &__heading {
+        @apply flex items-center gap-2;
+    }
+
+    &__title {
+        @apply m-0 text-theme-fg-primary text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-theme-fg-secondary text-xs font-normal leading-4;
+    }
+
+    &__bulk {
+        @apply shrink-0;
+    }
+
+    &__bulk-label {
+        @apply inline-flex items-center gap-2;
+
+        svg {
+            @apply fill-none stroke-current;
+        }
+    }
+
+    &__columns {
+        @include bh-grid;
+        @apply shrink-0 border-0 border-b border-solid border-theme-container-border pb-3 text-xs font-medium uppercase leading-4 tracking-wide text-theme-fg-secondary;
+    }
+
+    &__body {
+        @apply flex min-h-0 flex-1 flex-col;
+    }
+
+    &__day {
+        @apply flex flex-1 flex-col justify-center gap-2 border-0 border-b border-solid border-theme-container-border py-3;
+    }
+
+    &__row {
+        @include bh-grid;
+        @apply min-h-[30px];
+    }
+
+    &__cell {
+        @apply flex min-w-0 items-center;
+    }
+
+    &__actions {
+        @apply flex h-[30px] items-center gap-1;
+    }
+
+    &__24h {
+        @apply flex h-7 w-[30px] shrink-0 items-center justify-center rounded bg-theme-bg-disabled text-xs font-bold text-theme-fg-secondary transition-colors;
+
+        &:hover:not(:disabled) {
+            filter: brightness(0.95);
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed opacity-60;
+        }
+
+        &--on {
+            @apply bg-primary-main text-white;
+        }
+    }
+
+    &__ghost {
+        @apply block h-7 w-[30px] shrink-0;
+    }
+
+    &__periodbtn {
+        @apply flex h-7 w-7 shrink-0 items-center justify-center rounded border border-solid border-theme-fg-secondary bg-theme-bg-surface text-base font-bold leading-none text-theme-fg-primary transition-colors;
+
+        &:hover:not(:disabled) {
+            @apply border-theme-accent-action text-theme-accent-action;
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed border-theme-container-border text-theme-fg-disabled;
+        }
+    }
+
+    &__avatar {
+        @apply flex h-7 w-11 shrink-0 cursor-pointer items-center justify-center rounded bg-theme-bg-disabled text-xs font-bold text-theme-fg-secondary transition-all;
+
+        &:hover {
+            filter: brightness(0.95);
+        }
+
+        &:active {
+            @apply scale-95;
+        }
+
+        &--on {
+            @include shared.step-gradient;
+            @apply text-white;
+        }
+    }
+
+    &__status {
+        @apply inline-flex items-center rounded bg-theme-bg-disabled px-2 py-0.5 text-[11px] font-semibold leading-4 text-theme-fg-secondary;
+
+        &--on {
+            @apply bg-success-main/10 text-success-main;
+        }
+    }
+
+    &__picker {
+        @apply block w-[6.75rem] min-w-0;
+
+        ::ng-deep .timepicker__minimal-container {
+            @apply h-8 min-h-0 py-0;
+        }
+    }
+
+    &__info {
+        @apply flex shrink-0 items-center;
+    }
+
+    &__info-icon {
+        @apply flex h-6 w-6 cursor-default items-center justify-center rounded-full bg-danger-main text-sm font-bold text-white;
+    }
+
+    &__tooltip-text {
+        @apply block whitespace-nowrap text-sm font-medium text-theme-fg-secondary;
+    }
+
+    &__tip {
+        @apply m-0 flex shrink-0 items-start gap-2 rounded bg-information-50 p-3 text-xs leading-5 text-information-main;
+    }
+}
+
+:host-context(.dark) .business-hours__tip {
+    @apply bg-information-main/10 text-information-200;
+}
+
+.bulk-modal {
+    &__header {
+        @apply mb-5 flex w-full items-center justify-between;
+    }
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+    &__body {
+        @apply flex flex-col gap-5 py-0;
+
+        @include shared.step-timepicker;
+    }
+
+    &__section {
+        @apply flex flex-col gap-5;
+    }
+
+    &__row {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-5 text-theme-fg-secondary;
+    }
+
+    &__select-all {
+        @apply flex items-center gap-2 text-xs leading-5 text-theme-fg-secondary;
+    }
+
+    &__days {
+        @apply flex flex-wrap justify-between gap-2;
+    }
+
+    &__day {
+        @apply flex h-11 min-w-11 items-center justify-center rounded bg-theme-bg-disabled px-2 text-sm font-bold text-theme-fg-secondary transition-colors;
+
+        &:hover {
+            filter: brightness(0.95);
+        }
+
+        &--on {
+            @apply bg-primary-main text-white;
+        }
+    }
+
+    &__modes {
+        @apply flex gap-1.5;
+    }
+
+    &__mode {
+        @apply inline-flex h-7 items-center gap-1.5 rounded border border-solid border-theme-fg-secondary bg-theme-bg-surface px-2 text-xs font-medium text-theme-fg-primary transition-colors;
+
+        svg {
+            @apply fill-none stroke-current;
+        }
+
+        &:hover {
+            @apply border-theme-accent-action text-theme-accent-action;
+        }
+
+        &--on {
+            @apply border-theme-accent-action bg-theme-bg-app text-theme-accent-action;
+        }
+    }
+
+    &__hours {
+        @apply flex items-start gap-5;
+    }
+
+    &__field {
+        @apply flex flex-col gap-1;
+    }
+
+    &__caption {
+        @apply text-[10px] font-bold uppercase leading-3 text-primary-500;
+    }
+
+    &__picker {
+        @apply block w-[8.5rem] shrink-0;
+    }
+
+    &__error-text {
+        @apply m-0 text-xs font-medium text-danger-main;
+    }
+
+    &__preview {
+        @apply flex flex-col justify-center rounded-lg bg-accent-50 p-4;
+    }
+
+    &__preview-label {
+        @apply text-xs font-bold uppercase leading-5 text-theme-accent-action;
+    }
+
+    &__preview-text {
+        @apply flex flex-wrap items-center gap-2 text-xs font-bold leading-[18px] text-primary-900;
+    }
+
+    &__footer {
+        @apply mt-5 flex w-full justify-end gap-3;
+    }
+
+    &__cancel {
+        @include shared.step-neutral-button;
+    }
+
+    &__save {
+        @include shared.step-gradient-button;
+    }
+
+    &__btn-label {
+        @apply font-medium;
+    }
+}
+
+:host-context(.dark) {
+    .bulk-modal__preview {
+        @apply bg-accent-main/10;
+    }
+
+    .bulk-modal__preview-text {
+        @apply text-theme-fg-primary;
+    }
+
+    .bulk-modal__caption {
+        @apply text-theme-fg-secondary;
+    }
+}
+
+:host ::ng-deep ntv-modal.bulk-modal-shell .modal__content {
+    padding: 1.25rem;
+}

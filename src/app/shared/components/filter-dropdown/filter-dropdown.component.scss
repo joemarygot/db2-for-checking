@@ -1,0 +1,283 @@
+::ng-deep {
+    .main-btn {
+        @apply flex items-center gap-2 whitespace-nowrap;
+
+        span:not(.main-btn__count) {
+            @apply font-semibold text-sm;
+        }
+
+        &__count {
+            @apply inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-v2-primary text-white text-xs font-bold;
+        }
+    }
+
+    .popover {
+        @apply flex flex-col overflow-x-hidden overflow-y-auto;
+
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            @apply rounded-full;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        &__group {
+            @apply flex w-full min-w-0 flex-col;
+        }
+
+        &--grouped > &__group + &__group {
+            border-color: rgba(148, 163, 184, 0.25);
+        }
+
+        &__item &__label {
+            @apply font-bold;
+        }
+
+        &--flat-type {
+            .popover__item {
+                .popover__label,
+                span,
+                .ntv-checkbox-text {
+                    @apply text-sm font-normal leading-5 !important;
+                }
+            }
+        }
+
+        &--grouped > &__group > &__item .popover__label {
+            @apply text-sm;
+        }
+
+        &__children &__tree-item:has(> &__item > &__label) {
+            @apply mt-0.5;
+        }
+
+        &__children {
+            @apply box-border w-full min-w-0 max-w-full pl-[10px];
+        }
+
+        &__label {
+            @apply min-w-0 truncate;
+        }
+
+        &__item > ntv-checkbox {
+            @apply flex-1 min-w-0 overflow-hidden;
+        }
+
+        &__item .ntv-checkbox-text {
+            @apply block min-w-0 truncate;
+        }
+
+        &__search {
+            @apply box-border w-full max-w-full mb-1.5 px-2 py-1.5 text-sm rounded border border-gray-300 bg-white text-primary-600 outline-none placeholder:text-slate-400 focus:border-v2-primary;
+        }
+
+        &__spinner {
+            @apply ml-auto mr-1 inline-block h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-primary-600 border-t-transparent;
+        }
+
+        &__empty {
+            @apply px-2 py-1.5 text-sm text-slate-400;
+        }
+
+        &__rows--scroll {
+            @apply overflow-x-hidden overflow-y-auto pr-1;
+        }
+
+        &__collapse {
+            @apply grid transition-[grid-template-rows] duration-300 ease-out;
+
+            grid-template-rows: 0fr;
+
+            &--open {
+                grid-template-rows: 1fr;
+            }
+        }
+
+        &__collapse-inner {
+            @apply min-h-0 overflow-hidden;
+        }
+
+        &__item {
+            @apply flex min-w-0 items-center gap-2 rounded-sm cursor-pointer transition-all;
+            @apply bg-white hover:bg-[#FAFAFA];
+            padding: var(--filter-item-padding, 0.35rem);
+
+            &--child {
+                @apply ml-2;
+            }
+
+            .popover__label,
+            span {
+                @apply text-sm font-semibold text-[#586176] transition-colors;
+            }
+
+            &--active:not(:has(> .popover__radio)) {
+                @apply bg-[#FAFAFA];
+            }
+
+            &--active:has(> .popover__radio--icon) {
+                @apply bg-[#FAFAFA];
+            }
+        }
+
+        &__icon {
+            @apply text-v2-primary shrink-0;
+            fill: currentColor;
+        }
+
+        &__radio-icon {
+            @apply block h-3.5 w-3.5 shrink-0 text-[#586176] transition-colors;
+            fill: currentColor;
+        }
+
+        &__item .ntv-checkbox-text {
+            @apply text-[13px] text-[#586176] font-semibold !important;
+        }
+
+        &__item--child-active {
+            @apply bg-[#FAFAFA];
+
+            .ntv-checkbox-text,
+            .popover__label,
+            span {
+                @apply font-bold text-[#586176] !important;
+            }
+
+            .ntv-checkbox-input:checked + .ntv-checkbox-custom {
+                @apply border-[#9BA0AC] bg-[#9BA0AC] !important;
+            }
+        }
+
+        &__toggle {
+            @apply ml-auto flex items-center justify-center p-1 text-[#586176] transition-colors cursor-pointer border-none bg-transparent;
+
+            svg {
+                @apply transition-transform duration-200;
+            }
+        }
+
+        &__item &__toggle-icon {
+            @apply block h-4 w-4 shrink-0;
+        }
+
+        &__radio {
+            @apply flex items-center gap-2 px-1 py-0.5 w-full cursor-pointer;
+
+            &--icon.popover__radio--active {
+                .popover__radio-icon,
+                .popover__label {
+                    @apply text-v2-primary;
+                }
+            }
+
+            .radio-circle {
+                @apply w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center transition-colors shrink-0;
+
+                &--active {
+                    @apply border-v2-primary;
+                    &::after {
+                        content: '';
+                        @apply w-2 h-2 rounded-full bg-v2-primary block;
+                    }
+                }
+            }
+        }
+    }
+}
+
+.main-btn__clear {
+    @apply bg-white/20 hover:bg-white/30 transition-colors inline-flex items-center justify-center w-[16px] h-[16px] rounded-full border-none cursor-pointer p-0;
+}
+
+::ng-deep html.dark .popover {
+    scrollbar-color: var(--container-border) transparent;
+
+    &::-webkit-scrollbar-thumb {
+        background: var(--container-border);
+    }
+
+    &--grouped > .popover__group + .popover__group {
+        border-color: var(--container-border);
+    }
+
+    &__search {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-primary placeholder:text-theme-fg-secondary focus:border-theme-accent-action;
+    }
+
+    &__empty {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__spinner {
+        @apply border-theme-fg-secondary border-t-transparent;
+    }
+
+    &__item {
+        @apply bg-theme-bg-surface hover:bg-theme-bg-active;
+
+        &--active:not(:has(> .popover__radio)),
+        &--active:has(> .popover__radio--icon),
+        &--child-active {
+            @apply bg-theme-bg-active;
+        }
+
+        .popover__label,
+        span,
+        .ntv-checkbox-text {
+            @apply text-theme-fg-primary;
+        }
+
+        &--child-active {
+            .ntv-checkbox-text,
+            .popover__label,
+            span {
+                @apply text-theme-fg-primary #{!important};
+            }
+        }
+    }
+
+    &__item .ntv-checkbox-text {
+        @apply text-theme-fg-primary #{!important};
+    }
+
+    &__radio-icon,
+    &__toggle {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__radio--icon.popover__radio--active {
+        .popover__radio-icon,
+        .popover__label {
+            @apply text-theme-accent-action;
+        }
+    }
+
+    &__radio .radio-circle {
+        @apply border-theme-container-border;
+
+        &--active {
+            @apply border-theme-accent-action;
+
+            &::after {
+                @apply bg-theme-accent-action;
+            }
+        }
+    }
+
+    &__icon {
+        @apply text-theme-accent-action;
+    }
+}
+
+::ng-deep html.dark .main-btn__count {
+    @apply bg-theme-accent-action;
+}

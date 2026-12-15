@@ -1,0 +1,56 @@
+.territory-summary {
+    @apply flex w-full flex-col gap-4 rounded-[10px] border border-solid border-gray-200 bg-white p-5 text-left;
+
+    &__header {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    &__title {
+        @apply text-lg font-bold leading-7 text-primary-main;
+    }
+
+    &__edit {
+        @apply flex h-9 items-center gap-2.5 rounded bg-primary-main px-[18px] py-2 text-sm font-semibold leading-5 text-white transition-opacity hover:opacity-90;
+    }
+
+    &__edit-icon {
+        @apply h-3.5 w-3.5;
+    }
+
+    &__map {
+        @apply h-[180px] w-full overflow-hidden rounded border border-solid border-gray-200;
+    }
+
+    &__details {
+        @apply grid grid-cols-2 gap-x-5 gap-y-4;
+    }
+
+    &__detail-item {
+        @apply flex flex-col;
+    }
+
+    &__detail-label {
+        @apply text-xs leading-5 text-primary-600;
+    }
+
+    &__detail-value {
+        @apply text-xs font-medium leading-5 text-primary-main;
+    }
+}
+
+:host-context(.dark) .territory-summary {
+    @apply border-theme-container-border bg-theme-bg-surface;
+
+    &__title,
+    &__detail-value {
+        @apply text-theme-fg-primary;
+    }
+
+    &__detail-label {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__map {
+        @apply border-theme-container-border;
+    }
+}

@@ -1,0 +1,202 @@
+@if (isActive()) {
+    <div
+        class="impersonation-banner"
+        [class.impersonation-banner--moved]="position()"
+        [style.left.px]="position()?.left"
+        [style.top.px]="position()?.top"
+        data-testid="impersonation-banner">
+        <div
+            class="impersonation-banner__timer"
+            title="Drag to move"
+            (pointerdown)="startDrag($event)"
+            data-testid="impersonation-timer-pill">
+            <span class="impersonation-banner__live" data-testid="impersonation-drag-handle">
+                <span class="impersonation-banner__live-dot"></span>
+            </span>
+
+            <span class="impersonation-banner__time" data-testid="impersonation-timer">
+                @for (segment of timeSegments(); track $index) {
+                    <span class="impersonation-banner__time-box">{{ segment }}</span>
+                    @if (!$last) {
+                        <span class="impersonation-banner__time-colon">:</span>
+                    }
+                }
+            </span>
+
+            <span class="impersonation-banner__power-ring">
+                <button
+                    type="button"
+                    class="impersonation-banner__power"
+                    title="End impersonation"
+                    (click)="openEndModal()"
+                    data-testid="impersonation-stop-button">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['power']"></use>
+                    </svg>
+                </button>
+            </span>
+        </div>
+
+        <div
+            class="impersonation-banner__controls"
+            [class.impersonation-banner__controls--open]="isControlsOpen()"
+            data-testid="impersonation-controls">
+            <button
+                type="button"
+                class="impersonation-banner__controls-header"
+                [attr.title]="signedInLabel()"
+                (click)="toggleControls()"
+                data-testid="impersonation-controls-toggle">
+                <span class="impersonation-banner__controls-heading">
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['gear']"></use>
+                    </svg>
+                    <span class="impersonation-banner__controls-title">Impersonator Controls</span>
+                </span>
+                <svg
+                    class="impersonation-banner__chevron"
+                    [class.impersonation-banner__chevron--open]="isControlsOpen()"
+                    width="12"
+                    height="12">
+                    <use [attr.href]="spritePath + '#' + icons['chevronDown']"></use>
+                </svg>
+            </button>
+
+            @if (isControlsOpen()) {
+                <div
+                    class="impersonation-banner__controls-body"
+                    data-testid="impersonation-controls-menu">
+                    <div class="impersonation-banner__section">
+                        <span class="impersonation-banner__label">
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#' + icons['editPencil']"></use>
+                            </svg>
+                            Add Session Note
+                        </span>
+                        <div class="impersonation-banner__note-field">
+                            <div class="impersonation-banner__note">
+                                <input
+                                    type="text"
+                                    placeholder="Type note here...."
+                                    [ngModel]="draftNote()"
+                                    (ngModelChange)="draftNote.set($event)"
+                                    (keydown.enter)="$event.preventDefault(); saveNote()"
+                                    data-testid="impersonation-note-input" />
+                                <button
+                                    type="button"
+                                    title="Save note"
+                                    [disabled]="!draftNote().trim()"
+                                    (click)="saveNote()"
+                                    data-testid="impersonation-note-save">
+                                    <svg width="12" height="12">
+                                        <use [attr.href]="spritePath + '#' + icons['plus']"></use>
+                                    </svg>
+                                </button>
+                            </div>
+                            <span class="impersonation-banner__hint"
+                                >Press Enter or click + to save note</span
+                            >
+                        </div>
+                    </div>
+
+                    <div class="impersonation-banner__section">
+                        <span class="impersonation-banner__label">
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#' + icons['clock']"></use>
+                            </svg>
+                            Recent Actions
+                        </span>
+                        <ul
+                            class="impersonation-banner__actions"
+                            data-testid="impersonation-recent-actions">
+                            @for (action of actions(); track $index) {
+                                <li class="impersonation-banner__action">
+                                    <span
+                                        >{{ action.occurredAt | date: 'hh:mm a' }}:
+                                        {{ action.description }}</span
+                                    >
+                                    @if (action.kind === 'note') {
+                                        <svg
+                                            class="impersonation-banner__action-icon"
+                                            width="12"
+                                            height="12"
+                                            data-testid="impersonation-note-action-icon">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['editPencil']
+                                                "></use>
+                                        </svg>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="impersonation-banner__viewport-border" data-testid="impersonation-border"></div>
+}
+
+<ntv-modal
+    [isVisible]="isEndModalOpen()"
+    (modalClose)="closeEndModal()"
+    modalWidth="440px"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="closeEndModal()" />
+    <div class="end-session" data-testid="impersonation-end-modal">
+        <div class="end-session__header">
+            <div class="end-session__heading">
+                <svg class="end-session__icon" width="28" height="28">
+                    <use [attr.href]="spritePath + '#' + icons['statusWarning']"></use>
+                </svg>
+                <h2 class="end-session__title">End Impersonate Session</h2>
+            </div>
+        </div>
+
+        <p class="end-session__text">
+            Please provide session details and notes before ending the impersonation session. This
+            information will be stored for audit and compliance purposes.
+        </p>
+
+        <div class="end-session__field">
+            <label class="end-session__label" for="impersonation-end-notes">
+                <svg width="12" height="12">
+                    <use [attr.href]="spritePath + '#' + icons['editPencil']"></use>
+                </svg>
+                Session Notes
+            </label>
+            <textarea
+                id="impersonation-end-notes"
+                class="end-session__notes"
+                rows="5"
+                [ngModel]="endNotes()"
+                (ngModelChange)="endNotes.set($event)"
+                data-testid="impersonation-end-notes"></textarea>
+        </div>
+
+        <div class="end-session__actions">
+            <ntv-button
+                class="end-session__button"
+                size="lg"
+                [config]="cancelButtonConfig"
+                [disabled]="isEnding()"
+                data-testid="impersonation-end-cancel"
+                (buttonClick)="closeEndModal()">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                class="end-session__button"
+                size="lg"
+                [config]="endButtonConfig"
+                [disabled]="isEnding()"
+                data-testid="impersonation-end-confirm"
+                (buttonClick)="endSession()">
+                {{ isEnding() ? 'Ending...' : 'End Session' }}
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

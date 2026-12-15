@@ -1,0 +1,13 @@
+<app-confirmation-modal
+    [isVisible]="isVisible()"
+    type="warning"
+    title="Change Template Confirmation"
+    message="Please make sure that playlists are assigned to their respective zones."
+    confirmText="Continue"
+    cancelText="Cancel"
+    [showCancelButton]="true"
+    [closeOnBackdrop]="false"
+    [isLoading]="isSaving()"
+    (confirm)="onContinue()"
+    (cancel)="onCancel()"
+    (modalClose)="onCancel()" />

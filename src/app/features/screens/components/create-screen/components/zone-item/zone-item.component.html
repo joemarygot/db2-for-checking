@@ -1,0 +1,35 @@
+<div class="zone-item" [class.zone-item--active]="expanded()" data-testid="zone-item">
+    <button
+        type="button"
+        class="zone-item__row"
+        (click)="zoneToggle.emit()"
+        data-testid="zone-item-row">
+        <span class="zone-item__swatch"></span>
+        <span class="zone-item__text">
+            <span class="zone-item__name">{{ name() }}</span>
+            <span class="zone-item__subtitle" [class.zone-item__subtitle--assigned]="assigned()">
+                {{ subtitle() }}
+            </span>
+        </span>
+        @if (showAssignedCheck() && assigned() && !expanded()) {
+            <svg width="20" height="20" data-testid="zone-item-assigned-check">
+                <use [attr.href]="spritePath + '#' + icons['circleCheckGreen']"></use>
+            </svg>
+        } @else {
+            <svg width="20" height="20" data-testid="zone-item-playlist-icon">
+                <use [attr.href]="spritePath + '#' + icons['rectangleHistory']"></use>
+            </svg>
+        }
+    </button>
+
+    <div
+        class="zone-item__body"
+        [class.zone-item__body--open]="expanded()"
+        data-testid="zone-item-body">
+        <div class="zone-item__body-inner">
+            <div class="zone-item__content">
+                <ng-content />
+            </div>
+        </div>
+    </div>
+</div>

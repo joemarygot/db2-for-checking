@@ -1,0 +1,45 @@
+.create-playlist-modal {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between;
+    }
+
+    &__title {
+        @apply m-0 text-xl font-semibold text-primary-main;
+    }
+    &__body {
+        @apply flex flex-col gap-4;
+    }
+
+    &__field {
+        @apply flex flex-col gap-2;
+    }
+
+    &__label {
+        @apply text-sm font-bold text-primary-main;
+    }
+
+    &__footer {
+        @apply flex justify-end gap-3;
+    }
+
+    &__btn-label {
+        @apply font-medium;
+    }
+
+    &__submit ::ng-deep .btn {
+        @apply border border-transparent;
+    }
+}
+
+:host-context(.dark) {
+    .create-playlist-modal__title,
+    .create-playlist-modal__label {
+        @apply text-theme-fg-primary;
+    }
+
+    .create-playlist-modal__close {
+        @apply text-theme-accent-action;
+    }
+}

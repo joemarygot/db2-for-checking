@@ -1,0 +1,238 @@
+<ng-template #contentCard let-content let-isPreview="isPreview">
+    @let isSelected = selectedContentIds().has(content.id);
+    @let genre = genreTags()[content.id];
+    <div
+        class="hero-tile"
+        [class.hero-tile--selected]="!isPreview && isSelected"
+        [class.hero-tile--blocked]="!isPreview && !isSelected && isContentLimitReached()"
+        [class.hero-tile--preview]="isPreview"
+        [title]="content.title"
+        (click)="!isPreview && toggleContent(content)"
+        data-testid="edit-hero-modal-content-tile">
+        <span class="hero-tile__cover">
+            @if (content.thumbnail) {
+                <img [src]="content.thumbnail" [alt]="content.title" loading="lazy" />
+            }
+            <span class="hero-tile__tags">
+                <span
+                    class="hero-tile__tag"
+                    [class.hero-tile__tag--video]="content.isVideo"
+                    [class.hero-tile__tag--image]="!content.isVideo"
+                    data-testid="edit-hero-modal-media-tag">
+                    {{ content.isVideo ? 'VIDEO' : 'IMAGE' }}
+                </span>
+                @if (genre) {
+                    <span
+                        class="hero-tile__tag hero-tile__tag--genre"
+                        [style.background-color]="genre.bgColor"
+                        [style.color]="genre.textColor"
+                        [style.--genre-tag-color]="genre.textColor"
+                        data-testid="edit-hero-modal-genre-tag">
+                        {{ genre.name }}
+                    </span>
+                }
+            </span>
+            @if (isPreview) {
+                <button
+                    type="button"
+                    class="hero-tile__remove"
+                    title="Remove"
+                    [disabled]="isSaving()"
+                    (click)="removeContent(content.id)"
+                    data-testid="edit-hero-modal-remove">
+                    <svg width="10" height="10">
+                        <use href="assets/icons/icons-sprite.svg#close"></use>
+                    </svg>
+                </button>
+            } @else {
+                <svg class="hero-tile__check" width="20" height="20">
+                    <use
+                        [attr.href]="
+                            'assets/icons/icons-sprite.svg#' +
+                            (isSelected ? 'square-check-solid' : 'square')
+                        "></use>
+                </svg>
+            }
+        </span>
+        <span class="hero-tile__details">
+            <span class="hero-tile__name">{{ content.title }}</span>
+            <span class="hero-tile__duration">
+                <svg width="10" height="10">
+                    <use href="assets/icons/icons-sprite.svg#clock"></use>
+                </svg>
+                {{ content.durationLabel }}
+            </span>
+        </span>
+    </div>
+</ng-template>
+
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    [modalWidth]="modalWidth"
+    modalHeight="auto"
+    size="large"
+    [closeOnBackdrop]="false"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="edit-hero" data-testid="edit-hero-modal">
+        <div class="edit-hero__top">
+            <h3 class="edit-hero__title">Edit Hero</h3>
+        </div>
+
+        <ntv-stepper
+            class="edit-hero__stepper"
+            [steps]="steps"
+            [config]="stepperConfig"
+            [currentStep]="currentStep()"
+            data-testid="edit-hero-modal-stepper" />
+
+        @switch (currentStep()) {
+            @case (0) {
+                <div class="edit-hero__header" data-testid="edit-hero-modal-contents-header">
+                    <div class="edit-hero__heading">
+                        <h4 class="edit-hero__heading-title">Content list</h4>
+                        <p class="edit-hero__heading-subtitle">
+                            Select contents you wish to add to your hero (up to
+                            {{ maxContents }} contents only).
+                        </p>
+                    </div>
+                    @for (key of [openCount()]; track key) {
+                        <app-searchbar
+                            class="edit-hero__search"
+                            size="md"
+                            placeholder="Search Channel Content"
+                            [minCharacters]="1"
+                            [showClearButton]="true"
+                            [hideOuterSearchButton]="true"
+                            (searchTriggered)="onSearch($event)"
+                            data-testid="edit-hero-modal-content-search" />
+                    }
+                </div>
+
+                <div class="edit-hero__content" data-testid="edit-hero-modal-content-grid">
+                    <div class="edit-hero__content-scroll">
+                        @if (isLoadingContents()) {
+                            <div class="edit-hero__grid">
+                                @for (tile of contentSkeletons; track tile) {
+                                    <div class="hero-tile hero-tile--static">
+                                        <ntv-skeleton
+                                            class="hero-tile__skeleton-cover"
+                                            width="100%"
+                                            height="100%"
+                                            borderRadius="0" />
+                                        <div class="hero-tile__details">
+                                            <ntv-skeleton
+                                                width="70%"
+                                                height="16px"
+                                                borderRadius="4px" />
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        } @else if (contents().length === 0) {
+                            <p
+                                class="edit-hero__empty"
+                                data-testid="edit-hero-modal-contents-empty">
+                                No contents found
+                            </p>
+                        } @else {
+                            <div class="edit-hero__grid">
+                                @for (content of contents(); track content.id) {
+                                    <ng-container
+                                        *ngTemplateOutlet="
+                                            contentCard;
+                                            context: { $implicit: content, isPreview: false }
+                                        " />
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    @if (!isLoadingContents() && contents().length > 0) {
+                        <div class="edit-hero__pagination" data-testid="edit-hero-modal-pagination">
+                            <p class="edit-hero__pagination-text">
+                                Showing {{ contents().length }} of {{ totalContents() }} contents
+                            </p>
+                            @if (hasMoreContents()) {
+                                <button
+                                    type="button"
+                                    class="edit-hero__pagination-more"
+                                    [disabled]="isLoadingMoreContents()"
+                                    (click)="showMoreContents()"
+                                    data-testid="edit-hero-modal-show-more">
+                                    {{ isLoadingMoreContents() ? 'Loading...' : 'Show More...' }}
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            @case (1) {
+                <div class="edit-hero__heading" data-testid="edit-hero-modal-preview-header">
+                    <h4 class="edit-hero__heading-title edit-hero__heading-title--large">
+                        Preview Contents
+                    </h4>
+                    <p class="edit-hero__heading-subtitle">
+                        Review the contents you’ve selected before finalizing your hero.
+                    </p>
+                </div>
+
+                <div class="edit-hero__preview" data-testid="edit-hero-modal-preview">
+                    <div class="edit-hero__count" data-testid="edit-hero-modal-count">
+                        Count: {{ selectedContents().length }}
+                    </div>
+                    <div class="edit-hero__preview-scroll">
+                        <div class="edit-hero__grid">
+                            @for (content of selectedContents(); track content.id) {
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        contentCard;
+                                        context: { $implicit: content, isPreview: true }
+                                    " />
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+
+        <div class="edit-hero__footer">
+            @if (currentStep() === 0) {
+                <ntv-button
+                    class="edit-hero__button"
+                    size="xl"
+                    [config]="primaryButton"
+                    [fullWidth]="true"
+                    [disabled]="selectedContents().length === 0"
+                    (buttonClick)="onNext()"
+                    data-testid="edit-hero-modal-next">
+                    Next
+                </ntv-button>
+            } @else {
+                <ntv-button
+                    class="edit-hero__button"
+                    size="xl"
+                    [config]="secondaryButton"
+                    [textColor]="secondaryTextColor"
+                    [fullWidth]="true"
+                    [disabled]="isSaving()"
+                    (buttonClick)="onPrevious()"
+                    data-testid="edit-hero-modal-previous">
+                    Previous
+                </ntv-button>
+                <ntv-button
+                    class="edit-hero__button edit-hero__button--wide"
+                    size="xl"
+                    [config]="primaryButton"
+                    [loading]="isSaving()"
+                    [disabled]="isSaving() || selectedContents().length === 0"
+                    (buttonClick)="onSave()"
+                    data-testid="edit-hero-modal-save">
+                    Save Hero
+                </ntv-button>
+            }
+        </div>
+    </div>
+</ntv-modal>

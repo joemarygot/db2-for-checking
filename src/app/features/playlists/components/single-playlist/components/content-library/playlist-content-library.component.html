@@ -1,0 +1,281 @@
+<aside class="content-library" data-testid="playlist-content-library">
+    <div class="content-library__search">
+        <svg width="14" height="14">
+            <use href="assets/icons/icons-sprite.svg#search"></use>
+        </svg>
+        <input
+            type="text"
+            class="content-library__search-input"
+            placeholder="Search Content or Folder"
+            autocomplete="off"
+            data-testid="playlist-content-library-search"
+            [value]="searchTerm()"
+            (input)="onSearch($any($event.target).value)" />
+    </div>
+
+    <ntv-button
+        class="content-library__upload"
+        variant="ghost"
+        data-testid="playlist-content-library-upload"
+        (buttonClick)="onOpenUploader()">
+        <svg width="14" height="14">
+            <use href="assets/icons/icons-sprite.svg#upload"></use>
+        </svg>
+        <span>Upload Content</span>
+    </ntv-button>
+
+    @if (view() === 'root') {
+        <div class="content-library__list">
+            <ntv-button
+                class="content-library__row"
+                variant="ghost"
+                data-testid="playlist-content-library-dealer"
+                (buttonClick)="onOpenDealer()">
+                <svg width="20" height="20">
+                    <use href="assets/icons/icons-sprite.svg#users"></use>
+                </svg>
+                <span class="content-library__name">Assigned to Dealer</span>
+            </ntv-button>
+            <ntv-button
+                class="content-library__row"
+                variant="ghost"
+                data-testid="playlist-content-library-floating"
+                (buttonClick)="onOpenFloating()">
+                <svg width="20" height="20">
+                    <use href="assets/icons/icons-sprite.svg#ghost"></use>
+                </svg>
+                <span class="content-library__name">Floating Contents</span>
+            </ntv-button>
+        </div>
+
+        <section class="content-library__folders">
+            <ntv-button
+                class="content-library__folders-head"
+                variant="ghost"
+                data-testid="playlist-content-library-folders-toggle"
+                (buttonClick)="onToggleFolders()">
+                <svg
+                    class="content-library__chevron"
+                    [class.content-library__chevron--collapsed]="!foldersExpanded()"
+                    width="14"
+                    height="14">
+                    <use href="assets/icons/icons-sprite.svg#chevron"></use>
+                </svg>
+                <span>Folders</span>
+                <span class="content-library__count"
+                    >({{ foldersPagination()?.totalCount ?? folders().length }})</span
+                >
+            </ntv-button>
+
+            @if (foldersExpanded()) {
+                <div class="content-library__scroll">
+                    <div
+                        class="content-library__folder-list"
+                        data-testid="playlist-content-library-folders">
+                        @if (isLoadingFolders() && !isAppendingFolders()) {
+                            <!-- Same 40px row as a real folder: icon + name, count on the right -->
+                            @for (row of folderRowSkeletons; track row) {
+                                <div
+                                    class="content-library__row content-library__row--skeleton"
+                                    data-testid="playlist-content-library-folders-skeleton">
+                                    <ntv-skeleton width="20px" height="20px" borderRadius="4px" />
+                                    <ntv-skeleton
+                                        [width]="90 + ((row * 37) % 70) + 'px'"
+                                        height="12px"
+                                        borderRadius="4px" />
+                                </div>
+                            }
+                        } @else {
+                            @for (folder of folders(); track folder.folderId) {
+                                <ntv-button
+                                    class="content-library__row"
+                                    variant="ghost"
+                                    (buttonClick)="onOpenFolder(folder)">
+                                    <svg width="20" height="20">
+                                        <use href="assets/icons/icons-sprite.svg#folder"></use>
+                                    </svg>
+                                    <span class="content-library__name">{{
+                                        folder.folderName
+                                    }}</span>
+                                    <span
+                                        class="content-library__count content-library__count--small">
+                                        ({{ folderCount(folder) }})
+                                    </span>
+                                </ntv-button>
+                            } @empty {
+                                @if (!isLoadingFolders()) {
+                                    <div class="content-library__empty">
+                                        <svg width="20" height="20">
+                                            <use href="assets/icons/icons-sprite.svg#folder"></use>
+                                        </svg>
+                                        <p>No folders found</p>
+                                    </div>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="content-library__footer">
+                    <p>
+                        Showing <strong>{{ folders().length }}</strong> of
+                        {{ foldersPagination()?.totalCount ?? folders().length }} folders
+                    </p>
+                    @if (foldersPagination()?.hasNextPage) {
+                        <button type="button" (click)="onShowMoreFolders()">
+                            {{ isLoadingFolders() ? 'Loading...' : 'Show More...' }}
+                        </button>
+                    }
+                </div>
+            }
+        </section>
+    } @else {
+        <section class="content-library__view">
+            <div class="content-library__view-head">
+                <ntv-button
+                    class="content-library__back"
+                    variant="ghost"
+                    title="Back"
+                    data-testid="playlist-content-library-back"
+                    (buttonClick)="onBack()">
+                    <svg width="14" height="14">
+                        <use href="assets/icons/icons-sprite.svg#chevron-left"></use>
+                    </svg>
+                </ntv-button>
+                <span class="content-library__view-name" [title]="listTitle().name">{{
+                    listTitle().name
+                }}</span>
+                <span class="content-library__count">({{ listTitle().count }})</span>
+
+                @if (view() === 'folder') {
+                    <ntv-button
+                        class="content-library__add-all"
+                        variant="ghost"
+                        [disabled]="items().length === 0"
+                        data-testid="playlist-content-library-add-all"
+                        (buttonClick)="onAddAll()">
+                        <span>Add all</span>
+                        <svg width="12" height="12">
+                            <use href="assets/icons/icons-sprite.svg#plus"></use>
+                        </svg>
+                    </ntv-button>
+                }
+            </div>
+
+            <div class="content-library__scroll">
+                <div
+                    class="content-library__folder-list"
+                    data-testid="playlist-content-library-items">
+                    @if (isLoadingItems() && !isAppendingItems()) {
+                        <!-- Same row as a real item: 44x66 thumb + name + type badge -->
+                        @for (row of itemRowSkeletons; track row) {
+                            <div
+                                class="content-library__item content-library__item--skeleton"
+                                data-testid="playlist-content-library-items-skeleton">
+                                <span class="content-library__thumb">
+                                    <ntv-skeleton width="100%" height="100%" borderRadius="0" />
+                                </span>
+                                <span class="content-library__item-info">
+                                    <ntv-skeleton
+                                        [width]="90 + ((row * 37) % 70) + 'px'"
+                                        height="12px"
+                                        borderRadius="4px" />
+                                    <ntv-skeleton width="48px" height="14px" borderRadius="20px" />
+                                </span>
+                            </div>
+                        }
+                    } @else {
+                        @for (item of visibleItems(); track item.id) {
+                            <div
+                                class="content-library__item"
+                                draggable="true"
+                                data-testid="playlist-content-library-item"
+                                (dragstart)="onDragStart($event, item)"
+                                (dragend)="onDragEnd()">
+                                <span class="content-library__thumb">
+                                    @if (item.thumbnail) {
+                                        <img
+                                            [src]="item.thumbnail"
+                                            [alt]="item.name"
+                                            loading="lazy"
+                                            draggable="false" />
+                                    }
+                                </span>
+                                <span class="content-library__item-info">
+                                    <span class="content-library__name" [title]="item.name">{{
+                                        item.name
+                                    }}</span>
+                                    <span
+                                        class="card-tag card-tag--inline"
+                                        [attr.data-type]="item.type">
+                                        {{ item.type }}
+                                    </span>
+                                </span>
+                                <ntv-button
+                                    class="content-library__add"
+                                    variant="ghost"
+                                    title="Add to playlist"
+                                    data-testid="playlist-content-library-add"
+                                    (buttonClick)="onAddItem(item)">
+                                    <svg width="12" height="12">
+                                        <use href="assets/icons/icons-sprite.svg#plus"></use>
+                                    </svg>
+                                </ntv-button>
+                            </div>
+                        } @empty {
+                            @if (!isLoadingItems()) {
+                                <div class="content-library__empty">
+                                    <svg width="20" height="20">
+                                        <use href="assets/icons/icons-sprite.svg#search"></use>
+                                    </svg>
+                                    <p>{{ emptyMessage() }}</p>
+                                </div>
+                            }
+                        }
+                    }
+                </div>
+            </div>
+
+            <div
+                class="content-library__footer"
+                data-testid="playlist-content-library-items-footer">
+                <p>
+                    Showing <strong>{{ visibleItems().length }}</strong> of {{ itemsTotal() }} items
+                </p>
+                @if (hasMoreItems()) {
+                    <button type="button" (click)="onShowMoreItems()">
+                        {{ isLoadingItems() ? 'Loading...' : 'Show More...' }}
+                    </button>
+                }
+            </div>
+        </section>
+    }
+</aside>
+
+<!--
+    Upload Content modal. Uploaded files are saved as real Media Library content, owned by the
+    playlist's dealer, and linked into whichever folder is picked below (see `onUploadFile`).
+-->
+<app-uploader
+    [(showUploader)]="showUploader"
+    [showSpecificFolderTab]="true"
+    [dealerId]="dealerId()"
+    [specificFolderSelected]="!!uploadFolderId()"
+    (onUploadSuccess)="onUploadFile($event)"
+    (closeUploader)="onUploaderClose()"
+    (uploadBlocked)="onUploadBlocked()">
+    <app-playlist-upload-folder
+        uploaderSpecificFolder
+        [options]="uploadFolderOptions()"
+        [canCreate]="canCreateFolder()"
+        [(selectedFolderId)]="uploadFolderId"
+        (folderCreate)="onUploadFolderCreate($event)" />
+    @if (showUploadFolderRequired()) {
+        <p
+            class="content-library__upload-folder-error"
+            uploaderSpecificFolder
+            data-testid="playlist-content-library-upload-folder-required">
+            Please select a folder before uploading.
+        </p>
+    }
+</app-uploader>

@@ -1,0 +1,164 @@
+:host {
+    @apply block h-full;
+}
+
+.preview {
+    @apply flex flex-col h-full min-w-0;
+
+    &__header {
+        @apply mb-5 flex shrink-0 flex-col gap-1;
+    }
+
+    &__heading-title {
+        @apply text-base font-bold leading-6 text-primary-main;
+    }
+
+    &__heading-subtitle {
+        @apply text-xs leading-4 text-primary-600;
+    }
+
+    &__contents {
+        @apply flex min-h-0 min-w-0 w-full flex-grow flex-col overflow-hidden rounded-[10px] border border-gray-200 bg-primary-30;
+    }
+
+    &__count-bar {
+        @apply flex shrink-0 items-center px-5 py-[10px];
+    }
+
+    &__count {
+        @apply text-xs font-semibold leading-4 text-primary-main;
+    }
+
+    &__main {
+        @apply min-h-0 flex-grow overflow-y-auto overflow-x-hidden bg-white;
+    }
+
+    &__grid {
+        @apply grid grid-cols-5 gap-[10px] p-5;
+
+        &.cdk-drop-list-dragging .preview-card:not(.cdk-drag-placeholder) {
+            @apply transition-transform duration-200;
+        }
+    }
+}
+
+.preview-card {
+    @apply relative flex min-w-0 cursor-grab flex-col overflow-hidden rounded-[10px];
+
+    &.cdk-drag-preview {
+        @apply cursor-grabbing bg-white shadow-main;
+    }
+
+    &.cdk-drag-placeholder {
+        @apply opacity-40;
+    }
+
+    &.cdk-drag-animating {
+        @apply transition-transform duration-200;
+    }
+
+    &--channel {
+        @apply rounded-[6px] border-[0.5px] border-gray-200;
+    }
+
+    &__media {
+        @apply relative flex aspect-[3/2] w-full items-start overflow-hidden bg-gray-100 p-[10px];
+    }
+
+    &__image {
+        @apply pointer-events-none absolute inset-0 h-full w-full object-cover;
+    }
+
+    &__tag {
+        @apply relative flex h-4 items-center justify-center rounded-[10px] px-[6px] text-[10px] font-semibold uppercase leading-3;
+
+        &--image {
+            @apply bg-information-50 text-information-main;
+        }
+
+        &--video {
+            @apply bg-danger-50 text-[#e73535];
+        }
+
+        &--channel {
+            @apply bg-warning-50 text-warning-main;
+        }
+    }
+
+    &__remove {
+        @apply absolute right-[10px] top-[10px] flex h-6 w-6 items-center justify-center rounded-full bg-danger-50 text-[#e73535] opacity-0 transition-opacity;
+    }
+
+    &:hover &__remove,
+    &__remove:focus-visible {
+        @apply opacity-100;
+    }
+
+    &__details {
+        @apply flex items-center gap-[10px] bg-primary-30 p-[10px];
+    }
+
+    &__name {
+        @apply min-w-0 flex-1 truncate text-xs font-semibold leading-4 text-primary-main transition-colors;
+    }
+
+    &:hover &__name {
+        @apply text-accent-main;
+    }
+
+    &__duration {
+        @apply shrink-0 truncate text-xs font-semibold leading-4 text-primary-600;
+    }
+}
+
+:host-context(.dark) {
+    .preview {
+        &__heading-title,
+        &__count {
+            @apply text-theme-fg-primary;
+        }
+
+        &__heading-subtitle {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__contents {
+            @apply border-theme-container-border bg-theme-bg-app;
+        }
+
+        &__main {
+            @apply bg-theme-bg-surface;
+        }
+    }
+
+    .preview-card {
+        &--channel {
+            @apply border-theme-container-border;
+        }
+
+        &__media {
+            @apply bg-theme-bg-active;
+        }
+
+        &__tag--video,
+        &__remove {
+            @apply bg-red-400/15 text-red-400;
+        }
+
+        &__details {
+            @apply bg-theme-bg-app;
+        }
+
+        &__name {
+            @apply text-theme-fg-primary;
+        }
+
+        &:hover &__name {
+            @apply text-theme-accent-action;
+        }
+
+        &__duration {
+            @apply text-theme-fg-secondary;
+        }
+    }
+}

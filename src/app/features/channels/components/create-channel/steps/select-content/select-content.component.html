@@ -1,0 +1,133 @@
+<ntv-card
+    class="select-content__card"
+    variant="outlined"
+    customRadius="10px"
+    shadow="none"
+    [fullWidth]="true"
+    data-testid="select-content-card">
+    <div class="select-content" data-testid="select-content">
+        <header class="select-content-head" data-testid="select-content-head">
+            <div class="select-content-head__title" data-testid="select-content-head-title">
+                <p>
+                    Channel Library
+                    <span class="selected-count">({{ selectedItems().length }} Selected)</span>
+                </p>
+                <span>Select assets you wish to add to your channel.</span>
+            </div>
+
+            <div class="select-content-head__toolbar" data-testid="select-content-head-actions">
+                <div class="select-content-head__search-wrap">
+                    <ntv-searchbar
+                        #contentSearchbarRef
+                        class="content-searchbar"
+                        placeholder="Search Channel Content"
+                        [minCharacters]="3"
+                        size="md"
+                        [hideOuterSearchButton]="true"
+                        [showClearButton]="true"
+                        (keyup)="onSearchKeyup($event)"
+                        (buttonClick)="onSearchButtonClick()">
+                        <div
+                            left-icon
+                            class="search-icon-wrapper"
+                            data-testid="search-icon-wrapper">
+                            <span [innerHTML]="searchIcon"></span>
+                        </div>
+                    </ntv-searchbar>
+                </div>
+
+                <ntv-button
+                    class="select-content-head__upload"
+                    variant="secondary"
+                    size="xl"
+                    (click)="showUploader.set(true)">
+                    <span class="upload-btn">
+                        Upload Contents
+                        <svg width="14" height="14">
+                            <use href="assets/icons/icons-sprite.svg#upload"></use>
+                        </svg>
+                    </span>
+                </ntv-button>
+            </div>
+        </header>
+
+        <div class="select-content-body" data-testid="select-content-body">
+            @if (showError()) {
+                <ntv-toast
+                    variant="error"
+                    message="Please select at least one content item to proceed."
+                    [duration]="3000"
+                    [dismissible]="true"
+                    [showProgress]="true"
+                    position="top-right"
+                    (closed)="onToastClosed()">
+                </ntv-toast>
+            }
+            @if (uploadValidationError()) {
+                <ntv-toast
+                    variant="error"
+                    [message]="uploadValidationError()"
+                    [duration]="4000"
+                    [dismissible]="true"
+                    [showProgress]="true"
+                    position="top-right"
+                    (closed)="onUploadValidationToastClosed()">
+                </ntv-toast>
+            }
+
+            <div
+                class="select-content__results-container"
+                [style.height]="galleryContentHeight"
+                data-testid="select-content-results-container">
+                <!-- The gallery renders its own skeleton grid while the first page loads -->
+                @if (showGallery) {
+                    <app-channel-library-gallery
+                        #channelGallery
+                        itemLabel="contents"
+                        [showThumbnailInfoTag]="true"
+                        [showThumbnailTag]="true"
+                        [items]="galleryItems()"
+                        [isLoading]="isLoading()"
+                        [skeletonCount]="skeletonCount()"
+                        [isLoadingMore]="isLoadingMore"
+                        [hasMoreItems]="hasMoreItems"
+                        [bulkSelectMode]="true"
+                        [galleryColumns]="galleryColumns()"
+                        [hoverEffects]="false"
+                        [showDuration]="false"
+                        [showThumbnailInfoTag]="false"
+                        [totalItemsCount]="paginationCountableItemsCount"
+                        [displayTotalCount]="displayTotalCountLabel"
+                        [draggable]="false"
+                        [clickable]="true"
+                        [showActionButtons]="false"
+                        [showEditButton]="false"
+                        [showDeleteButton]="false"
+                        [menuOptionVisible]="false"
+                        [selectable]="true"
+                        [multiSelect]="true"
+                        [thumbnailConfig]="thumbnailConfig"
+                        [contentHeight]="galleryContentHeight"
+                        [showLabels]="thumbnailConfig.showLabels ?? true"
+                        [showMetadata]="thumbnailConfig.showMetadata ?? true"
+                        [pendingConversionUuids]="pendingConversionUuids()"
+                        (itemClick)="onItemClick($event)"
+                        (selectionChange)="onSelectionChange($event)"
+                        (showMore)="showMoreItems()"
+                        (conversionComplete)="onGalleryConversionComplete($event)"
+                        (conversionFailed)="onGalleryConversionFailed($event)">
+                    </app-channel-library-gallery>
+                }
+            </div>
+        </div>
+
+        <!-- Content Uploader (deferred: files are held as blobs until the wizard submits) -->
+        <app-uploader
+            [(showUploader)]="showUploader"
+            [deferUpload]="true"
+            [maxFilesToUpload]="10"
+            [suggestNameSource]="'channel-library'"
+            [reservedNames]="reservedUploadNames()"
+            (filesDeferred)="onFilesDeferred($event)" />
+    </div>
+</ntv-card>

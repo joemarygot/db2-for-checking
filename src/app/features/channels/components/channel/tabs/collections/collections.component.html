@@ -1,0 +1,1232 @@
+<ng-template #collectionActions let-collection let-scope="scope">
+    <div class="collection-detail__visibility">
+        <ntv-toggle-button
+            [checked]="collection.isVisible"
+            color="accent_color"
+            [disabled]="savingVisibilityIds().has(collection.id)"
+            (checkedChange)="onVisibilityChange(collection, $event)"
+            [attr.data-testid]="scope + '-visibility'" />
+        <span>{{ collection.isVisible ? 'Shown' : 'Hidden' }}</span>
+    </div>
+    <button
+        type="button"
+        class="collection-detail__icon-button"
+        title="Edit"
+        (click)="requestEdit(collection)"
+        [attr.data-testid]="scope + '-edit'">
+        <svg width="14" height="14">
+            <use [attr.href]="spritePath + '#' + svgIcons.pencilSquare"></use>
+        </svg>
+    </button>
+    <button
+        type="button"
+        class="collection-detail__icon-button collection-detail__icon-button--delete"
+        title="Delete"
+        (click)="requestDelete(collection)"
+        [attr.data-testid]="scope + '-delete'">
+        <svg width="14" height="14">
+            <use [attr.href]="spritePath + '#' + svgIcons.trash"></use>
+        </svg>
+    </button>
+</ng-template>
+
+<ng-template #skeletonBars let-bars>
+    @for (bar of bars; track $index) {
+        <ntv-skeleton [width]="bar.width" [height]="bar.height" [borderRadius]="bar.radius" />
+    }
+</ng-template>
+
+<ng-template #detailRowsSkeleton>
+    @for (row of detailRowSkeletons; track row) {
+        <div class="collection-detail__channel collection-detail__channel--skeleton">
+            <ntv-skeleton width="66px" height="44px" borderRadius="4px" />
+            <span class="collection-detail__channel-info">
+                <ng-container
+                    *ngTemplateOutlet="
+                        skeletonBars;
+                        context: { $implicit: skeletonBarSets.detailChannelInfo }
+                    " />
+            </span>
+            <ntv-skeleton width="56px" height="12px" borderRadius="4px" />
+        </div>
+    }
+</ng-template>
+
+<ng-template #detailChannelBody let-channel>
+    <span class="collection-detail__channel-thumb">
+        @if (channel.thumbnail) {
+            <img [src]="channel.thumbnail" [alt]="channel.name" loading="lazy" />
+        }
+    </span>
+    <span class="collection-detail__channel-info">
+        <span class="collection-detail__channel-name">{{ channel.name }}</span>
+    </span>
+    <span class="collection-detail__channel-count">{{ channel.contentsLabel }}</span>
+</ng-template>
+
+<ng-template #heroMedia let-content let-featured="featured">
+    @if (content.isVideo && featured) {
+        <video
+            class="hero-contents__image"
+            [src]="content.url"
+            [poster]="content.thumbnail"
+            [muted]="true"
+            [loop]="heroTiles().length === 1"
+            autoplay
+            playsinline
+            preload="auto"
+            (canplay)="playHeroVideo($event)"
+            (timeupdate)="onHeroVideoTime($event)"
+            (ended)="advanceHero()"
+            (error)="advanceHero()"></video>
+    } @else if (content.isVideo && content.thumbnail) {
+        <img class="hero-contents__image" [src]="content.thumbnail" [alt]="content.title" />
+    } @else if (content.isVideo) {
+        <video
+            class="hero-contents__image"
+            [src]="content.url"
+            [muted]="true"
+            playsinline
+            preload="metadata"></video>
+    } @else {
+        <img class="hero-contents__image" [src]="content.url" [alt]="content.title" />
+    }
+</ng-template>
+
+<div
+    class="collections"
+    cdkScrollable
+    (scroll)="onCollectionsScroll($event)"
+    data-testid="collections">
+    <div class="collections__main" data-testid="collections-main">
+        <section class="hero-contents" data-testid="hero-contents">
+            <div class="hero-contents__header" data-testid="hero-contents-header">
+                <h2 class="hero-contents__title">
+                    Hero Contents
+                    <span class="hero-contents__count" data-testid="hero-contents-count">
+                        ({{ heroTiles().length }}/{{ heroMaxContents }} slides)
+                    </span>
+                </h2>
+                <div class="hero-contents__actions" data-testid="hero-contents-actions">
+                    @if (isReorderingHero()) {
+                        <ntv-button
+                            class="collections-button"
+                            variant="primary"
+                            size="xl"
+                            color="custom"
+                            [customColor]="neutralButtonColor"
+                            [textColor]="neutralButtonTextColor"
+                            [gradient]="false"
+                            [disabled]="isSavingHeroOrder()"
+                            (buttonClick)="cancelHeroReorder()"
+                            data-testid="hero-contents-reorder-cancel">
+                            Cancel
+                        </ntv-button>
+                        <ntv-button
+                            class="collections-button"
+                            variant="primary"
+                            size="xl"
+                            [loading]="isSavingHeroOrder()"
+                            [disabled]="isSavingHeroOrder()"
+                            (buttonClick)="finishHeroReorder()"
+                            data-testid="hero-contents-reorder-done">
+                            Save Order
+                        </ntv-button>
+                    } @else {
+                        <ntv-button
+                            class="collections-button"
+                            variant="outline"
+                            size="xl"
+                            color="custom"
+                            [customColor]="secondaryOutlineColor"
+                            (buttonClick)="showEditHero.set(true)"
+                            data-testid="hero-contents-edit">
+                            <span class="collections-button__content">
+                                <svg width="14" height="14">
+                                    <use
+                                        [attr.href]="
+                                            spritePath + '#' + svgIcons.pencilSquare
+                                        "></use>
+                                </svg>
+                                Edit Hero
+                            </span>
+                        </ntv-button>
+                        <ntv-button
+                            class="collections-button"
+                            variant="outline"
+                            size="xl"
+                            color="custom"
+                            [customColor]="secondaryOutlineColor"
+                            [disabled]="heroTiles().length !== heroMaxContents"
+                            (buttonClick)="startHeroReorder()"
+                            data-testid="hero-contents-reorder">
+                            <span class="collections-button__content">
+                                <svg width="14" height="14">
+                                    <use [attr.href]="spritePath + '#' + svgIcons.grip"></use>
+                                </svg>
+                                Reorder
+                            </span>
+                        </ntv-button>
+                        <ntv-button
+                            class="collections-button"
+                            variant="primary"
+                            size="xl"
+                            (buttonClick)="openShowcasePreview()"
+                            data-testid="hero-contents-preview">
+                            <span class="collections-button__content">
+                                <svg width="14" height="14">
+                                    <use [attr.href]="spritePath + '#' + svgIcons.play"></use>
+                                </svg>
+                                Preview
+                            </span>
+                        </ntv-button>
+                    }
+                </div>
+            </div>
+
+            @if (isHeroLoading()) {
+                <div class="hero-split" data-testid="hero-contents-skeleton">
+                    <ntv-skeleton
+                        class="hero-split__stage"
+                        width="100%"
+                        height="100%"
+                        borderRadius="12px" />
+                    <div class="hero-split__list">
+                        @for (row of heroSkeletonRows; track row) {
+                            <ntv-skeleton width="100%" height="2.5rem" borderRadius="6px" />
+                        }
+                    </div>
+                </div>
+            } @else if (heroTiles().length === 0) {
+                <div class="hero-contents__empty" data-testid="hero-contents-empty">
+                    <app-empty
+                        title="No Hero Contents"
+                        animationWidth="160px"
+                        animationHeight="160px" />
+                </div>
+            } @else {
+                <div class="hero-split" data-testid="hero-contents-split">
+                    <div class="hero-split__stage" data-testid="hero-contents-featured">
+                        @for (content of heroTiles(); track content.id) {
+                            <div
+                                class="hero-split__slide"
+                                [class.hero-split__slide--on]="$index === featuredHeroIndex()">
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        heroMedia;
+                                        context: {
+                                            $implicit: content,
+                                            featured: $index === featuredHeroIndex(),
+                                        }
+                                    " />
+                            </div>
+                        }
+                    </div>
+                    <div
+                        class="hero-split__list"
+                        cdkDropList
+                        cdkDropListLockAxis="y"
+                        [cdkDropListDisabled]="!isReorderingHero()"
+                        (cdkDropListDropped)="onHeroDrop($event)"
+                        data-testid="hero-contents-list">
+                        @for (content of heroRows(); track content.id) {
+                            <div
+                                class="hero-split__row"
+                                [class.hero-split__row--on]="
+                                    !isReorderingHero() && $index === featuredHeroIndex()
+                                "
+                                [class.hero-split__row--reorder]="isReorderingHero()"
+                                cdkDrag
+                                cdkDragBoundary=".hero-split__list"
+                                [cdkDragDisabled]="!isReorderingHero()"
+                                [title]="content.title"
+                                (click)="!isReorderingHero() && featureHeroContent($index)"
+                                data-testid="hero-contents-tile">
+                                <span class="hero-split__bar">
+                                    @if (!isReorderingHero() && $index === featuredHeroIndex()) {
+                                        @if (content.isVideo) {
+                                            <i
+                                                class="hero-split__fill"
+                                                [style.transform]="
+                                                    'scaleX(' + heroVideoProgress() + ')'
+                                                "></i>
+                                        } @else if (heroTiles().length > 1) {
+                                            <i
+                                                class="hero-split__fill hero-split__fill--timed"
+                                                [style.animation-duration.ms]="
+                                                    heroImageDurationMs
+                                                "></i>
+                                        }
+                                    }
+                                </span>
+                                @if (isReorderingHero()) {
+                                    <svg class="hero-split__grip" width="14" height="14">
+                                        <use [attr.href]="spritePath + '#' + svgIcons.grip"></use>
+                                    </svg>
+                                }
+                                @if (content.thumbnail || !content.isVideo) {
+                                    <img
+                                        class="hero-split__thumb"
+                                        [src]="content.thumbnail || content.url"
+                                        alt="" />
+                                } @else {
+                                    <span class="hero-split__thumb"></span>
+                                }
+                                <span class="hero-split__name">{{ content.title }}</span>
+                                @if ($index === 0) {
+                                    <span class="hero-split__tag">Main slide</span>
+                                }
+                                <span class="hero-split__duration">
+                                    {{ content.durationLabel }}
+                                </span>
+                                @if (!isReorderingHero() && heroTiles().length > 1) {
+                                    <button
+                                        type="button"
+                                        class="hero-split__remove"
+                                        title="Remove from hero"
+                                        [disabled]="isSavingHero()"
+                                        (click)="
+                                            removeHeroContent(content); $event.stopPropagation()
+                                        "
+                                        data-testid="hero-contents-remove">
+                                        <svg width="10" height="10">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + svgIcons.close
+                                                "></use>
+                                        </svg>
+                                    </button>
+                                }
+                            </div>
+                        }
+                        @if (!isReorderingHero()) {
+                            @for (slot of heroEmptySlots(); track slot) {
+                                <button
+                                    type="button"
+                                    class="hero-split__row hero-split__row--add"
+                                    (click)="showEditHero.set(true)"
+                                    data-testid="hero-contents-add">
+                                    <svg class="hero-split__plus" width="14" height="14">
+                                        <use [attr.href]="spritePath + '#' + svgIcons.plus"></use>
+                                    </svg>
+                                    <span class="hero-split__name">Add slide</span>
+                                </button>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </section>
+
+        <section class="collections-card" data-testid="collections-card">
+            <div class="collections-card__head" data-testid="collections-card-head">
+                <div class="collections-card__title-row" data-testid="collections-card-title-row">
+                    <h2 class="collections-card__title">Collections</h2>
+                    <span class="collections-card__count" data-testid="collections-card-count">
+                        All collections ({{ totalCollections() }})
+                    </span>
+                </div>
+
+                <div class="collections-card__toolbar" data-testid="collections-card-toolbar">
+                    <div class="collections-card__toolbar-left">
+                        <app-filter-dropdown
+                            #collectionsFilter
+                            class="collections-card__filter"
+                            label="Filter by"
+                            icon="filter"
+                            itemHeight="md"
+                            panelClass="popover--flat-type"
+                            [minWidth]="200"
+                            [maxHeight]="300"
+                            [useLabelAsValue]="false"
+                            [dropdownOptions]="filterOptions()"
+                            [disabled]="isCollectionOrderEditing()"
+                            (optionSelected)="onFilterChange($event)"
+                            data-testid="collections-filter" />
+                        @if (isCollectionOrderEditing()) {
+                            <ntv-button
+                                class="collections-button"
+                                variant="primary"
+                                size="xl"
+                                color="custom"
+                                [customColor]="neutralButtonColor"
+                                [textColor]="neutralButtonTextColor"
+                                [gradient]="false"
+                                [disabled]="isSavingCollectionOrder()"
+                                (buttonClick)="cancelCollectionReorder()"
+                                data-testid="collections-reorder-cancel">
+                                Cancel
+                            </ntv-button>
+                            <ntv-button
+                                class="collections-button"
+                                variant="primary"
+                                size="xl"
+                                [loading]="isSavingCollectionOrder()"
+                                [disabled]="!isReorderingCollections() || isSavingCollectionOrder()"
+                                (buttonClick)="saveCollectionOrder()"
+                                data-testid="collections-reorder-save">
+                                Save Order
+                            </ntv-button>
+                        } @else if (viewMode() === 'grid') {
+                            <ntv-button
+                                class="collections-button"
+                                variant="outline"
+                                size="xl"
+                                color="custom"
+                                [customColor]="secondaryOutlineColor"
+                                [disabled]="!canReorderCollections()"
+                                (buttonClick)="startCollectionReorder()"
+                                data-testid="collections-reorder">
+                                <span class="collections-button__content">
+                                    <svg width="14" height="14">
+                                        <use [attr.href]="spritePath + '#' + svgIcons.grip"></use>
+                                    </svg>
+                                    Reorder
+                                </span>
+                            </ntv-button>
+                        }
+                    </div>
+
+                    <div class="collections-card__toolbar-right">
+                        <app-searchbar
+                            class="collections-card__search"
+                            size="md"
+                            placeholder="Search Collections"
+                            [minCharacters]="3"
+                            [showClearButton]="true"
+                            [hideOuterSearchButton]="true"
+                            (searchTriggered)="onSearch($event)"
+                            data-testid="collections-search" />
+
+                        <div class="view-toggle" data-testid="collections-view-toggle">
+                            @for (option of viewOptions; track option.mode) {
+                                <button
+                                    type="button"
+                                    class="view-toggle__button"
+                                    [class.view-toggle__button--active]="viewMode() === option.mode"
+                                    [disabled]="
+                                        isCollectionOrderEditing() && viewMode() !== option.mode
+                                    "
+                                    (click)="setViewMode(option.mode)"
+                                    [attr.data-testid]="option.testId">
+                                    <svg width="12" height="12">
+                                        <use [attr.href]="spritePath + '#' + option.iconKey"></use>
+                                    </svg>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                @if (activeVisibilityFilter(); as filter) {
+                    <div class="collections-card__active-filters" data-testid="active-filters">
+                        <span
+                            class="filter-chip"
+                            [style.--chip-color]="visibilityChipColor"
+                            [style.--chip-bg]="visibilityChipBackground"
+                            data-testid="filter-chip">
+                            <span class="filter-chip__group">{{ visibilityChipGroup }}:</span>
+                            <span>{{ filter.label }}</span>
+                            <button
+                                class="filter-chip__remove"
+                                type="button"
+                                (click)="onFilterChange('')"
+                                data-testid="filter-chip-remove">
+                                &times;
+                            </button>
+                        </span>
+                    </div>
+                }
+            </div>
+
+            <div
+                class="collections-card__list"
+                cdkScrollable
+                (scroll)="closeFloatingPanels()"
+                data-testid="collections-list">
+                @if (viewMode() === 'list') {
+                    <div class="collections-table" data-testid="collections-table">
+                        <div class="collections-table__head">
+                            @for (column of tableColumns; track column.label) {
+                                <div
+                                    class="collections-table__heading"
+                                    [class.collections-table__heading--fixed]="column.fixed">
+                                    {{ column.label }}
+                                </div>
+                            }
+                        </div>
+
+                        @if (isListLoading()) {
+                            @for (row of skeletonRows(); track row) {
+                                <div
+                                    class="collections-table__row"
+                                    data-testid="collections-table-row-skeleton">
+                                    @for (cell of tableSkeletonCells; track $index) {
+                                        <div
+                                            class="collections-table__cell"
+                                            [class.collections-table__cell--fixed]="cell.fixed"
+                                            [class.collections-table__cell--center]="cell.center">
+                                            <ntv-skeleton
+                                                [width]="cell.width"
+                                                [height]="cell.height"
+                                                [borderRadius]="cell.radius" />
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        } @else {
+                            <div
+                                class="collections-table__body"
+                                cdkDropList
+                                cdkDropListLockAxis="y"
+                                [cdkDropListAutoScrollStep]="dragAutoScrollStep"
+                                [cdkDropListDisabled]="!isCollectionDragEnabled()"
+                                (cdkDropListDropped)="onCollectionDrop($event)">
+                                @for (collection of tableCollections(); track collection.id) {
+                                    <div
+                                        class="collections-table__row"
+                                        [class.collections-table__row--selected]="
+                                            highlightedCollectionId() === collection.id
+                                        "
+                                        cdkDrag
+                                        cdkDragBoundary=".collections-card__list"
+                                        [cdkDragDisabled]="!isCollectionDragEnabled()"
+                                        (click)="selectCollection(collection.id)"
+                                        data-testid="collections-table-row">
+                                        <div
+                                            class="collections-table__cell collections-table__cell--fixed collections-table__cell--center">
+                                            <span
+                                                class="collections-table__grip"
+                                                [class.collections-table__grip--disabled]="
+                                                    !isCollectionDragEnabled()
+                                                "
+                                                [title]="
+                                                    isCollectionDragEnabled()
+                                                        ? 'Drag to reorder'
+                                                        : 'Clear the search and filter to reorder'
+                                                "
+                                                cdkDragHandle
+                                                (click)="$event.stopPropagation()">
+                                                <svg width="14" height="14">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + svgIcons.gripLines
+                                                        "></use>
+                                                </svg>
+                                            </span>
+                                        </div>
+                                        <div class="collections-table__cell">
+                                            <span class="collections-table__name">{{
+                                                collection.name
+                                            }}</span>
+                                        </div>
+                                        <div class="collections-table__cell">
+                                            {{ collection.totalChannels }}
+                                        </div>
+                                        <div class="collections-table__cell">
+                                            {{ collection.totalContents }}
+                                        </div>
+                                        <div class="collections-table__cell">
+                                            <span class="collections-table__text">{{
+                                                creatorName(collection) || '—'
+                                            }}</span>
+                                        </div>
+                                        <div
+                                            class="collections-table__cell"
+                                            (click)="$event.stopPropagation()">
+                                            <ntv-toggle-button
+                                                [checked]="collection.isVisible"
+                                                color="accent_color"
+                                                [disabled]="
+                                                    isCollectionOrderEditing() ||
+                                                    savingVisibilityIds().has(collection.id)
+                                                "
+                                                (checkedChange)="
+                                                    onVisibilityChange(collection, $event)
+                                                "
+                                                data-testid="collections-table-visibility" />
+                                        </div>
+                                        <div
+                                            class="collections-table__cell collections-table__cell--fixed collections-table__actions"
+                                            (click)="$event.stopPropagation()">
+                                            <button
+                                                type="button"
+                                                class="collections-table__action collections-table__action--edit"
+                                                (click)="requestEdit(collection)"
+                                                data-testid="collections-table-edit">
+                                                <svg width="14" height="14">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath +
+                                                            '#' +
+                                                            svgIcons['pencilSquare']
+                                                        "></use>
+                                                </svg>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="collections-table__action collections-table__action--delete"
+                                                (click)="requestDelete(collection)"
+                                                data-testid="collections-table-delete">
+                                                <svg width="14" height="14">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + svgIcons['trash']
+                                                        "></use>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                } @empty {
+                                    <div
+                                        class="collections-card__empty"
+                                        data-testid="collections-table-empty">
+                                        <app-empty animationWidth="200px" animationHeight="200px" />
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                } @else if (isListLoading()) {
+                    <div class="collection-cards" data-testid="collection-cards-skeleton">
+                        @for (card of cardSkeletons; track card) {
+                            <div class="collection-card collection-card--skeleton">
+                                <ntv-skeleton
+                                    variant="image"
+                                    width="100%"
+                                    [height]="tileHeight"
+                                    borderRadius="8px" />
+                                <ntv-skeleton variant="text" width="85%" />
+                            </div>
+                        }
+                    </div>
+                } @else {
+                    <div
+                        class="collection-cards"
+                        (dragover)="onGridDragOver($event)"
+                        (drop)="$event.preventDefault()"
+                        data-testid="collection-cards">
+                        @for (collection of tableCollections(); track collection.id) {
+                            <div
+                                class="collection-card"
+                                [class.collection-card--active]="
+                                    highlightedCollectionId() === collection.id
+                                "
+                                [class.collection-card--hidden]="!collection.isVisible"
+                                [class.collection-card--draggable]="canDragCards()"
+                                [class.collection-card--dragging]="
+                                    draggedCardId() === collection.id
+                                "
+                                [attr.draggable]="canDragCards() ? 'true' : null"
+                                [attr.data-collection-id]="collection.id"
+                                (dragstart)="onCardDragStart($event, collection)"
+                                (dragend)="onCardDragEnd()"
+                                data-testid="collection-card">
+                                <ntv-thumbnail-item
+                                    [item]="collectionTiles()[collection.id]"
+                                    [index]="$index"
+                                    [selectedIds]="noSelection"
+                                    [selectable]="false"
+                                    layout="grid"
+                                    size="sm"
+                                    variant="default"
+                                    [showLabels]="true"
+                                    [showMetadata]="true"
+                                    [showFileSize]="true"
+                                    [showModified]="true"
+                                    [showDuration]="false"
+                                    [showTotalMins]="hasRunningTime(collection)"
+                                    [showTotalContents]="true"
+                                    [totalMins]="collectionTiles()[collection.id].totalMins ?? ''"
+                                    [totalContents]="
+                                        collectionTiles()[collection.id].totalContents ?? ''
+                                    "
+                                    [showThumbnailTag]="false"
+                                    [showThumbnailInfoTag]="true"
+                                    [hoverEffects]="true"
+                                    [clickable]="true"
+                                    [showActionButtons]="!isGridReorder()"
+                                    [eyeIconVisible]="false"
+                                    [showEditButton]="true"
+                                    [showDeleteButton]="true"
+                                    [disableRightClick]="true"
+                                    [customWidth]="tileWidth"
+                                    [customHeight]="tileHeight"
+                                    [isInsideGallery]="false"
+                                    (itemClick)="selectCollection(collection.id)"
+                                    (editClick)="onTileEdit($event)"
+                                    (deleteClick)="onTileDelete($event)" />
+                                @if (isGridReorder()) {
+                                    <label
+                                        class="collection-card__position collection-card__position--edit"
+                                        data-testid="collection-card-position">
+                                        <input
+                                            type="text"
+                                            inputmode="numeric"
+                                            autocomplete="off"
+                                            class="collection-card__position-input"
+                                            title="Position"
+                                            [value]="$index + 1"
+                                            [disabled]="!canEditCollectionOrder()"
+                                            (input)="onPositionInput($event)"
+                                            (keydown.enter)="$any($event.target).blur()"
+                                            (change)="onPositionChange(collection, $event)"
+                                            data-testid="collection-card-position-input" />
+                                    </label>
+                                } @else if (collection.isVisible) {
+                                    <span
+                                        class="collection-card__position"
+                                        [title]="'Position ' + collection.position"
+                                        data-testid="collection-card-position-badge">
+                                        {{ collection.position }}
+                                    </span>
+                                } @else {
+                                    <span
+                                        class="collection-card__hidden"
+                                        data-testid="collection-card-hidden">
+                                        Hidden
+                                    </span>
+                                }
+                            </div>
+                        } @empty {
+                            <div class="collections-card__empty" data-testid="collections-empty">
+                                <app-empty animationWidth="200px" animationHeight="200px" />
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (!isListLoading() && !isGridReorder() && collections().length > 0) {
+                <div class="collections-card__pagination" data-testid="collections-pagination">
+                    <p class="collections-card__pagination-text">
+                        Showing {{ collections().length }} of
+                        {{ matchingCollections() }} collections
+                    </p>
+                    @if (hasMoreCollections()) {
+                        <button
+                            type="button"
+                            class="collections-card__pagination-more"
+                            [disabled]="isLoadingMoreCollections() || isSavingCollectionOrder()"
+                            (click)="showMoreCollections()"
+                            data-testid="collections-show-more">
+                            {{ isLoadingMoreCollections() ? 'Loading...' : 'Show More...' }}
+                        </button>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+
+    <aside
+        class="collections__info"
+        [class.collections__info--selected]="
+            !!overviewChannel() || !!selectedCollection() || isDetailLoading()
+        "
+        data-testid="collections-info">
+        @if (overviewChannel(); as channel) {
+            <app-channel-overview
+                [channel]="channel"
+                [channelUrl]="channelUrl(channel.id)"
+                (genresMoreEnter)="openGenrePopover($event, channel)"
+                (genresMoreLeave)="scheduleGenrePopoverHide()" />
+        } @else if (selectedCollection(); as collection) {
+            <div class="collection-detail" data-testid="collection-detail">
+                <div class="collection-detail__header" data-testid="collection-detail-header">
+                    <div class="collection-detail__title-block">
+                        <h3 class="collection-detail__title">{{ collection.name }}</h3>
+                        <p class="collection-detail__subtitle">
+                            <svg width="11" height="11">
+                                <use [attr.href]="spritePath + '#' + svgIcons['user']"></use>
+                            </svg>
+                            @if (creatorName(collection); as creator) {
+                                <span>{{ creator }}</span>
+                                <span>·</span>
+                            }
+                            <span>{{ collection.createdAt | date: 'MMM d, y' }}</span>
+                        </p>
+                    </div>
+
+                    <div class="collection-detail__actions" data-testid="collection-detail-actions">
+                        <ng-container
+                            *ngTemplateOutlet="
+                                collectionActions;
+                                context: {
+                                    $implicit: collection,
+                                    scope: 'collection-detail',
+                                }
+                            " />
+                    </div>
+                </div>
+
+                <div class="collection-detail__stats" data-testid="collection-detail-stats">
+                    @for (stat of detailStats(); track stat.label) {
+                        <div class="collection-detail__stat">
+                            <span class="collection-detail__stat-label">
+                                <svg width="11" height="11">
+                                    <use [attr.href]="spritePath + '#' + stat.iconKey"></use>
+                                </svg>
+                                {{ stat.label }}
+                            </span>
+                            <span class="collection-detail__stat-value">{{ stat.value }}</span>
+                        </div>
+                    }
+                </div>
+
+                @for (key of isReorderingChannels() ? [] : [collection.id]; track key) {
+                    <app-searchbar
+                        class="collection-detail__search"
+                        size="md"
+                        placeholder="Search Channels"
+                        [initialValue]="detailSearchTerm()"
+                        [minCharacters]="1"
+                        [showClearButton]="true"
+                        [hideOuterSearchButton]="true"
+                        (searchValueChange)="detailSearchTerm.set($event)"
+                        data-testid="collection-detail-search" />
+                }
+
+                <div class="collection-detail__channels" data-testid="collection-detail-channels">
+                    <p class="collection-detail__channels-title">
+                        Channels in this collection
+                        <span>({{ collection.totalChannels }})</span>
+                    </p>
+
+                    <div class="collection-detail__channel-actions">
+                        @if (isReorderingChannels()) {
+                            <ntv-button
+                                class="collection-detail__action"
+                                variant="outline"
+                                size="xl"
+                                color="custom"
+                                [customColor]="accentOutlineColor"
+                                [disabled]="isSavingOrder()"
+                                (buttonClick)="cancelReorder()"
+                                data-testid="collection-detail-reorder-cancel">
+                                Cancel
+                            </ntv-button>
+                            <ntv-button
+                                class="collection-detail__action"
+                                variant="primary"
+                                size="xl"
+                                [loading]="isSavingOrder()"
+                                [disabled]="isSavingOrder() || !hasChannelOrderChanged()"
+                                (buttonClick)="saveChannelOrder()"
+                                data-testid="collection-detail-reorder-save">
+                                Save Order
+                            </ntv-button>
+                        } @else {
+                            <ntv-button
+                                class="collection-detail__action"
+                                variant="outline"
+                                size="xl"
+                                color="custom"
+                                [customColor]="accentOutlineColor"
+                                [disabled]="collection.channels.length < 2"
+                                (buttonClick)="startReorder()"
+                                data-testid="collection-detail-reorder">
+                                <span
+                                    class="collections-button__content collection-detail__action-content">
+                                    <svg width="12" height="12">
+                                        <use [attr.href]="spritePath + '#' + svgIcons.grip"></use>
+                                    </svg>
+                                    Reorder
+                                </span>
+                            </ntv-button>
+                            <ntv-button
+                                class="collection-detail__action"
+                                variant="primary"
+                                size="xl"
+                                (buttonClick)="showAddChannels.set(true)"
+                                data-testid="collection-detail-add-channel">
+                                <span class="collections-button__content">
+                                    <svg width="14" height="14">
+                                        <use [attr.href]="spritePath + '#' + svgIcons.plus"></use>
+                                    </svg>
+                                    Add Channel
+                                </span>
+                            </ntv-button>
+                        }
+                    </div>
+
+                    <div
+                        class="collection-detail__list"
+                        cdkDropList
+                        cdkDropListLockAxis="y"
+                        [cdkDropListDisabled]="!isReorderingChannels()"
+                        (cdkDropListDropped)="onChannelDrop($event)"
+                        data-testid="collection-detail-list">
+                        @if (isDetailSearching() && !isReorderingChannels()) {
+                            <ng-container *ngTemplateOutlet="detailRowsSkeleton" />
+                        } @else {
+                            @for (channel of visibleDetailChannels(); track channel.id) {
+                                @if (isReorderingChannels()) {
+                                    <div
+                                        class="collection-detail__channel collection-detail__channel--reorder"
+                                        cdkDrag
+                                        cdkDragBoundary=".collection-detail__list"
+                                        data-testid="collection-detail-channel">
+                                        <span class="collection-detail__grip" cdkDragHandle>
+                                            <svg width="12" height="12">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + svgIcons.grip
+                                                    "></use>
+                                            </svg>
+                                        </span>
+                                        <input
+                                            #channelPositionInput
+                                            type="text"
+                                            inputmode="numeric"
+                                            autocomplete="off"
+                                            class="collection-detail__position-input"
+                                            [value]="$index + 1"
+                                            [disabled]="isSavingOrder()"
+                                            (input)="onPositionInput($event)"
+                                            (keydown.enter)="channelPositionInput.blur()"
+                                            (change)="onChannelPositionChange(channel, $event)"
+                                            data-testid="collection-detail-channel-position" />
+                                        <ng-container
+                                            *ngTemplateOutlet="
+                                                detailChannelBody;
+                                                context: { $implicit: channel }
+                                            " />
+                                    </div>
+                                } @else {
+                                    <button
+                                        type="button"
+                                        class="collection-detail__channel"
+                                        (click)="showChannelOverview(channel, collection.id)"
+                                        data-testid="collection-detail-channel">
+                                        <ng-container
+                                            *ngTemplateOutlet="
+                                                detailChannelBody;
+                                                context: { $implicit: channel }
+                                            " />
+                                    </button>
+                                }
+                            } @empty {
+                                <p class="collection-detail__list-empty">
+                                    {{
+                                        detailSearchTerm().trim()
+                                            ? 'No channels match your search'
+                                            : 'This collection has no channels yet.'
+                                    }}
+                                </p>
+                            }
+                        }
+                    </div>
+
+                    @if (isReorderingChannels()) {
+                        <p
+                            class="collection-detail__hint"
+                            data-testid="collection-detail-reorder-hint">
+                            <svg width="14" height="14">
+                                <use [attr.href]="spritePath + '#' + svgIcons['infoCircle']"></use>
+                            </svg>
+                            Drag a channel, or type a new position, then press Save Order.
+                        </p>
+                    } @else if (showDetailPagination()) {
+                        <div
+                            class="collection-detail__pagination"
+                            data-testid="collection-detail-pagination">
+                            <p class="collection-detail__pagination-text">
+                                Showing {{ detailChannels().length }} of
+                                {{ detailTotalChannels() }} channels
+                            </p>
+                            @if (hasMoreDetailChannels()) {
+                                <button
+                                    type="button"
+                                    class="collection-detail__pagination-more"
+                                    [disabled]="isLoadingMoreDetailChannels()"
+                                    (click)="showMoreDetailChannels()"
+                                    data-testid="collection-detail-show-more">
+                                    {{
+                                        isLoadingMoreDetailChannels()
+                                            ? 'Loading...'
+                                            : 'Show More...'
+                                    }}
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        } @else if (isDetailLoading()) {
+            <div class="collection-detail" data-testid="collection-detail-skeleton">
+                <div class="collection-detail__header">
+                    <div
+                        class="collection-detail__title-block collection-detail__title-block--skeleton">
+                        <ng-container
+                            *ngTemplateOutlet="
+                                skeletonBars;
+                                context: { $implicit: skeletonBarSets.detailTitle }
+                            " />
+                    </div>
+                    <div class="collection-detail__actions">
+                        <ng-container
+                            *ngTemplateOutlet="
+                                skeletonBars;
+                                context: { $implicit: detailActionSkeletons }
+                            " />
+                    </div>
+                </div>
+
+                <div class="collection-detail__stats">
+                    @for (stat of [1, 2]; track stat) {
+                        <div class="collection-detail__stat">
+                            <ng-container
+                                *ngTemplateOutlet="
+                                    skeletonBars;
+                                    context: { $implicit: skeletonBarSets.detailStat }
+                                " />
+                        </div>
+                    }
+                </div>
+
+                <ntv-skeleton width="100%" height="40px" borderRadius="4px" />
+
+                <div class="collection-detail__channels">
+                    <ntv-skeleton width="120px" height="24px" borderRadius="4px" />
+                    <div class="collection-detail__channel-actions">
+                        @for (half of [1, 2]; track half) {
+                            <ntv-skeleton
+                                class="collection-detail__skeleton-fill"
+                                width="100%"
+                                height="40px"
+                                borderRadius="4px" />
+                        }
+                    </div>
+                    <div class="collection-detail__list">
+                        <ng-container *ngTemplateOutlet="detailRowsSkeleton" />
+                    </div>
+                </div>
+            </div>
+        } @else {
+            <div class="collections__info-empty" data-testid="collections-info-empty">
+                <svg width="32" height="32">
+                    <use [attr.href]="spritePath + '#' + svgIcons['infoCircle']"></use>
+                </svg>
+                <p class="collections__info-title">
+                    Click on a collection to view comprehensive details
+                </p>
+                <p class="collections__info-subtitle">Includes collection info and content list</p>
+            </div>
+        }
+    </aside>
+</div>
+
+@if (genrePopover(); as popover) {
+    <div
+        class="genre-popover"
+        [style.left.px]="popover.x"
+        [style.top.px]="popover.top"
+        [style.bottom.px]="popover.bottom"
+        [style.max-height.px]="popover.maxHeight"
+        (mouseenter)="cancelGenrePopoverHide()"
+        (mouseleave)="scheduleGenrePopoverHide()"
+        data-testid="collection-genre-popover">
+        <div class="genre-popover__header">
+            <span class="genre-popover__title">Genres ({{ popover.genres.length }})</span>
+            <button
+                type="button"
+                class="genre-popover__close"
+                (click)="closeGenrePopover()"
+                data-testid="collection-genre-popover-close">
+                <svg width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + svgIcons['close']"></use>
+                </svg>
+            </button>
+        </div>
+        <div class="genre-popover__list">
+            @for (genre of popover.genres; track genre.name) {
+                <span
+                    class="channel-card__genre"
+                    [style.background-color]="genre.bgColor"
+                    [style.color]="genre.textColor">
+                    <span class="channel-card__genre-name">{{ genre.name }}</span>
+                </span>
+            }
+        </div>
+    </div>
+}
+
+@if (showAddChannels()) {
+    <app-add-channels-modal
+        [isVisible]="showAddChannels()"
+        [excludedChannelIds]="selectedChannelIds()"
+        [isSubmitting]="isAddingChannels()"
+        (confirm)="onAddChannels($event)"
+        (modalClose)="showAddChannels.set(false)" />
+}
+
+@if (successModal(); as success) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        type="success"
+        [title]="success.title"
+        [message]="success.message"
+        confirmText="Ok"
+        [gradientAction]="true"
+        (confirm)="successModal.set(null)"
+        (modalClose)="successModal.set(null)" />
+}
+
+@if (heroError(); as error) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        type="error"
+        [title]="error.title"
+        [message]="error.message"
+        confirmText="Close"
+        (confirm)="heroError.set(null)"
+        (modalClose)="heroError.set(null)" />
+}
+
+@if (positionError(); as message) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        type="warning"
+        size="small"
+        title="Invalid Position"
+        [message]="message"
+        confirmText="Ok"
+        [primaryConfirm]="true"
+        (confirm)="positionError.set(null)"
+        (modalClose)="positionError.set(null)"
+        data-testid="collections-position-error-modal" />
+}
+
+@if (showHeroOrderConfirm()) {
+    <app-confirmation-modal
+        [isVisible]="showHeroOrderConfirm()"
+        type="warning"
+        size="small"
+        [title]="heroOrderConfirmTitle"
+        [message]="heroOrderConfirmMessage"
+        confirmText="Save"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isLoading]="isSavingHeroOrder()"
+        (confirm)="confirmHeroOrder()"
+        (cancel)="cancelHeroOrderConfirm()"
+        (modalClose)="cancelHeroOrderConfirm()"
+        data-testid="hero-contents-reorder-confirm-modal" />
+}
+
+@if (pendingChannelMove()) {
+    <app-confirmation-modal
+        [isVisible]="!!pendingChannelMove()"
+        type="warning"
+        size="small"
+        title="Move Channel"
+        [message]="channelMoveMessage()"
+        confirmText="Move"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        (confirm)="confirmChannelMove()"
+        (cancel)="cancelChannelMove()"
+        (modalClose)="cancelChannelMove()"
+        data-testid="collections-move-channel-modal" />
+}
+
+@if (showShowcasePreview()) {
+    <app-showcase-preview-modal
+        [isVisible]="true"
+        [url]="showcaseUrl()"
+        (modalClose)="closeShowcasePreview()" />
+}
+
+@if (showEditHero()) {
+    <app-edit-hero-modal
+        [isVisible]="showEditHero()"
+        [isSaving]="isSavingHero()"
+        (save)="confirmHeroChange($event)"
+        (modalClose)="showEditHero.set(false)" />
+}
+
+@if (editingCollection(); as collection) {
+    <app-edit-collection-modal
+        [isVisible]="true"
+        [collection]="collection"
+        [positionCount]="totalCollections()"
+        [isSaving]="isSavingEdit()"
+        [errorMessage]="editError()"
+        (save)="onEditSave($event)"
+        (modalClose)="closeEdit()" />
+}
+
+@if (pendingHide()) {
+    <app-confirmation-modal
+        [isVisible]="!!pendingHide()"
+        type="warning"
+        size="small"
+        title="Hide Collection?"
+        message="It will not be displayed in the Channel Showcase."
+        confirmText="Hide"
+        cancelText="Cancel"
+        [confirmColor]="deleteConfirmColor"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        [isLoading]="isSavingVisibility()"
+        (confirm)="confirmHide()"
+        (cancel)="cancelHide()"
+        (modalClose)="cancelHide()" />
+}
+
+@if (pendingShow()) {
+    <app-confirmation-modal
+        [isVisible]="!!pendingShow()"
+        type="warning"
+        size="small"
+        title="Show Collection?"
+        message="It will be displayed in the Channel Showcase."
+        confirmText="Show"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isLoading]="isSavingVisibility()"
+        (confirm)="confirmShow()"
+        (cancel)="cancelShow()"
+        (modalClose)="cancelShow()"
+        data-testid="collections-show-confirm-modal" />
+}
+
+@if (pendingChannelRemoval()) {
+    <app-confirmation-modal
+        [isVisible]="!!pendingChannelRemoval()"
+        type="warning"
+        size="small"
+        title="Remove Channel"
+        [message]="removeChannelMessage()"
+        confirmText="Remove"
+        cancelText="Cancel"
+        [confirmColor]="deleteConfirmColor"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        [isLoading]="isRemovingChannel()"
+        (confirm)="confirmRemoveChannel()"
+        (cancel)="cancelRemoveChannel()"
+        (modalClose)="cancelRemoveChannel()"
+        data-testid="collections-remove-channel-modal" />
+}
+
+@if (pendingDelete()) {
+    <app-confirmation-modal
+        [isVisible]="!!pendingDelete()"
+        type="warning"
+        size="small"
+        title="Delete Collection"
+        [message]="deleteMessage()"
+        confirmText="Delete"
+        cancelText="Cancel"
+        [confirmColor]="deleteConfirmColor"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        [isLoading]="isDeleting()"
+        (confirm)="confirmDelete()"
+        (cancel)="cancelDelete()"
+        (modalClose)="cancelDelete()" />
+}

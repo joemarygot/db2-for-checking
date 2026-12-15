@@ -1,0 +1,6 @@
+.btn {
+    @apply flex items-center;
+    &__text {
+        @apply text-nowrap;
+    }
+}

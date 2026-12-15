@@ -1,0 +1,494 @@
+<ng-template #pageHead>
+    <div class="proof-report__head" data-testid="proof-report-page-head">
+        <img class="proof-report__logo" [src]="logoPath" alt="NTV360" />
+        <span>
+            <strong>{{ view().advertiserName }}</strong>
+            · Proof of Play · {{ view().monthYear }}
+        </span>
+    </div>
+</ng-template>
+
+<ng-template #pageTitle let-number let-title="title">
+    <div class="proof-report__title" data-testid="proof-report-page-title">
+        <span class="proof-report__number">{{ number }}</span>
+        <h1>{{ title }}</h1>
+    </div>
+</ng-template>
+
+<ng-template #pageFoot let-page>
+    <div class="proof-report__foot" data-testid="proof-report-page-foot">
+        <span>Prepared by {{ view().preparedBy }} · Data as of {{ view().dataAsOf }}</span>
+        <strong>{{ page }} / {{ pageCount }}</strong>
+    </div>
+</ng-template>
+
+<div class="proof-report" data-testid="proof-report-preview">
+    <div class="proof-report__toolbar" data-testid="proof-report-toolbar">
+        <div class="proof-report__toolbar-copy">
+            <h2>Proof of Play Report</h2>
+            <p>
+                {{ view().advertiserName }} · {{ view().period }} · {{ view().reportNumber }}
+                (prototype preview of the PDF)
+            </p>
+        </div>
+    </div>
+
+    <div class="proof-report__pages" data-testid="proof-report-pages">
+        <section
+            class="proof-report__page proof-report__page--cover"
+            data-testid="proof-report-cover">
+            <svg class="proof-report__shapes" width="816" height="700" viewBox="0 0 816 700">
+                <defs>
+                    <linearGradient
+                        id="proof-report-fold"
+                        gradientUnits="userSpaceOnUse"
+                        x1="600"
+                        y1="420"
+                        x2="780"
+                        y2="580">
+                        <stop class="proof-report__stop proof-report__stop--deep" offset="0"></stop>
+                        <stop
+                            class="proof-report__stop proof-report__stop--red"
+                            offset="0.35"></stop>
+                        <stop
+                            class="proof-report__stop proof-report__stop--amber"
+                            offset="1"></stop>
+                    </linearGradient>
+                </defs>
+                <polygon
+                    points="615,361 944,621 944,775 572,469"
+                    fill="url(#proof-report-fold)"></polygon>
+                <polygon
+                    class="proof-report__fill--amber"
+                    points="650,0 760,0 572,469 531,325"></polygon>
+                <g class="proof-report__dots" transform="translate(672 300)">
+                    @for (dot of coverDots; track $index) {
+                        <circle [attr.cx]="dot.x" [attr.cy]="dot.y" r="2.5"></circle>
+                    }
+                </g>
+            </svg>
+
+            <div class="proof-report__cover-head" data-testid="proof-report-cover-head">
+                <img
+                    class="proof-report__logo proof-report__logo--large"
+                    [src]="logoPath"
+                    alt="NTV360" />
+                <span>
+                    <strong>Report {{ view().reportNumber }}</strong>
+                    · Issued {{ view().issuedOn }}
+                </span>
+            </div>
+
+            <div class="proof-report__cover-copy" data-testid="proof-report-cover-copy">
+                <div class="proof-report__eyebrow">Proof of Play Report</div>
+                <div class="proof-report__prepared">Prepared for</div>
+                <h1 class="proof-report__advertiser">{{ view().advertiserName }}</h1>
+                <p class="proof-report__headline">{{ view().headline }}</p>
+                <div class="proof-report__period">
+                    {{ view().period }}
+                    <svg width="12" height="12" viewBox="0 0 12 12">
+                        <path d="M4 2l4 4-4 4"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="proof-report__band proof-report__band--cover"></div>
+            <div
+                class="proof-report__stats proof-report__stats--cover"
+                data-testid="proof-report-cover-stats">
+                @for (stat of view().coverStats; track stat.label) {
+                    <div>
+                        <div class="proof-report__stat-value">
+                            {{ stat.value }}<span>{{ stat.unit }}</span>
+                        </div>
+                        <div class="proof-report__stat-label">{{ stat.label }}</div>
+                    </div>
+                }
+            </div>
+
+            <div class="proof-report__counted" data-testid="proof-report-counted">
+                <svg width="28" height="28" viewBox="0 0 28 28">
+                    <circle class="proof-report__fill--ink" cx="14" cy="14" r="13"></circle>
+                    <path d="M8.5 14.5l3.5 3.5 7.5-8"></path>
+                </svg>
+                <span>
+                    <strong>Counted from screen play logs.</strong>
+                    {{ view().countedFrom }}
+                </span>
+            </div>
+
+            <div
+                class="proof-report__foot proof-report__foot--cover"
+                data-testid="proof-report-page-foot">
+                <span>
+                    <strong>Prepared by {{ view().preparedBy }}</strong>
+                    · Data as of {{ view().dataAsOf }}
+                </span>
+                <strong>1 / {{ pageCount }}</strong>
+            </div>
+        </section>
+
+        <section class="proof-report__page" data-testid="proof-report-glance">
+            <ng-container *ngTemplateOutlet="pageHead" />
+            <ng-container
+                *ngTemplateOutlet="pageTitle; context: { $implicit: '01', title: 'At a glance' }" />
+
+            <div class="proof-report__cards">
+                <section class="proof-report__card" data-testid="proof-report-months">
+                    <h2>{{ view().chartTitle }}</h2>
+                    <div class="proof-report__change">
+                        <span class="proof-report__change-value">{{ view().changeValue }}</span>
+                        <span class="proof-report__change-note">{{ view().changeNote }}</span>
+                    </div>
+                    <div class="proof-report__bars">
+                        @for (bar of view().monthBars; track bar.label) {
+                            <div class="proof-report__bar-slot">
+                                <span class="proof-report__bar-value">{{ bar.value }}</span>
+                                <div
+                                    class="proof-report__bar"
+                                    [class.proof-report__bar--current]="bar.isCurrent"
+                                    [style.height.%]="bar.height"></div>
+                            </div>
+                        }
+                    </div>
+                    <div class="proof-report__bar-labels">
+                        @for (bar of view().monthBars; track bar.label) {
+                            <span [class.proof-report__bar-label--current]="bar.isCurrent">
+                                {{ bar.label }}
+                            </span>
+                        }
+                    </div>
+                </section>
+
+                <section
+                    class="proof-report__card proof-report__card--dark"
+                    data-testid="proof-report-goal">
+                    <div class="proof-report__card-head">
+                        <h2>Play goal</h2>
+                        @if (view().goal) {
+                            <span class="proof-report__proposed">Proposed data</span>
+                        }
+                    </div>
+                    @if (view().goal; as goal) {
+                        <div class="proof-report__goal">
+                            <svg width="150" height="150" viewBox="0 0 150 150">
+                                <defs>
+                                    <linearGradient
+                                        id="proof-report-ring"
+                                        x1="0"
+                                        y1="0"
+                                        x2="1"
+                                        y2="1">
+                                        <stop
+                                            class="proof-report__stop proof-report__stop--orange"
+                                            offset="0"></stop>
+                                        <stop
+                                            class="proof-report__stop proof-report__stop--red"
+                                            offset="0.5"></stop>
+                                        <stop
+                                            class="proof-report__stop proof-report__stop--plum"
+                                            offset="1"></stop>
+                                    </linearGradient>
+                                </defs>
+                                <circle
+                                    class="proof-report__ring-track"
+                                    cx="75"
+                                    cy="75"
+                                    r="62"
+                                    fill="none"
+                                    stroke-width="14"></circle>
+                                <circle
+                                    cx="75"
+                                    cy="75"
+                                    r="62"
+                                    fill="none"
+                                    stroke="url(#proof-report-ring)"
+                                    stroke-width="14"
+                                    transform="rotate(-90 75 75)"
+                                    [attr.stroke-dasharray]="goal.arc + ' 389.6'"></circle>
+                                <text
+                                    class="proof-report__ring-percent"
+                                    x="75"
+                                    y="82"
+                                    text-anchor="middle">
+                                    {{ goal.percent }}
+                                </text>
+                                <text
+                                    class="proof-report__ring-caption"
+                                    x="75"
+                                    y="102"
+                                    text-anchor="middle">
+                                    {{ goal.caption }}
+                                </text>
+                            </svg>
+                            <div class="proof-report__goal-copy">
+                                <div>
+                                    <strong class="proof-report__goal-plays">{{
+                                        goal.plays
+                                    }}</strong>
+                                    of a {{ goal.target }}-play goal
+                                </div>
+                                <div>
+                                    <strong>{{ goal.campaign }}</strong>
+                                    Campaign
+                                </div>
+                                <div>
+                                    <strong>{{ goal.renews }}</strong>
+                                    Renews
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <p class="proof-report__muted-light">
+                            No play goal was added for this report.
+                        </p>
+                    }
+                </section>
+            </div>
+
+            <section class="proof-report__section" data-testid="proof-report-top-locations">
+                <h2>Top locations by plays</h2>
+                @for (location of view().topLocations; track location.name) {
+                    <div class="proof-report__top-row">
+                        <div>
+                            <strong>{{ location.name }}</strong>
+                            <span class="proof-report__muted">· {{ location.city }}</span>
+                        </div>
+                        <div class="proof-report__track">
+                            <div class="proof-report__fill" [style.width.%]="location.width"></div>
+                        </div>
+                        <div class="proof-report__top-plays">{{ location.plays }}</div>
+                    </div>
+                } @empty {
+                    <p class="proof-report__muted">No locations played the ads in this period.</p>
+                }
+            </section>
+
+            <div class="proof-report__band proof-report__band--glance">
+                <div
+                    class="proof-report__stats proof-report__stats--glance"
+                    data-testid="proof-report-glance-stats">
+                    @for (stat of view().glanceStats; track stat.label) {
+                        <div>
+                            <div class="proof-report__stat-value proof-report__stat-value--glance">
+                                {{ stat.value }}<span>{{ stat.unit }}</span>
+                            </div>
+                            <div class="proof-report__stat-label proof-report__stat-label--glance">
+                                {{ stat.label }}
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (view().busiest) {
+                <p class="proof-report__lead">
+                    Your busiest location:
+                    <strong>{{ view().busiest }}</strong>
+                </p>
+            }
+
+            <ng-container *ngTemplateOutlet="pageFoot; context: { $implicit: 2 }" />
+        </section>
+
+        <section class="proof-report__page" data-testid="proof-report-where">
+            <ng-container *ngTemplateOutlet="pageHead" />
+            <ng-container
+                *ngTemplateOutlet="
+                    pageTitle;
+                    context: { $implicit: '02', title: 'Where and when it played' }
+                " />
+
+            <section class="proof-report__section" data-testid="proof-report-calendar">
+                <div class="proof-report__section-head">
+                    <h2>
+                        Plays each day
+                        <span class="proof-report__muted">
+                            · {{ view().averagePerDay }} on an average day
+                        </span>
+                    </h2>
+                    <div class="proof-report__legend">
+                        <span>Fewer plays</span>
+                        <i class="proof-report__swatch proof-report__swatch--low"></i>
+                        <i class="proof-report__swatch proof-report__swatch--mid"></i>
+                        <i class="proof-report__swatch proof-report__swatch--high"></i>
+                        <span>More plays</span>
+                    </div>
+                </div>
+                <div class="proof-report__calendar">
+                    @for (
+                        weekday of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                        track weekday
+                    ) {
+                        <span class="proof-report__weekday">{{ weekday }}</span>
+                    }
+                    @for (blank of view().leadingBlanks; track blank) {
+                        <span></span>
+                    }
+                    @for (day of view().days; track day.day) {
+                        <div [class]="'proof-report__day proof-report__day--' + day.heat">
+                            <span class="proof-report__day-number">{{ day.day }}</span>
+                            <span class="proof-report__day-plays">{{ day.plays }}</span>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <section class="proof-report__section" data-testid="proof-report-locations">
+                <h2>Plays per location</h2>
+                <table class="proof-report__table">
+                    <thead>
+                        <tr>
+                            <th>Location</th>
+                            <th class="proof-report__right">Screens</th>
+                            <th class="proof-report__right">Plays</th>
+                            <th class="proof-report__share">Share of plays</th>
+                            <th class="proof-report__right">Time on screen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of view().locationRows; track row.name) {
+                            <tr>
+                                <td>
+                                    <strong>{{ row.name }}</strong>
+                                    <br />
+                                    <span class="proof-report__muted">{{ row.place }}</span>
+                                </td>
+                                <td class="proof-report__right">{{ row.screens }}</td>
+                                <td class="proof-report__right proof-report__strong">
+                                    {{ row.plays }}
+                                </td>
+                                <td class="proof-report__share">
+                                    <span class="proof-report__mini-track">
+                                        <span
+                                            class="proof-report__mini-fill"
+                                            [style.width.%]="row.width"></span>
+                                    </span>
+                                    {{ row.share }}
+                                </td>
+                                <td class="proof-report__right">{{ row.hours }}</td>
+                            </tr>
+                        }
+                        <tr class="proof-report__total">
+                            <td>{{ view().locationTotal.label }}</td>
+                            <td class="proof-report__right">{{ view().locationTotal.screens }}</td>
+                            <td class="proof-report__right">{{ view().locationTotal.plays }}</td>
+                            <td class="proof-report__share">100%</td>
+                            <td class="proof-report__right">{{ view().locationTotal.hours }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <ng-container *ngTemplateOutlet="pageFoot; context: { $implicit: 3 }" />
+        </section>
+
+        <section class="proof-report__page" data-testid="proof-report-what">
+            <ng-container *ngTemplateOutlet="pageHead" />
+            <ng-container
+                *ngTemplateOutlet="pageTitle; context: { $implicit: '03', title: 'What played' }" />
+
+            <section class="proof-report__section" data-testid="proof-report-ads">
+                <h2>Plays per ad</h2>
+                <div class="proof-report__ads">
+                    @for (ad of view().adCards; track ad.title) {
+                        <div class="proof-report__ad">
+                            <img [src]="ad.thumbnailUrl" [alt]="ad.title + ' ad'" />
+                            <div class="proof-report__ad-body">
+                                <div class="proof-report__ad-head">
+                                    <strong>{{ ad.title }}</strong>
+                                    <span
+                                        class="proof-report__kind"
+                                        [class.proof-report__kind--video]="ad.isVideo">
+                                        {{ ad.kindLabel }}
+                                    </span>
+                                </div>
+                                <div class="proof-report__ad-plays">{{ ad.plays }}</div>
+                                <div class="proof-report__ad-track">
+                                    <div
+                                        class="proof-report__fill"
+                                        [style.width.%]="ad.share"></div>
+                                </div>
+                                <div class="proof-report__ad-detail">
+                                    <strong>{{ ad.share }}%</strong>
+                                    of plays · {{ ad.detail }}
+                                </div>
+                            </div>
+                        </div>
+                    } @empty {
+                        <p class="proof-report__muted">No ads played in this period.</p>
+                    }
+                </div>
+            </section>
+
+            <section class="proof-report__section" data-testid="proof-report-time">
+                <div class="proof-report__section-head">
+                    <h2>Time on screen by ad</h2>
+                    <span class="proof-report__muted">
+                        <strong>{{ view().totalHours }}</strong>
+                        in total
+                    </span>
+                </div>
+                <div class="proof-report__blocks">
+                    @for (block of view().timeBlocks; track block.label) {
+                        <div
+                            [class]="'proof-report__block proof-report__block--' + block.order"
+                            [style.width.%]="block.width">
+                            {{ block.label }}
+                        </div>
+                    }
+                </div>
+                @if (view().timeNote) {
+                    <p class="proof-report__note">{{ view().timeNote }}</p>
+                }
+            </section>
+
+            <section class="proof-report__closing" data-testid="proof-report-closing">
+                <div class="proof-report__upcoming">
+                    <span class="proof-report__upcoming-eyebrow">Coming up</span>
+                    @if (view().renewalDate) {
+                        <h2>
+                            Your campaign renews
+                            <strong>{{ view().renewalDate }}</strong>
+                        </h2>
+                    } @else {
+                        <h2>Plan your next campaign</h2>
+                    }
+                    <p>
+                        Want to reach more locations or refresh your ads for the new year? Talk to
+                        us before your renewal date.
+                    </p>
+                    <div class="proof-report__contact">
+                        <strong>[Account manager name]</strong>
+                        <br />
+                        <span>{{ view().preparedBy }} · [phone] · [email]</span>
+                    </div>
+                </div>
+                <div class="proof-report__guide">
+                    <h2>How to read this report</h2>
+                    <dl>
+                        <div>
+                            <dt>Play</dt>
+                            <dd>
+                                One full showing of an ad on one screen, logged by the screen’s
+                                media player.
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Time on screen</dt>
+                            <dd>Plays multiplied by each ad’s length.</dd>
+                        </div>
+                        <div>
+                            <dt>Location</dt>
+                            <dd>
+                                A business that hosts our screens, such as a café, gym or clinic.
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+
+            <ng-container *ngTemplateOutlet="pageFoot; context: { $implicit: 4 }" />
+        </section>
+    </div>
+</div>

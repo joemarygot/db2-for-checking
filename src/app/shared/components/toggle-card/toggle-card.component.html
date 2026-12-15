@@ -1,0 +1,12 @@
+<div class="toggle-card" data-testid="toggle-card">
+    <div class="toggle-card__content" data-testid="toggle-card-content">
+        <ng-content />
+    </div>
+    <ntv-toggle-button
+        class="toggle-card__toggle"
+        color="accent_color"
+        [checked]="checked()"
+        [disabled]="disabled()"
+        (checkedChange)="onToggle($event)"
+        data-testid="toggle-card-toggle" />
+</div>

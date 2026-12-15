@@ -1,0 +1,150 @@
+<section class="growth-chart" data-testid="growth-chart">
+    <div class="growth-chart__header" data-testid="growth-chart-header">
+        <div class="growth-chart__heading" data-testid="growth-chart-heading">
+            <div>
+                <h2 class="growth-chart__title">{{ title() }}</h2>
+                <p class="growth-chart__description">{{ description() }}</p>
+            </div>
+            <span class="growth-chart__active" data-testid="growth-chart-active">
+                Active: <b>{{ data().totalActive.toLocaleString() }}</b>
+            </span>
+        </div>
+
+        <div class="growth-chart__tools" data-testid="growth-chart-tools">
+            <span class="growth-chart__legend">
+                <span class="growth-chart__legend-item growth-chart__legend-item--growth"
+                    >Growth</span
+                >
+                <span class="growth-chart__legend-item growth-chart__legend-item--downturn"
+                    >Downturn</span
+                >
+            </span>
+            <ntv-dropdown
+                class="growth-chart__select"
+                [config]="monthConfig()"
+                (selectionChange)="onMonthChange($event)" />
+            <ntv-dropdown
+                class="growth-chart__select"
+                [config]="yearConfig()"
+                (selectionChange)="onYearChange($event)" />
+            <ntv-dropdown
+                class="growth-chart__select growth-chart__select--type"
+                [config]="typeConfig()"
+                (selectionChange)="onTypeChange($event)" />
+        </div>
+    </div>
+
+    @if (isLoading()) {
+        <ntv-skeleton width="100%" height="310px" borderRadius="6px" />
+    } @else {
+        <div class="growth-chart__body" data-testid="growth-chart-body">
+            <div class="growth-chart__y-axis" data-testid="growth-chart-y-axis">
+                @for (label of plot().axisLabels; track $index) {
+                    <span>{{ label }}</span>
+                }
+            </div>
+
+            <div class="growth-chart__area" data-testid="growth-chart-area">
+                <div class="growth-chart__plot" data-testid="growth-chart-plot">
+                    <svg
+                        class="growth-chart__svg"
+                        viewBox="0 0 1000 260"
+                        preserveAspectRatio="none">
+                        <path
+                            class="growth-chart__gridline"
+                            d="M0 0 H1000 M0 86.7 H1000 M0 173.3 H1000 M0 260 H1000" />
+                        @if (chartType() === 'line') {
+                            <defs>
+                                @for (line of plot().lines; track line.key) {
+                                    <linearGradient
+                                        [attr.id]="'growth-chart-fill-' + line.key"
+                                        x1="0"
+                                        y1="0"
+                                        x2="0"
+                                        y2="1">
+                                        <stop
+                                            offset="0"
+                                            stop-opacity="0.28"
+                                            [attr.class]="'growth-chart__stop--' + line.key" />
+                                        <stop
+                                            offset="0.95"
+                                            stop-opacity="0.02"
+                                            [attr.class]="'growth-chart__stop--' + line.key" />
+                                    </linearGradient>
+                                }
+                            </defs>
+                            @for (line of plot().lines; track line.key) {
+                                <path
+                                    [attr.d]="line.area"
+                                    [attr.fill]="'url(#growth-chart-fill-' + line.key + ')'" />
+                            }
+                            @for (line of plot().lines; track line.key) {
+                                <path
+                                    [attr.d]="line.path"
+                                    [attr.class]="
+                                        'growth-chart__line growth-chart__line--' + line.key
+                                    " />
+                            }
+                        }
+                    </svg>
+
+                    <div class="growth-chart__columns" data-testid="growth-chart-columns">
+                        @for (column of plot().columns; track column.label) {
+                            <div
+                                class="growth-chart__column"
+                                [class.growth-chart__column--line]="chartType() === 'line'"
+                                data-testid="growth-chart-column">
+                                @if (chartType() === 'bar') {
+                                    <div class="growth-chart__bars">
+                                        @for (point of column.points; track point.key) {
+                                            <div
+                                                [class]="
+                                                    'growth-chart__bar growth-chart__bar--' +
+                                                    point.key
+                                                "
+                                                [style.height]="point.height"></div>
+                                        }
+                                    </div>
+                                } @else {
+                                    <div class="growth-chart__guide"></div>
+                                    @for (point of column.points; track point.key) {
+                                        <span
+                                            [class]="
+                                                'growth-chart__dot growth-chart__dot--' + point.key
+                                            "
+                                            [style.bottom]="point.height"></span>
+                                    }
+                                }
+                                <div
+                                    class="growth-chart__tooltip"
+                                    [class.growth-chart__tooltip--right]="column.alignRight">
+                                    <span class="growth-chart__tooltip-title">{{
+                                        column.label
+                                    }}</span>
+                                    @for (point of column.points; track point.key) {
+                                        <span class="growth-chart__tooltip-row">
+                                            <span
+                                                [class]="
+                                                    'growth-chart__legend-item growth-chart__legend-item--' +
+                                                    point.key
+                                                "
+                                                >{{ point.label }}</span
+                                            >
+                                            <b>{{ point.value }}</b>
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="growth-chart__x-axis" data-testid="growth-chart-x-axis">
+                    @for (column of plot().columns; track column.label) {
+                        <span>{{ column.label }}</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</section>

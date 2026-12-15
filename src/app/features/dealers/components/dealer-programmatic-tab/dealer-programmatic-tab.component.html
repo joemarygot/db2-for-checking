@@ -1,0 +1,100 @@
+<div class="programmatic" data-testid="dealer-programmatic">
+    <div class="programmatic__toolbar" data-testid="dealer-programmatic-toolbar">
+        <app-searchbar
+            class="programmatic__search"
+            placeholder="Search Programmatic or Host"
+            [minCharacters]="1"
+            (searchValueChange)="onSearch($event)"
+            data-testid="dealer-programmatic-search" />
+    </div>
+
+    <section class="programmatic__card" data-testid="dealer-programmatic-card">
+        <div class="programmatic__header">
+            <h3 class="programmatic__title">Programmatic List</h3>
+            <label class="programmatic__toggle-all" data-testid="dealer-programmatic-toggle-all">
+                <ntv-toggle-button
+                    size="sm"
+                    color="accent_color"
+                    [checked]="allEnabled()"
+                    [disabled]="isLoading() || !providers().length"
+                    (toggled)="onToggleAll($event)" />
+                <span>Toggle All</span>
+            </label>
+        </div>
+
+        <div class="programmatic__list" data-testid="dealer-programmatic-list">
+            @if (isLoading()) {
+                @for (row of skeletonRows; track row) {
+                    <div class="programmatic__row">
+                        <ntv-skeleton variant="text" width="180px" height="14px" />
+                    </div>
+                }
+            } @else {
+                @for (provider of visibleProviders(); track provider.id) {
+                    <div class="programmatic__provider" data-testid="dealer-programmatic-provider">
+                        <div class="programmatic__row">
+                            <ntv-toggle-button
+                                size="sm"
+                                color="accent_color"
+                                [checked]="provider.enabled"
+                                (toggled)="onToggleProvider(provider.id, $event)" />
+                            <span
+                                class="programmatic__name"
+                                data-testid="dealer-programmatic-provider-name"
+                                >{{ provider.name }}</span
+                            >
+                            <button
+                                type="button"
+                                class="programmatic__expand"
+                                [class.programmatic__expand--open]="expandedIds().has(provider.id)"
+                                [title]="
+                                    expandedIds().has(provider.id) ? 'Hide hosts' : 'Show hosts'
+                                "
+                                (click)="toggleExpanded(provider.id)"
+                                data-testid="dealer-programmatic-expand">
+                                <svg width="10" height="10">
+                                    <use
+                                        [attr.href]="spritePath + '#' + icons['chevronDown']"></use>
+                                </svg>
+                            </button>
+                        </div>
+
+                        @if (expandedIds().has(provider.id)) {
+                            @for (host of provider.hosts; track host.id) {
+                                <div
+                                    class="programmatic__row programmatic__row--host"
+                                    data-testid="dealer-programmatic-host">
+                                    <ntv-toggle-button
+                                        size="sm"
+                                        color="accent_color"
+                                        [checked]="host.enabled"
+                                        (toggled)="onToggleHost(provider.id, host.id, $event)" />
+                                    <span class="programmatic__name">{{ host.name }}</span>
+                                </div>
+                            } @empty {
+                                <div
+                                    class="programmatic__row programmatic__row--host programmatic__empty">
+                                    No hosts
+                                </div>
+                            }
+                        }
+                    </div>
+                } @empty {
+                    <div
+                        class="programmatic__row programmatic__empty"
+                        data-testid="dealer-programmatic-empty">
+                        {{
+                            searchTerm()
+                                ? 'No matching providers or hosts'
+                                : 'No programmatic providers'
+                        }}
+                    </div>
+                }
+            }
+        </div>
+    </section>
+
+    <span class="programmatic__count" data-testid="dealer-programmatic-count">
+        Showing {{ visibleProviders().length }} of {{ providers().length }} items
+    </span>
+</div>

@@ -1,0 +1,314 @@
+<div class="single-user layout-spacing" data-testid="single-user-page">
+    @if (isLoadingUser() && !user()) {
+        <ntv-skeleton height="180px" />
+    } @else if (user(); as currentUser) {
+        <ntv-card variant="elevated" rounded="xl" shadow="sm">
+            <div class="single-user__header" data-testid="single-user-header">
+                <div class="single-user__avatar-wrap" data-testid="single-user-avatar-wrap">
+                    <div class="single-user__avatar" data-testid="single-user-avatar">
+                        @if (avatarPreview() ?? currentUser.profilePicture; as photo) {
+                            <img [src]="photo" alt="" />
+                        } @else {
+                            <svg width="48" height="48">
+                                <use [attr.href]="spritePath + '#' + icons['user']"></use>
+                            </svg>
+                        }
+                        @if (isUploadingAvatar()) {
+                            <div
+                                class="single-user__avatar-loading"
+                                data-testid="single-user-avatar-loading">
+                                <span class="single-user__avatar-spinner"></span>
+                            </div>
+                        }
+                    </div>
+                    <label
+                        class="single-user__avatar-edit"
+                        [class.single-user__avatar-edit--disabled]="isUploadingAvatar()"
+                        data-testid="single-user-avatar-edit">
+                        <input
+                            type="file"
+                            class="single-user__avatar-input"
+                            accept="image/png,image/jpeg"
+                            data-testid="single-user-avatar-input"
+                            [disabled]="isUploadingAvatar()"
+                            (change)="onAvatarSelected($event)" />
+                        <svg class="single-user__avatar-edit-icon">
+                            <use [attr.href]="spritePath + '#' + icons['cameraFilled']"></use>
+                        </svg>
+                    </label>
+                </div>
+                <div class="single-user__summary">
+                    <div class="single-user__title-row">
+                        <h1 class="single-user__name" data-testid="single-user-name">
+                            {{ fullName() }}
+                        </h1>
+                        <span
+                            class="single-user__role"
+                            data-testid="single-user-role"
+                            [style.background]="roleColor()">
+                            {{ roleName() }}
+                        </span>
+                    </div>
+                    <p
+                        class="single-user__status"
+                        [class.single-user__status--disabled]="isDisabled()"
+                        data-testid="single-user-status">
+                        <span class="single-user__status-dot"></span>
+                        {{ isDisabled() ? 'Disabled' : 'Active' }}
+                    </p>
+                    <dl class="single-user__facts">
+                        <div class="single-user__fact">
+                            <dt>Created by</dt>
+                            <dd>{{ createdByName() }}</dd>
+                        </div>
+                        <div class="single-user__fact">
+                            <dt>Creation Date</dt>
+                            <dd>{{ currentUser.createdAt | date: 'MMMM d, y' }}</dd>
+                        </div>
+                        <div class="single-user__fact">
+                            <dt>Last Active</dt>
+                            <dd>{{ lastActive() }}</dd>
+                        </div>
+                        <div class="single-user__fact">
+                            <dt>{{ businessName() !== null ? 'Business Name' : 'Role' }}</dt>
+                            <dd>{{ businessName() ?? roleName() }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </ntv-card>
+
+        <div class="single-user__tabs" data-testid="single-user-tabs">
+            <ntv-tabs
+                [tabs]="tabs()"
+                [activeIndex]="activeTab()"
+                (tabChange)="onTabChange($event)"></ntv-tabs>
+        </div>
+
+        @if (activeTabKey() === 'profile') {
+            <ntv-card variant="elevated" rounded="xl" shadow="sm">
+                <section class="single-user__card" data-testid="single-user-basic-info">
+                    <div class="single-user__card-header">
+                        <div>
+                            <h2 class="single-user__card-title">Basic Information</h2>
+                            <p class="single-user__card-subtitle">
+                                Modify the user’s name and contact details
+                            </p>
+                        </div>
+                        @if (!isEditing()) {
+                            <ntv-button
+                                variant="secondary"
+                                size="xl"
+                                data-testid="single-user-edit"
+                                (buttonClick)="onEdit()">
+                                <span class="single-user__button-label">
+                                    Edit
+                                    <svg width="14" height="14">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['pencilSquare']
+                                            "></use>
+                                    </svg>
+                                </span>
+                            </ntv-button>
+                        } @else {
+                            <div class="single-user__actions">
+                                <ntv-button
+                                    variant="secondary"
+                                    size="xl"
+                                    data-testid="single-user-cancel"
+                                    (buttonClick)="onCancelEdit()">
+                                    Cancel
+                                </ntv-button>
+                                <ntv-button
+                                    variant="primary"
+                                    size="xl"
+                                    data-testid="single-user-save"
+                                    [disabled]="!canSave()"
+                                    (buttonClick)="onSave()">
+                                    Save
+                                </ntv-button>
+                            </div>
+                        }
+                    </div>
+                    <div
+                        class="single-user__form"
+                        data-testid="single-user-form"
+                        [class.single-user__form--readonly]="!isEditing()">
+                        <ntv-input
+                            label="First Name"
+                            placeholder="First Name"
+                            [nativeAutocomplete]="false"
+                            [readonly]="!isEditing()"
+                            [ngModel]="isEditing() ? draft().firstName : currentUser.firstName"
+                            (ngModelChange)="onDraftChange('firstName', $event)" />
+                        <ntv-input
+                            label="Last Name"
+                            placeholder="Last Name"
+                            [nativeAutocomplete]="false"
+                            [readonly]="!isEditing()"
+                            [ngModel]="isEditing() ? draft().lastName : currentUser.lastName"
+                            (ngModelChange)="onDraftChange('lastName', $event)" />
+                        <ntv-input
+                            label="Middle Name"
+                            placeholder="Middle Name"
+                            [nativeAutocomplete]="false"
+                            [readonly]="!isEditing()"
+                            [ngModel]="
+                                isEditing() ? draft().middleName : (currentUser.middleName ?? '')
+                            "
+                            (ngModelChange)="onDraftChange('middleName', $event)" />
+                        <ntv-input
+                            label="Contact Number"
+                            placeholder="Contact Number"
+                            [nativeAutocomplete]="false"
+                            [readonly]="!isEditing()"
+                            [ngModel]="
+                                isEditing()
+                                    ? draft().contactNumber
+                                    : (currentUser.contactNumber ?? '')
+                            "
+                            (ngModelChange)="onDraftChange('contactNumber', $event)" />
+                    </div>
+                </section>
+            </ntv-card>
+
+            <ntv-card variant="elevated" rounded="xl" shadow="sm">
+                <section class="single-user__card" data-testid="single-user-security">
+                    <div>
+                        <h2 class="single-user__card-title">Security</h2>
+                        <p class="single-user__card-subtitle">
+                            Sensitive settings — each change is confirmed on its own, not with the
+                            profile Save
+                        </p>
+                    </div>
+
+                    <div class="single-user__row" data-testid="single-user-email-row">
+                        <div class="single-user__row-text">
+                            <p class="single-user__row-title">
+                                Email Address
+                                <span
+                                    class="single-user__chip"
+                                    [style.color]="verifiedColor()"
+                                    [style.background]="verifiedBackground()">
+                                    {{ verifiedLabel() }}
+                                </span>
+                            </p>
+                            <p class="single-user__row-hint">{{ currentUser.emailAddress }}</p>
+                        </div>
+                        <ntv-button
+                            variant="secondary"
+                            size="xl"
+                            data-testid="single-user-change-email"
+                            (buttonClick)="onChangeEmail()">
+                            Change Email
+                        </ntv-button>
+                    </div>
+
+                    <div class="single-user__row" data-testid="single-user-disable-row">
+                        <div class="single-user__row-text">
+                            <p class="single-user__row-title">Disable Account</p>
+                            <p class="single-user__row-hint">
+                                Temporarily prevent this user from signing in and accessing the
+                                platform.
+                            </p>
+                        </div>
+                        <ntv-toggle-button
+                            color="accent_color"
+                            [checked]="isDisabled()"
+                            (checkedChange)="onDisableToggle($event)" />
+                    </div>
+
+                    <div class="single-user__row" data-testid="single-user-session-row">
+                        <div class="single-user__row-text">
+                            <p class="single-user__row-title">Active Session</p>
+                            <p class="single-user__row-hint">{{ sessionSummary() }}</p>
+                        </div>
+                        <ntv-button
+                            variant="danger"
+                            size="xl"
+                            data-testid="single-user-sign-out"
+                            [disabled]="!hasSessions()"
+                            (buttonClick)="onSignOut()">
+                            Sign out
+                        </ntv-button>
+                    </div>
+                </section>
+            </ntv-card>
+        } @else if (activeTabKey() === 'dealers') {
+            <app-user-dealers [userId]="currentUser.userId" />
+        } @else {
+            <app-activity [userId]="currentUser.userId" />
+        }
+    } @else if (isNotFound()) {
+        <ntv-card variant="elevated" rounded="xl" shadow="sm">
+            <section class="single-user__not-found" data-testid="single-user-not-found">
+                <h2 class="single-user__card-title">User not found</h2>
+                <p class="single-user__card-subtitle">
+                    This user may have been deleted, or the link is wrong.
+                </p>
+                <ntv-button
+                    variant="secondary"
+                    size="xl"
+                    data-testid="single-user-back"
+                    (buttonClick)="onBackToUsers()">
+                    Back to Users
+                </ntv-button>
+            </section>
+        </ntv-card>
+    }
+</div>
+
+@if (dialog() === 'change-email') {
+    <ntv-modal
+        [isVisible]="true"
+        size="medium"
+        modalWidth="480px"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false"
+        (modalClose)="closeDialog()">
+        <div class="single-user__dialog" data-testid="single-user-change-email-dialog">
+            <h2 class="single-user__card-title">Change Email</h2>
+            <p class="single-user__card-subtitle">
+                We’ll send a verification email to the new address.
+            </p>
+            <ntv-input
+                label="New Email Address"
+                placeholder="name@example.com"
+                type="email"
+                [nativeAutocomplete]="false"
+                [ngModel]="newEmail()"
+                (ngModelChange)="newEmail.set($event ?? '')" />
+            <div class="single-user__actions single-user__actions--end">
+                <ntv-button variant="secondary" size="xl" (buttonClick)="closeDialog()">
+                    Cancel
+                </ntv-button>
+                <ntv-button
+                    variant="accent"
+                    size="xl"
+                    data-testid="single-user-send-verification"
+                    [disabled]="!canSendEmail() || isBusy()"
+                    (buttonClick)="onSendVerification()">
+                    Send Verification
+                </ntv-button>
+            </div>
+        </div>
+    </ntv-modal>
+}
+
+@if (dialog() === 'disable' || dialog() === 'enable' || dialog() === 'sign-out') {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [isLoading]="isBusy()"
+        [showCancelButton]="true"
+        size="medium"
+        type="warning"
+        [title]="dialogTitle()"
+        [message]="dialogMessage()"
+        [confirmText]="dialogConfirmText()"
+        cancelText="Cancel"
+        (confirm)="onConfirmDialog()"
+        (cancel)="closeDialog()"
+        (modalClose)="closeDialog()" />
+}

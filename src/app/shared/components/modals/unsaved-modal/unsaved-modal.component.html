@@ -1,0 +1,11 @@
+<app-confirmation-modal
+    [isVisible]="isVisible()"
+    type="warning"
+    [title]="title()"
+    [message]="message()"
+    [confirmText]="confirmLabel()"
+    [cancelText]="cancelLabel()"
+    [showCancelButton]="true"
+    (confirm)="onConfirm(true)"
+    (cancel)="onConfirm(false)"
+    (modalClose)="onConfirm(false)" />

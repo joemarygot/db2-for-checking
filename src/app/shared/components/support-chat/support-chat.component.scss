@@ -1,0 +1,436 @@
+:host {
+    @apply contents;
+}
+
+.support-chat {
+    // Light ground. The `--dark` modifier swaps the same six tokens.
+    --sc-panel: #ffffff;
+    --sc-bot-bubble: #f4f2ee;
+    --sc-composer: #faf9f7;
+    --sc-ink: #1b1a18;
+    --sc-muted: #8b867e;
+    --sc-border: #e7e3dc;
+    --sc-accent: #cf2159;
+    --sc-brand: linear-gradient(122deg, #c9245c, #e93f3d 52%, #f47b20);
+
+    // Below the pantry `ntv-modal`'s own stack (backdrop 500, content up to 1002) — any modal
+    // opening should be the only thing on screen, not share the corner with this launcher.
+    @apply fixed bottom-6 right-6 z-[480] flex flex-col items-end;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--sc-ink);
+
+    // Sprite icons paint via `fill`; the inline stroke icons deliberately opt out
+    // by keeping their own `fill="none"` / `stroke="currentColor"` attributes.
+    &__icon {
+        @apply fill-current;
+    }
+
+    &--dark {
+        --sc-panel: #191817;
+        --sc-bot-bubble: #242320;
+        --sc-composer: #211f1e;
+        --sc-ink: #f2f0ec;
+        --sc-muted: #9b948a;
+        --sc-border: #322f2c;
+        --sc-accent: #f0662a;
+    }
+
+    /* Launcher */
+    &__launcher {
+        @apply relative block text-white;
+        width: 40px;
+        height: 40px;
+        transition: transform 200ms ease;
+
+        &:hover {
+            transform: scale(1.05);
+        }
+
+        &:active {
+            transform: scale(0.97);
+        }
+    }
+
+    // 36px speech bubble; the bubble svg carries its own drop shadow, so it
+    // overhangs the box on every side to keep the blur uncropped.
+    &__launcher-bubble {
+        @apply absolute left-0 top-0 flex items-center justify-center;
+        width: 36px;
+        height: 36px;
+    }
+
+    &__launcher-bubble-bg {
+        @apply pointer-events-none absolute block max-w-none;
+        top: -30px;
+        left: -30px;
+    }
+
+    &__launcher-glyph {
+        @apply relative block;
+    }
+
+    &__launcher-dot {
+        @apply absolute flex items-center justify-center;
+        top: 34px;
+        left: 34px;
+        width: 6px;
+        height: 6px;
+
+        img {
+            @apply block max-w-none;
+            width: 4.78px;
+            height: 4.21px;
+            transform: rotate(-21.54deg);
+        }
+    }
+
+    /* Panel */
+    &__panel {
+        @apply absolute right-0 flex flex-col overflow-hidden shadow-2xl;
+        bottom: 60px;
+        width: 396px;
+        height: 640px;
+        max-width: calc(100vw - 2rem);
+        max-height: calc(100vh - 7rem);
+        border-radius: 10px;
+        border: 1px solid var(--sc-border);
+        background: var(--sc-panel);
+        transform-origin: bottom right;
+        animation: support-chat-rise 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Header */
+    &__header {
+        @apply flex items-center gap-3 px-4 py-3 shrink-0;
+        border-bottom: 1px solid var(--sc-border);
+    }
+
+    &__avatar {
+        @apply flex items-center justify-center rounded-full text-white shrink-0;
+        width: 34px;
+        height: 34px;
+        background: var(--sc-brand);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    &__identity {
+        @apply flex flex-col min-w-0 flex-1;
+    }
+
+    &__brand {
+        @apply text-sm font-semibold truncate;
+    }
+
+    &__status {
+        @apply text-xs truncate;
+        color: var(--sc-muted);
+    }
+
+    &__header-action {
+        @apply flex items-center justify-center rounded-full transition-colors shrink-0;
+        width: 30px;
+        height: 30px;
+        color: var(--sc-muted);
+
+        &:hover {
+            color: var(--sc-accent);
+            background: var(--sc-composer);
+        }
+    }
+
+    /* Body */
+    &__body {
+        @apply flex-1 overflow-y-auto px-4 py-4;
+        scrollbar-width: thin;
+
+        &::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            @apply rounded-full;
+            background: var(--sc-border);
+        }
+    }
+
+    /* First-run state */
+    &__intro {
+        @apply flex flex-col;
+        animation: support-chat-fade-up 220ms ease-out;
+    }
+
+    &__greeting {
+        @apply text-[26px] font-bold leading-tight;
+    }
+
+    &__subline {
+        @apply mt-1 text-[13.5px];
+        color: var(--sc-muted);
+    }
+
+    &__topics {
+        @apply mt-5 flex flex-col;
+        border-top: 1px solid var(--sc-border);
+    }
+
+    &__topic {
+        @apply flex w-full items-center justify-between gap-3 py-3 text-left transition-colors;
+        border-bottom: 1px solid var(--sc-border);
+
+        &:hover {
+            color: var(--sc-accent);
+        }
+    }
+
+    &__topic-caret {
+        @apply shrink-0 fill-current;
+        color: var(--sc-muted);
+    }
+
+    /* Thread */
+    &__thread {
+        @apply flex flex-col gap-3;
+    }
+
+    &__row {
+        @apply flex flex-col items-start;
+        animation: support-chat-fade-up 220ms ease-out;
+
+        &--user {
+            @apply items-end;
+        }
+    }
+
+    &__bubble {
+        @apply px-3.5 py-2.5;
+        max-width: 84%;
+        border-radius: 10px 10px 10px 4px;
+        background: var(--sc-bot-bubble);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+
+        &--user {
+            @apply text-white;
+            border-radius: 10px 10px 4px 10px;
+            background: var(--sc-brand);
+        }
+    }
+
+    /* Result table */
+    &__table-wrap {
+        @apply mt-2 w-full overflow-x-auto rounded-[10px];
+        border: 1px solid var(--sc-border);
+        scrollbar-width: thin;
+
+        &::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            @apply rounded-full;
+            background: var(--sc-border);
+        }
+    }
+
+    &__table {
+        @apply w-full border-collapse text-[12.5px];
+
+        th,
+        td {
+            @apply whitespace-nowrap px-2.5 py-1.5 text-left;
+            border-bottom: 1px solid var(--sc-border);
+        }
+
+        th {
+            @apply font-semibold;
+            color: var(--sc-muted);
+            background: var(--sc-composer);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+    }
+
+    /* Result actions — row toggle and csv export */
+    &__show-all {
+        @apply mt-1.5 flex w-full items-center justify-center gap-1 rounded-[10px] py-1.5 text-[11.5px] transition-colors;
+        border: 1px solid var(--sc-border);
+        color: var(--sc-muted);
+
+        &:hover {
+            border-color: var(--sc-accent);
+            color: var(--sc-accent);
+        }
+    }
+
+    &__export {
+        @apply mt-2 flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-white;
+        background: var(--sc-brand);
+        transition:
+            opacity 200ms ease,
+            transform 200ms ease;
+
+        &:hover {
+            @apply opacity-90;
+        }
+
+        &:active {
+            transform: scale(0.97);
+        }
+    }
+
+    &__show-all-caret {
+        @apply shrink-0 fill-current transition-transform;
+
+        &--open {
+            @apply rotate-180;
+        }
+    }
+
+    /* Message actions */
+    &__actions {
+        @apply mt-1.5 flex items-center gap-1;
+    }
+
+    &__action {
+        @apply flex items-center gap-1 rounded-md px-1.5 py-1 text-[11.5px] transition-colors;
+        color: var(--sc-muted);
+
+        &:hover {
+            color: var(--sc-accent);
+        }
+
+        &--on {
+            color: var(--sc-accent);
+        }
+    }
+
+    /* Quick replies */
+    &__chips {
+        @apply mt-2 flex flex-wrap gap-1.5;
+    }
+
+    &__chip {
+        @apply rounded-full px-3 py-1.5 text-[12.5px] transition-colors;
+        border: 1px solid var(--sc-border);
+        color: var(--sc-ink);
+
+        &:hover {
+            border-color: var(--sc-accent);
+            color: var(--sc-accent);
+        }
+    }
+
+    /* Typing indicator */
+    &__typing {
+        @apply inline-flex items-center gap-1;
+    }
+
+    &__dot {
+        @apply inline-block rounded-full;
+        width: 6px;
+        height: 6px;
+        background: var(--sc-muted);
+        animation: support-chat-pulse 1.1s ease-in-out infinite;
+
+        &:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        &:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+    }
+
+    /* Composer */
+    &__footer {
+        @apply px-4 pb-3 pt-2 shrink-0;
+        border-top: 1px solid var(--sc-border);
+    }
+
+    &__composer {
+        @apply flex items-end gap-2 rounded-[10px] px-2.5 py-2;
+        border: 1px solid var(--sc-border);
+        background: var(--sc-composer);
+
+        &:focus-within {
+            border-color: var(--sc-accent);
+        }
+    }
+
+    &__attach {
+        @apply flex items-center justify-center rounded-full transition-colors shrink-0;
+        width: 28px;
+        height: 28px;
+        color: var(--sc-muted);
+
+        &:hover {
+            color: var(--sc-accent);
+        }
+    }
+
+    &__input {
+        @apply flex-1 resize-none bg-transparent py-1 outline-none;
+        max-height: 96px;
+        color: var(--sc-ink);
+
+        &::placeholder {
+            color: var(--sc-muted);
+        }
+    }
+
+    &__send {
+        @apply flex items-center justify-center rounded-full text-white transition-opacity shrink-0;
+        width: 30px;
+        height: 30px;
+        background: var(--sc-brand);
+
+        &:disabled {
+            @apply opacity-40 cursor-not-allowed;
+        }
+    }
+
+    &__footnote {
+        @apply mt-2 text-center text-[11px];
+        color: var(--sc-muted);
+    }
+}
+
+@keyframes support-chat-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes support-chat-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes support-chat-pulse {
+    0%,
+    60%,
+    100% {
+        opacity: 0.3;
+        transform: translateY(0);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-2px);
+    }
+}

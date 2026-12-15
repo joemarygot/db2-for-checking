@@ -1,0 +1,292 @@
+@if (licenseNotFound()) {
+    <div class="single-license-not-found" data-testid="single-license-not-found">
+        <ntv-error-states
+            [config]="notFoundErrorConfig"
+            [goHomePath]="'/dashboard'"
+            (goBack)="onNotFoundGoBack()" />
+    </div>
+} @else {
+    <div class="single-license layout-spacing" data-testid="single-license">
+        <div class="single-license__heading">
+            <div class="single-license__heading--primary">
+                @if (isLicenseLoading()) {
+                    <span
+                        class="skeleton skeleton--alias"
+                        data-testid="single-license-alias-skeleton"></span>
+                    <span class="skeleton skeleton--tag"></span>
+                } @else if (isEditingAlias()) {
+                    <input
+                        #aliasInput
+                        class="single-license__alias-input"
+                        type="text"
+                        autocomplete="off"
+                        [value]="aliasDraft()"
+                        [attr.size]="aliasDraft().length + 1"
+                        [disabled]="isSavingAlias()"
+                        (input)="aliasDraft.set($any($event.target).value)"
+                        (keydown.enter)="saveAlias()"
+                        (keydown.escape)="cancelAliasEdit()"
+                        data-testid="single-license-alias-input" />
+                    @for (icon of aliasActionIcons(); track icon.iconKey) {
+                        <svg
+                            class="icon-svg icon-svg--primary single-license__alias-action"
+                            (click)="icon.action()"
+                            [attr.data-testid]="icon.testId">
+                            <use [attr.xlink:href]="spritePath + '#' + icon.iconKey"></use>
+                        </svg>
+                    }
+                } @else {
+                    <h3>{{ licenseData().primary?.alias }}</h3>
+                    @for (icon of aliasActionIcons(); track icon.iconKey) {
+                        <svg
+                            class="icon-svg icon-svg--primary single-license__alias-action"
+                            (click)="icon.action()"
+                            [attr.data-testid]="icon.testId">
+                            <use [attr.xlink:href]="spritePath + '#' + icon.iconKey"></use>
+                        </svg>
+                    }
+                    <svg class="icon-svg icon-svg--primary">
+                        <use [attr.xlink:href]="spritePath + '#tag'"></use>
+                    </svg>
+                }
+                @if (licenseData().primary.tags.length > 0) {
+                    @for (item of licenseData().primary.tags; track item + $index) {
+                        <div class="single-license__tag-item">{{ item }}</div>
+                    }
+                }
+            </div>
+
+            <div class="single-license__upper-right" data-testid="single-license-upper-right">
+                <div class="btn-right" data-testid="btn-right">
+                    <ntv-button
+                        variant="primary"
+                        [size]="'xl'"
+                        [disabled]="!hasSerialKey()"
+                        (click)="actions.toggle($event)">
+                        <div class="btn-action main-btn" data-testid="btn-action">
+                            <span>Take Actions</span>
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#chevron-down'"></use>
+                            </svg>
+                        </div>
+                    </ntv-button>
+                </div>
+                <ntv-popover #actions placement="bottom-end" [offset]="20">
+                    <div class="popover popover--menu" data-testid="popover">
+                        @for (item of actionItems; track item.action) {
+                            <div
+                                class="popover__item"
+                                (click)="onActionClick(item.action); actions.hide()"
+                                data-testid="popover-item">
+                                <svg class="popover__icon" width="14" height="14">
+                                    <use [attr.href]="spritePath + '#' + item.icon"></use>
+                                </svg>
+                                <span>{{ item.label }}</span>
+                            </div>
+                        }
+                    </div>
+                </ntv-popover>
+            </div>
+        </div>
+        <div class="single-license__upper" data-testid="single-license-upper">
+            <div
+                class="single-license__upper-left license-info"
+                data-testid="single-license-upper-left">
+                @if (isLicenseLoading()) {
+                    @for (_ of licenseInfoSkeletonRows; track $index) {
+                        <div class="license-info__item" data-testid="license-info-item-skeleton">
+                            <span class="skeleton skeleton--label"></span>
+                            <span class="skeleton skeleton--value"></span>
+                        </div>
+                    }
+                } @else {
+                    @if (isLicenseLoading()) {
+                        @for (row of infoSkeletonRows; track $index) {
+                            <div
+                                class="license-info__item"
+                                data-testid="license-info-item-skeleton">
+                                <ntv-skeleton [width]="row.label" height="12px" />
+                                <ntv-skeleton [width]="row.value" height="12px" />
+                            </div>
+                        }
+                    } @else {
+                        @for (item of licenseData().secondary; track $index) {
+                            <div class="license-info__item" data-testid="license-info-item">
+                                <span class="license-info__label">{{ item.label }}:</span>
+                                @if (item.clickable) {
+                                    <span
+                                        class="license-info__value license-info__value--clickable"
+                                        (click)="onItemNameClick(item.label, item.id!)"
+                                        [appCopyIcon]="item.copy ? item.value : ''"
+                                        data-testid="license-info-value-clickable"
+                                        >{{ item.value }}</span
+                                    >
+                                } @else {
+                                    <span
+                                        class="license-info__value"
+                                        [appCopyIcon]="item.copy ? item.value : ''"
+                                        >{{ item.value }}
+                                        @if (item.restart) {
+                                            <svg width="14" height="14" class="icon-svg--primary">
+                                                <use
+                                                    [attr.href]="spritePath + '#reset'"
+                                                    class="icon-svg"></use>
+                                            </svg>
+                                        }
+                                    </span>
+                                }
+                                @if (item.info) {
+                                    <span
+                                        #businessHoursTrigger
+                                        class="license-info__info-icon"
+                                        (mouseenter)="
+                                            businessHoursPopover.show(businessHoursTrigger)
+                                        "
+                                        (mouseleave)="businessHoursPopover.hide()"
+                                        data-testid="license-info-business-hours-icon">
+                                        <svg width="14" height="14">
+                                            <use [attr.href]="spritePath + '#info-circle'"></use>
+                                        </svg>
+                                    </span>
+                                    <ntv-popover
+                                        #businessHoursPopover
+                                        [config]="businessHoursPopoverConfig">
+                                        <div
+                                            class="business-hours-tooltip"
+                                            data-testid="business-hours-tooltip">
+                                            @for (entry of businessHoursWeek(); track entry.day) {
+                                                <div class="business-hours-tooltip__row">
+                                                    <span class="business-hours-tooltip__day">{{
+                                                        entry.day
+                                                    }}</span>
+                                                    <span class="business-hours-tooltip__hours">{{
+                                                        entry.hours
+                                                    }}</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </ntv-popover>
+                                }
+                            </div>
+                        }
+                    }
+                }
+            </div>
+        </div>
+        <div class="single-license__tabs">
+            <ntv-tabs
+                [tabs]="tabs()"
+                [activeIndex]="visibleActiveTab()"
+                (tabChange)="onTabChange($event)"></ntv-tabs>
+
+            <div class="tab-content-container">
+                <!-- Details Tab Content -->
+                @if (activeTab() === 0) {
+                    <div class="tab-content">
+                        @if (isUnpaired()) {
+                            <div
+                                class="single-license__unpaired"
+                                data-testid="single-license-unpaired">
+                                <app-unpaired-license-empty-state
+                                    (pairDevice)="onOpenPairDevice()" />
+                            </div>
+                        } @else if (!isLicenseLoading()) {
+                            <app-details-concept
+                                [licenseId]="licenseId()"
+                                [telemetry]="telemetry()"
+                                [isRunningSpeedtest]="isRunningSpeedtest()"
+                                [speedtestMessage]="speedtestMessage()"
+                                (speedtestRequested)="runSpeedtest()"></app-details-concept>
+                        }
+                    </div>
+                }
+
+                <!-- Content Tab Content -->
+                @if (activeTab() === 1) {
+                    <div class="tab-content">
+                        @if (!isLicenseLoading()) {
+                            <app-license-content [licenseId]="licenseId()"></app-license-content>
+                        }
+                    </div>
+                }
+
+                <!-- Terminal and Activity Tab Content -->
+                @if (activeTab() === 2) {
+                    <div class="tab-content">
+                        <app-terminal></app-terminal>
+                    </div>
+                }
+
+                <!-- Settings Tab Content -->
+                @if (activeTab() === 3) {
+                    <div class="tab-content">
+                        <app-settings></app-settings>
+                    </div>
+                }
+
+                <!-- Installation Tab Content -->
+                @if (activeTab() === 4) {
+                    <div class="tab-content">
+                        <app-installation></app-installation>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Pair Device Modal -->
+        @if (showPairDeviceModal()) {
+            <app-pair-device
+                [licenseId]="licenseId()"
+                [licenseAlias]="licenseAlias()"
+                (paired)="onDevicePaired()"
+                (closed)="onClosePairDevice()" />
+        }
+
+        @if (showDemoScreenSetup()) {
+            <app-demo-screen-setup-modal
+                [licenseId]="licenseId()"
+                (applied)="onDemoScreenApplied()"
+                (closed)="showDemoScreenSetup.set(false)" />
+        }
+
+        <!-- Action Confirmation Modal -->
+        @if (pendingAction()) {
+            <app-confirmation-modal
+                [isVisible]="!!pendingAction()"
+                [type]="'warning'"
+                [title]="actionModalTitle()"
+                [message]="actionModalMessage()"
+                [confirmText]="'Proceed'"
+                [cancelText]="'Cancel'"
+                [showCancelButton]="true"
+                [primaryConfirm]="true"
+                [isLoading]="isSendingAction()"
+                (confirm)="onConfirmAction()"
+                (cancel)="onCancelAction()"
+                (modalClose)="onCancelAction()" />
+        }
+
+        <!-- Action Result Modal -->
+        @if (completedAction()) {
+            <app-confirmation-modal
+                [isVisible]="!!completedAction()"
+                [type]="actionFailed() ? 'error' : 'success'"
+                [title]="actionSuccessTitle()"
+                [message]="actionSuccessMessage()"
+                [confirmText]="'Done'"
+                (confirm)="onDismissSuccess()"
+                (modalClose)="onDismissSuccess()" />
+        }
+    </div>
+}
+
+@if (showUpdateSuccessModal()) {
+    <app-confirmation-modal
+        type="success"
+        title="Update Successful"
+        confirmText="Ok"
+        message="Dealer updated successfully"
+        [primaryConfirm]="true"
+        [isVisible]="showUpdateSuccessModal()"
+        (confirm)="showUpdateSuccessModal.set(false)" />
+}

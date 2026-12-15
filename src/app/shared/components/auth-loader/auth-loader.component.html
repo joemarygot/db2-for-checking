@@ -1,0 +1,19 @@
+<div
+    class="auth-loader"
+    [class.auth-loader--overlay]="overlay()"
+    data-testid="auth-loader"
+    role="status"
+    [attr.aria-label]="label()">
+    <!-- Wordmark is inlined rather than delegated to pantry's loader so it renders server-side -->
+    <div
+        class="auth-loader__logo"
+        data-testid="auth-loader-logo"
+        [style.width]="size()"
+        [style.--auth-loader-draw-duration]="drawDuration + 's'"
+        [style.--auth-loader-draw-stagger]="drawStagger + 's'"
+        [innerHTML]="logoSvg"></div>
+
+    @if (caption()) {
+        <p class="auth-loader__caption" data-testid="auth-loader-caption">{{ caption() }}</p>
+    }
+</div>

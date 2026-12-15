@@ -1,0 +1,19 @@
+@use '../../substepper.mixin' as substepper;
+
+:host {
+    @apply flex flex-col flex-1 min-h-0;
+}
+
+.create-host-step {
+    @apply flex flex-col gap-6 h-full min-h-0;
+
+    &__substepper {
+        @include substepper.card;
+    }
+
+    &__body {
+        @apply w-full flex-1 min-h-0;
+    }
+}
+
+@include substepper.states('.create-host-step__substepper');

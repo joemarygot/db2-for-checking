@@ -1,0 +1,47 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    [modalWidth]="resolvedWidth"
+    modalHeight="auto"
+    size="medium"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="filter-modal" data-testid="filter-by-user-modal">
+        <!-- Heading -->
+        <div class="filter-modal__header" data-testid="filter-by-user-modal-header">
+            <div class="filter-modal__title-text">
+                <h4 class="filter-modal__title">Filter by Network</h4>
+                <p class="filter-modal__subtitle">{{ subtitle() }}</p>
+            </div>
+        </div>
+
+        <!-- Fields -->
+        <app-dealer-selection-base
+            [hideDealer]="lockedDealer().length > 0"
+            [hideHost]="hideHost()"
+            [hideAdvertiser]="hideAdvertiser()"
+            [(selectedDealer)]="selectedDealer"
+            [(selectedHost)]="selectedHost"
+            [(selectedAdvertiser)]="selectedAdvertiser" />
+
+        <!-- Footer -->
+        <div class="filter-modal__footer" data-testid="filter-by-user-modal-footer">
+            <ntv-button
+                size="lg"
+                [config]="cancelButtonConfig"
+                data-testid="filter-by-user-modal-cancel"
+                (buttonClick)="onClose()">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                size="lg"
+                [config]="proceedButtonConfig"
+                [disabled]="disableFilterButton()"
+                data-testid="filter-by-user-modal-proceed"
+                (buttonClick)="onFilter()">
+                Proceed
+            </ntv-button>
+        </div>
+    </div>
+</ntv-modal>

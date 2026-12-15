@@ -1,0 +1,660 @@
+<div class="single-dealer layout-spacing">
+    <ng-template #subNavBarContent>
+        <div class="nav-bar__container" data-testid="nav-bar-container">
+            <ntv-button
+                class="single-dealer__modify"
+                size="xl"
+                rounded="md"
+                variant="secondary"
+                (buttonClick)="openEditDealerModal()">
+                <div class="main-btn main-btn--outline" data-testid="single-dealer-modify-btn">
+                    <span>Modify</span>
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['gear']"></use>
+                    </svg>
+                </div>
+            </ntv-button>
+
+            <ntv-button
+                size="xl"
+                rounded="md"
+                variant="primary"
+                (buttonClick)="openImpersonateModal()">
+                <div class="main-btn" data-testid="single-dealer-impersonate-btn">
+                    <span>Impersonate</span>
+                    <svg width="14" height="14">
+                        <use [attr.href]="spritePath + '#' + icons['profile']"></use>
+                    </svg>
+                </div>
+            </ntv-button>
+        </div>
+    </ng-template>
+
+    @if (isLoading()) {
+        <div class="single-dealer__header">
+            <div class="single-dealer__header-profile">
+                <div class="single-dealer__header-avatar">
+                    <div class="skeleton skeleton--circle"></div>
+                </div>
+                <div class="single-dealer__header-info">
+                    <div class="skeleton skeleton--bar skeleton--w-60 skeleton--h-6"></div>
+                    <div class="skeleton skeleton--bar skeleton--w-40 skeleton--h-3 mt-1"></div>
+                    <div class="skeleton skeleton--bar skeleton--w-72 skeleton--h-4 mt-3"></div>
+                </div>
+            </div>
+
+            <div
+                class="single-dealer__header-badges"
+                data-testid="single-dealer-header-badges-skeleton">
+                @for (badge of [1, 2, 3]; track badge) {
+                    <div class="skeleton skeleton--badge"></div>
+                }
+            </div>
+        </div>
+    } @else {
+        <div class="single-dealer__header">
+            <div class="single-dealer__header-profile">
+                <div class="single-dealer__header-avatar">
+                    <div>
+                        @if (displayProfileImageUrl(); as imgUrl) {
+                            <img
+                                [src]="imgUrl"
+                                [alt]="mappedDealer()?.businessName ?? 'Dealer avatar'"
+                                width="75"
+                                height="75"
+                                class="w-full h-full object-cover object-center"
+                                (error)="onProfileImageError()" />
+                        } @else {
+                            <svg class="w-full h-full" viewBox="0 0 125 125">
+                                <use
+                                    [attr.href]="
+                                        spritePath + '#' + icons['avatarPlaceholder']
+                                    "></use>
+                            </svg>
+                        }
+                    </div>
+                </div>
+
+                <div class="single-dealer__header-info">
+                    <div class="single-dealer__header-info-title">
+                        {{ mappedDealer()?.businessName ?? '—' }}
+                        <div
+                            class="single-dealer__header-info-status"
+                            [class.single-dealer__header-info-status--inactive]="!isDealerActive()">
+                            <div class="dot"></div>
+                            <span>{{ mappedDealer()?.statusLabel ?? '—' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="single-dealer__header-info-alias">
+                        Dealer Alias:
+                        <span class="value">{{ mappedDealer()?.dealerAlias ?? '—' }}</span>
+                    </div>
+
+                    <div class="single-dealer__header-info-location">
+                        {{ mappedDealer()?.locationLine ?? '—' }} - Dealer since
+                        {{ mappedDealer()?.dealerSinceDisplay ?? '—' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="single-dealer__header-badges" data-testid="single-dealer-header-badges">
+                <span class="badge badge--on-track" data-testid="single-dealer-badge-on-track">
+                    On Track
+                </span>
+                <span class="badge badge--q-team" data-testid="single-dealer-badge-q-team">
+                    Q-Team
+                </span>
+                <span class="badge badge--trained" data-testid="single-dealer-badge-trained">
+                    Trained
+                </span>
+            </div>
+        </div>
+    }
+
+    <div class="single-dealer__stats">
+        @if (isLoading()) {
+            @for (s of [1, 2, 3]; track s) {
+                <app-stats-card [isLoading]="true" width="100%" />
+            }
+        } @else {
+            @for (stat of statsData(); track stat.title + $index) {
+                <app-stats-card [statsData]="stat" [hasTotal]="true" width="100%"></app-stats-card>
+            }
+        }
+    </div>
+
+    <div class="single-dealer__tabs">
+        <div class="single-dealer__tabs-bar" data-testid="single-dealer-tabs-bar">
+            <ntv-tabs
+                [tabs]="tabs"
+                [activeIndex]="activeTab()"
+                (tabChange)="onTabChange($event)"></ntv-tabs>
+        </div>
+
+        <div class="tab-content-container">
+            @let cfg = currentTabConfig();
+            <div class="tab-content">
+                @if (cfg.kind === 'table') {
+                    <div
+                        class="table-pan"
+                        [class.table-pan--panning]="isPanning()"
+                        data-testid="single-dealer-table-pan"
+                        (mousedown)="onTablePanStart($event)">
+                        <app-table-panel
+                            [columns]="cfg.columns"
+                            [headerDividers]="true"
+                            [data]="cfg.data()"
+                            [totalDataLength]="currentTabTotal()"
+                            [loading]="isCurrentTabLoading()"
+                            [loadingOverlay]="isCurrentTabOverlay()"
+                            [toolbarButtons]="toolbarButtons()"
+                            [additionalChips]="timezoneChips()"
+                            [placeholder]="cfg.placeholder"
+                            [tableTitle]="cfg.tableTitle"
+                            [tableTags]="cfg.tableTags ?? []"
+                            [filterDropdownRef]="licenseFilterRef()?.filterDropdownRef()"
+                            [filterEnabled]="cfg.filterEnabled"
+                            [tableHeight]="cfg.data().length > pageLimit ? '680px' : 'auto'"
+                            [hasCheckBox]="true"
+                            [sortArrows]="true"
+                            [stickySortOrder]="true"
+                            newColumnSortOrder="desc"
+                            (selectionChange)="onSelectionChange($event)"
+                            (cellClick)="onCellClick($event)"
+                            (actionClick)="onActionClick($event)"
+                            (searchValueChange)="onSearch($event)"
+                            (showMoreRequested)="onLicensesShowMore()"
+                            (tableStateChange)="onLicenseTableStateChange($event)"
+                            (resetClick)="onLicenseTableReset()"
+                            (toolbarAction)="onToolbarAction($event)">
+                            <div
+                                toolbar-actions
+                                class="toolbar-filters"
+                                data-testid="single-dealer-toolbar-filters">
+                                @if (cfg.showFilters) {
+                                    <div class="filter-container">
+                                        <app-license-filter
+                                            (selectionChange)="onFilterSelectionChange($event)" />
+                                    </div>
+
+                                    <ntv-dropdown
+                                        [options]="timezoneConfig().options"
+                                        [placeholder]="timezoneConfig().placeholder"
+                                        [fullWidth]="timezoneConfig().fullWidth"
+                                        [value]="selectedTimezoneId()"
+                                        (selectionChange)="onTimezoneChange($event)" />
+
+                                    @defer (on timer(0)) {
+                                        <app-report-date-range-picker
+                                            [start]="selectedDateRange()?.start ?? null"
+                                            [end]="selectedDateRange()?.end ?? null"
+                                            (dates)="onDatesChange($event)" />
+                                    } @placeholder {
+                                        <div
+                                            class="h-10 w-32 bg-slate-100 animate-pulse rounded-md"></div>
+                                    }
+                                }
+                            </div>
+
+                            <ng-template ntvTableCell="tags" let-row="row">
+                                <div class="tags-cell" data-testid="single-dealer-license-tags">
+                                    @if (row.tags.length) {
+                                        <div
+                                            class="tags-cell__chips"
+                                            data-testid="single-dealer-license-tags-chips">
+                                            @for (
+                                                tag of visibleTags(row);
+                                                track tag.label + $index
+                                            ) {
+                                                <span
+                                                    class="tags-chip"
+                                                    [style.color]="tag.color"
+                                                    [style.background-color]="tag.background"
+                                                    >{{ tag.label }}</span
+                                                >
+                                            }
+                                        </div>
+
+                                        @if (hiddenTagCount(row)) {
+                                            <div
+                                                class="tags-overflow"
+                                                data-testid="single-dealer-license-tags-overflow">
+                                                <button
+                                                    type="button"
+                                                    class="tags-overflow__trigger"
+                                                    [class.tags-overflow__trigger--active]="
+                                                        activeTagsRowId() === row.id
+                                                    "
+                                                    [attr.aria-expanded]="
+                                                        activeTagsRowId() === row.id
+                                                    "
+                                                    aria-haspopup="true"
+                                                    (click)="onToggleTags($event, row.id)"
+                                                    data-testid="single-dealer-license-tags-trigger">
+                                                    +{{ hiddenTagCount(row) }}
+                                                </button>
+
+                                                @if (activeTagsRowId() === row.id) {
+                                                    <div
+                                                        class="tags-popover"
+                                                        [class.tags-popover--top]="
+                                                            tagsPopoverAnchor()?.placement === 'top'
+                                                        "
+                                                        [style.left.px]="tagsPopoverAnchor()?.left"
+                                                        [style.top.px]="tagsPopoverAnchor()?.top"
+                                                        [style.bottom.px]="
+                                                            tagsPopoverAnchor()?.bottom
+                                                        "
+                                                        (click)="$event.stopPropagation()"
+                                                        role="dialog"
+                                                        aria-label="Tags"
+                                                        data-testid="single-dealer-license-tags-popover">
+                                                        <div class="tags-popover__header">
+                                                            <span class="tags-popover__title"
+                                                                >Tags ({{ row.tags.length }})</span
+                                                            >
+                                                        </div>
+                                                        <div class="tags-popover__body">
+                                                            @for (
+                                                                tag of row.tags;
+                                                                track tag.label + $index
+                                                            ) {
+                                                                <span
+                                                                    class="tags-chip"
+                                                                    [style.color]="tag.color"
+                                                                    [style.background-color]="
+                                                                        tag.background
+                                                                    "
+                                                                    >{{ tag.label }}</span
+                                                                >
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                    } @else {
+                                        <span class="tags-cell__empty">—</span>
+                                    }
+                                </div>
+                            </ng-template>
+
+                            <ng-template ntvTableCell="screenshot" let-row="row">
+                                <div
+                                    class="screenshot-cell"
+                                    data-testid="single-dealer-license-screenshot">
+                                    @if (hasScreenshot(row)) {
+                                        <img
+                                            [src]="row.screenshot"
+                                            (error)="onScreenshotError(row.id)" />
+                                    } @else {
+                                        <span
+                                            class="screenshot-cell__fallback"
+                                            title="Screenshot unavailable">
+                                            <svg width="20" height="20">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['imageUnavailable']
+                                                    "></use>
+                                            </svg>
+                                        </span>
+                                    }
+                                </div>
+                            </ng-template>
+
+                            <ng-template ntvTableCell="uploadSpeed" let-row="row">
+                                <span
+                                    class="speed-cell"
+                                    data-testid="single-dealer-license-upload-speed"
+                                    [style.color]="row.uploadSpeed.color"
+                                    [style.background-color]="row.uploadSpeed.background">
+                                    {{ row.uploadSpeed.label }}
+                                </span>
+                            </ng-template>
+
+                            <ng-template ntvTableCell="downloadSpeed" let-row="row">
+                                <span
+                                    class="speed-cell"
+                                    data-testid="single-dealer-license-download-speed"
+                                    [style.color]="row.downloadSpeed.color"
+                                    [style.background-color]="row.downloadSpeed.background">
+                                    {{ row.downloadSpeed.label }}
+                                </span>
+                            </ng-template>
+
+                            <ng-template ntvTableCell="activate" let-row="row">
+                                <ntv-toggle-button
+                                    [checked]="row.activate"
+                                    color="custom"
+                                    customColor="#d10334"
+                                    (toggled)="onActivateToggle($event, row)" />
+                            </ng-template>
+
+                            <ng-template ntvTableCell="actions" let-row="row">
+                                <div
+                                    class="actions-cell"
+                                    data-testid="single-dealer-license-actions">
+                                    <button
+                                        type="button"
+                                        class="actions-cell__icon"
+                                        title="Delete"
+                                        (click)="
+                                            $event.stopPropagation();
+                                            onActionClick({ action: 'delete', row })
+                                        ">
+                                        <svg width="14" height="14">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['delete']
+                                                "></use>
+                                        </svg>
+                                    </button>
+
+                                    <app-table-actions
+                                        [actions]="licenseMoreActions"
+                                        [rowData]="row" />
+                                </div>
+                            </ng-template>
+
+                            <ng-template ntvTableCell="alias" let-row="row">
+                                <div class="date-cell" data-testid="single-dealer-alias">
+                                    <span class="date-cell__value">{{ row.alias }}</span>
+                                    <button
+                                        type="button"
+                                        class="date-cell__edit"
+                                        title="Edit Alias"
+                                        (click)="$event.stopPropagation(); onEditAliasClick(row)">
+                                        <svg width="11" height="11">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['editPencil']
+                                                "></use>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </ng-template>
+
+                            <ng-template ntvTableCell="installationDate" let-row="row">
+                                <div
+                                    class="date-cell"
+                                    data-testid="single-dealer-installation-date">
+                                    <span class="date-cell__value">{{ row.installationDate }}</span>
+                                    <button
+                                        type="button"
+                                        class="date-cell__edit"
+                                        title="Edit Installation Date"
+                                        (click)="
+                                            $event.stopPropagation();
+                                            onEditDateClick(row, 'installationDate')
+                                        ">
+                                        <svg width="11" height="11">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['editPencil']
+                                                "></use>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </ng-template>
+
+                            <ng-template ntvTableCell="installationRequestDate" let-row="row">
+                                <div
+                                    class="date-cell"
+                                    data-testid="single-dealer-installation-request-date">
+                                    <span class="date-cell__value">
+                                        {{ row.installationRequestDate }}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        class="date-cell__edit"
+                                        title="Edit Installation Request Date"
+                                        (click)="
+                                            $event.stopPropagation();
+                                            onEditDateClick(row, 'installationRequestDate')
+                                        ">
+                                        <svg width="11" height="11">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['editPencil']
+                                                "></use>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </ng-template>
+                        </app-table-panel>
+                    </div>
+                } @else if (cfg.kind === 'hosts') {
+                    @if (currentDealerId(); as dealerId) {
+                        <app-dealer-hosts-tab [dealerId]="dealerId" />
+                    }
+                } @else if (cfg.kind === 'advertisers') {
+                    @if (currentDealerId(); as dealerId) {
+                        <app-dealer-advertisers-tab [dealerId]="dealerId" />
+                    }
+                } @else if (cfg.kind === 'activity') {
+                    <app-dealer-activity-tab />
+                } @else if (cfg.kind === 'impersonate') {
+                    @if (currentDealerId(); as dealerId) {
+                        <app-dealer-impersonate-log-tab
+                            [dealerId]="dealerId"
+                            [dealerAlias]="impersonateInfo().dealerAlias" />
+                    }
+                } @else if (cfg.kind === 'programmatic') {
+                    @if (currentDealerId(); as dealerId) {
+                        <app-dealer-programmatic-tab [dealerId]="dealerId" />
+                    }
+                } @else if (cfg.kind === 'territory') {
+                    @if (currentDealerId(); as dealerId) {
+                        <app-dealer-territory-tab [dealerId]="dealerId" />
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<app-impersonate-modal
+    [isVisible]="isImpersonateModalOpen()"
+    [dealer]="impersonateInfo()"
+    (modalClose)="closeImpersonateModal()"
+    (confirm)="onImpersonateConfirm($event)"
+    (cancel)="closeImpersonateModal()">
+</app-impersonate-modal>
+
+@if (pendingImpersonation()) {
+    <app-confirmation-modal
+        class="impersonate-status-modal"
+        [isVisible]="true"
+        type="warning"
+        [title]="impersonateStatusTitle()"
+        message="Are you sure you want to proceed?"
+        confirmText="Proceed"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [refined]="true"
+        [primaryConfirm]="true"
+        (confirm)="proceedImpersonation()"
+        (cancel)="cancelImpersonation()"
+        (modalClose)="cancelImpersonation()"
+        data-testid="single-dealer-impersonate-status-modal" />
+}
+
+@if (pendingActivation(); as pending) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [showCancelButton]="true"
+        size="small"
+        type="warning"
+        [title]="pending.nextState ? 'Activate License' : 'Deactivate License'"
+        [message]="
+            pending.isPaired && !pending.nextState
+                ? 'Deactivating license ' +
+                  pending.licenseKey +
+                  ' will unlink it from its player device. The device will stop pulling content until it is linked again.'
+                : !pending.nextState
+                  ? 'Are you sure you want to deactivate this license? It will no longer be available for use until it is reactivated.'
+                  : 'Are you sure you want to activate license ' + pending.licenseKey + '?'
+        "
+        [confirmText]="pending.nextState ? 'Activate' : 'Deactivate'"
+        cancelText="Cancel"
+        [primaryConfirm]="true"
+        [isLoading]="isSavingActivation()"
+        (confirm)="onActivationConfirm()"
+        (cancel)="closeActivationModal()"
+        (modalClose)="closeActivationModal()" />
+}
+
+@if (pendingLicenseDelete()) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [showCancelButton]="true"
+        size="small"
+        type="warning"
+        [title]="labels.LICENSE_DELETE_TITLE"
+        [message]="labels.LICENSE_DELETE_MESSAGE"
+        [confirmText]="labels.LICENSE_DELETE_CONFIRM"
+        cancelText="Cancel"
+        [emphasizeConfirm]="true"
+        [isLoading]="isDeletingLicense()"
+        (confirm)="onLicenseDeleteConfirm()"
+        (cancel)="closeLicenseDeleteModal()"
+        (modalClose)="closeLicenseDeleteModal()" />
+}
+
+@if (showNoHostModal()) {
+    <app-confirmation-modal
+        [isVisible]="showNoHostModal()"
+        [showCancelButton]="true"
+        [emphasizeConfirm]="true"
+        [gradientAction]="true"
+        [compact]="true"
+        size="small"
+        type="warning"
+        title="No Host Assigned"
+        message="This license isn't currently assigned to a host. Would you like to assign one now?"
+        confirmText="Assign Host"
+        cancelText="Cancel"
+        (confirm)="onConfirmAssignHost()"
+        (cancel)="closeNoHostModal()"
+        (modalClose)="closeNoHostModal()" />
+}
+
+@if (showAssignHostModal()) {
+    <app-assign-host-modal
+        [isVisible]="showAssignHostModal()"
+        [dealerName]="mappedDealer()?.businessName"
+        [ownerId]="currentDealerId() ?? undefined"
+        (assign)="onAssignHost($event)"
+        (modalClose)="closeAssignHostModal()" />
+}
+
+@if (licenseActionRequest(); as request) {
+    <app-license-action-modals [request]="request" (closed)="licenseActionRequest.set(null)" />
+}
+
+@if (showBulkDeleteModal()) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [showCancelButton]="true"
+        size="small"
+        type="warning"
+        [title]="labels.LICENSE_BULK_DELETE_TITLE"
+        [message]="
+            'Are you sure you want to delete ' +
+            selectedLicenseIds().length +
+            ' licenses? This action cannot be undone.'
+        "
+        [confirmText]="labels.LICENSE_BULK_DELETE_CONFIRM"
+        cancelText="Cancel"
+        [emphasizeConfirm]="true"
+        [isLoading]="isBulkDeletingLicenses()"
+        (confirm)="onBulkLicenseDeleteConfirm()"
+        (cancel)="closeBulkDeleteModal()"
+        (modalClose)="closeBulkDeleteModal()" />
+}
+
+@if (editingDateCell(); as editing) {
+    <app-edit-install-date-modal
+        [isVisible]="true"
+        [label]="editing.label"
+        [currentDate]="editing.currentDate"
+        [minDate]="editing.minDate"
+        [maxDate]="editing.maxDate"
+        [boundsMessage]="editing.boundsMessage"
+        [isSaving]="isSavingDate()"
+        [errorMessage]="dateSaveError()"
+        (save)="onDateSave($event)"
+        (cancel)="closeDateModal()"
+        (modalClose)="closeDateModal()">
+    </app-edit-install-date-modal>
+}
+
+@if (editingAliasCell(); as editing) {
+    <app-edit-license-alias-modal
+        [isVisible]="true"
+        [currentAlias]="editing.currentAlias"
+        [isSaving]="isSavingAlias()"
+        [errorMessage]="aliasSaveError()"
+        (save)="onAliasSave($event)"
+        (cancel)="closeAliasModal()"
+        (modalClose)="closeAliasModal()">
+    </app-edit-license-alias-modal>
+}
+
+@if (showExportErrorModal()) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        [showCancelButton]="true"
+        size="small"
+        type="error"
+        [primaryConfirm]="true"
+        [title]="labels.LICENSE_EXPORT_ERROR_TITLE"
+        [message]="labels.LICENSE_EXPORT_ERROR_MESSAGE"
+        confirmText="Retry"
+        cancelText="Close"
+        (confirm)="onRetryLicenseExport()"
+        (cancel)="closeExportErrorModal()"
+        (modalClose)="closeExportErrorModal()" />
+}
+
+@if (editSuccess(); as success) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        size="small"
+        type="success"
+        [closeOnBackdrop]="false"
+        [title]="success.title"
+        [message]="success.message"
+        confirmText="Ok"
+        [gradientAction]="true"
+        (confirm)="closeEditSuccessModal()"
+        (modalClose)="closeEditSuccessModal()" />
+}
+
+<app-edit-dealer-modal
+    [isVisible]="isEditDealerModalOpen()"
+    [dealer]="dealerHydration()"
+    [saveError]="editDealerError()"
+    (modalClose)="closeEditDealerModal()"
+    (update)="onUpdateDealer($event)"
+    (cancel)="closeEditDealerModal()">
+</app-edit-dealer-modal>
+
+@if (isSavingDealer()) {
+    <ntv-modal
+        class="single-dealer__saving-modal"
+        [isVisible]="isSavingDealer()"
+        variant="loading"
+        size="small"
+        modalWidth="420px"
+        modalHeight="auto"
+        loadingTitle="Saving dealer changes"
+        loadingMessage="Applying your updates. Please keep this window open until it finishes."
+        [closable]="false"
+        [closeOnBackdrop]="false"
+        [closeOnEscape]="false"
+        [preventClose]="true"
+        [showHeader]="false"
+        [showFooter]="false" />
+}

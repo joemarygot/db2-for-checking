@@ -1,0 +1,7 @@
+<div
+    class="checkbox-card"
+    [class.checkbox-card--selected]="checked()"
+    data-testid="checkbox-card"
+    (click)="toggle()">
+    <ntv-checkbox [label]="label()" color="information" size="sm" [checked]="checked()" />
+</div>

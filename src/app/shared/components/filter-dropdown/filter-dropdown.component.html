@@ -1,0 +1,224 @@
+<div>
+    <ntv-button
+        (buttonClick)="filterByPopover.toggle($event)"
+        size="xl"
+        variant="secondary"
+        rounded="md"
+        [customHeight]="buttonHeight()"
+        [disabled]="disabled()"
+        [active]="filterByPopover.isVisible()">
+        <div class="main-btn">
+            <svg width="14" height="14">
+                <use [attr.xlink:href]="'assets/icons/icons-sprite.svg#' + icon()"></use>
+            </svg>
+            @if (showLabel()) {
+                <span>{{ label() }}</span>
+            }
+            @if (selectedCount() > 0) {
+                @if (type() !== 'default') {
+                    <span class="main-btn__count">{{ selectedCount() }}</span>
+                } @else {
+                    <button type="button" class="main-btn__clear" (click)="onClearDefault($event)">
+                        <svg width="8" height="8" style="fill: white">
+                            <use xlink:href="assets/icons/icons-sprite.svg#close"></use>
+                        </svg>
+                    </button>
+                }
+            }
+        </div>
+    </ntv-button>
+
+    <ntv-popover
+        #filterByPopover
+        [placement]="popoverPlacement()"
+        [offset]="8"
+        [style.--filter-item-padding]="itemPadding()"
+        [minWidth]="popoverMinWidth()"
+        [maxWidth]="popoverMaxWidth()">
+        <div
+            class="popover"
+            [class.popover--grouped]="type() === 'grouped'"
+            [ngClass]="panelClass()"
+            [style.max-height.px]="maxHeight()"
+            [style.min-width.px]="minWidth()"
+            [style.width.px]="panelWidth()">
+            @if (type() === 'default') {
+                @for (option of dropdownOptions(); track $index) {
+                    <div
+                        class="popover__item"
+                        role="button"
+                        tabindex="0"
+                        (click)="onOptionClick(option); filterByPopover.hide()">
+                        @if (option.icon) {
+                            <svg class="popover__icon" width="16" height="16">
+                                <use
+                                    [attr.xlink:href]="
+                                        'assets/icons/icons-sprite.svg#' + option.icon
+                                    "></use>
+                            </svg>
+                        }
+                        <span>{{ option.label }}</span>
+                    </div>
+                }
+            } @else if (type() === 'grouped') {
+                @for (group of groupedOptions(); track group.id || $index) {
+                    <div class="popover__group">
+                        <div
+                            class="popover__item"
+                            [class.popover__item--active]="group.checked"
+                            [class.popover__item--child-active]="
+                                !group.checked && hasCheckedDescendant(group)
+                            "
+                            (click)="onGroupToggle(group)">
+                            <span class="popover__label">{{ group.label }}</span>
+                            @if (group.initializing) {
+                                <span class="popover__spinner"></span>
+                            } @else if (group.children?.length) {
+                                <button
+                                    class="popover__toggle"
+                                    (click)="onGroupToggle(group); $event.stopPropagation()">
+                                    <svg class="popover__toggle-icon">
+                                        <use
+                                            [attr.xlink:href]="
+                                                'assets/icons/icons-sprite.svg#' +
+                                                (group.expanded ? 'minus' : 'plus')
+                                            "></use>
+                                    </svg>
+                                </button>
+                            }
+                        </div>
+
+                        @if (group.children?.length || group.searchable) {
+                            <div
+                                class="popover__collapse"
+                                [class.popover__collapse--open]="group.expanded">
+                                <div class="popover__collapse-inner">
+                                    <div class="popover__children">
+                                        @if (group.searchable) {
+                                            <input
+                                                type="search"
+                                                class="popover__search"
+                                                placeholder="Search..."
+                                                (input)="onGroupSearch(group, $event)" />
+                                        }
+                                        <div
+                                            [class.popover__rows--scroll]="group.searchable"
+                                            [style.height.px]="
+                                                group.searchable ? searchListHeight() : null
+                                            ">
+                                            @if (group.loading) {
+                                                <div class="popover__empty">
+                                                    {{ group.loadingLabel ?? 'Loading...' }}
+                                                </div>
+                                            } @else if (rowsOf(group).length) {
+                                                <ng-container
+                                                    *ngTemplateOutlet="
+                                                        treeNodeTmpl;
+                                                        context: {
+                                                            $implicit: rowsOf(group),
+                                                            parent: group,
+                                                        }
+                                                    "></ng-container>
+                                            } @else {
+                                                <div class="popover__empty">No results</div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </ntv-popover>
+
+    <ng-template #treeNodeTmpl let-nodes let-parent="parent">
+        <div class="popover__group">
+            @for (node of nodes; track $index) {
+                <div class="popover__tree-item">
+                    <!-- Expanding is bound to the whole row, but only for nodes that have
+                         children: leaf rows hold the checkbox or radio, and a row-level
+                         handler there would fire alongside the control's own. -->
+                    <div
+                        class="popover__item"
+                        [class.popover__item--active]="node.checked"
+                        [class.popover__item--child-active]="
+                            !node.checked && hasCheckedDescendant(node)
+                        "
+                        (click)="node.children?.length && onTreeExpandToggle(node, $event)">
+                        @if (!node.children?.length || checkableParents()) {
+                            @if (parent?.isRadio) {
+                                <!-- A leaf that carries an icon drops the circle for the glyph:
+                                     the channels sort directions read as A-Z / Z-A arrows, so the
+                                     row marks itself selected rather than the circle doing it. -->
+                                <div
+                                    class="popover__radio"
+                                    [class.popover__radio--icon]="!!node.icon"
+                                    [class.popover__radio--active]="node.checked"
+                                    (click)="onTreeRadioChange(node, parent)">
+                                    @if (node.icon) {
+                                        <svg class="popover__radio-icon" width="14" height="14">
+                                            <use
+                                                [attr.xlink:href]="
+                                                    'assets/icons/icons-sprite.svg#' + node.icon
+                                                "></use>
+                                        </svg>
+                                    } @else {
+                                        <div
+                                            class="radio-circle"
+                                            [class.radio-circle--active]="node.checked"></div>
+                                    }
+                                    <span class="popover__label">{{ node.label }}</span>
+                                </div>
+                            } @else {
+                                <!-- Ticking a parent's box must not also run the row's expand
+                                     handler: the toggle collapses the node, and the bubbled click
+                                     would reopen it. -->
+                                <ntv-checkbox
+                                    [appTooltip]="node.label"
+                                    size="sm"
+                                    [label]="node.label"
+                                    [checked]="!!node.checked || hasCheckedDescendant(node)"
+                                    [indeterminate]="!!node.indeterminate"
+                                    (click)="$event.stopPropagation()"
+                                    (checkedChange)="onTreeCheckedChange(node, $event)">
+                                </ntv-checkbox>
+                            }
+                        } @else {
+                            <span class="popover__label">{{ node.label }}</span>
+                        }
+                        @if (node.children?.length) {
+                            <button
+                                class="popover__toggle"
+                                (click)="onTreeExpandToggle(node, $event)">
+                                <svg class="popover__toggle-icon">
+                                    <use
+                                        [attr.xlink:href]="
+                                            'assets/icons/icons-sprite.svg#' +
+                                            (node.expanded ? 'minus' : 'plus')
+                                        "></use>
+                                </svg>
+                            </button>
+                        }
+                    </div>
+                    @if (node.children?.length) {
+                        <div
+                            class="popover__collapse"
+                            [class.popover__collapse--open]="node.expanded">
+                            <div class="popover__collapse-inner">
+                                <div class="popover__children">
+                                    <ng-container
+                                        *ngTemplateOutlet="
+                                            treeNodeTmpl;
+                                            context: { $implicit: node.children, parent: node }
+                                        "></ng-container>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </ng-template>
+</div>

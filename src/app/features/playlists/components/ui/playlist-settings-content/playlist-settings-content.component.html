@@ -1,0 +1,417 @@
+<div class="settings">
+    @if (showPlaylistTabs()) {
+        <app-add-content-tabs
+            [tabs]="tabs"
+            [currentTab]="currentTab()"
+            (tabClick)="onTabClick($event)" />
+    }
+
+    <div class="settings__tab-content mt-5">
+        @switch (currentTab()) {
+            @case (0) {
+                @if (contentType() === 'block') {
+                    <div class="settings__block">
+                        <section class="settings__block-section">
+                            <div class="settings__block-heading">
+                                <h4 class="settings__block-title">Block</h4>
+                                <p class="settings__block-subtitle">
+                                    Customize how each content block behaves
+                                </p>
+                            </div>
+
+                            <div class="settings__block-grid">
+                                <div class="settings__block-column">
+                                    <ntv-input
+                                        [nativeAutocomplete]="false"
+                                        [formControl]="blockNameFC"
+                                        [showError]="true"
+                                        [error]="getBlockNameErrorMessage()"
+                                        [maxLength]="nameMaxLength"
+                                        label="Block Name"
+                                        placeholder="Ex. Space Block"
+                                        (focus)="blockNameFC.markAsTouched()" />
+
+                                    <div class="settings__set-fullscreen">
+                                        <span class="settings__fullscreen-label">
+                                            Set to Fullscreen
+                                        </span>
+                                        <ntv-toggle-button
+                                            [(checked)]="setFullscreen"
+                                            (checkedChange)="emitChanges()" />
+                                    </div>
+                                </div>
+
+                                <ntv-textarea
+                                    class="settings__block-description"
+                                    [formControl]="blockDescriptionFC"
+                                    [maxlength]="descriptionMaxLength"
+                                    [showCharacterCount]="true"
+                                    label="Description (Optional)"
+                                    placeholder="Description..." />
+                            </div>
+                        </section>
+
+                        <section class="settings__channel">
+                            <h4 class="settings__channel-title">Channel</h4>
+
+                            <div class="settings__channel-row">
+                                <span class="settings__channel-label">Channel Name:</span>
+                                @if (channelInfo(); as channel) {
+                                    @if (channel.url) {
+                                        <a
+                                            class="settings__channel-link"
+                                            [href]="channel.url"
+                                            target="_blank"
+                                            rel="noopener noreferrer">
+                                            <span>{{ channel.name ?? '—' }}</span>
+                                            <svg width="12" height="12">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['externalLink']
+                                                    "></use>
+                                            </svg>
+                                        </a>
+                                    } @else {
+                                        <span class="settings__channel-value">
+                                            {{ channel.name ?? '—' }}
+                                        </span>
+                                    }
+                                } @else {
+                                    <span class="settings__channel-value">—</span>
+                                }
+                            </div>
+
+                            <div class="settings__channel-stats">
+                                @for (stat of channelStats(); track stat.label) {
+                                    <div class="settings__channel-row">
+                                        <span class="settings__channel-label">
+                                            {{ stat.label }}
+                                        </span>
+                                        <span class="settings__channel-value">
+                                            {{ stat.value }}
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+
+                            <ntv-input
+                                [nativeAutocomplete]="false"
+                                type="number"
+                                [formControl]="blockDurationFC"
+                                [minValue]="5"
+                                [maxValue]="3600"
+                                [showError]="true"
+                                [error]="getBlockDurationErrorMessage()"
+                                [label]="
+                                    'Duration, default is ' + blockDurationDefault() + ' seconds'
+                                "
+                                [placeholder]="blockDurationDefault().toString()"
+                                (keydown)="onKeydown($event)"
+                                (focus)="blockDurationFC.markAsTouched()" />
+                        </section>
+                    </div>
+                } @else {
+                    <div class="settings__duration">
+                        <ntv-input
+                            [nativeAutocomplete]="false"
+                            #inputRef
+                            type="number"
+                            [formControl]="contentDurationFC"
+                            [showError]="true"
+                            [minValue]="5"
+                            [maxValue]="3600"
+                            [placeholder]="isMixed('duration') ? mixedPlaceholder : '20'"
+                            [error]="getErrorMessage()"
+                            label="Duration, default is 20. (Applies to non video assets)"
+                            (keydown)="onKeydown($event)"
+                            (focus)="contentDurationFC.markAsTouched()"
+                            (blur)="onBlur()">
+                            @if (
+                                !contentDurationFC.value ||
+                                contentDurationFC.value.toString() === ''
+                            ) {
+                                <p hint class="text-xs text-info-main mt-1 italic">
+                                    If left blank, this will default to 20.
+                                </p>
+                            }
+                        </ntv-input>
+                        @if (isDurationLocked()) {
+                            <p
+                                class="settings__locked-note"
+                                data-testid="settings-duration-locked-note">
+                                {{ durationLockedNote }}
+                            </p>
+                        } @else if (isMixed('duration')) {
+                            <p
+                                class="settings__mixed-note"
+                                data-testid="settings-duration-mixed-note">
+                                The selected contents have different durations.
+                            </p>
+                        } @else if (
+                            bulkMode() &&
+                            (!contentDurationFC.value || contentDurationFC.value.toString() === '')
+                        ) {
+                            <p
+                                class="settings__blank-note"
+                                data-testid="settings-duration-blank-note">
+                                If left blank, this will default to 20.
+                            </p>
+                        }
+                    </div>
+
+                    @if (showForTM()) {
+                        <p class="text-description mt-2">
+                            These assets will be set to fullscreen by default
+                        </p>
+                    } @else {
+                        <div class="settings__set-fullscreen settings__set-fullscreen--stacked">
+                            <div class="settings__fullscreen-copy">
+                                <span class="settings__fullscreen-label">Set to Fullscreen</span>
+                                <span class="settings__fullscreen-hint">
+                                    Display this content edge-to-edge.
+                                </span>
+                                @if (isMixed('fullscreen')) {
+                                    <span
+                                        class="settings__mixed-note"
+                                        data-testid="settings-fullscreen-mixed-note">
+                                        {{ mixedPlaceholder }}: only some of the selected contents
+                                        are fullscreen.
+                                    </span>
+                                }
+                            </div>
+                            <ntv-toggle-button
+                                [checked]="!isMixed('fullscreen') && setFullscreen()"
+                                (checkedChange)="onFullscreenChange($event)" />
+                        </div>
+                    }
+                }
+
+                @if (showSchedule()) {
+                    <div class="content-schedule" data-testid="settings-content-schedule">
+                        <div class="content-schedule__field">
+                            <span class="content-schedule__label">Content Schedule</span>
+                            <app-schedule-picker
+                                testId="settings-content-schedule-picker"
+                                [options]="scheduleOptions()"
+                                [value]="pickerValue()"
+                                [placeholder]="
+                                    isMixed('schedule') ? mixedPlaceholder : 'No Schedule'
+                                "
+                                [showNew]="true"
+                                (valueChange)="onScheduleChange($event)"
+                                (createNew)="openNewSchedule()" />
+                            @if (isMixed('schedule')) {
+                                <p
+                                    class="settings__mixed-note"
+                                    data-testid="settings-schedule-mixed-note">
+                                    {{ mixedPlaceholder }}: the selected contents have different
+                                    schedules.
+                                </p>
+                            }
+                        </div>
+
+                        @if (isNewScheduleOpen()) {
+                            <div class="new-schedule" data-testid="settings-new-schedule">
+                                <ntv-input
+                                    [nativeAutocomplete]="false"
+                                    [formControl]="newNameFC"
+                                    [maxLength]="scheduleNameMaxLength"
+                                    label="Name *"
+                                    placeholder="Schedule name"
+                                    data-testid="settings-new-schedule-name" />
+
+                                <div class="new-schedule__row">
+                                    <div class="content-schedule__field">
+                                        <span class="content-schedule__label">Start</span>
+                                        <div class="new-schedule__datetime">
+                                            <ntv-date-picker
+                                                [fullWidth]="true"
+                                                minWidth="0"
+                                                [canSelectPrevDates]="false"
+                                                [previousDateSelect]="newStartDate()"
+                                                [placeholder]="formatPickerDate(newStartDate())"
+                                                data-testid="settings-new-schedule-start-date"
+                                                (selectDate)="onNewStartDate($event)" />
+                                            <ntv-timepicker
+                                                format="12h"
+                                                [config]="{ border: true }"
+                                                [formControl]="newStartTimeFC"
+                                                data-testid="settings-new-schedule-start-time" />
+                                        </div>
+                                    </div>
+                                    <div class="content-schedule__field">
+                                        <span class="content-schedule__label">End</span>
+                                        <div class="new-schedule__datetime">
+                                            <ntv-date-picker
+                                                [fullWidth]="true"
+                                                minWidth="0"
+                                                [canSelectPrevDates]="false"
+                                                [previousDateSelect]="newEndDate()"
+                                                [placeholder]="formatPickerDate(newEndDate())"
+                                                data-testid="settings-new-schedule-end-date"
+                                                (selectDate)="onNewEndDate($event)" />
+                                            <ntv-timepicker
+                                                format="12h"
+                                                [config]="{ border: true }"
+                                                [formControl]="newEndTimeFC"
+                                                data-testid="settings-new-schedule-end-time" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="content-schedule__field">
+                                    <span class="content-schedule__label">Repeat</span>
+                                    <app-schedule-picker
+                                        testId="settings-new-schedule-repeat"
+                                        [options]="repeatOptions"
+                                        [value]="newRepeat()"
+                                        [searchable]="false"
+                                        (valueChange)="onNewRepeat($event)" />
+                                </div>
+
+                                @if (newScheduleWindow(); as draft) {
+                                    <app-schedule-preview [schedule]="draft" />
+                                } @else {
+                                    <p
+                                        class="new-schedule__error"
+                                        data-testid="settings-new-schedule-error">
+                                        The end must be after the start.
+                                    </p>
+                                }
+
+                                <div class="new-schedule__footer">
+                                    <ntv-button
+                                        variant="secondary"
+                                        size="xl"
+                                        data-testid="settings-new-schedule-previous"
+                                        (click)="closeNewSchedule()">
+                                        Previous
+                                    </ntv-button>
+                                    <ntv-button
+                                        variant="primary"
+                                        size="xl"
+                                        [disabled]="!canSaveNewSchedule()"
+                                        data-testid="settings-new-schedule-save"
+                                        (click)="saveNewSchedule()">
+                                        Save Schedule
+                                    </ntv-button>
+                                </div>
+                            </div>
+                        } @else if (scheduleWindow(); as window) {
+                            <app-schedule-preview [schedule]="window" />
+                        }
+                    </div>
+                }
+            }
+            @case (1) {
+                <div class="settings__play-where flex items-center justify-between">
+                    <div>
+                        <h4 class="text-base--primary">Whitelist Host and Licenses</h4>
+                        <p class="text-description">
+                            Select host and licenses you want this content to play or toggle all.
+                        </p>
+                        @if (isMixed('play-where')) {
+                            <p
+                                class="settings__mixed-note"
+                                data-testid="settings-play-where-mixed-note">
+                                {{ mixedPlaceholder }}: the selected contents play on different
+                                licenses.
+                            </p>
+                        }
+                    </div>
+                    <ntv-toggle-button
+                        [checked]="isAllWhitelisted()"
+                        [disabled]="isWhitelistLoading() || whitelistHosts().length === 0"
+                        (checkedChange)="onToggleAllWhitelist($event)" />
+                </div>
+
+                <div class="whitelist" data-testid="settings-whitelist">
+                    @if (isWhitelistLoading()) {
+                        @for (s of [1, 2, 3]; track s) {
+                            <div
+                                class="whitelist__skeleton"
+                                data-testid="settings-whitelist-skeleton"></div>
+                        }
+                    } @else {
+                        @for (host of whitelistHosts(); track host.hostId) {
+                            @let isExpanded = expandedHostIds().includes(host.hostId);
+                            <div class="whitelist__host" data-testid="settings-whitelist-host">
+                                <div
+                                    class="whitelist__host-header"
+                                    data-testid="settings-whitelist-host-header"
+                                    (click)="onToggleHostExpanded(host.hostId)">
+                                    <span (click)="$event.stopPropagation()">
+                                        <ntv-toggle-button
+                                            [checked]="isHostWhitelisted(host)"
+                                            (checkedChange)="onToggleHostWhitelist(host, $event)" />
+                                    </span>
+                                    <div class="whitelist__host-info">
+                                        <span class="whitelist__host-name">{{
+                                            host.hostName
+                                        }}</span>
+                                        <div class="whitelist__host-status">
+                                            <span
+                                                class="whitelist__status whitelist__status--active">
+                                                {{ host.activeCount }} Active
+                                            </span>
+                                            <span
+                                                class="whitelist__status whitelist__status--inactive">
+                                                {{ host.inactiveCount }} Inactive
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="whitelist__host-meta">
+                                        <svg
+                                            class="whitelist__chevron"
+                                            [class.whitelist__chevron--expanded]="isExpanded">
+                                            <use
+                                                [attr.href]="
+                                                    spritePath + '#' + icons['chevronDown']
+                                                " />
+                                        </svg>
+                                        <span class="whitelist__count">
+                                            {{ host.licenses.length }} License(s)
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="whitelist__licenses"
+                                    [class.whitelist__licenses--expanded]="isExpanded"
+                                    data-testid="settings-whitelist-licenses">
+                                    <div class="whitelist__licenses-inner">
+                                        @for (license of host.licenses; track license.licenseId) {
+                                            <div
+                                                class="whitelist__license"
+                                                data-testid="settings-whitelist-license">
+                                                <ntv-toggle-button
+                                                    [checked]="
+                                                        whitelistedLicenseIds().includes(
+                                                            license.licenseId
+                                                        )
+                                                    "
+                                                    (checkedChange)="
+                                                        onToggleLicenseWhitelist(
+                                                            license.licenseId,
+                                                            $event
+                                                        )
+                                                    " />
+                                                <span class="whitelist__license-name">
+                                                    {{ license.alias || license.screenName }}
+                                                </span>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        } @empty {
+                            <p class="whitelist__empty" data-testid="settings-whitelist-empty">
+                                No hosts or licenses are assigned to this playlist yet.
+                            </p>
+                        }
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>

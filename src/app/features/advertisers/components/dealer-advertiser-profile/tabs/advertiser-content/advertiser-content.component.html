@@ -1,0 +1,214 @@
+<div class="advertiser-content" data-testid="advertiser-content">
+    <div class="advertiser-content__stats" data-testid="advertiser-content-stats">
+        @for (card of statCards(); track card.title) {
+            <app-stats-card [statsData]="card" [hasTotal]="true" />
+        }
+    </div>
+
+    <div class="advertiser-content__grid" data-testid="advertiser-content-grid">
+        <section
+            class="advertiser-content__card advertiser-content__library"
+            data-testid="advertiser-content-library">
+            <div class="advertiser-content__head">
+                <h2>Advertiser Contents</h2>
+                <a class="advertiser-content__all" routerLink="/media-library"
+                    >All contents ({{ total() }})</a
+                >
+            </div>
+
+            <div class="advertiser-content__tools" data-testid="advertiser-content-tools">
+                <div class="advertiser-content__group">
+                    <app-filter-dropdown
+                        type="grouped"
+                        [groupedOptions]="filterOptions()"
+                        (groupedOptionsChanged)="onFilterChange($event)" />
+                    <ntv-button
+                        variant="secondary"
+                        size="xl"
+                        rounded="md"
+                        data-testid="advertiser-content-upload"
+                        (buttonClick)="uploadMedia.emit()">
+                        <div class="main-btn">
+                            <svg width="14" height="14">
+                                <use [attr.href]="spritePath + '#upload'"></use>
+                            </svg>
+                            <span>Upload Media</span>
+                        </div>
+                    </ntv-button>
+                </div>
+                <div class="advertiser-content__group">
+                    <input
+                        type="search"
+                        class="advertiser-content__search"
+                        placeholder="Search Advertiser Content"
+                        [value]="search()"
+                        (input)="onSearch($event)" />
+                    <div class="advertiser-content__views">
+                        <button
+                            type="button"
+                            title="Grid view"
+                            [class.is-active]="view() === 'grid'"
+                            (click)="view.set('grid')">
+                            <svg>
+                                <use [attr.href]="spritePath + '#grid-view-glyph'"></use>
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            title="List view"
+                            [class.is-active]="view() === 'list'"
+                            (click)="view.set('list')">
+                            <svg>
+                                <use [attr.href]="spritePath + '#list-view-glyph'"></use>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <app-advertiser-filter-chips [dropdown]="filterDropdown()" />
+
+            @if (!shown().length) {
+                <div class="advertiser-content__empty" data-testid="advertiser-content-empty">
+                    <strong>No Contents Found</strong>
+                    <span>Upload an ad for this advertiser, or clear the filters.</span>
+                </div>
+            } @else if (view() === 'grid') {
+                <div class="advertiser-content__scroll" data-testid="advertiser-content-scroll">
+                    <div class="advertiser-content__tiles" data-testid="advertiser-content-tiles">
+                        @for (item of thumbnails(); track item.id) {
+                            <div
+                                class="advertiser-content__thumb"
+                                [class.advertiser-content__scanning]="
+                                    scrape.scanningIds().has(item.id)
+                                "
+                                [attr.data-scanning]="scrape.scanningIds().has(item.id) || null">
+                                <ntv-thumbnail-item
+                                    [disableRightClick]="true"
+                                    [item]="item"
+                                    [selectedIds]="selectedIds()"
+                                    [selectable]="false"
+                                    [clickable]="true"
+                                    [showThumbnailInfoTag]="true"
+                                    [infoTagText]="item.infoTagText ?? ''"
+                                    size="sm"
+                                    (itemClick)="select($event.item.id)"></ntv-thumbnail-item>
+                            </div>
+                        }
+                    </div>
+                </div>
+            } @else {
+                <div class="advertiser-content__scroll" data-testid="advertiser-content-scroll">
+                    <table class="advertiser-content__list">
+                        <thead>
+                            <tr>
+                                <th>Thumbnail</th>
+                                <th>File Name</th>
+                                <th>File Type</th>
+                                <th>Status</th>
+                                <th>Duration</th>
+                                <th>Upload Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (card of shown(); track card.item.contentId) {
+                                <tr (click)="select(card.item.contentId)">
+                                    <td><img [src]="card.item.thumbnailUrl" alt="" /></td>
+                                    <td>
+                                        {{ card.item.title }}
+                                        @if (scrape.scanningIds().has(card.item.contentId)) {
+                                            <span class="advertiser-content__scan-label"
+                                                >Scraping…</span
+                                            >
+                                        }
+                                    </td>
+                                    <td class="advertiser-content__kind">{{ card.item.kind }}</td>
+                                    <td>
+                                        <span
+                                            [class]="
+                                                'advertiser-content__tag advertiser-content__tag--' +
+                                                card.tone
+                                            "
+                                            >{{ card.status }}</span
+                                        >
+                                    </td>
+                                    <td>{{ card.duration }}</td>
+                                    <td>{{ card.uploaded }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <aside
+            class="advertiser-content__card advertiser-content__overview"
+            data-testid="advertiser-content-overview">
+            @if (selected(); as card) {
+                <img
+                    class="advertiser-content__preview"
+                    [src]="card.item.thumbnailUrl"
+                    [alt]="'Preview of ' + card.item.title" />
+                <div class="advertiser-content__head">
+                    <div class="advertiser-content__title">
+                        <strong>{{ card.item.title }}</strong>
+                        <small>Uploaded {{ card.uploaded }}</small>
+                    </div>
+                    <button
+                        type="button"
+                        class="advertiser-content__close"
+                        title="Close details"
+                        (click)="selectedId.set(null)">
+                        <svg>
+                            <use [attr.href]="spritePath + '#close'"></use>
+                        </svg>
+                    </button>
+                </div>
+                <dl class="advertiser-content__facts">
+                    <div>
+                        <dt>Content Duration</dt>
+                        <dd>{{ card.duration }}</dd>
+                    </div>
+                    <div>
+                        <dt>Content Size</dt>
+                        <dd>{{ card.size }}</dd>
+                    </div>
+                    <div>
+                        <dt>Total Plays (7 Days)</dt>
+                        <dd>{{ card.item.weeklyPlays.toLocaleString('en-US') }}</dd>
+                    </div>
+                    <div>
+                        <dt>Screens</dt>
+                        <dd>{{ selectedScreens() }}</dd>
+                    </div>
+                </dl>
+                <ntv-tabs
+                    [tabs]="linkTabs"
+                    [activeIndex]="linkTab()"
+                    (tabChange)="linkTab.set($event)" />
+                <div class="advertiser-content__links" data-testid="advertiser-content-links">
+                    @for (link of links(); track link.id) {
+                        <a class="advertiser-content__link" [routerLink]="link.route">
+                            <span>{{ $index + 1 }}</span>
+                            <span>{{ link.name }}</span>
+                            @if (link.isDown) {
+                                <span class="advertiser-content__tag advertiser-content__tag--down"
+                                    >Not playing</span
+                                >
+                            }
+                        </a>
+                    } @empty {
+                        <p class="advertiser-content__muted">Nothing here yet.</p>
+                    }
+                </div>
+            } @else {
+                <h2>Content Overview</h2>
+                <div class="advertiser-content__empty" data-testid="advertiser-content-hint">
+                    <strong>Click on a media item to view comprehensive details</strong>
+                    <span>Includes stats, playlists, blocks and hosts.</span>
+                </div>
+            }
+        </aside>
+    </div>
+</div>

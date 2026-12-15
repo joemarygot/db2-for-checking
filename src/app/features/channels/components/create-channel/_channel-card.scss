@@ -1,0 +1,6 @@
+// Shared card chrome for the create-channel shell and its step panels.
+// Lives in a partial so step stylesheets can pull in the mixin without `@use`-ing a component
+// stylesheet — that would also emit its rules, keyframes, and ::ng-deep blocks into the caller.
+@mixin card-style {
+    @apply border-gray-200 border-[1.65px] p-5 rounded-xl;
+}

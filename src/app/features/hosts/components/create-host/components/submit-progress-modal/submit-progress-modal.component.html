@@ -1,0 +1,98 @@
+<ntv-modal
+    class="submit-progress-shell"
+    [isVisible]="true"
+    variant="default"
+    backdrop="blur"
+    size="small"
+    [modalWidth]="hasUploads ? '520px' : '380px'"
+    modalHeight="auto"
+    [closable]="false"
+    [closeOnBackdrop]="false"
+    [closeOnEscape]="false"
+    [preventClose]="true"
+    [showHeader]="false"
+    [showFooter]="false"
+    data-testid="create-host-submit-progress">
+    @if (hasUploads) {
+        <section class="submit-progress" data-testid="submit-progress-modal">
+            <!-- Heading: activity ring, phase wording, aggregate percentage -->
+            <header class="submit-progress__header" data-testid="submit-progress-header">
+                <span class="submit-progress__ring"></span>
+
+                <div class="submit-progress__heading" data-testid="submit-progress-heading">
+                    <h2 class="submit-progress__title">{{ title() }}</h2>
+                    <p class="submit-progress__meta">{{ meta() }}</p>
+                </div>
+
+                @if (isUploading()) {
+                    <span class="submit-progress__percent" data-testid="submit-progress-percent">
+                        {{ uploadPercent() }}%
+                    </span>
+                }
+            </header>
+
+            <!-- Aggregate bar — determinate while uploading, a sweep while the host is created -->
+            <div
+                class="submit-progress__bar"
+                [class.submit-progress__bar--sweeping]="!isUploading()"
+                data-testid="submit-progress-bar">
+                <span
+                    class="submit-progress__bar-fill"
+                    [style.width.%]="isUploading() ? uploadPercent() : 100"></span>
+            </div>
+
+            <!-- One row per deferred blob -->
+            @if (isUploading() && uploadAssets().length) {
+                <ul class="submit-progress__files" data-testid="submit-progress-files">
+                    @for (asset of uploadAssets(); track asset.id) {
+                        <li
+                            class="submit-progress__file"
+                            [class.submit-progress__file--active]="asset.status === 'uploading'"
+                            [attr.data-testid]="'submit-progress-file-' + asset.id">
+                            @if (asset.status === 'done') {
+                                <span class="submit-progress__file-check">
+                                    <svg width="12" height="12">
+                                        <use [attr.href]="spritePath + '#' + icons['check']"></use>
+                                    </svg>
+                                </span>
+                            } @else {
+                                <span
+                                    class="submit-progress__file-ring"
+                                    [class.submit-progress__file-ring--idle]="
+                                        asset.status === 'pending'
+                                    "></span>
+                            }
+
+                            <span class="submit-progress__file-name" [title]="asset.fileName">
+                                {{ asset.fileName }}
+                            </span>
+
+                            <span class="submit-progress__file-size">
+                                @if (asset.status === 'uploading') {
+                                    {{ asset.percent }}%
+                                } @else {
+                                    {{ asset.fileSize | fileSize }}
+                                }
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <footer class="submit-progress__footer">
+                <p class="submit-progress__hint">{{ hint() }}</p>
+            </footer>
+        </section>
+    } @else {
+        <!-- Nothing to upload: the run is the create call alone, so there is no file list and
+             no figure to report — just a loader and the phase wording -->
+        <section class="submit-progress submit-progress--plain" data-testid="submit-progress-modal">
+            <span class="submit-progress__loader" data-testid="submit-progress-loader"></span>
+
+            <div class="submit-progress__heading" data-testid="submit-progress-heading">
+                <h2 class="submit-progress__title">{{ title() }}</h2>
+                <p class="submit-progress__meta">{{ hint() }}</p>
+            </div>
+        </section>
+    }
+</ntv-modal>

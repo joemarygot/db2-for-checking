@@ -1,0 +1,36 @@
+<div class="login-page" data-testid="login-page">
+    <div class="login-stack" data-testid="login-stack">
+        <div class="login-card" data-testid="login-card">
+            <div class="login-brand">
+                <img
+                    class="login-logo"
+                    src="ntv-main-logo.png"
+                    alt="N-Compass TV"
+                    width="180"
+                    height="43" />
+                <h1 class="login-title">N-Compass TV</h1>
+                <p class="login-subtitle">Dashboard Management Portal</p>
+            </div>
+
+            <div class="login-divider"></div>
+
+            <div class="login-action">
+                <p class="login-prompt">Choose a demo role to continue.</p>
+                <div class="login-roles" data-testid="login-roles">
+                    @for (option of roleOptions; track option.key) {
+                        <button
+                            type="button"
+                            class="login-roles__btn"
+                            [attr.data-testid]="'login-role-' + option.key"
+                            (click)="signIn(option.key)">
+                            <span class="login-roles__label">{{ option.label }}</span>
+                            <span class="login-roles__description">{{ option.description }}</span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <p class="login-footer">Demo mode — all data is mocked.</p>
+        </div>
+    </div>
+</div>

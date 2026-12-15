@@ -1,0 +1,25 @@
+<button
+    type="button"
+    class="template-card"
+    [class.template-card--selected]="selected()"
+    (click)="picked.emit()"
+    data-testid="template-card">
+    <span class="template-card__preview">
+        <app-template-preview [zones]="zones()" />
+    </span>
+    <span class="template-card__body">
+        <span class="template-card__head">
+            <span class="template-card__title" [title]="title()">{{ title() }}</span>
+            @if (selected()) {
+                <span class="template-card__check" data-testid="template-card-check">
+                    <svg width="10" height="10">
+                        <use [attr.href]="spritePath + '#' + icons['checkSolid']" />
+                    </svg>
+                </span>
+            }
+        </span>
+        @if (description()) {
+            <span class="template-card__description">{{ description() }}</span>
+        }
+    </span>
+</button>

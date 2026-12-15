@@ -1,0 +1,72 @@
+<section
+    class="playing-where"
+    [class.playing-where--four]="isDealerRole()"
+    data-testid="playing-where">
+    @for (resolved of visibleColumns(); track resolved.column.key) {
+        <div class="playing-where__column" data-testid="playing-where-column">
+            <div class="playing-where__header">
+                <div class="playing-where__identity">
+                    <span
+                        class="playing-where__icon"
+                        [style.background-color]="resolved.column.tintColor"
+                        [style.color]="resolved.column.accentColor">
+                        <svg width="14" height="14">
+                            <use
+                                [attr.href]="
+                                    spritePath + '#' + icons[resolved.column.iconKey]
+                                "></use>
+                        </svg>
+                    </span>
+                    <h3 class="playing-where__title">{{ resolved.column.title }}</h3>
+                </div>
+                @if (isLoading()) {
+                    <ntv-skeleton width="16px" height="16px" borderRadius="4px" />
+                } @else {
+                    <span class="playing-where__count" data-testid="playing-where-count">
+                        {{ resolved.options.length }}
+                    </span>
+                }
+            </div>
+
+            @if (isLoading()) {
+                <div class="playing-where__list" data-testid="playing-where-skeleton">
+                    @for (row of skeletonRows; track row) {
+                        <ntv-skeleton width="100%" height="40px" borderRadius="6px" />
+                    }
+                </div>
+            } @else if (resolved.options.length) {
+                <div class="playing-where__list" data-testid="playing-where-list">
+                    @for (option of resolved.options; track option.id) {
+                        <button
+                            type="button"
+                            class="playing-where__option"
+                            [class.playing-where__option--active]="
+                                resolved.selectedId === option.id
+                            "
+                            (click)="selectOption(resolved.column.key, option)"
+                            data-testid="playing-where-option">
+                            <span class="playing-where__option-label">{{ option.label }}</span>
+                            @if (resolved.selectedId === option.id && resolved.column.detailRoute) {
+                                <span
+                                    class="playing-where__redirect"
+                                    (click)="openDetail($event, resolved.column, option)"
+                                    data-testid="playing-where-redirect">
+                                    <svg width="14" height="14">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['externalLink']
+                                            "></use>
+                                    </svg>
+                                </span>
+                            }
+                        </button>
+                    }
+                </div>
+            } @else {
+                <p class="playing-where__empty" data-testid="playing-where-empty">
+                    Nothing playing here.
+                </p>
+            }
+        </div>
+    }
+</section>

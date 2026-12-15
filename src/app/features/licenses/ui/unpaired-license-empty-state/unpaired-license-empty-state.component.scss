@@ -1,0 +1,15 @@
+.unpaired-license {
+    @apply grid place-items-center p-12;
+
+    h3 {
+        @apply mt-3 font-bold text-xl text-primary-main;
+    }
+
+    p {
+        @apply mt-3 text-gray-600 font-semibold text-sm;
+    }
+
+    ntv-button {
+        @apply mt-3;
+    }
+}

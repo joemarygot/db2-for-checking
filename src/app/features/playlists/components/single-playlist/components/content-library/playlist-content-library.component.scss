@@ -1,0 +1,353 @@
+:host {
+    @apply relative block min-h-0;
+}
+
+.content-library {
+    @apply absolute inset-0 flex min-h-0 flex-col gap-5 rounded-[10px] border border-solid border-[#e5e7eb] bg-white p-5;
+
+    @media (max-width: 1100px) {
+        @apply static;
+    }
+
+    &__search {
+        @apply flex h-10 items-center gap-1 rounded border border-solid border-[#586176] bg-white px-3 py-2 text-[#586176];
+
+        svg {
+            @apply shrink-0;
+            fill: currentColor;
+        }
+    }
+
+    &__search-input {
+        @apply min-w-0 flex-1 bg-transparent text-sm text-[#091635] outline-none;
+
+        &::placeholder {
+            @apply text-[#586176];
+        }
+    }
+
+    &__list,
+    &__folder-list {
+        @apply flex flex-col gap-2.5;
+    }
+
+    &__folder-list {
+        @apply h-full overflow-y-auto;
+    }
+
+    &__scroll {
+        @apply relative min-h-0 flex-1;
+    }
+
+    &__name {
+        @apply min-w-0 truncate text-sm font-medium text-[#091635];
+    }
+
+    &__count {
+        @apply shrink-0 text-sm font-medium text-[#586176];
+
+        &--small {
+            @apply text-xs font-normal;
+        }
+    }
+
+    &__folders {
+        @apply flex min-h-0 flex-1 flex-col gap-2.5;
+    }
+
+    &__folders-head {
+        .content-library__chevron {
+            @apply shrink-0 text-[#9BA0AC] transition-transform;
+            fill: currentColor;
+
+            &--collapsed {
+                @apply -rotate-90;
+            }
+        }
+    }
+
+    &__footer {
+        @apply flex items-center justify-between text-[10px] leading-3 text-[#586176];
+
+        strong,
+        button {
+            @apply font-bold;
+        }
+
+        button {
+            @apply text-[#091635];
+        }
+
+        &--end {
+            @apply justify-end;
+        }
+    }
+
+    &__view {
+        @apply flex min-h-0 flex-1 flex-col gap-2.5;
+    }
+
+    &__view-head {
+        @apply flex items-center gap-2;
+    }
+
+    &__view-name {
+        @apply min-w-0 truncate text-sm font-medium text-[#091635];
+    }
+
+    &__item {
+        @apply relative flex shrink-0 cursor-grab items-center gap-2.5 rounded-[10px] bg-white px-4 py-2 transition-colors hover:bg-[#f9f9f9] active:cursor-grabbing;
+    }
+
+    &__item-info {
+        @apply flex min-w-0 flex-1 flex-col items-start gap-1;
+
+        .content-library__name {
+            @apply w-full;
+        }
+    }
+
+    &__thumb {
+        @apply relative h-11 w-[66px] shrink-0 overflow-hidden rounded-md bg-[#e5e7eb];
+
+        img {
+            @apply absolute inset-0 size-full object-cover;
+        }
+    }
+
+    &__upload-folder-error {
+        @apply -mt-1 text-xs text-[#e73535];
+    }
+
+    &__empty {
+        @apply flex flex-col items-center justify-center gap-2 px-4 py-8 text-center text-xs text-[#586176];
+
+        svg {
+            @apply shrink-0 text-[#9ba0ac];
+        }
+    }
+
+    &__row--skeleton {
+        @apply flex h-10 shrink-0 items-center gap-2.5 overflow-hidden rounded-[10px] px-4 py-2.5;
+    }
+
+    &__item--skeleton {
+        @apply cursor-default;
+
+        &:hover {
+            @apply bg-transparent;
+        }
+    }
+}
+
+ntv-button.content-library__upload,
+ntv-button.content-library__row,
+ntv-button.content-library__folders-head,
+ntv-button.content-library__back,
+ntv-button.content-library__add-all,
+ntv-button.content-library__add {
+    display: contents;
+}
+
+:host ::ng-deep {
+    ntv-button.content-library__upload .ntv-button,
+    ntv-button.content-library__row .ntv-button,
+    ntv-button.content-library__folders-head .ntv-button,
+    ntv-button.content-library__back .ntv-button,
+    ntv-button.content-library__add-all .ntv-button,
+    ntv-button.content-library__add .ntv-button {
+        .btn__content-wrapper,
+        .btn__icon-default {
+            display: contents;
+        }
+    }
+
+    ntv-button.content-library__upload .ntv-button {
+        @apply flex h-10 w-full items-center justify-center gap-2.5 rounded border border-solid border-[#586176] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#586176] transition-colors;
+
+        &:hover {
+            @apply bg-[#f6f7f9];
+        }
+
+        svg {
+            fill: currentColor;
+        }
+    }
+
+    ntv-button.content-library__row .ntv-button {
+        @apply flex h-10 w-full shrink-0 items-center justify-start gap-2.5 overflow-hidden rounded-[10px] bg-white px-4 py-2.5 text-left transition-colors;
+
+        &:hover {
+            @apply bg-[#fafafa];
+        }
+
+        svg {
+            @apply shrink-0 text-[#586176];
+            fill: currentColor;
+        }
+    }
+
+    ntv-button.content-library__folders-head .ntv-button {
+        @apply flex items-center justify-start gap-1 self-start bg-transparent p-0 text-sm font-medium text-[#091635] shadow-none;
+    }
+
+    ntv-button.content-library__back .ntv-button {
+        @apply flex size-6 shrink-0 items-center justify-center rounded border border-solid border-[#586176] bg-white p-0 text-[#091635] transition-colors;
+
+        &:hover {
+            @apply bg-[#f6f7f9];
+        }
+
+        svg {
+            fill: currentColor;
+        }
+    }
+
+    ntv-button.content-library__add-all .ntv-button {
+        @apply ml-auto flex h-8 shrink-0 items-center gap-2 rounded bg-[#091635] px-3.5 text-sm font-semibold text-white transition-opacity;
+
+        &:hover {
+            @apply opacity-90;
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed opacity-50;
+        }
+
+        svg {
+            fill: currentColor;
+        }
+    }
+
+    ntv-button.content-library__add .ntv-button {
+        @apply flex size-6 shrink-0 items-center justify-center rounded-full bg-transparent p-0 text-[#586176] opacity-0 transition-opacity;
+
+        &:hover {
+            @apply text-[#091635];
+        }
+
+        &:focus-visible {
+            @apply opacity-100;
+        }
+
+        svg {
+            fill: currentColor;
+        }
+    }
+
+    .content-library__item:hover ntv-button.content-library__add .ntv-button {
+        @apply opacity-100;
+    }
+}
+
+.card-tag {
+    @apply inline-flex h-4 shrink-0 items-center rounded-full bg-[#eef4fe] px-1.5 text-[10px] font-semibold uppercase leading-3 text-[#095af3];
+
+    &[data-type='video'] {
+        @apply bg-[#fdf1f1] text-[#e73535];
+    }
+}
+
+:host-context(.dark) {
+    .content-library {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &__search {
+            @apply border-theme-container-border bg-theme-bg-app text-theme-fg-secondary;
+        }
+
+        &__search-input {
+            @apply text-theme-fg-primary;
+
+            &::placeholder {
+                @apply text-theme-fg-secondary;
+            }
+        }
+
+        &__name,
+        &__view-name {
+            @apply text-theme-fg-primary;
+        }
+
+        &__count,
+        &__footer,
+        &__empty {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__footer button {
+            @apply text-theme-fg-primary;
+        }
+
+        &__folders-head .content-library__chevron,
+        &__empty svg {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__upload-folder-error {
+            @apply text-danger-400;
+        }
+
+        &__item {
+            @apply bg-transparent hover:bg-theme-bg-active;
+        }
+
+        &__thumb {
+            @apply bg-theme-bg-app;
+        }
+    }
+
+    ::ng-deep {
+        ntv-button.content-library__upload .ntv-button {
+            @apply border-theme-container-border bg-transparent text-theme-fg-primary;
+
+            &:hover {
+                @apply border-theme-accent-action bg-theme-bg-active text-theme-accent-action;
+            }
+        }
+
+        ntv-button.content-library__row .ntv-button {
+            @apply bg-transparent text-theme-fg-primary;
+
+            &:hover {
+                @apply bg-theme-bg-active;
+            }
+
+            svg {
+                @apply text-theme-fg-secondary;
+            }
+        }
+
+        ntv-button.content-library__folders-head .ntv-button {
+            @apply bg-transparent text-theme-fg-primary;
+        }
+
+        ntv-button.content-library__back .ntv-button {
+            @apply border-theme-container-border bg-transparent text-theme-fg-primary;
+
+            &:hover {
+                @apply bg-theme-bg-active;
+            }
+        }
+
+        ntv-button.content-library__add-all .ntv-button {
+            @apply bg-theme-accent-action text-white;
+        }
+
+        ntv-button.content-library__add .ntv-button {
+            @apply bg-transparent text-theme-fg-secondary;
+
+            &:hover {
+                @apply text-theme-accent-action;
+            }
+        }
+    }
+
+    .card-tag {
+        @apply bg-theme-bg-active text-information-400;
+
+        &[data-type='video'] {
+            @apply bg-theme-bg-active text-danger-400;
+        }
+    }
+}

@@ -1,0 +1,15 @@
+<div class="dealer-dropdown">
+    <div class="dealer-dropdown__container">
+        @if (autocompleteConfig().showLabel) {
+            <label class="dealer-dropdown__label">{{ label() }}</label>
+        }
+        <app-autocomplete
+            [formControl]="innerControl"
+            [loading]="isLoadingDealers()"
+            [options]="dealerOptions()"
+            [(selectedOptions)]="selectedDealers"
+            [error]="autocompleteConfig().showError ? errorMessage() : ''"
+            [config]="autocompleteConfig()"
+            (onSearch)="searchKey.set($event)" />
+    </div>
+</div>

@@ -1,0 +1,59 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+}
+
+.territory-map {
+    height: 100%;
+    flex: 1; // This will now correctly push to fill the container
+    width: 100%;
+}
+
+// ========================
+// Territory popup styles
+// ========================
+::ng-deep {
+    .territory-popup {
+        .leaflet-popup-content-wrapper {
+            background: #ffffff;
+            border: none;
+            border-radius: 12px;
+            box-shadow:
+                0 8px 32px rgba(9, 22, 53, 0.12),
+                0 2px 8px rgba(9, 22, 53, 0.06);
+            padding: 0;
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        .leaflet-popup-content {
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .leaflet-popup-tip-container .leaflet-popup-tip {
+            background: #ffffff;
+            box-shadow: none;
+        }
+
+        .leaflet-popup-close-button {
+            color: #091635;
+            opacity: 0.4;
+            font-size: 18px;
+            top: 10px;
+            right: 12px;
+
+            &:hover {
+                opacity: 0.8;
+                background: transparent;
+            }
+        }
+    }
+
+    .territory-polygon--clickable {
+        cursor: pointer;
+    }
+}

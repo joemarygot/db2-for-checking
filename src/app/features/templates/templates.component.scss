@@ -1,0 +1,151 @@
+@use '../dark-shared' as dark;
+
+.templates {
+    @apply max-w-full;
+
+    &__new-btn {
+        @apply flex items-center gap-2;
+    }
+
+    &__grid {
+        @apply grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4;
+    }
+
+    &__skeleton {
+        @apply block w-full;
+    }
+
+    &__card {
+        @apply flex cursor-pointer flex-col overflow-hidden rounded-b border border-gray-200 bg-white no-underline transition-colors hover:border-accent-main;
+    }
+
+    &__thumb {
+        @apply relative overflow-hidden;
+    }
+
+    &__preview {
+        @apply block w-full;
+    }
+
+    &__sample {
+        @apply pointer-events-none absolute inset-0;
+    }
+
+    &__body {
+        @apply flex flex-col px-5 py-2.5;
+    }
+
+    &__header {
+        @apply flex items-start justify-between gap-2;
+    }
+
+    &__name {
+        @apply m-0 min-w-0 truncate text-xl font-bold leading-8 text-primary-main;
+    }
+
+    &__menu-btn {
+        @apply flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-primary-600 transition-colors hover:bg-gray-100 hover:text-primary-main;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__description {
+        @apply m-0 text-sm font-semibold leading-5 text-primary-600;
+    }
+
+    &__usage {
+        @apply mt-4 flex items-center gap-2.5 py-2.5 text-xs font-bold leading-[18px] text-accent-main;
+    }
+
+    &__usage-dot {
+        @apply size-3 shrink-0 rounded-full bg-accent-main;
+    }
+
+    &__empty {
+        @apply col-span-full py-6 text-center text-sm text-slate-400;
+    }
+}
+
+::ng-deep .templates-menu {
+    @apply flex w-60 flex-col gap-1 rounded-2xl bg-white p-1;
+
+    &__item {
+        @apply flex cursor-pointer items-start gap-3 rounded-lg p-2 text-primary-main transition-colors hover:bg-gray-100;
+
+        &--danger {
+            @apply text-red-500;
+        }
+
+        &--disabled {
+            @apply cursor-not-allowed text-slate-400 hover:bg-transparent;
+        }
+    }
+
+    &__icon {
+        @apply mt-0.5 shrink-0 fill-current;
+    }
+
+    &__text {
+        @apply flex min-w-0 flex-col gap-0.5;
+    }
+
+    &__label {
+        @apply text-xs font-semibold;
+    }
+
+    &__reason {
+        @apply text-[11px] font-medium leading-4 text-slate-500;
+    }
+}
+
+:host-context(.dark) {
+    .templates {
+        &__card {
+            @apply border-theme-container-border bg-theme-bg-surface hover:border-theme-accent-action;
+        }
+
+        &__name {
+            @apply text-theme-fg-primary;
+        }
+
+        &__menu-btn {
+            @apply text-theme-fg-secondary hover:bg-theme-bg-active hover:text-theme-fg-primary;
+        }
+
+        &__description {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__usage {
+            @apply text-theme-accent-action;
+        }
+
+        &__usage-dot {
+            @apply bg-theme-accent-action;
+        }
+    }
+}
+
+::ng-deep .dark .templates-menu {
+    @apply border border-theme-container-border bg-theme-bg-surface;
+
+    &__item {
+        @apply text-theme-fg-primary hover:bg-theme-bg-active;
+
+        &--danger {
+            @apply text-danger-400;
+        }
+
+        &--disabled {
+            @apply text-theme-fg-disabled hover:bg-transparent;
+        }
+    }
+
+    &__reason {
+        @apply text-theme-fg-secondary;
+    }
+}
+
+@include dark.dark-shared;

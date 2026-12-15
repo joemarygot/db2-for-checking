@@ -1,0 +1,15 @@
+:host {
+    @apply block w-full;
+}
+
+.thumbnail-skeleton {
+    @apply flex flex-col gap-2 min-w-0 w-full;
+
+    &__footer {
+        @apply w-full;
+    }
+
+    &--content-grid {
+        @apply min-w-0 w-full;
+    }
+}

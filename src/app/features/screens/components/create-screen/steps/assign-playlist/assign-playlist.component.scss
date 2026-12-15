@@ -1,0 +1,190 @@
+:host {
+    @apply block min-h-0;
+}
+
+.assign {
+    @apply flex w-full min-w-0 flex-col gap-5;
+
+    &__row {
+        @apply flex min-w-0 flex-col gap-5 lg:min-h-[420px] lg:flex-row lg:items-stretch;
+
+        .assign__card--zones {
+            @apply lg:h-auto lg:[contain:size];
+        }
+    }
+
+    &__card {
+        @apply flex min-h-0 min-w-0 flex-col gap-4 overflow-hidden rounded-[10px] border border-gray-200 bg-white p-5;
+
+        &--zones {
+            @apply h-[420px] flex-1 lg:h-[684px];
+        }
+
+        &--canvas {
+            @apply lg:w-[66%] lg:shrink-0;
+        }
+    }
+
+    &--change {
+        @apply h-full min-h-0 flex-row gap-5;
+    }
+
+    &__card--main {
+        @apply min-w-0 flex-1;
+    }
+
+    &__scroll {
+        @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto;
+    }
+
+    &__side {
+        @apply flex min-h-0 w-[484px] shrink-0 flex-col gap-5;
+    }
+
+    &--change &__card--zones {
+        @apply h-auto min-h-0 flex-1 lg:h-auto;
+    }
+
+    &__head {
+        @apply flex shrink-0 items-center justify-between;
+
+        &--top {
+            @apply items-start;
+        }
+    }
+
+    &__heading {
+        @apply flex flex-col;
+    }
+
+    &__title {
+        @apply text-xl font-bold leading-8 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply text-sm leading-5 text-primary-600;
+    }
+
+    &__reload {
+        @apply flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 text-sm font-medium leading-6 text-accent-main;
+
+        &:disabled {
+            @apply cursor-default opacity-60;
+        }
+    }
+
+    &__reload-icon {
+        &--spinning {
+            @apply animate-spin;
+        }
+    }
+
+    &__zones {
+        @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto;
+
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    &__empty {
+        @apply py-6 text-center text-sm text-slate-400;
+    }
+
+    &__counter {
+        @apply flex shrink-0 items-center justify-center gap-[10px] rounded border border-gray-200 px-3 py-2 font-semibold;
+    }
+
+    &__counter-value {
+        @apply text-base leading-6 text-accent-main;
+    }
+
+    &__counter-label {
+        @apply text-sm leading-5 text-primary-600;
+    }
+
+    &__canvas {
+        @apply w-full min-w-0;
+
+        ntv-screen-template {
+            @apply block w-full;
+        }
+
+        ::ng-deep .screen-zone-host--loading {
+            .screen-zone::after {
+                @apply pointer-events-none absolute inset-0 z-0 bg-gray-200 content-[''];
+                background-image: linear-gradient(
+                    90deg,
+                    theme('colors.gray.200') 25%,
+                    theme('colors.gray.100') 50%,
+                    theme('colors.gray.200') 75%
+                );
+                background-size: 200% 100%;
+                animation: zone-shimmer 1.5s linear infinite;
+            }
+
+            .screen-zone__controls {
+                @apply z-[1];
+            }
+        }
+    }
+}
+
+:host-context(.dark) .assign {
+    &__card {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    &__title {
+        @apply text-theme-fg-primary;
+    }
+
+    &__subtitle,
+    &__counter-label,
+    &__empty {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__counter {
+        @apply border-theme-container-border;
+    }
+
+    &__canvas ::ng-deep .screen-zone-host--loading .screen-zone::after {
+        @apply bg-theme-bg-active;
+    }
+}
+
+:host ::ng-deep .screen-template {
+    --screen-template-gap: 0px !important;
+}
+
+:host ::ng-deep .screen-zone {
+    @apply shadow-[inset_0_0_0_1px_theme(colors.white)];
+}
+
+@keyframes zone-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+:host ::ng-deep .screen-zone__media {
+    background-color: theme('colors.gray.200');
+    background-image: linear-gradient(
+        90deg,
+        theme('colors.gray.200') 25%,
+        theme('colors.gray.100') 50%,
+        theme('colors.gray.200') 75%
+    );
+    background-size: 200% 100%;
+    animation: zone-shimmer 1.5s linear infinite;
+}
+
+:host ::ng-deep .screen-zone--selected {
+    background-color: transparent !important;
+}

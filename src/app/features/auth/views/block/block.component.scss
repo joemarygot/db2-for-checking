@@ -1,0 +1,41 @@
+:host {
+    --brand-primary: #8dc63f;
+    --brand-primary-dark: #7ab82a;
+    --brand-primary-deep: #6aa524;
+}
+
+.block-page {
+    @apply min-h-screen flex items-center justify-center px-4;
+    background:
+        radial-gradient(circle at 15% 15%, rgba(220, 38, 38, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(220, 38, 38, 0.06) 0%, transparent 50%),
+        linear-gradient(135deg, #fafcf4 0%, #f4faec 100%);
+}
+
+.block-card {
+    @apply w-full p-10 bg-white rounded-2xl text-center flex flex-col items-center gap-4;
+    max-width: 520px;
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 10px 30px -8px rgba(220, 38, 38, 0.18),
+        0 20px 50px -20px rgba(15, 23, 42, 0.1);
+}
+
+.block-icon {
+    @apply flex items-center justify-center rounded-full;
+    width: 72px;
+    height: 72px;
+    background: rgba(220, 38, 38, 0.1);
+    color: #dc2626;
+}
+
+.block-title {
+    @apply text-xl font-semibold;
+    color: #1f2937;
+}
+
+.block-body {
+    @apply text-sm leading-relaxed;
+    color: #4b5563;
+}

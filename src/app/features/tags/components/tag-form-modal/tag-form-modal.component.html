@@ -1,0 +1,70 @@
+<ntv-modal
+    [isVisible]="true"
+    (modalClose)="closed.emit()"
+    size="medium"
+    modalWidth="460px"
+    modalHeight="auto"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="closed.emit()" />
+    <div class="tag-dialog" data-testid="tag-form-modal">
+        <app-modal-heading [title]="tag() ? 'Edit Tag' : 'Create Tag'" />
+
+        <ntv-input
+            label="Tag name"
+            placeholder="ex. Drive-Thru"
+            type="text"
+            [nativeAutocomplete]="false"
+            [maxLength]="30"
+            [error]="isDuplicate() ? 'A tag with this name already exists.' : ''"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            data-testid="tag-form-name" />
+
+        <app-form-field label="Color">
+            <div class="tag-dialog__swatches" data-testid="tag-form-swatches">
+                @for (preset of presets; track preset) {
+                    <button
+                        type="button"
+                        class="tag-dialog__swatch"
+                        [class.tag-dialog__swatch--selected]="color() === preset"
+                        [style.background]="preset"
+                        [attr.aria-label]="'Color ' + preset"
+                        (click)="color.set(preset)"></button>
+                }
+                <button
+                    type="button"
+                    class="tag-dialog__swatch tag-dialog__swatch--custom"
+                    title="Custom color"
+                    data-testid="tag-form-custom-color"
+                    (click)="colorPopover.toggle($event)"></button>
+                <ntv-popover #colorPopover placement="bottom-end" [offset]="8" [arrow]="false">
+                    <app-color-picker [value]="color()" (colorChange)="color.set($event)" />
+                </ntv-popover>
+            </div>
+        </app-form-field>
+
+        <div class="tag-dialog__preview" data-testid="tag-form-preview">
+            <span class="tag-dialog__label">Preview</span>
+            <span
+                class="tag-dialog__pill"
+                [style.background]="color()"
+                [style.color]="textColor()"
+                >{{ name().trim() || 'Tag preview' }}</span
+            >
+        </div>
+
+        <app-modal-actions>
+            <ntv-button [config]="modalButtons.cancel" size="lg" (buttonClick)="closed.emit()">
+                Cancel
+            </ntv-button>
+            <ntv-button
+                variant="primary"
+                size="lg"
+                [disabled]="!canSave()"
+                (buttonClick)="onSave()">
+                {{ isSaving() ? 'Saving...' : 'Save' }}
+            </ntv-button>
+        </app-modal-actions>
+    </div>
+</ntv-modal>

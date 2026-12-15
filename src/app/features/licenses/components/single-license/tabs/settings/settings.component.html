@@ -1,0 +1,111 @@
+<div class="settings" data-testid="settings">
+    <div class="settings__list" data-testid="settings-list">
+        @for (setting of settingsList; track setting.value) {
+            <ntv-card variant="default" rounded="xl" shadow="none">
+                <div class="settings__item" data-testid="settings-item">
+                    <div class="settings__item-info" data-testid="settings-item-info">
+                        <h3 class="settings__item-title">{{ setting.label }}</h3>
+                        <p class="settings__item-description">
+                            {{ setting.description }}
+                        </p>
+                    </div>
+                    <div class="settings__item-action" data-testid="settings-item-action">
+                        <ntv-toggle-button
+                            [(checked)]="setting.enabled"
+                            size="md"></ntv-toggle-button>
+                    </div>
+                </div>
+            </ntv-card>
+        }
+    </div>
+    <div class="settings__additional" data-testid="settings-additional">
+        <ntv-card variant="default" rounded="xl" shadow="none">
+            <div class="settings__reboot-time" data-testid="settings-reboot-time">
+                <h3>Additional Settings</h3>
+                <div class="settings__boot-delay" data-testid="settings-boot-delay">
+                    <span class="settings__boot-delay-label">Player Boot Delay</span>
+                    <ntv-input placeholder="Placeholder" [nativeAutocomplete]="false"></ntv-input>
+                </div>
+
+                <div class="settings__reboot-list" data-testid="settings-reboot-list">
+                    @for (reboot of rebootTimes(); track reboot.id; let idx = $index) {
+                        <div class="settings__reboot-row" data-testid="settings-reboot-row">
+                            <span class="settings__reboot-label">Reboot Time {{ idx + 1 }}:</span>
+                            <ntv-timepicker
+                                format="12h"
+                                [(ngModel)]="reboot.time"
+                                [config]="{ border: true }"></ntv-timepicker>
+                            <ntv-button
+                                variant="ghost"
+                                color="custom"
+                                size="xl"
+                                customColor="#FFF1F2"
+                                (click)="resetRebootTime(reboot.id)">
+                                <span class="text-red-500 font-bold">✕</span>
+                            </ntv-button>
+                        </div>
+                    }
+                </div>
+
+                <div class="settings__reboot-actions" data-testid="settings-reboot-actions">
+                    <ntv-button [variant]="'accent'" [size]="'xl'">
+                        <div class="settings__save-content" data-testid="settings-save-content">
+                            <span>Save</span>
+                            <svg width="14" height="14">
+                                <use [attr.href]="spritePath + '#' + icons.save"></use>
+                            </svg>
+                        </div>
+                    </ntv-button>
+                </div>
+            </div>
+        </ntv-card>
+
+        <ntv-card variant="default" rounded="xl" shadow="none">
+            <div class="settings__background-settings" data-testid="settings-background-settings">
+                <div class="settings__background-header" data-testid="settings-background-header">
+                    <h3>Player Background Settings</h3>
+                    <p class="flex items-start gap-2">
+                        <svg width="12" height="11" class="flex-shrink-0 mt-0.5">
+                            <use [attr.href]="spritePath + '#' + icons.warning"></use>
+                        </svg>
+                        <span>
+                            Disclaimer: The background changer requires
+                            <span class="font-bold">Player Server version 2.9.3 or higher</span>
+                            and
+                            <span class="font-bold">Player UI version 3.0.43 or above</span> to
+                            work.
+                        </span>
+                    </p>
+                </div>
+                <div class="settings__background-content" data-testid="settings-background-content">
+                    <div
+                        class="settings__background-preview"
+                        data-testid="settings-background-preview">
+                        <div
+                            class="settings__background-black"
+                            data-testid="settings-background-black"></div>
+                        <div
+                            class="settings__background-action"
+                            data-testid="settings-background-action">
+                            <ntv-button
+                                variant="accent"
+                                rounded="md"
+                                [size]="'xl'"
+                                class="settings__upload-btn">
+                                <div
+                                    class="settings__upload-content"
+                                    data-testid="settings-upload-content">
+                                    <svg width="14" height="14">
+                                        <use
+                                            [attr.href]="spritePath + '#' + icons.editPencil"></use>
+                                    </svg>
+                                    <span class="settings__upload-text">Upload Image</span>
+                                </div>
+                            </ntv-button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </ntv-card>
+    </div>
+</div>

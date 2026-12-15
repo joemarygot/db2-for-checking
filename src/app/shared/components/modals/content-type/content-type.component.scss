@@ -1,0 +1,162 @@
+.content-type-modal {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between gap-5;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-primary-600 text-xs font-normal leading-4;
+    }
+
+        &__options {
+        @apply flex items-start gap-5;
+    }
+
+    &__actions {
+        @apply flex items-end justify-end gap-[10px];
+
+        ::ng-deep ntv-button button {
+            @apply min-w-[106px];
+        }
+    }
+
+    &__cancel {
+        @apply flex min-w-[106px] shrink-0 items-center justify-center rounded bg-primary-100 px-[14px] py-[10px] text-sm font-semibold leading-5 text-primary-main transition-colors hover:bg-primary-200 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    &__submit ::ng-deep button:disabled {
+        @apply bg-gray-200 bg-none text-[#5b6478] opacity-100 #{!important};
+        @apply text-sm font-semibold leading-5 #{!important};
+    }
+}
+
+.content-type-card {
+    @apply flex h-[116px] flex-1 flex-col items-center justify-center gap-3 rounded-[10px] border border-gray-200 bg-primary-30 p-3 transition-colors;
+
+    &__illustration {
+        @apply flex h-[60px] w-full flex-col items-center justify-center;
+
+        &--block {
+            @apply flex-row gap-3;
+        }
+    }
+
+    &__shape {
+        @apply shrink-0 bg-primary-600 transition-colors;
+
+        &--image {
+            @apply h-10 w-10 rounded;
+        }
+
+        &--wide {
+            @apply h-10 w-[92px] rounded-md;
+        }
+
+        &--tile {
+            @apply h-10 w-10 rounded-md;
+        }
+
+        &--slot {
+            @apply flex h-10 w-10 items-center justify-center rounded-md border-2 border-dashed border-primary-600 bg-transparent text-primary-600;
+        }
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-5 text-primary-main transition-colors;
+    }
+
+    &:hover:not(:disabled),
+    &--selected {
+        @apply border-accent-main bg-[rgba(253,121,2,0.12)];
+
+        .content-type-card__shape {
+            @apply bg-accent-main;
+        }
+
+        .content-type-card__shape--slot {
+            @apply border-accent-main bg-transparent text-accent-main;
+        }
+
+        .content-type-card__label {
+            @apply text-accent-main;
+        }
+    }
+
+    &:disabled {
+        @apply cursor-not-allowed opacity-60;
+    }
+}
+
+:host ::ng-deep ntv-modal.content-type-modal-shell .modal__content {
+    padding: 0 !important;
+    @apply rounded-[10px] border border-gray-200 bg-white;
+}
+
+:host ::ng-deep ntv-modal.content-type-modal-shell .modal__body,
+:host ::ng-deep ntv-modal.content-type-modal-shell section.modal__body {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+:host-context(.dark) {
+    .content-type-modal {
+        &__title,
+                &__subtitle {
+            @apply text-theme-fg-secondary;
+        }
+
+                &__cancel {
+            @apply bg-theme-bg-active text-theme-fg-primary hover:bg-theme-bg-disabled;
+        }
+
+        &__submit ::ng-deep button:disabled {
+            @apply bg-theme-bg-disabled text-theme-fg-disabled #{!important};
+        }
+    }
+
+    .content-type-card {
+        @apply border-theme-container-border bg-theme-bg-app;
+
+        &__shape {
+            @apply bg-theme-fg-secondary;
+        }
+
+        &__shape--slot {
+            @apply border-theme-fg-secondary bg-transparent text-theme-fg-secondary;
+        }
+
+        &__label {
+            @apply text-theme-fg-primary;
+        }
+
+        &:hover:not(:disabled),
+        &--selected {
+            @apply border-theme-accent-action bg-theme-accent-action-transparent;
+
+            .content-type-card__shape {
+                @apply bg-theme-accent-action;
+            }
+
+            .content-type-card__shape--slot {
+                @apply border-theme-accent-action bg-transparent text-theme-accent-action;
+            }
+
+            .content-type-card__label {
+                @apply text-theme-accent-action;
+            }
+        }
+    }
+
+    ::ng-deep ntv-modal.content-type-modal-shell .modal__content {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+}

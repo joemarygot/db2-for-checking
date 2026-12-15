@@ -1,0 +1,82 @@
+.dealer-activity {
+    @apply flex w-full flex-col gap-5;
+
+    &__table {
+        @apply mt-0;
+    }
+
+    &__tag {
+        @apply inline-flex h-5 items-center justify-center rounded-md px-2 text-[10px] font-semibold leading-3;
+
+        &--super-admin {
+            @apply bg-hot_pink-main text-white;
+        }
+
+        &--dealer-admin {
+            @apply bg-warning-main text-white;
+        }
+
+        &--dealer {
+            @apply bg-information-main text-white;
+        }
+
+        &--assigned {
+            @apply bg-warning-main/[.12] text-warning-main;
+        }
+
+        &--created {
+            @apply bg-success-main/[.12] text-success-main;
+        }
+
+        &--updated {
+            @apply bg-information-main/[.12] text-information-main;
+        }
+
+        &--unassigned {
+            @apply bg-danger-550/[.12] text-danger-550;
+        }
+
+        &--default {
+            @apply bg-gray-200 text-primary-main;
+        }
+    }
+
+    &__details {
+        @apply grid grid-cols-1 gap-6 px-5 pb-5 pt-6 md:grid-cols-3;
+    }
+
+    &__section {
+        @apply flex flex-col gap-1;
+    }
+
+    &__section-title {
+        @apply m-0 text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__field {
+        @apply grid grid-cols-[180px_1fr] gap-2;
+    }
+
+    &__label {
+        @apply text-xs leading-5 text-primary-600;
+    }
+
+    &__value {
+        @apply text-xs font-semibold leading-5 text-primary-main;
+    }
+}
+
+:host-context(.dark) .dealer-activity {
+    &__tag {
+        @apply bg-theme-bg-active text-theme-fg-primary;
+    }
+
+    &__section-title,
+    &__value {
+        @apply text-theme-fg-primary;
+    }
+
+    &__label {
+        @apply text-theme-fg-secondary;
+    }
+}

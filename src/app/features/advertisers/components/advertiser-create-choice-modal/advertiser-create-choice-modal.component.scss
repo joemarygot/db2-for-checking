@@ -1,0 +1,117 @@
+.advertiser-create-choice {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between gap-5;
+    }
+
+    &__heading {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply m-0 text-base font-bold leading-[11px] text-primary-main;
+    }
+
+    &__hint {
+        @apply m-0 text-xs leading-4 text-primary-600;
+    }
+
+    &__close {
+        @apply flex shrink-0 items-center justify-center bg-transparent border-0 cursor-pointer text-primary-main transition-colors;
+
+        &:hover {
+            @apply text-accent-main;
+        }
+    }
+
+    &__options {
+        @apply flex items-stretch gap-5;
+    }
+
+    &__option {
+        @apply flex flex-1 flex-col items-center justify-center gap-3 p-3 min-h-[150px] text-center rounded-[10px] border border-solid border-gray-200 bg-primary-30 cursor-pointer transition-colors;
+
+        &:hover {
+            @apply border-accent-main bg-[rgba(253,121,2,0.12)];
+
+            .advertiser-create-choice__icon {
+                @apply bg-accent-main;
+            }
+
+            .advertiser-create-choice__label {
+                @apply text-accent-main;
+            }
+        }
+    }
+
+    &__icon {
+        @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-600 text-white transition-colors;
+
+        svg {
+            @apply h-5 w-5 fill-current;
+        }
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-5 text-primary-main transition-colors;
+    }
+
+    &__description {
+        @apply text-xs leading-4 text-primary-600;
+    }
+}
+
+:host ::ng-deep ntv-modal.advertiser-create-choice-shell .modal__content {
+    padding: 0 !important;
+    @apply rounded-[10px] border border-gray-200 bg-white;
+}
+
+:host ::ng-deep ntv-modal.advertiser-create-choice-shell .modal__body,
+:host ::ng-deep ntv-modal.advertiser-create-choice-shell section.modal__body {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+:host-context(.dark) {
+    .advertiser-create-choice {
+        &__title,
+        &__label,
+        &__close {
+            @apply text-theme-fg-primary;
+        }
+
+        &__close:hover {
+            @apply text-theme-accent-action;
+        }
+
+        &__hint,
+        &__description {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__option {
+            @apply border-theme-container-border bg-theme-bg-active;
+
+            &:hover {
+                @apply border-theme-accent-action bg-theme-accent-action-transparent;
+
+                .advertiser-create-choice__icon {
+                    @apply bg-theme-accent-action;
+                }
+
+                .advertiser-create-choice__label {
+                    @apply text-theme-accent-action;
+                }
+            }
+        }
+
+        &__icon {
+            @apply bg-theme-bg-disabled text-theme-fg-primary;
+        }
+    }
+
+    ::ng-deep ntv-modal.advertiser-create-choice-shell .modal__content {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+}

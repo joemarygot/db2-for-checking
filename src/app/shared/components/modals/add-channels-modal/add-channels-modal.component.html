@@ -1,0 +1,218 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onClose()"
+    [modalWidth]="modalWidth"
+    modalHeight="auto"
+    size="large"
+    [showHeader]="false"
+    [showFooter]="false">
+    <app-modal-close (closed)="onClose()" />
+    <div class="add-channels" data-testid="add-channels-modal">
+        <!-- Top Container -->
+        <div class="add-channels__top">
+            <h3 class="add-channels__title">Add Channels</h3>
+        </div>
+
+        <!-- Progress Bar -->
+        <ntv-stepper
+            class="add-channels__stepper"
+            [steps]="steps"
+            [config]="stepperConfig"
+            [currentStep]="currentStep()" />
+
+        @if (currentStep() === 0) {
+            <!-- Step 1: Select Channels -->
+            <div class="add-channels__header" data-testid="add-channels-modal-select-header">
+                <div class="add-channels__heading">
+                    <h4 class="add-channels__heading-title">Channel List</h4>
+                    <p class="add-channels__heading-subtitle">
+                        Select channels to add to your collection
+                    </p>
+                </div>
+                @for (key of [openCount()]; track key) {
+                    <app-searchbar
+                        class="add-channels__search"
+                        size="md"
+                        placeholder="Search Channel"
+                        [minCharacters]="1"
+                        [showClearButton]="true"
+                        [hideOuterSearchButton]="true"
+                        (searchTriggered)="onSearch($event)"
+                        data-testid="add-channels-modal-search" />
+                }
+            </div>
+
+            <div
+                class="add-channels__content"
+                (scroll)="onGridScroll($event)"
+                data-testid="add-channels-modal-grid">
+                @if (isLoading()) {
+                    <div class="add-channels__grid">
+                        @for (tile of skeletons; track tile) {
+                            <div class="channel-tile channel-tile--skeleton">
+                                <ntv-skeleton
+                                    class="channel-tile__skeleton-cover"
+                                    width="100%"
+                                    height="100%"
+                                    borderRadius="0" />
+                                <div class="channel-tile__details">
+                                    <ntv-skeleton width="70%" height="16px" borderRadius="4px" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                } @else if (channels().length === 0) {
+                    <div class="add-channels__empty" data-testid="add-channels-modal-empty">
+                        <app-empty
+                            [title]="emptyState().title"
+                            [description]="emptyState().description"
+                            animationFilename="no-items-found-branded.json"
+                            animationWidth="180px"
+                            animationHeight="180px" />
+                    </div>
+                } @else {
+                    <div class="add-channels__grid">
+                        @for (channel of channels(); track channel.id) {
+                            @let isSelected = selectedIds().has(channel.id);
+                            <button
+                                type="button"
+                                class="channel-tile"
+                                [class.channel-tile--selected]="isSelected"
+                                [title]="channel.name"
+                                (click)="toggleChannel(channel)"
+                                data-testid="add-channels-modal-tile">
+                                <span class="channel-tile__cover">
+                                    @if (channel.thumbnail) {
+                                        <img
+                                            [src]="channel.thumbnail"
+                                            [alt]="channel.name"
+                                            loading="lazy" />
+                                    }
+                                    <span class="channel-tile__tag">CHANNEL</span>
+                                    <svg class="channel-tile__check" width="20" height="20">
+                                        <use
+                                            [attr.href]="
+                                                'assets/icons/icons-sprite.svg#' +
+                                                (isSelected ? 'square-check-solid' : 'square')
+                                            "></use>
+                                    </svg>
+                                    <span class="channel-tile__play">
+                                        <svg width="18" height="18">
+                                            <use href="assets/icons/icons-sprite.svg#play"></use>
+                                        </svg>
+                                    </span>
+                                </span>
+                                <span class="channel-tile__details">
+                                    <span class="channel-tile__name">{{ channel.name }}</span>
+                                </span>
+                            </button>
+                        }
+                    </div>
+                    @if (isLoadingMore()) {
+                        <p class="add-channels__loading-more">Loading more channels…</p>
+                    }
+                }
+            </div>
+        } @else {
+            <!-- Step 2: Preview -->
+            <div class="add-channels__heading" data-testid="add-channels-modal-preview-header">
+                <h4 class="add-channels__heading-title">Preview Channels</h4>
+                <p class="add-channels__heading-subtitle">Review and confirm your selection.</p>
+            </div>
+
+            <div class="add-channels__preview" data-testid="add-channels-modal-preview">
+                <div class="add-channels__count">Count: {{ selectedChannels().length }}</div>
+                <div class="add-channels__preview-scroll">
+                    @if (selectedChannels().length === 0) {
+                        <div
+                            class="add-channels__empty"
+                            data-testid="add-channels-modal-preview-empty">
+                            <app-empty
+                                title="Select Channels First"
+                                description="Go back to the channel list and pick at least one channel before proceeding."
+                                animationFilename="no-items-found-branded.json"
+                                animationWidth="180px"
+                                animationHeight="180px" />
+                        </div>
+                    } @else {
+                        <div class="add-channels__grid">
+                            @for (channel of selectedChannels(); track channel.id) {
+                                <div
+                                    class="channel-tile channel-tile--static"
+                                    [title]="channel.name"
+                                    data-testid="add-channels-modal-preview-tile">
+                                    <span class="channel-tile__cover">
+                                        @if (channel.thumbnail) {
+                                            <img
+                                                [src]="channel.thumbnail"
+                                                [alt]="channel.name"
+                                                loading="lazy" />
+                                        }
+                                        <span class="channel-tile__tag">CHANNEL</span>
+                                        <span class="channel-tile__play">
+                                            <svg width="18" height="18">
+                                                <use
+                                                    href="assets/icons/icons-sprite.svg#play"></use>
+                                            </svg>
+                                        </span>
+                                        <button
+                                            type="button"
+                                            class="channel-tile__remove"
+                                            title="Remove from selection"
+                                            [disabled]="isSubmitting()"
+                                            (click)="toggleChannel(channel)"
+                                            data-testid="add-channels-modal-preview-remove">
+                                            <svg width="10" height="10">
+                                                <use
+                                                    href="assets/icons/icons-sprite.svg#close"></use>
+                                            </svg>
+                                        </button>
+                                    </span>
+                                    <span class="channel-tile__details">
+                                        <span class="channel-tile__name">{{ channel.name }}</span>
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Button Container -->
+        <div class="add-channels__footer">
+            @if (currentStep() === 0) {
+                <ntv-button
+                    class="add-channels__button"
+                    size="xl"
+                    [config]="primaryButton"
+                    [disabled]="selectedChannels().length === 0"
+                    (buttonClick)="onNext()"
+                    data-testid="add-channels-modal-next">
+                    Next
+                </ntv-button>
+            } @else {
+                <ntv-button
+                    class="add-channels__button"
+                    size="xl"
+                    [config]="secondaryButton"
+                    [textColor]="secondaryTextColor"
+                    [disabled]="isSubmitting()"
+                    (buttonClick)="onPrevious()"
+                    data-testid="add-channels-modal-previous">
+                    Previous
+                </ntv-button>
+                <ntv-button
+                    class="add-channels__button add-channels__button--wide"
+                    size="xl"
+                    [config]="primaryButton"
+                    [loading]="isSubmitting()"
+                    [disabled]="isSubmitting() || selectedChannels().length === 0"
+                    (buttonClick)="onConfirm()"
+                    data-testid="add-channels-modal-confirm">
+                    Add Channels
+                </ntv-button>
+            }
+        </div>
+    </div>
+</ntv-modal>

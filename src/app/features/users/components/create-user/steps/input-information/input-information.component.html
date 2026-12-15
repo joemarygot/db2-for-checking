@@ -1,0 +1,112 @@
+<div class="dealer">
+    <div
+        class="dealer__avatar"
+        data-testid="input-information-avatar"
+        [class.dealer__avatar--empty]="!profilePictureUrl()">
+        @if (!profilePictureUrl()) {
+            <svg class="dealer__avatar-placeholder" viewBox="0 0 32 32">
+                <use href="assets/icons/icons-sprite.svg#profile-filled" />
+            </svg>
+        }
+        <app-avatar-uploader
+            [imageUrl]="profilePictureUrl()"
+            (invalidFileSelected)="onInvalidFileSelected()"
+            (imageChange)="onImageChange($event)" />
+    </div>
+
+    <p class="dealer__form-instruction">
+        Fill the form below to create a new {{ selectedUserType()?.label }}.
+    </p>
+    <form class="dealer__form" [formGroup]="form()">
+        <div class="dealer__grid">
+            @for (field of formFields(); track field.fieldName) {
+                <div
+                    class="dealer__field"
+                    [class]="'dealer__field--' + field.gridSpan"
+                    [class.dealer__field--read-only-display]="
+                        isReadOnlyProfileLocationField(field.fieldName)
+                    ">
+                    @if (field.type === 'autocomplete') {
+                        <app-autocomplete
+                            [options]="cityList()"
+                            [loading]="isLoadingCities()"
+                            [selectionIdentityProp]="'selectionKey'"
+                            [config]="{
+                                placeholder: 'Type a city or state (min: 3-4 characters)',
+                                label: 'City',
+                            }"
+                            [formControlName]="field.fieldName"
+                            [error]="getFieldErrorMessage(field.fieldName)[0]"
+                            (onSelect)="onSelect($event)"
+                            (onSearch)="onSearch($event)" />
+                    } @else {
+                        <ntv-input
+                            [nativeAutocomplete]="
+                                isPasswordField(field.fieldName) ? 'new-password' : false
+                            "
+                            [label]="field.label"
+                            [formControlName]="field.fieldName"
+                            [placeholder]="field.placeholder"
+                            [type]="$any(field.type)"
+                            [maxLength]="
+                                isContactNumberField(field.fieldName)
+                                    ? 10
+                                    : isPasswordField(field.fieldName)
+                                      ? 72
+                                      : null
+                            "
+                            (keydown)="onNumericKeydown($event, field.fieldName)"
+                            (keydown)="onPasswordKeydown($event, field.fieldName)"
+                            (focus)="onFocus(field.fieldName)"
+                            [error]="getFieldErrorMessage(field.fieldName)[0]"></ntv-input>
+                    }
+                </div>
+            }
+        </div>
+    </form>
+    <div class="dealer__password-requirements">
+        <div class="dealer__requirements-header">
+            <svg class="dealer__requirements-icon" width="32" height="32" style="fill: none">
+                <use href="assets/icons/icons-sprite.svg#shield"></use>
+            </svg>
+            <span class="dealer__requirements-title">Password Requirements:</span>
+        </div>
+        <ul class="dealer__requirements-list" data-testid="password-requirements-list">
+            @for (rule of passwordRequirements(); track rule.label) {
+                <li
+                    class="dealer__requirement"
+                    [class.dealer__requirement--met]="rule.met"
+                    data-testid="password-requirement">
+                    <span class="dealer__requirement-mark">
+                        @if (rule.met) {
+                            <svg viewBox="0 0 16 16" fill="none">
+                                <path
+                                    d="M4 8.5l2.5 2.5L12 5.5"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                        }
+                    </span>
+                    {{ rule.label }}
+                </li>
+            }
+        </ul>
+    </div>
+</div>
+
+@if (showInvalidFileModal()) {
+    <div class="dealer__invalid-file-backdrop" (click)="closeInvalidFileModal()">
+        <div class="dealer__invalid-file-modal" (click)="$event.stopPropagation()">
+            <h3>Invalid File Selected</h3>
+            <p>Please select an image file in JPG, JPEG, or PNG format only.</p>
+            <button
+                type="button"
+                class="dealer__invalid-file-button"
+                (click)="closeInvalidFileModal()">
+                OK
+            </button>
+        </div>
+    </div>
+}

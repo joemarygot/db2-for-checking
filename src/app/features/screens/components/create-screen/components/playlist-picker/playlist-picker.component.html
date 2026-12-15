@@ -1,0 +1,69 @@
+<div class="playlist-picker" data-testid="playlist-picker">
+    <ntv-searchbar
+        class="playlist-picker__searchbar"
+        placeholder="Search Playlists..."
+        size="md"
+        borderRadius="sm"
+        searchIconPosition="right"
+        inputBorderColor="#586176"
+        inputHoverBorderColor="#586176"
+        inputFocusBorderColor="#586176"
+        inputTextColor="#586176"
+        inputPlaceholderColor="#586176"
+        inputBackgroundColor="#ffffff"
+        [minCharacters]="0"
+        [hideOuterSearchButton]="true"
+        [showClearButton]="false"
+        [nativeAutocomplete]="false"
+        (input)="searchInput.emit($event)"
+        data-testid="playlist-picker-search" />
+
+    <div
+        class="playlist-picker__options"
+        (scroll)="listScroll.emit($event)"
+        data-testid="playlist-picker-options">
+        @if (loading()) {
+            @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+                <div class="playlist-picker__skeleton" data-testid="playlist-picker-loading">
+                    <ntv-skeleton
+                        class="playlist-picker__skeleton-bar"
+                        variant="custom"
+                        [width]="skeletonWidths[$index % 3]"
+                        height="12px" />
+                </div>
+            }
+        } @else {
+            @for (option of options(); track option.playlistId) {
+                <button
+                    type="button"
+                    class="playlist-picker__option"
+                    [class.playlist-picker__option--selected]="selectedId() === option.playlistId"
+                    (click)="selectPlaylist.emit(option)"
+                    [attr.data-testid]="'playlist-picker-option-' + option.playlistId">
+                    {{ option.playlistName }}
+                </button>
+            } @empty {
+                <div class="playlist-picker__empty" data-testid="playlist-picker-empty">
+                    <app-empty
+                        title="No Playlists Found"
+                        description="Try a different search."
+                        animationWidth="120px"
+                        animationHeight="120px" />
+                </div>
+            }
+            @if (loadingMore()) {
+                @for (row of [1, 2]; track row) {
+                    <div
+                        class="playlist-picker__skeleton"
+                        data-testid="playlist-picker-loading-more">
+                        <ntv-skeleton
+                            class="playlist-picker__skeleton-bar"
+                            variant="custom"
+                            [width]="skeletonWidths[$index % 3]"
+                            height="12px" />
+                    </div>
+                }
+            }
+        }
+    </div>
+</div>

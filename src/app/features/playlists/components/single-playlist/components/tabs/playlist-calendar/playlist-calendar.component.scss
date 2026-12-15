@@ -1,0 +1,389 @@
+:host {
+    @apply block;
+}
+
+.calendar {
+    @apply mt-5 flex flex-col gap-5 rounded-lg border border-theme-container-border bg-theme-bg-surface p-5;
+
+    &__head {
+        @apply flex flex-wrap items-center gap-5;
+    }
+
+    &__title {
+        @apply text-xl font-bold leading-7 text-theme-fg-primary;
+    }
+
+    &__nav {
+        @apply flex items-center gap-2.5;
+    }
+
+    &__arrow {
+        @apply inline-flex h-10 w-10 items-center justify-center rounded border border-theme-fg-primary bg-theme-bg-surface text-theme-fg-primary transition-colors hover:border-theme-accent-action hover:text-theme-accent-action;
+    }
+
+    &__arrow-icon {
+        @apply h-3.5 w-3.5;
+
+        &--prev {
+            @apply rotate-180;
+        }
+    }
+
+    &__range {
+        @apply min-w-[170px] text-center text-sm font-bold leading-6 text-theme-fg-primary;
+    }
+
+    &__date {
+        @apply w-[200px];
+
+        ntv-date-picker {
+            @apply block;
+        }
+    }
+
+    &__meta {
+        @apply ml-auto flex flex-wrap items-center justify-end gap-2 text-xs leading-5 text-theme-fg-secondary;
+    }
+
+    &__count b {
+        @apply font-semibold text-success-400;
+    }
+
+    &__legend {
+        @apply inline-flex flex-wrap items-center gap-2.5;
+    }
+
+    &__legend-item {
+        @apply inline-flex items-center gap-1;
+    }
+
+    &__dot {
+        @apply h-2 w-2 flex-none rounded-full;
+
+        &--active {
+            @apply bg-success-main;
+        }
+
+        &--upcoming {
+            @apply bg-warning-main;
+        }
+
+        &--expired {
+            @apply bg-danger-main;
+        }
+
+        &--none {
+            @apply bg-primary-300;
+        }
+    }
+
+    &__now-key {
+        @apply h-2.5 w-0.5 bg-theme-accent-action;
+    }
+
+    &__views {
+        @apply inline-flex overflow-hidden rounded border border-theme-fg-primary;
+    }
+
+    &__view {
+        @apply h-[38px] min-w-[72px] bg-theme-bg-surface px-3.5 text-sm font-semibold leading-6 text-theme-fg-primary transition-colors;
+
+        & + & {
+            @apply border-l border-theme-fg-primary;
+        }
+
+        &--active {
+            @apply bg-theme-bg-active text-white;
+        }
+    }
+
+    &__scroll {
+        @apply overflow-x-auto rounded border border-theme-container-border;
+    }
+
+    &__empty {
+        @apply py-10 text-center text-sm leading-6 text-theme-fg-secondary;
+    }
+
+    &__skeleton {
+        @apply flex flex-col gap-2;
+    }
+
+    &__skeleton-row {
+        @apply h-16 animate-pulse rounded bg-theme-bg-disabled;
+    }
+
+    &__grid {
+        @apply grid min-w-[1100px];
+
+        &--week {
+            grid-template-columns: minmax(300px, 350px) repeat(7, minmax(120px, 1fr));
+        }
+
+        &--day {
+            grid-template-columns: minmax(300px, 350px) minmax(700px, 1fr);
+        }
+    }
+
+    &__corner {
+        @apply flex min-h-12 items-center border-b border-theme-container-border bg-theme-bg-app px-4 text-xs font-bold leading-5 text-theme-fg-primary;
+
+        &--week {
+            @apply min-h-[93px];
+        }
+    }
+
+    &__day-head {
+        @apply flex flex-col gap-0.5 border-b border-l border-theme-container-border bg-theme-bg-app px-4 pb-2.5 pt-3.5 text-xs leading-5 text-theme-fg-secondary;
+
+        b {
+            @apply font-bold text-theme-fg-primary;
+        }
+
+        &--today {
+            @apply bg-theme-accent-action/[0.07];
+
+            .calendar__day-date {
+                @apply font-semibold text-theme-accent-action;
+            }
+        }
+    }
+
+    &__ticks {
+        @apply relative mt-1 h-4 text-[10px] leading-4 text-theme-fg-faint;
+
+        &--day {
+            @apply mx-4 mt-0 h-12 self-center leading-[48px];
+        }
+    }
+
+    &__tick {
+        @apply absolute top-0 whitespace-nowrap;
+    }
+
+    &__who {
+        @apply flex min-h-16 min-w-0 items-center gap-2.5 border-b border-l-[3px] border-b-theme-container-border border-l-transparent py-2 pr-4;
+
+        &--playing {
+            @apply border-l-success-main;
+        }
+    }
+
+    &__name-line {
+        @apply flex min-w-0 items-center gap-1.5;
+    }
+
+    &__tag {
+        @apply flex-none rounded-full px-1.5 text-[10px] font-semibold uppercase not-italic leading-4;
+
+        &--block {
+            @apply bg-purple-50 text-purple-main;
+        }
+    }
+
+    &__position {
+        @apply w-[30px] flex-none text-center text-xs leading-4 text-theme-fg-secondary;
+    }
+
+    &__thumb {
+        @apply h-11 w-[66px] flex-none rounded bg-theme-bg-disabled object-cover;
+    }
+
+    &__text {
+        @apply flex min-w-0 flex-col;
+    }
+
+    &__name {
+        @apply truncate text-sm font-semibold leading-5 text-theme-fg-primary;
+    }
+
+    &__caption {
+        @apply truncate text-xs leading-4 text-theme-fg-secondary;
+    }
+
+    &__cell {
+        @apply relative flex min-h-16 items-center border-b border-l border-theme-container-border;
+
+        &--today {
+            @apply bg-theme-accent-action/5;
+        }
+    }
+
+    &__in {
+        @apply relative mx-4 flex min-w-0 flex-auto items-center self-stretch;
+
+        > .calendar__track,
+        > .calendar__skip {
+            @apply flex-auto;
+        }
+    }
+
+    &__track {
+        @apply relative block h-[22px] rounded bg-theme-bg-disabled;
+
+        &--all {
+            @apply flex items-center bg-primary-300;
+        }
+    }
+
+    &__bar {
+        @apply absolute bottom-0 top-0 flex items-center overflow-hidden rounded;
+
+        &--active {
+            @apply bg-success-400;
+        }
+
+        &--upcoming {
+            @apply bg-warning-main;
+        }
+
+        &--expired {
+            @apply bg-danger-main;
+        }
+    }
+
+    &__bar-text {
+        @apply whitespace-nowrap px-4 text-xs font-bold not-italic leading-4 text-white;
+    }
+
+    &__skip {
+        @apply text-xs leading-4 text-theme-fg-secondary;
+    }
+
+    &__now-line {
+        @apply pointer-events-none absolute bottom-0 top-0 w-0 border-l-2 border-theme-accent-action;
+    }
+
+    &__month {
+        @apply grid min-w-[1000px];
+        grid-template-columns: repeat(7, minmax(120px, 1fr));
+    }
+
+    &__month-dow {
+        @apply border-b border-theme-container-border bg-theme-bg-app py-3 text-center text-xs font-semibold leading-5 text-theme-fg-secondary;
+    }
+
+    &__month-day {
+        @apply flex min-h-[150px] flex-col gap-1.5 border-b border-r border-theme-container-border p-2.5;
+
+        &:nth-child(7n + 14) {
+            @apply border-r-0;
+        }
+
+        &--out {
+            @apply bg-theme-bg-app;
+
+            .calendar__month-date {
+                @apply font-semibold text-theme-fg-faint;
+            }
+        }
+
+        &--today {
+            @apply bg-theme-accent-action/[0.07] shadow-[inset_0_0_0_1px] shadow-theme-accent-action;
+
+            .calendar__month-date {
+                @apply text-theme-accent-action;
+            }
+        }
+    }
+
+    &__month-date {
+        @apply text-sm font-bold leading-5 text-theme-fg-primary;
+    }
+
+    &__chips {
+        @apply flex flex-auto flex-col gap-1;
+    }
+
+    &__chip {
+        @apply block truncate rounded-sm px-2 py-0.5 text-xs font-bold leading-5 text-white;
+
+        &--active {
+            @apply bg-success-400;
+        }
+
+        &--upcoming {
+            @apply bg-warning-main;
+        }
+
+        &--expired {
+            @apply bg-danger-main;
+        }
+    }
+
+    &__more {
+        @apply mt-auto rounded px-1.5 py-0.5 text-center text-xs leading-4 text-theme-fg-secondary underline decoration-transparent underline-offset-2 transition-colors hover:bg-theme-bg-disabled hover:text-theme-accent-action hover:decoration-current;
+
+        &--open {
+            @apply bg-theme-bg-disabled text-theme-accent-action decoration-current;
+        }
+    }
+
+    &__pop {
+        @apply flex max-h-[350px] w-[300px] flex-col gap-2.5 overflow-y-auto rounded border border-theme-container-border bg-theme-bg-surface px-3 py-2.5 shadow-lg;
+    }
+
+    &__pop-head {
+        @apply flex flex-col gap-1;
+
+        b {
+            @apply text-sm font-bold leading-5 text-theme-fg-primary;
+        }
+
+        small {
+            @apply text-xs leading-4 text-theme-fg-secondary;
+        }
+    }
+
+    &__pop-group {
+        @apply flex flex-col gap-1;
+    }
+
+    &__pop-group-head {
+        @apply flex items-baseline justify-between gap-2;
+
+        small {
+            @apply flex-none text-[10px] leading-3 text-theme-fg-secondary;
+        }
+    }
+
+    &__pop-group-name {
+        @apply inline-flex min-w-0 items-center gap-1 text-xs font-bold leading-[18px] text-theme-fg-primary;
+
+        b {
+            @apply truncate;
+        }
+    }
+
+    &__pop-time {
+        @apply not-italic;
+
+        &--active {
+            @apply text-success-400;
+        }
+
+        &--upcoming {
+            @apply text-warning-400;
+        }
+
+        &--expired {
+            @apply text-danger-main;
+        }
+    }
+
+    &__pop-item {
+        @apply flex h-10 items-center gap-2.5 py-1;
+    }
+
+    &__pop-position {
+        @apply w-5 flex-none text-center text-xs font-bold leading-5 text-theme-fg-secondary;
+    }
+
+    &__pop-thumb {
+        @apply h-full w-12 flex-none rounded bg-theme-bg-disabled object-cover;
+    }
+
+    &__pop-name {
+        @apply min-w-0 truncate text-xs font-medium leading-[18px] text-theme-fg-primary;
+    }
+}

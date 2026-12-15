@@ -1,0 +1,87 @@
+:host {
+    @apply block shrink-0;
+}
+
+.zone-item {
+    @apply flex flex-col rounded-md border border-gray-200 bg-white p-4 transition-colors duration-300;
+
+    &:hover:not(&--active) {
+        @apply bg-primary-30;
+    }
+
+    &--active {
+        @apply border-accent-main;
+    }
+
+    &__row {
+        @apply flex w-full cursor-pointer items-center gap-[10px] border-none bg-transparent p-0 text-left;
+    }
+
+    &__body {
+        @apply grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out;
+
+        &--open {
+            @apply grid-rows-[1fr];
+        }
+    }
+
+    &__body-inner {
+        @apply invisible min-h-0 overflow-hidden opacity-0 transition-[opacity,visibility] duration-300 ease-in-out;
+    }
+
+    &__body--open &__body-inner {
+        @apply visible opacity-100;
+    }
+
+    &__content {
+        @apply pt-4;
+    }
+
+    &__swatch {
+        @apply size-10 shrink-0 rounded border border-primary-400 bg-zone-swatch;
+    }
+
+    &__text {
+        @apply flex min-w-0 flex-1 flex-col justify-center;
+    }
+
+    &__name {
+        @apply truncate text-sm font-semibold leading-5 text-primary-main;
+    }
+
+    &__subtitle {
+        @apply truncate text-xs leading-5 text-primary-600;
+
+        &--assigned {
+            @apply text-accent-main;
+        }
+    }
+}
+
+:host-context(.dark) .zone-item {
+    @apply border-theme-container-border bg-theme-bg-surface;
+
+    &:hover:not(.zone-item--active) {
+        @apply bg-theme-bg-active;
+    }
+
+    &--active {
+        @apply border-theme-accent-action;
+    }
+
+    &__swatch {
+        @apply border-theme-container-border;
+    }
+
+    &__name {
+        @apply text-theme-fg-primary;
+    }
+
+    &__subtitle {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__subtitle--assigned {
+        @apply text-theme-accent-action;
+    }
+}

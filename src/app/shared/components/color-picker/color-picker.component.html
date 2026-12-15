@@ -1,0 +1,48 @@
+<div class="color-picker" data-testid="color-picker">
+    <div
+        class="color-picker__area"
+        [style.background]="areaBackground()"
+        data-testid="color-picker-area"
+        (pointerdown)="onAreaDown($event)">
+        <span
+            class="color-picker__handle"
+            [style.left.%]="saturation() * 100"
+            [style.top.%]="(1 - brightness()) * 100"></span>
+    </div>
+    <div
+        class="color-picker__slider"
+        [style.background]="hueGradient"
+        data-testid="color-picker-hue"
+        (pointerdown)="onHueDown($event)">
+        <span class="color-picker__handle" [style.left.%]="(hue() / 360) * 100"></span>
+    </div>
+    <div class="color-picker__slider color-picker__slider--alpha" data-testid="color-picker-alpha">
+        <span class="color-picker__fill" [style.background]="alphaGradient()"></span>
+        <span class="color-picker__handle" style="left: 100%"></span>
+    </div>
+    <div class="color-picker__row">
+        <button
+            type="button"
+            class="color-picker__dropper"
+            [disabled]="!isEyeDropperSupported"
+            data-testid="color-picker-dropper"
+            (click)="onEyeDropper()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path
+                    d="M20.7 3.3a2.4 2.4 0 0 0-3.4 0l-3 3-1-1-1.4 1.4 1 1L4 15.6V20h4.4l8.9-8.9 1 1 1.4-1.4-1-1 3-3a2.4 2.4 0 0 0 0-3.4Z"
+                    stroke-width="1.6"
+                    stroke-linejoin="round" />
+            </svg>
+        </button>
+        <div class="color-picker__field">
+            <input
+                class="color-picker__hex"
+                maxlength="7"
+                [value]="hexDigits()"
+                data-testid="color-picker-hex"
+                (focus)="pickStart.emit()"
+                (change)="onHexChange($event)" />
+            <span class="color-picker__opacity">100 %</span>
+        </div>
+    </div>
+</div>

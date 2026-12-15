@@ -1,0 +1,24 @@
+@if (dropdown()?.activeFilterChips()?.length) {
+    <div class="advertiser-filter-chips" data-testid="advertiser-filter-chips">
+        @for (chip of dropdown()!.activeFilterChips(); track chip.option) {
+            <span
+                class="filter-chip"
+                [style.--chip-color]="chipColor(chip.groupLabel)"
+                [style.--chip-bg]="chipBackground(chip.groupLabel)">
+                @if (chip.groupLabel) {
+                    <span class="filter-chip__group">{{ chip.groupLabel }}:</span>
+                }
+                <span>{{ chip.label }}</span>
+                <button
+                    class="filter-chip__remove"
+                    type="button"
+                    (click)="dropdown()!.onRemoveFilter(chip.option)">
+                    &times;
+                </button>
+            </span>
+        }
+        <button class="filter-chip__clear-all" type="button" (click)="dropdown()!.onClearAll()">
+            Clear All
+        </button>
+    </div>
+}

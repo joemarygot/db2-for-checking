@@ -1,0 +1,262 @@
+:host {
+    @apply block h-full min-h-0;
+}
+
+.set-installation {
+    @apply grid h-full min-h-0 w-full grid-cols-1 items-start gap-5 overflow-y-auto p-1 pr-2 lg:grid-cols-[minmax(380px,1fr)_minmax(0,2.4fr)];
+
+    &__card {
+        @apply box-border flex min-w-0 flex-col gap-4 rounded-lg border border-theme-container-border bg-theme-bg-surface p-5;
+    }
+
+    &__calendar {
+        @apply gap-5;
+    }
+
+    &__head {
+        @apply flex flex-wrap items-center justify-between gap-3;
+    }
+
+    &__head-title {
+        @apply flex items-center gap-2;
+    }
+
+    &__h3 {
+        @apply m-0 text-base font-bold leading-6 text-theme-fg-primary;
+    }
+
+    &__meta {
+        @apply text-xs leading-5 text-theme-fg-secondary;
+    }
+
+    &__hint {
+        @apply m-0;
+    }
+
+    &__btn-label {
+        @apply inline-flex items-center gap-2 px-2;
+    }
+
+    &__poprel {
+        @apply relative;
+    }
+
+    &__pop {
+        @apply absolute right-0 top-[calc(100%+4px)] z-30 w-[320px] rounded-lg shadow-lg;
+    }
+
+    &__lics {
+        @apply flex flex-col rounded border border-theme-container-border;
+    }
+
+    &__all {
+        @apply flex items-center gap-2.5 bg-theme-bg-app px-3 py-2.5;
+
+        ::ng-deep .checkbox__label,
+        ::ng-deep label {
+            @apply text-xs font-bold leading-5 text-theme-fg-secondary;
+        }
+    }
+
+    &__lic {
+        @apply flex min-h-12 items-center justify-between gap-3 border-t border-theme-container-border px-3 py-2;
+
+        &--on {
+            @apply bg-accent-50;
+        }
+    }
+
+    &__pick {
+        @apply min-w-0 flex-1;
+
+        ::ng-deep label,
+        ::ng-deep .checkbox__label {
+            @apply truncate text-sm font-semibold leading-5 text-theme-fg-primary;
+        }
+    }
+
+    &__date {
+        @apply inline-flex h-8 items-center gap-2 whitespace-nowrap rounded border border-theme-fg-secondary bg-theme-bg-surface px-2.5 text-xs leading-5 text-theme-fg-secondary;
+
+        &:hover {
+            @apply border-theme-accent-action text-theme-accent-action;
+        }
+
+        &--set {
+            @apply font-semibold text-theme-fg-primary;
+        }
+    }
+
+    &__alert {
+        @apply flex items-center gap-2 rounded bg-danger-50 px-3 py-2.5 text-xs leading-5 text-danger-main;
+    }
+
+    &__nav-group {
+        @apply flex flex-wrap items-center gap-4;
+    }
+
+    &__nav-row {
+        @apply flex items-center gap-3;
+    }
+
+    &__nav {
+        @apply inline-flex h-8 w-8 items-center justify-center rounded border border-theme-fg-secondary bg-theme-bg-surface text-theme-fg-primary;
+
+        &--prev svg {
+            @apply -scale-x-100;
+        }
+
+        &:hover {
+            @apply border-theme-accent-action text-theme-accent-action;
+        }
+    }
+
+    &__month {
+        @apply m-0 min-w-[168px] text-center text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+
+    &__today {
+        @apply inline-flex h-8 items-center rounded border border-theme-fg-secondary bg-theme-bg-surface px-3 text-xs font-medium text-theme-fg-primary;
+
+        &:hover {
+            @apply border-theme-accent-action text-theme-accent-action;
+        }
+    }
+
+    &__legend {
+        @apply flex flex-wrap gap-2.5 text-xs font-medium leading-4 text-theme-fg-primary;
+
+        > span {
+            @apply inline-flex items-center gap-[5px];
+        }
+
+        i {
+            @apply box-border h-4 w-4 rounded border border-dashed;
+            border-color: var(--status-color);
+            background: color-mix(in srgb, var(--status-color) 12%, transparent);
+        }
+    }
+
+    &__status {
+        &--mine {
+            --status-color: theme('colors.accent.base');
+            --status-dark: theme('colors.accent.base');
+
+            i {
+                @apply border-solid bg-gradient-sunset-diagonal #{!important};
+            }
+        }
+
+        &--scheduled {
+            --status-color: theme('colors.information.main');
+            --status-dark: theme('colors.information.600');
+        }
+
+        &--overdue {
+            --status-color: theme('colors.danger.main');
+            --status-dark: theme('colors.danger.600');
+        }
+
+        &--installed {
+            --status-color: theme('colors.success.main');
+            --status-dark: theme('colors.success.600');
+        }
+    }
+
+    &__grid {
+        @apply flex flex-col overflow-hidden rounded border border-theme-container-border;
+    }
+
+    &__dows,
+    &__days {
+        @apply grid grid-cols-7;
+    }
+
+    &__dows {
+        @apply py-5 text-center text-base font-bold leading-6 text-theme-fg-primary;
+    }
+
+    &__days {
+        @apply auto-rows-[minmax(107px,1fr)] gap-px border-t border-theme-container-border bg-theme-container-border;
+    }
+
+    &__day {
+        @apply flex min-w-0 cursor-pointer flex-col items-stretch gap-[5px] overflow-hidden bg-theme-bg-surface px-4 py-2.5 text-left text-theme-fg-primary;
+
+        &--other {
+            @apply bg-theme-bg-app;
+        }
+
+        &:hover:not(:disabled) {
+            @apply bg-primary-50;
+        }
+
+        &--on {
+            box-shadow: inset 0 0 0 1px var(--accent-action);
+        }
+
+        &--past {
+            @apply cursor-default;
+        }
+
+        &:focus-visible {
+            @apply outline outline-2 -outline-offset-2 outline-accent-base;
+        }
+    }
+
+    &__day-num {
+        @apply min-h-5 self-start text-base font-bold leading-5;
+
+        .set-installation__day--past & {
+            @apply text-theme-fg-faint;
+        }
+
+        .set-installation__day--today & {
+            @apply -ml-1.5 box-border min-w-5 rounded-[21px] bg-gradient-sunset-diagonal px-1.5 text-center text-white;
+        }
+    }
+
+    &__tag {
+        @apply flex min-w-0 items-center justify-center gap-[5px] rounded border border-dashed px-2 py-[3px] text-[10px] font-bold leading-3;
+        border-color: var(--status-color);
+        color: var(--status-color);
+        background: color-mix(in srgb, var(--status-color) 12%, transparent);
+
+        &.set-installation__status--mine {
+            @apply border-solid border-transparent bg-gradient-sunset-diagonal text-white;
+            background-origin: border-box;
+        }
+    }
+
+    &__tag-name {
+        @apply min-w-0 truncate;
+    }
+
+    &__tag-n {
+        @apply inline-flex shrink-0 items-center gap-1 rounded-[10px] px-1 text-white;
+        background: var(--status-dark);
+
+        .set-installation__status--mine & {
+            @apply bg-white/25;
+        }
+    }
+
+    &__more {
+        @apply text-[10px] font-semibold leading-3 text-theme-accent-action;
+    }
+}
+
+:host-context(.dark) {
+    .set-installation__lic--on {
+        background: color-mix(in srgb, var(--accent-action) 10%, transparent);
+    }
+
+    .set-installation__all ::ng-deep label,
+    .set-installation__pick ::ng-deep label {
+        @apply text-theme-fg-primary;
+    }
+
+    .set-installation__day:hover:not(:disabled) {
+        @apply bg-white/10;
+    }
+}

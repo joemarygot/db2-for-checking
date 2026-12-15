@@ -1,0 +1,356 @@
+<div
+    class="channel-preview"
+    [class.channel-preview--stacked]="isLayoutStacked()"
+    data-testid="channel-preview">
+    <div class="channel-preview__library" data-testid="channel-preview-library">
+        <div class="channel-preview__head" data-testid="channel-preview-head">
+            <div class="channel-preview__head-title" data-testid="channel-preview-head-title">
+                <p class="channel-preview__title">Preview Content</p>
+                <span class="channel-preview__subtitle">
+                    Review the contents you've selected before finalizing your channel.
+                </span>
+            </div>
+
+            @if (items().length > 0) {
+                <div class="channel-preview__actions" data-testid="channel-preview-actions">
+                    @if (isDraggable()) {
+                        <ntv-button
+                            variant="secondary"
+                            size="xl"
+                            data-testid="channel-preview-cancel-reorder"
+                            (buttonClick)="cancelReorder()">
+                            Cancel
+                        </ntv-button>
+                        <ntv-button
+                            variant="primary"
+                            size="xl"
+                            [disabled]="!hasOrderChanged()"
+                            data-testid="channel-preview-save-order"
+                            (buttonClick)="saveOrder()">
+                            Save Order
+                        </ntv-button>
+                    } @else {
+                        <ntv-button
+                            variant="secondary"
+                            size="xl"
+                            data-testid="channel-preview-reorder"
+                            (buttonClick)="toggleReorder()">
+                            Reorder Contents
+                        </ntv-button>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (items().length > 0) {
+            <div
+                class="channel-preview__gallery"
+                [class.channel-preview__gallery--draggable]="isDraggable()"
+                data-testid="channel-preview-gallery">
+                <app-channel-library-gallery
+                    [items]="galleryItems()"
+                    [galleryColumns]="thumbnailColumns()"
+                    [draggable]="isDraggable()"
+                    [clickable]="!isDraggable()"
+                    [selectable]="false"
+                    [multiSelect]="false"
+                    [hoverSelect]="false"
+                    [hoverEffects]="false"
+                    [showThumbnailTag]="true"
+                    [showDuration]="true"
+                    [showActionButtons]="false"
+                    [showEditButton]="false"
+                    [showDeleteButton]="false"
+                    [menuOptionVisible]="false"
+                    [showFooter]="false"
+                    [showMetadata]="false"
+                    [showLabels]="true"
+                    [thumbnailConfig]="galleryThumbnailConfig"
+                    (itemClick)="onGalleryItemClick($event)"
+                    (reorder)="onGalleryReorder($event)">
+                </app-channel-library-gallery>
+            </div>
+        } @else {
+            <div class="channel-preview__empty-state" data-testid="channel-preview-empty-state">
+                <p>No content selected. Please go back and select content.</p>
+            </div>
+        }
+    </div>
+
+    @if (activeCarouselItem(); as active) {
+        <div class="channel-preview__overview" data-testid="channel-preview-overview">
+            <div
+                class="channel-preview__media"
+                [style.height]="customMainPanelHeight()"
+                data-testid="channel-preview-media">
+                @if (active.type === 'video') {
+                    @if (active.url) {
+                        <video
+                            class="channel-preview__media-asset"
+                            [src]="active.url"
+                            [poster]="active.thumbnail || ''"
+                            [muted]="true"
+                            autoplay
+                            playsinline
+                            (ended)="onVideoEnded()"></video>
+                    }
+                } @else if (active.url || active.thumbnail) {
+                    <img
+                        class="channel-preview__media-asset"
+                        [src]="active.url || active.thumbnail"
+                        [alt]="active.name" />
+                }
+
+                <div class="channel-preview__media-badges">
+                    <ntv-tag
+                        size="sm"
+                        [variant]="active.type === 'video' ? 'video' : 'image'"
+                        [label]="previewMediaTypeLabel().toUpperCase()">
+                    </ntv-tag>
+
+                    <span class="channel-preview__media-duration">
+                        <span
+                            class="channel-preview__media-duration-icon"
+                            [innerHTML]="mediaClockIcon"
+                            aria-hidden="true"></span>
+                        {{ mediaDurationLabel() }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="channel-preview__content" data-testid="channel-preview-content">
+                <div class="channel-preview__content-header">
+                    <div class="channel-preview__content-title-group">
+                        <h3
+                            class="channel-preview__content-title"
+                            [attr.title]="previewContentTitle()">
+                            {{ previewContentTitle() }}
+                        </h3>
+
+                        @if (previewUploader() || previewUploadedAt()) {
+                            <span
+                                class="channel-preview__uploader"
+                                data-testid="channel-preview-uploader">
+                                @if (previewUploader()) {
+                                    <span class="channel-preview__uploader-icon"></span>
+                                    <span class="channel-preview__uploader-name">
+                                        {{ previewUploader() }}
+                                    </span>
+                                }
+                                @if (previewUploader() && previewUploadedAt()) {
+                                    <span>·</span>
+                                }
+                                @if (previewUploadedAt(); as uploadedAt) {
+                                    <span class="channel-preview__uploader-date">
+                                        {{ uploadedAt | date: 'MMM d, y' }}
+                                    </span>
+                                }
+                            </span>
+                        }
+                    </div>
+
+                    <div class="channel-preview__content-aside">
+                        <button
+                            type="button"
+                            class="channel-preview__fab"
+                            aria-label="Open"
+                            [disabled]="!canOpenActiveItem()"
+                            [attr.title]="
+                                canOpenActiveItem()
+                                    ? 'Open content page'
+                                    : 'Available once the channel is created'
+                            "
+                            (click)="openActiveItem()"
+                            data-testid="channel-preview-open-content">
+                            <span
+                                class="channel-preview__icon channel-preview__icon--10"
+                                [innerHTML]="openItemIcon"
+                                aria-hidden="true"></span>
+                        </button>
+                        <span class="channel-preview__content-meta-size">
+                            {{ getDisplaySize(active) }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="channel-preview__info-card" data-testid="channel-preview-info-card">
+                    <div class="channel-preview__info-header">
+                        <span class="channel-preview__content-subtitle">
+                            <span
+                                class="channel-preview__icon channel-preview__icon--20"
+                                [innerHTML]="channelGlobeIcon"
+                                aria-hidden="true"></span>
+                            <span class="channel-preview__content-subtitle-text">
+                                {{ channelInfo().channelName || 'Untitled Channel' }}
+                            </span>
+                        </span>
+
+                        @if (displayedGenres().length > 0) {
+                            <div class="channel-preview__genre-col">
+                                <div
+                                    #genreWrap
+                                    class="channel-preview__genre-wrap"
+                                    data-testid="channel-preview-genres">
+                                    @for (
+                                        genre of visibleGenres();
+                                        track trackGenreForRow($index, genre)
+                                    ) {
+                                        <ntv-tag
+                                            class="genre-tag"
+                                            size="md"
+                                            borderRadius="md"
+                                            variant="custom"
+                                            [backgroundColor]="genre.bgColor || '#eef4fe'"
+                                            [textColor]="genre.textColor || '#0854e3'"
+                                            [style.--genre-tag-color]="genre.textColor || '#0854e3'"
+                                            [label]="genrePillLabel(genre)">
+                                        </ntv-tag>
+                                    }
+
+                                    @if (genreOverflowGenres().length > 0) {
+                                        <button
+                                            type="button"
+                                            class="channel-preview__genre-more"
+                                            appOverlayPopover
+                                            [appOverlayPopoverContent]="genrePopoverPanel"
+                                            [appOverlayPopoverOpen]="genrePopoverOpen()"
+                                            appOverlayPopoverPanelClass="channel-preview__genre-overlay-panel"
+                                            appOverlayPopoverMaxWidth="260px"
+                                            (appOverlayPopoverClosed)="closeGenrePopover()"
+                                            (click)="toggleGenrePopover($event)"
+                                            data-testid="channel-preview-genre-toggle">
+                                            +{{ genreOverflowGenres().length }} More
+                                            <svg class="channel-preview__genre-more-icon">
+                                                <use
+                                                    href="assets/icons/icons-sprite.svg#chevron-right"></use>
+                                            </svg>
+                                        </button>
+
+                                        <ng-template #genrePopoverPanel>
+                                            <div
+                                                class="channel-preview__genre-tooltip"
+                                                data-testid="channel-preview-genre-tooltip">
+                                                @for (
+                                                    genre of genreOverflowGenres();
+                                                    track trackGenreForRow($index, genre)
+                                                ) {
+                                                    <ntv-tag
+                                                        class="genre-tag"
+                                                        size="md"
+                                                        borderRadius="md"
+                                                        variant="custom"
+                                                        [backgroundColor]="
+                                                            genre.bgColor || '#eef4fe'
+                                                        "
+                                                        [textColor]="genre.textColor || '#0854e3'"
+                                                        [style.--genre-tag-color]="
+                                                            genre.textColor || '#0854e3'
+                                                        "
+                                                        [label]="genrePillLabel(genre)">
+                                                    </ntv-tag>
+                                                }
+                                            </div>
+                                        </ng-template>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (channelInfo().description) {
+                        <p
+                            class="channel-preview__description"
+                            [attr.title]="channelInfo().description">
+                            {{ channelInfo().description }}
+                        </p>
+                    }
+
+                    <div class="channel-preview__details" data-testid="channel-preview-details">
+                        <div class="channel-preview__detail">
+                            <span class="channel-preview__detail-label">
+                                <span
+                                    class="channel-preview__icon channel-preview__icon--12"
+                                    [innerHTML]="durationClockIcon"
+                                    aria-hidden="true"></span>
+                                Channel Duration
+                            </span>
+                            <span class="channel-preview__detail-value">
+                                {{ getTotalDurationLabel() }}
+                            </span>
+                        </div>
+                        <div class="channel-preview__detail">
+                            <span class="channel-preview__detail-label">
+                                <span
+                                    class="channel-preview__icon channel-preview__icon--12"
+                                    [innerHTML]="mediaSizeIcon"
+                                    aria-hidden="true"></span>
+                                Channel Size
+                            </span>
+                            <span class="channel-preview__detail-value">
+                                {{ getDisplayTotalSize() }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                @if (showDurationFooter()) {
+                    <div class="channel-preview__field" data-testid="carousel-footer-inner">
+                        <label class="channel-preview__field-label">
+                            Duration, default is {{ appDuration() }}. (Applies to non video assets)
+                        </label>
+
+                        <div
+                            class="channel-preview__field-control"
+                            data-testid="carousel-footer-input-wrap">
+                            <input
+                                class="channel-preview__field-input"
+                                type="text"
+                                autocomplete="off"
+                                [value]="durationInputDisplay()"
+                                (mousedown)="onDurationMousedown($event)"
+                                (focus)="onDurationFocus($event)"
+                                (keydown)="onDurationKeydown($event)"
+                                (input)="onDurationInput($event)"
+                                [placeholder]="durationInputPlaceholder()"
+                                inputmode="numeric"
+                                maxlength="3"
+                                aria-label="Duration in seconds"
+                                [attr.aria-invalid]="durationInputError() ? 'true' : 'false'"
+                                [disabled]="isDraggable() || isDurationLocked()"
+                                data-testid="carousel-footer-input" />
+
+                            @if (isDurationEditing()) {
+                                <button
+                                    type="button"
+                                    class="channel-preview__field-btn channel-preview__field-btn--save"
+                                    (click)="onDurationSave()"
+                                    [disabled]="!!durationInputError()"
+                                    aria-label="Save duration"
+                                    data-testid="carousel-footer-btn">
+                                    Save
+                                </button>
+                                <button
+                                    type="button"
+                                    class="channel-preview__field-btn"
+                                    (click)="onDurationCancel()"
+                                    aria-label="Cancel duration edit"
+                                    data-testid="carousel-footer-btn">
+                                    Cancel
+                                </button>
+                            }
+                        </div>
+
+                        @if (durationInputError()) {
+                            <p
+                                class="channel-preview__field-error"
+                                role="alert"
+                                data-testid="carousel-footer-duration-error">
+                                {{ durationInputError() }}
+                            </p>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

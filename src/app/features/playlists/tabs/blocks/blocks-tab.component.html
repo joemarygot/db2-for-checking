@@ -1,0 +1,85 @@
+<div class="blocks-tab" data-testid="playlists-blocks-tab-div">
+    <div
+        class="blocks-tab__toolbar"
+        data-testid="playlists-blocks-tab-toolbar-div"
+        [class.blocks-tab__toolbar--search-only]="!toolbarButtons().length">
+        <app-table-toolbar
+            [buttons]="toolbarButtons()"
+            placeholder="Search Block Name, Playlist Name or Dealer Name"
+            (export)="onExport()"
+            (searchValueChange)="searchKey.set($event)" />
+    </div>
+    <div
+        class="blocks-tab__table main-table-container main-table-container--no-margin"
+        data-testid="playlists-blocks-tab-table-div">
+        <app-table
+            tableTitle="Block Data"
+            tableHeaderHeight="md"
+            newColumnSortOrder="desc"
+            [columns]="tableColumns"
+            [showItemCount]="true"
+            [sortArrows]="true"
+            [stickySortOrder]="true"
+            [tableHeight]="tableHeight()"
+            [totalDataLength]="pagination().totalCount"
+            [loading]="isLoadingBlocks()"
+            [loadingOverlay]="(isPaginating() || isFiltering()) && !isLoadingBlocks()"
+            [data]="blockData()"
+            [maxVisibleActions]="1"
+            (actionClick)="onTableAction($event)"
+            (cellClick)="onCellClick($event)"
+            (showMoreRequested)="onShowMoreRequested()"
+            (tableStateChange)="onTableStateChange($event)">
+            <ng-template ntvTableCell="playlistName" let-row="row">
+                @if (row.playlists.length === 0) {
+                    —
+                } @else {
+                    <span
+                        class="blocks-tab__playlists"
+                        data-testid="playlists-blocks-tab-playlists-span">
+                        @for (playlist of row.playlists; track playlist.id) {
+                            <span class="blocks-tab__playlist">
+                                <span
+                                    class="blocks-tab__link"
+                                    data-testid="playlists-blocks-tab-playlist-link-span"
+                                    (click)="onPlaylistClick(playlist)">
+                                    {{ playlist.name }}
+                                </span>
+                            </span>
+                        }
+                    </span>
+                }
+            </ng-template>
+        </app-table>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteConfirmationModal()) {
+    <app-confirmation-modal
+        type="warning"
+        title="Delete Block"
+        message="Are you sure you want to delete this block?"
+        confirmText="Delete"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isVisible]="showDeleteConfirmationModal()"
+        [isLoading]="isDeletingBlock()"
+        (confirm)="onConfirmDelete()"
+        (cancel)="onCancelDelete()"
+        (modalClose)="onCancelDelete()" />
+}
+
+<!-- Result Confirmation Modal -->
+@if (showResultModal()) {
+    <app-confirmation-modal
+        confirmText="Close"
+        [isVisible]="showResultModal()"
+        [type]="modalConfig().type"
+        [title]="modalConfig().title"
+        [message]="modalConfig().message"
+        [primaryConfirm]="true"
+        (confirm)="onResultModalClose()"
+        (modalClose)="onResultModalClose()" />
+}

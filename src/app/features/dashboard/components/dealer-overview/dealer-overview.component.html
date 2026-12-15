@@ -1,0 +1,334 @@
+<div class="dealer-overview layout-spacing" data-testid="dealer-overview">
+    <div class="dealer-overview__header" data-testid="dealer-overview-header">
+        <div data-testid="dealer-overview-heading">
+            <h1 class="dealer-overview__title">Welcome Dealer!</h1>
+            <p class="dealer-overview__subtitle">This is your dealer overview account</p>
+        </div>
+        <p class="dealer-overview__date">{{ today | date: 'EEEE, MMMM d, yyyy' }}</p>
+    </div>
+
+    @if (hasError()) {
+        <p class="dealer-overview__error" data-testid="dealer-overview-error">
+            The dashboard could not be loaded. Reload the page to try again.
+        </p>
+    }
+
+    <div class="dealer-overview__row" data-testid="dealer-overview-summary">
+        @if (isLoading()) {
+            @for (item of [1, 2, 3]; track item) {
+                <app-stats-card [isLoading]="true" />
+            }
+        } @else {
+            @for (card of summaryCards(); track card.title) {
+                <app-stats-card [statsData]="card" [hasTotal]="true" />
+            }
+        }
+    </div>
+
+    <div class="dealer-overview__split" data-testid="dealer-overview-growth">
+        <app-dealer-network-chart class="dealer-overview__wide" />
+
+        <section class="dealer-overview__card" data-testid="dealer-overview-attention">
+            <div data-testid="dealer-overview-attention-heading">
+                <h2 class="dealer-overview__card-title">Needs your attention</h2>
+                <p class="dealer-overview__meta">Issues to fix, most urgent first.</p>
+            </div>
+            @if (isLoading()) {
+                @for (item of [1, 2, 3]; track item) {
+                    <ntv-skeleton width="100%" height="74px" borderRadius="6px" />
+                }
+            } @else {
+                @for (item of attentionItems(); track item.key) {
+                    <div class="attention-row" data-testid="dealer-overview-attention-row">
+                        <span class="dealer-tile dealer-tile--danger">
+                            <svg class="dealer-tile__icon">
+                                <use [attr.href]="spritePath + '#' + item.icon"></use>
+                            </svg>
+                        </span>
+                        <span class="attention-row__text">
+                            <span class="attention-row__title">{{ item.title }}</span>
+                            <span class="attention-row__description">{{ item.description }}</span>
+                        </span>
+                        <button type="button" class="dealer-cta" (click)="showPanel(item.key)">
+                            {{ item.actionLabel }}
+                            <svg class="dealer-cta__icon">
+                                <use [attr.href]="spritePath + '#chevron-right'"></use>
+                            </svg>
+                        </button>
+                    </div>
+                } @empty {
+                    <p class="dealer-overview__clear">All clear. Nothing needs you right now.</p>
+                }
+            }
+        </section>
+    </div>
+
+    <div class="dealer-overview__split" data-testid="dealer-overview-activity">
+        <div class="dealer-overview__column dealer-overview__wide">
+            <div class="dealer-overview__row" data-testid="dealer-overview-insights">
+                @for (card of insightCards(); track card.title) {
+                    @if (card.route) {
+                        <a
+                            class="insight-card"
+                            [routerLink]="card.route"
+                            data-testid="dealer-overview-insight">
+                            <ng-container
+                                [ngTemplateOutlet]="insightBody"
+                                [ngTemplateOutletContext]="{ $implicit: card }" />
+                        </a>
+                    } @else {
+                        <button
+                            type="button"
+                            class="insight-card"
+                            data-testid="dealer-overview-insight"
+                            (click)="onMissingPage()">
+                            <ng-container
+                                [ngTemplateOutlet]="insightBody"
+                                [ngTemplateOutletContext]="{ $implicit: card }" />
+                        </button>
+                    }
+                }
+            </div>
+
+            <app-dealer-ad-plays [advertiserTotal]="data()?.summary?.advertisers?.total ?? null" />
+        </div>
+
+        <div class="dealer-overview__column">
+            <section class="dealer-overview__card" data-testid="dealer-overview-licenses">
+                <div class="dealer-overview__card-header">
+                    <div data-testid="dealer-overview-licenses-heading">
+                        <h2 class="dealer-overview__card-title">License status</h2>
+                        <p class="dealer-overview__meta">
+                            {{ licenseTotals().total }} active licenses · Last updated
+                            {{ data()?.licensesUpdatedAt | date: 'h:mm a' }}
+                        </p>
+                    </div>
+                    <a class="dealer-cta" routerLink="/licenses">
+                        View licenses
+                        <svg class="dealer-cta__icon">
+                            <use [attr.href]="spritePath + '#chevron-right'"></use>
+                        </svg>
+                    </a>
+                </div>
+
+                @if (isLoading()) {
+                    <ntv-skeleton width="100%" height="170px" borderRadius="8px" />
+                } @else {
+                    <div class="license-gauge" data-testid="dealer-overview-gauge">
+                        <div class="license-gauge__chart">
+                            <svg class="license-gauge__svg" viewBox="0 0 200 200">
+                                <path class="license-gauge__track" [attr.d]="gaugeTrack" />
+                                @for (slice of licenseSlices(); track slice.key) {
+                                    @if (slice.path) {
+                                        <path
+                                            [attr.class]="
+                                                'license-gauge__segment license-gauge__segment--' +
+                                                slice.key
+                                            "
+                                            [attr.d]="slice.path" />
+                                    }
+                                }
+                            </svg>
+                            <span class="license-gauge__center">
+                                <b class="license-gauge__percent">{{ licenseTotals().percent }}%</b>
+                                <span class="dealer-overview__meta">Active</span>
+                            </span>
+                        </div>
+                        <div class="license-gauge__tiles">
+                            @for (slice of licenseSlices(); track slice.key) {
+                                <div
+                                    [class]="'license-tile license-tile--' + slice.key"
+                                    data-testid="dealer-overview-license-tile">
+                                    <span class="license-tile__label">{{ slice.label }}</span>
+                                    <b class="license-tile__value">{{ slice.value }}</b>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <p class="dealer-overview__subheading">
+                        {{ offlineRows().length ? 'Offline licenses' : 'All licenses are active' }}
+                    </p>
+                    @for (row of offlineRows(); track row.key) {
+                        <div class="offline-row" data-testid="dealer-overview-offline-row">
+                            <span class="dealer-tile dealer-tile--danger">
+                                <svg class="dealer-tile__icon">
+                                    <use [attr.href]="spritePath + '#wifi-slash'"></use>
+                                </svg>
+                            </span>
+                            <span class="offline-row__text">
+                                <span class="offline-row__name">{{ row.title }}</span>
+                                <span
+                                    class="offline-row__status"
+                                    [class.offline-row__status--warning]="row.isRestarting"
+                                    >{{ row.status }}</span
+                                >
+                            </span>
+                            @if (row.hasFailed) {
+                                <button
+                                    type="button"
+                                    class="dealer-ghost"
+                                    (click)="contactSupport(row.hostLocationId)">
+                                    Contact support
+                                </button>
+                            }
+                            <button
+                                type="button"
+                                class="dealer-ghost"
+                                [disabled]="row.isRestarting"
+                                (click)="restart(row.hostLocationId)">
+                                {{ row.actionLabel }}
+                            </button>
+                        </div>
+                    }
+                }
+            </section>
+
+            <section
+                class="dealer-overview__card dealer-overview__card--grow"
+                data-testid="dealer-overview-content">
+                <div class="dealer-overview__card-header">
+                    <div data-testid="dealer-overview-content-heading">
+                        <h2 class="dealer-overview__card-title">Content Status</h2>
+                        <p class="dealer-overview__meta">
+                            What plays on each Ad license, on average
+                        </p>
+                    </div>
+                    <a class="dealer-cta" routerLink="/media-library">
+                        View Content
+                        <svg class="dealer-cta__icon">
+                            <use [attr.href]="spritePath + '#chevron-right'"></use>
+                        </svg>
+                    </a>
+                </div>
+
+                @if (content(); as content) {
+                    <p class="content-status__total">{{ content.total }} Items</p>
+                    <div class="content-status__bar" data-testid="dealer-overview-content-bar">
+                        @for (group of content.groups; track group.label) {
+                            <span
+                                [class]="group.shade"
+                                [style.flex]="group.count"
+                                [title]="group.label + ': ' + group.count"></span>
+                        }
+                    </div>
+                    <div
+                        class="content-status__legend"
+                        data-testid="dealer-overview-content-legend">
+                        @for (group of content.groups; track group.label) {
+                            <span class="content-status__item">
+                                <i [class]="'content-status__swatch ' + group.shade"></i>
+                                {{ group.label }}
+                                <b>{{ group.count }}</b>
+                            </span>
+                        }
+                    </div>
+                    <div class="content-status__lengths" data-testid="dealer-overview-lengths">
+                        <h3 class="dealer-overview__subheading">Main show playlist length</h3>
+                        <div class="content-status__length-grid">
+                            @for (length of content.lengths; track length.label) {
+                                <div class="content-status__length">
+                                    <span class="dealer-overview__meta">{{ length.label }}</span>
+                                    <b>{{ length.value }}</b>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                } @else {
+                    <ntv-skeleton width="100%" height="150px" borderRadius="8px" />
+                }
+            </section>
+        </div>
+    </div>
+</div>
+
+<ng-template #insightBody let-card>
+    <span class="insight-card__head">
+        <span class="dealer-tile dealer-tile--info">
+            <svg class="dealer-tile__icon">
+                <use [attr.href]="spritePath + '#' + card.icon"></use>
+            </svg>
+        </span>
+        <span class="insight-card__title">{{ card.title }}</span>
+        <svg class="insight-card__arrow">
+            <use [attr.href]="spritePath + '#chevron-right'"></use>
+        </svg>
+    </span>
+    <span class="insight-card__signal">
+        <svg class="insight-card__spark">
+            <use [attr.href]="spritePath + '#sparkles'"></use>
+        </svg>
+        {{ card.headline }}
+    </span>
+    <span class="insight-card__metrics">
+        @for (metric of card.metrics; track metric.label) {
+            <span class="insight-card__metric">
+                <b [class]="'insight-card__value insight-card__value--' + metric.tone">{{
+                    metric.value
+                }}</b>
+                <span class="dealer-overview__meta">{{ metric.label }}</span>
+            </span>
+        }
+    </span>
+</ng-template>
+
+@if (panel(); as panel) {
+    <ntv-modal
+        [isVisible]="true"
+        (modalClose)="closePanel()"
+        size="medium"
+        modalHeight="auto"
+        [showHeader]="false"
+        [showFooter]="false">
+        <app-modal-close (closed)="closePanel()" />
+        <div class="dealer-panel" data-testid="dealer-overview-panel">
+            <div class="dealer-panel__header">
+                <h2 class="dealer-panel__title">{{ panel.title }}</h2>
+                <p class="dealer-panel__meta">{{ panel.description }}</p>
+            </div>
+            <div class="dealer-panel__rows" data-testid="dealer-overview-panel-rows">
+                @for (row of panel.rows; track row.key) {
+                    <div class="dealer-panel__row" data-testid="dealer-overview-panel-row">
+                        <div>
+                            <p class="dealer-panel__row-title">{{ row.title }}</p>
+                            <p
+                                [class]="
+                                    'dealer-panel__row-text dealer-panel__row-text--' + row.tone
+                                ">
+                                {{ row.description }}
+                            </p>
+                        </div>
+                        <div class="dealer-panel__buttons">
+                            @if (row.needsSupport) {
+                                <button
+                                    type="button"
+                                    class="dealer-ghost"
+                                    (click)="contactSupport(row.id)">
+                                    Support
+                                </button>
+                            }
+                            <button
+                                type="button"
+                                class="dealer-ghost"
+                                [disabled]="row.isBusy"
+                                (click)="onPanelAction(panel.key, row)">
+                                {{ row.actionLabel }}
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+            @if (panel.footnote) {
+                <p class="dealer-panel__meta">{{ panel.footnote }}</p>
+            }
+            <div class="dealer-panel__footer">
+                <button type="button" class="dealer-cta" (click)="openPage(panel.route)">
+                    {{ panel.linkLabel }}
+                    <svg class="dealer-cta__icon">
+                        <use [attr.href]="spritePath + '#chevron-right'"></use>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </ntv-modal>
+}

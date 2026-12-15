@@ -1,0 +1,308 @@
+:host {
+    @apply flex flex-col;
+}
+
+.preview-details {
+    @apply flex flex-col;
+
+    &__container {
+        @apply flex w-full items-start gap-5 pr-5;
+    }
+
+    &__aside {
+        @apply flex w-[380px] max-w-full shrink-0 flex-col gap-5;
+    }
+
+    &__sidebar {
+        @apply relative flex w-full flex-col items-center gap-4 overflow-hidden rounded-[10px] border border-solid border-gray-200 bg-white pb-6 pt-[30px] text-center;
+
+        &::before {
+            content: '';
+            @apply absolute inset-x-0 top-0 h-24 bg-[linear-gradient(135deg,theme(colors.primary.main)_0%,theme(colors.primary.800)_60%,theme(colors.primary.700)_100%)];
+        }
+
+        ::ng-deep .avatar-uploader--sidebar .avatar-uploader__profile {
+            @apply border-4 border-solid border-white bg-primary-100 shadow-[0_0_0_2px_theme(colors.accent.base),0_4px_16px_theme(colors.primary.main/18%)];
+            width: 8.25rem !important;
+            height: 8.25rem !important;
+        }
+
+        ::ng-deep .avatar-uploader--sidebar .avatar-uploader__edit {
+            @apply -bottom-0.5 -right-0.5 h-9 w-9 border-[3px] border-solid border-white bg-accent-base shadow-none #{!important};
+        }
+
+        ::ng-deep .avatar-uploader--sidebar .avatar-uploader__edit-icon {
+            @apply h-4 w-4 #{!important};
+        }
+    }
+
+    &__avatar-wrapper {
+        @apply relative;
+
+        &--empty ::ng-deep .avatar-uploader__image {
+            @apply invisible;
+        }
+    }
+
+    &__avatar-placeholder {
+        @apply pointer-events-none absolute left-1/2 top-1/2 z-[1] h-10 w-10 -translate-x-1/2 -translate-y-1/2 fill-primary-main text-primary-main;
+    }
+
+    &__who {
+        @apply flex w-full flex-col items-center gap-1.5 px-6;
+    }
+
+    &__sidebar-title {
+        @apply w-full text-balance text-center text-xl font-bold leading-7 text-primary-main;
+    }
+
+    &__role-tag {
+        @apply inline-flex h-5 items-center rounded-md px-2 text-[10px] font-semibold leading-3 text-white;
+    }
+
+    &__sidebar-email {
+        @apply break-all text-sm leading-5 text-primary-600;
+    }
+
+    &__callout {
+        @apply mt-1 flex items-start gap-2.5 self-stretch rounded-lg bg-information-50 px-3.5 py-3 mx-5 text-left;
+    }
+
+    &__callout-icon {
+        @apply mt-0.5 h-4 w-4 shrink-0 text-information-600;
+    }
+
+    &__callout-title {
+        @apply text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__callout-text {
+        @apply mt-0.5 text-xs leading-[18px] text-primary-600;
+    }
+
+    &__main {
+        @apply flex min-w-0 flex-1 flex-col rounded-[10px] border border-solid border-gray-200 bg-white;
+    }
+
+    &__card {
+        @apply flex flex-col gap-5 p-5;
+    }
+
+    &__header {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    &__header-left {
+        @apply flex items-center gap-2.5;
+    }
+
+    &__header-icon {
+        @apply h-6 w-6 text-primary-main;
+    }
+
+    &__title {
+        @apply text-lg font-bold leading-7 text-primary-main;
+    }
+
+    &__edit-btn {
+        @apply flex h-9 items-center gap-2.5 rounded bg-primary-main px-[18px] py-2 text-sm font-semibold leading-5 text-white transition-opacity hover:opacity-90;
+    }
+
+    &__edit-icon {
+        @apply h-3.5 w-3.5;
+    }
+
+    &__form {
+        @apply grid grid-cols-2 gap-x-5 gap-y-4;
+    }
+
+    &__form-row {
+        @apply flex w-full;
+
+        &--full {
+            @apply col-span-2;
+        }
+    }
+
+    &__field {
+        @apply flex w-full flex-1 flex-col gap-1;
+    }
+
+    &__field-grid {
+        @apply grid w-full grid-cols-3 gap-2;
+
+        &--single {
+            @apply block w-full;
+        }
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-6 text-primary-600;
+    }
+
+    &__value {
+        @apply flex h-10 w-full items-center rounded border border-solid border-gray-200 bg-white px-3 py-2 text-sm leading-6 text-primary-main;
+    }
+
+    &__extra {
+        @apply flex flex-col gap-1;
+    }
+
+    &__dealers {
+        @apply overflow-hidden rounded-md border border-solid border-gray-200 bg-white;
+    }
+
+    &__dealer-row {
+        @apply grid h-11 grid-cols-[56px_2fr_1fr_1fr] items-center border-t border-solid border-gray-200 px-[14px] text-xs text-primary-main;
+
+        &--head {
+            @apply border-t-0 bg-primary-30 font-bold text-primary-600;
+        }
+    }
+
+    &__dealer-name {
+        @apply truncate pr-4 font-medium;
+    }
+
+    &__submit-section {
+        @apply flex flex-col gap-4 rounded-[10px] bg-brand-orange/[.12] p-5;
+    }
+
+    &__submit-header {
+        @apply flex gap-3;
+    }
+
+    &__submit-icon-wrapper {
+        @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-solid border-primary-main;
+    }
+
+    &__submit-icon {
+        @apply h-5 w-5 text-primary-main;
+    }
+
+    &__submit-title {
+        @apply text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__submit-description {
+        @apply text-xs leading-5 text-primary-main;
+    }
+
+    &__submit-list {
+        @apply mt-2 list-outside list-disc pl-[18px];
+    }
+
+    &__submit-list-item {
+        @apply text-xs leading-5 text-primary-main;
+    }
+
+    &__confirmation {
+        @apply flex flex-col gap-[5px] rounded-md bg-brand-orange/30 p-2.5 text-primary-main;
+    }
+
+    &__confirmation-popover {
+        @apply flex max-w-full;
+    }
+
+    &__confirmation-alert {
+        @apply flex items-center gap-1.5 text-[10px] leading-[14px] text-primary-main;
+    }
+
+    &__alert-icon {
+        @apply h-3.5 w-3.5 shrink-0 text-primary-main;
+    }
+
+    :host ::ng-deep &__confirmation-checkbox ntv-checkbox {
+        .ntv-checkbox-label {
+            @apply gap-2.5;
+        }
+
+        .ntv-checkbox-custom {
+            @apply box-border h-3.5 w-3.5 min-w-[14px] rounded-sm #{!important};
+        }
+
+        .ntv-checkbox-input:not(:checked) + .ntv-checkbox-custom {
+            @apply border border-solid border-primary-400 bg-primary-30;
+        }
+
+        .ntv-checkbox-checkmark svg {
+            @apply h-2.5 w-2.5;
+        }
+
+        .ntv-checkbox-text {
+            @apply text-xs font-semibold leading-[18px] text-primary-main opacity-100;
+        }
+    }
+
+    @media (max-width: 1280px) {
+        &__container {
+            @apply flex-col;
+        }
+
+        &__aside {
+            @apply w-full;
+        }
+    }
+}
+
+:host-context(.dark) .preview-details {
+    &__avatar-placeholder {
+        @apply fill-theme-fg-secondary text-theme-fg-secondary;
+    }
+
+    @apply bg-theme-bg-app;
+
+    &__sidebar,
+    &__main {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    &__sidebar-title,
+    &__header-icon,
+    &__title,
+    &__label,
+    &__submit-icon,
+    &__submit-title,
+    &__submit-description,
+    &__submit-list-item {
+        @apply text-theme-fg-primary;
+    }
+
+    &__sidebar-email,
+    &__callout-text {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__value,
+    &__dealers,
+    &__dealer-row {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-primary;
+    }
+
+    &__submit-section {
+        @apply border-theme-container-border bg-theme-bg-active;
+    }
+
+    &__submit-icon-wrapper {
+        @apply border-theme-fg-primary bg-theme-bg-surface;
+    }
+
+    &__confirmation {
+        @apply border-theme-container-border bg-theme-bg-app text-theme-fg-primary;
+    }
+
+    &__confirmation-alert {
+        @apply text-theme-accent-action;
+    }
+
+    &__alert-icon {
+        @apply text-theme-accent-action;
+    }
+
+    &__confirmation-checkbox ::ng-deep ntv-checkbox {
+        label,
+        .ntv-checkbox-text {
+            @apply text-theme-fg-primary;
+        }
+    }
+}

@@ -1,0 +1,21 @@
+.pagination-info {
+    @apply flex w-full items-center justify-between gap-4;
+    @apply border-primary-100 px-0 mt-5 text-[11px] font-semibold;
+
+    &__count {
+        @apply m-0 text-primary-500;
+    }
+
+    &__show-more {
+        @apply cursor-pointer border-none bg-transparent p-0 text-primary-500;
+        @apply transition-colors;
+
+        &:hover:not(:disabled) {
+            @apply text-accent-main;
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed opacity-60;
+        }
+    }
+}

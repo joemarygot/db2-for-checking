@@ -1,0 +1,22 @@
+<ol class="wizard-stepper" data-testid="wizard-stepper">
+    @for (step of steps(); track step; let index = $index) {
+        <li
+            class="wizard-stepper__node"
+            [class.wizard-stepper__node--first]="index === 0"
+            [class.wizard-stepper__node--done]="index < current()"
+            [class.wizard-stepper__node--current]="index === current()"
+            [attr.data-testid]="'wizard-stepper-step-' + index">
+            @if (index > 0) {
+                <span class="wizard-stepper__line"></span>
+            }
+            <span class="wizard-stepper__step">
+                <span
+                    class="wizard-stepper__dot"
+                    [class.wizard-stepper__dot--active]="index <= current()"
+                    >{{ index < current() ? '✓' : index + 1 }}</span
+                >
+                <span class="wizard-stepper__label">{{ step }}</span>
+            </span>
+        </li>
+    }
+</ol>

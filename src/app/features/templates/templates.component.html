@@ -1,0 +1,169 @@
+<div class="templates layout-spacing" data-testid="templates">
+    <ng-template #subNavBarContent>
+        <ntv-button
+            size="xl"
+            rounded="md"
+            variant="primary"
+            data-testid="templates-new-button"
+            (buttonClick)="showCreateDialog.set(true)">
+            <div class="templates__new-btn">
+                <span>New Template</span>
+                <svg width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + icons.plus" />
+                </svg>
+            </div>
+        </ntv-button>
+    </ng-template>
+
+    <div class="templates__grid" data-testid="templates-grid">
+        @if (isLoading()) {
+            @for (skeleton of skeletons; track skeleton) {
+                <ntv-skeleton
+                    class="templates__skeleton"
+                    variant="custom"
+                    width="100%"
+                    height="400px"
+                    borderRadius="4px" />
+            }
+        } @else {
+            @for (template of templates(); track template.id) {
+                <a
+                    class="templates__card"
+                    [routerLink]="['/templates', template.id]"
+                    data-testid="templates-card"
+                    (mouseenter)="onCardHover(template.id)"
+                    (mouseleave)="onCardLeave()">
+                    <div class="templates__thumb">
+                        <ntv-screen-template
+                            class="templates__preview"
+                            mode="preview"
+                            [zones]="template.zones"
+                            [canvasWidth]="template.canvasWidth ?? defaultCanvasWidth"
+                            [canvasHeight]="template.canvasHeight ?? defaultCanvasHeight"
+                            data-testid="templates-card-preview" />
+                        @if (hoveredId() === template.id) {
+                            <app-template-screen
+                                class="templates__sample"
+                                mode="sample"
+                                [template]="template.screen"
+                                [samples]="samples"
+                                [fillAllZones]="true"
+                                [showCaptions]="false"
+                                data-testid="templates-card-sample" />
+                        }
+                    </div>
+
+                    <div class="templates__body" data-testid="templates-card-body">
+                        <div class="templates__header" data-testid="templates-card-header">
+                            <h3 class="templates__name" data-testid="templates-card-name">
+                                {{ template.name }}
+                            </h3>
+                            <button
+                                type="button"
+                                class="templates__menu-btn"
+                                [title]="labels.menu"
+                                data-testid="templates-card-menu-button"
+                                (click)="onMenuToggle($event, menu)">
+                                <svg width="16" height="16">
+                                    <use [attr.href]="spritePath + '#' + icons.ellipsis" />
+                                </svg>
+                            </button>
+                            <ntv-popover #menu placement="bottom-end" [offset]="8">
+                                <div class="templates-menu" data-testid="templates-card-menu">
+                                    @for (item of cardActions; track item.action) {
+                                        @let blockedReason =
+                                            item.action === 'delete'
+                                                ? template.deleteBlockedReason
+                                                : null;
+                                        <div
+                                            class="templates-menu__item"
+                                            [class.templates-menu__item--danger]="item.isDanger"
+                                            [class.templates-menu__item--disabled]="blockedReason"
+                                            [attr.data-testid]="item.testId"
+                                            (click)="
+                                                onCardAction($event, template, item.action, menu)
+                                            ">
+                                            <svg
+                                                class="templates-menu__icon"
+                                                width="14"
+                                                height="14">
+                                                <use [attr.href]="spritePath + '#' + item.icon" />
+                                            </svg>
+                                            <div class="templates-menu__text">
+                                                <span class="templates-menu__label">{{
+                                                    item.label
+                                                }}</span>
+                                                @if (blockedReason) {
+                                                    <span
+                                                        class="templates-menu__reason"
+                                                        data-testid="templates-card-menu-delete-reason"
+                                                        >{{ blockedReason }}</span
+                                                    >
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </ntv-popover>
+                        </div>
+                        <p class="templates__description" data-testid="templates-card-description">
+                            {{ template.description || '—' }}
+                        </p>
+                        <div class="templates__usage" data-testid="templates-card-usage">
+                            <span class="templates__usage-dot"></span>
+                            <span>
+                                Used in {{ template.screenCount }}
+                                {{ template.screenCount === 1 ? 'Screen' : 'Screens' }}
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            } @empty {
+                <p class="templates__empty" data-testid="templates-empty">
+                    No templates available.
+                </p>
+            }
+        }
+    </div>
+</div>
+
+@if (showCreateDialog()) {
+    <app-create-template-dialog
+        (closed)="showCreateDialog.set(false)"
+        (create)="onCreate($event)" />
+}
+
+@if (pendingDelete()) {
+    <app-confirmation-modal
+        [isVisible]="true"
+        size="small"
+        type="delete"
+        [closeOnBackdrop]="false"
+        [emphasizeConfirm]="true"
+        [title]="labels.deleteTitle"
+        [message]="labels.deleteMessage"
+        [confirmText]="labels.deleteConfirm"
+        [cancelText]="labels.deleteCancel"
+        [showCancelButton]="true"
+        [isLoading]="isDeleting()"
+        (confirm)="onDeleteAnswer(true)"
+        (cancel)="onDeleteAnswer(false)"
+        (modalClose)="onDeleteAnswer(false)" />
+}
+
+@if (pendingHide(); as template) {
+    <app-hide-template-modal
+        [templateName]="template.name"
+        [hiddenDealerIds]="pendingHideDealerIds()"
+        (hide)="onHideConfirm($event)"
+        (closed)="pendingHide.set(null)" />
+}
+
+@if (toastMessage(); as message) {
+    <ntv-toast
+        [variant]="toastVariant()"
+        position="bottom-center"
+        [message]="message"
+        [duration]="toastDuration"
+        (closed)="toastMessage.set(null)" />
+}

@@ -1,0 +1,353 @@
+.advertiser-form {
+    @apply gap-5 p-5;
+
+    .advertiser-dialog__field {
+        @apply min-w-0 text-sm font-bold leading-6 text-primary-600;
+    }
+
+    &__heading {
+        @apply flex items-start justify-between gap-5;
+    }
+
+    app-wizard-stepper {
+        @apply block;
+    }
+
+    &__scroll {
+        @apply max-h-[calc(100vh-18rem)] min-h-[12rem] gap-0 overflow-y-auto;
+
+        &--contained {
+            @apply max-h-[calc(100vh-24rem)] min-h-[18rem] overflow-y-auto;
+        }
+    }
+
+    &__identity {
+        @apply flex flex-col gap-5;
+
+        > .advertiser-dialog__grid {
+            @apply w-full min-w-0;
+        }
+    }
+
+    &__logo {
+        @apply flex shrink-0 flex-col items-center gap-3 self-center py-3;
+    }
+
+    &__avatar-wrap {
+        @apply relative;
+    }
+
+    &__avatar {
+        @apply relative flex h-[125px] w-[125px] items-center justify-center overflow-hidden rounded-full border-4 border-solid bg-primary-50 text-primary-300;
+
+        border-color: var(--accent-action);
+
+        &:hover .advertiser-form__avatar-overlay,
+        &:focus-visible .advertiser-form__avatar-overlay {
+            @apply opacity-100;
+        }
+    }
+
+    &__avatar-img {
+        @apply h-full w-full object-cover;
+    }
+
+    &__avatar-placeholder {
+        @apply h-full w-full;
+    }
+
+    &__avatar-overlay {
+        @apply pointer-events-none absolute inset-0 flex items-center justify-center bg-primary-main/30 text-white opacity-0 transition-opacity duration-150;
+    }
+
+    &__logo-captions {
+        @apply flex flex-col items-center text-center;
+    }
+
+    &__logo-label {
+        @apply text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__logo-hint {
+        @apply text-xs leading-4 text-primary-600;
+    }
+
+    &__logo-error {
+        @apply mt-1 max-w-[260px] text-center text-xs leading-4 text-red-600;
+    }
+
+    &__logo-menu {
+        @apply absolute left-1/2 top-full z-20 mt-2 flex w-[190px] -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-solid border-primary-100 bg-white shadow-lg;
+    }
+
+    &__logo-menu-item {
+        @apply flex cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-sm leading-5 text-primary-400 transition-colors duration-150 hover:bg-primary-50 hover:text-primary-main;
+
+        & + & {
+            @apply border-t border-solid border-primary-100;
+        }
+    }
+
+    &__section {
+        @apply border-b border-solid border-primary-100 py-6 last:border-b-0;
+    }
+
+    &__section-hint {
+        @apply mb-4 mt-1 text-xs text-primary-600;
+    }
+
+    &__location-grid {
+        @apply grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4;
+    }
+
+    &__two-column-grid {
+        @apply gap-4;
+    }
+
+    &__full {
+        @apply sm:col-span-2 lg:col-span-4;
+    }
+
+    &__double {
+        @apply sm:col-span-2;
+    }
+
+    &__field-heading {
+        @apply flex items-center justify-between;
+
+        small {
+            @apply text-xs font-normal text-primary-600;
+        }
+    }
+
+    &__social {
+        @apply mt-5;
+    }
+
+    &__social-heading {
+        @apply mb-2 flex items-center justify-between text-xs;
+
+        span {
+            @apply text-primary-600;
+        }
+    }
+
+    &__social-row,
+    &__social-add {
+        @apply flex min-h-12 items-center gap-3 border border-solid border-primary-100 px-3 first:rounded-t-md last:rounded-b-md;
+    }
+
+    &__social-row + &__social-row,
+    &__social-row + &__social-add {
+        @apply -mt-px;
+    }
+
+    &__platform {
+        @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary-50 text-xs font-bold text-primary-600;
+    }
+
+    &__social-copy {
+        @apply flex min-w-0 flex-1 flex-col text-xs;
+
+        small {
+            @apply truncate text-primary-600;
+        }
+    }
+
+    &__social-input {
+        @apply min-w-0 flex-1 border-0 bg-transparent text-sm text-primary-main outline-none;
+    }
+
+    &__social-row button,
+    &__social-add button {
+        @apply shrink-0 rounded border border-solid border-primary-200 bg-transparent px-3 py-1.5 text-xs text-primary-main disabled:cursor-not-allowed disabled:opacity-50;
+
+        svg {
+            @apply h-4 w-4 fill-current;
+        }
+    }
+
+    &__social-row &__icon-btn {
+        @apply flex h-[14px] w-[14px] cursor-pointer items-center justify-center border-0 p-0 text-primary-main transition-opacity hover:opacity-75;
+
+        &--danger {
+            @apply text-red-500;
+        }
+
+        svg {
+            @apply h-[14px] w-[14px] fill-current;
+        }
+    }
+
+    &__social-add {
+        @apply rounded-b-md;
+
+        > svg {
+            @apply h-4 w-4 shrink-0 fill-current text-primary-600;
+        }
+
+        input {
+            @apply min-w-0 flex-1 border-0 bg-transparent text-sm text-primary-main outline-none;
+        }
+    }
+}
+
+:host ::ng-deep .advertiser-form ntv-input .input__header label {
+    @apply text-sm font-bold leading-6 text-primary-600;
+}
+
+:host ::ng-deep .advertiser-form {
+    --advertiser-input-rest: theme('colors.primary.600');
+    --advertiser-input-hover: var(--accent-action);
+    --advertiser-input-active: theme('colors.primary.main');
+    --advertiser-input-off: theme('colors.primary.300');
+    --advertiser-input-placeholder: theme('colors.primary.400');
+}
+
+:host ::ng-deep .advertiser-form ntv-input {
+    --input-background-color: theme('colors.white');
+    --input-disabled-bg: theme('colors.white');
+    --input-variant-color: var(--advertiser-input-rest);
+    --input-hover-border-color: var(--advertiser-input-hover);
+    --input-focus-border-color: var(--advertiser-input-active);
+    --input-focus-color: var(--advertiser-input-active);
+    --input-text-color: var(--advertiser-input-rest);
+    --input-label-color: var(--advertiser-input-rest);
+    --input-placeholder-color: var(--advertiser-input-placeholder);
+
+    .input__wrapper input,
+    .input__wrapper textarea {
+        font-weight: 400 !important;
+        line-height: 24px !important;
+    }
+
+    .input__wrapper:focus-within input,
+    .input__wrapper:focus-within textarea {
+        font-weight: 700 !important;
+    }
+
+    .input__wrapper input::placeholder,
+    .input__wrapper textarea::placeholder {
+        color: var(--advertiser-input-placeholder) !important;
+        font-weight: 400;
+        opacity: 1;
+    }
+
+    &:not(.error):has(.input__wrapper:hover:not(:focus-within)):not(:has(input:disabled)) {
+        --input-text-color: var(--advertiser-input-hover);
+    }
+
+    &:not(.error):has(.input__wrapper:focus-within) {
+        --input-text-color: var(--advertiser-input-active);
+    }
+
+    &:has(input:disabled) {
+        --input-border-color: var(--advertiser-input-off);
+        --input-text-color: var(--advertiser-input-off);
+    }
+}
+
+:host ::ng-deep ntv-modal.advertiser-form-modal .modal__body,
+:host ::ng-deep ntv-modal.advertiser-form-modal section.modal__body {
+    @apply max-h-none overflow-visible p-0;
+}
+
+:host ::ng-deep ntv-modal.advertiser-form-modal .modal__backdrop {
+    @apply items-start overflow-y-auto px-4 py-6;
+}
+
+:host ::ng-deep ntv-modal.advertiser-form-modal .modal__content {
+    @apply m-auto;
+}
+
+:host-context(.dark) ::ng-deep .advertiser-form {
+    --advertiser-input-rest: var(--fg-secondary);
+    --advertiser-input-active: var(--fg-primary);
+    --advertiser-input-off: var(--fg-disabled);
+    --advertiser-input-placeholder: var(--fg-secondary);
+
+    ntv-input {
+        --input-background-color: var(--bg-surface);
+        --input-disabled-bg: var(--bg-disabled);
+    }
+}
+
+:host-context(.dark) .advertiser-form {
+    &__logo-label {
+        @apply text-theme-fg-primary;
+    }
+
+    &__logo-hint {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__logo-menu {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    &__logo-menu-item {
+        @apply text-theme-fg-secondary hover:bg-theme-bg-active hover:text-theme-fg-primary;
+    }
+
+    &__avatar,
+    &__platform {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    &__social-input,
+    &__social-add input {
+        @apply text-theme-fg-primary;
+    }
+}
+
+:host-context(.dark) .advertiser-form {
+    .advertiser-dialog__field,
+    &__field-heading,
+    &__profile strong {
+        @apply text-theme-fg-primary;
+    }
+
+    &__profile,
+    &__section {
+        @apply border-theme-container-border;
+    }
+
+    &__profile span,
+    &__section-hint,
+    &__field-heading small,
+    &__social-heading span {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__social-row,
+    &__social-add {
+        @apply border-theme-container-border;
+    }
+}
+
+:host-context(.dark) ::ng-deep .advertiser-form ntv-input .input__header label {
+    @apply text-theme-fg-primary;
+}
+
+:host-context(.dark) .advertiser-form {
+    &__actions {
+        @apply border-theme-container-border;
+    }
+
+    &__social-row button,
+    &__social-add button {
+        @apply border-theme-container-border text-theme-fg-primary;
+    }
+
+    &__social-row &__icon-btn {
+        @apply text-theme-fg-primary;
+
+        &--danger {
+            @apply text-danger-400;
+        }
+    }
+
+    &__social-add > svg {
+        @apply text-theme-fg-secondary;
+    }
+}

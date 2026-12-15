@@ -1,0 +1,283 @@
+:host {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    --grid-gap: 0.7rem;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: var(--grid-gap);
+    min-height: 150px;
+    width: 100%;
+    min-width: 0;
+    padding: 0.5rem;
+    overflow: hidden;
+}
+
+.subgrid {
+    position: relative;
+    display: grid;
+    grid-template-columns: subgrid;
+    border: 2px solid var(--block-color, orange);
+    margin: -2px;
+    padding: calc(var(--grid-gap) - 0.1rem);
+    border-radius: 0.5rem;
+    align-self: start;
+
+    .item-inner {
+        width: 100%;
+        height: 100%;
+    }
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: var(--block-color, orange);
+        opacity: 0.05;
+        border-radius: 6px;
+        z-index: -1;
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    &.part-first {
+        border-right-style: dashed;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    &.part-middle {
+        border-left-style: dashed;
+        border-right-style: dashed;
+        border-radius: 0;
+    }
+
+    &.part-last {
+        border-left-style: dashed;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    // Drop target indicator for blocks
+    &.is-drop-target {
+        // outline: 3px dashed var(--block-color, orange); // TODO: Add border to subgrid items
+        @apply outline-[2px] outline-dashed outline-accent-main;
+        outline-offset: 3px;
+    }
+}
+
+.item {
+    position: relative;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+    display: flex;
+    flex-direction: column;
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    // Drop target indicator for single items
+    &.is-drop-target {
+        @apply outline-[2px] outline-dashed outline-accent-main;
+        outline-offset: 3px;
+    }
+
+    .item-inner {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        .item-title {
+            @apply bg-white p-2 text-sm font-semibold text-primary-main w-full;
+        }
+    }
+
+    .custom-thumbnail {
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+        border-radius: 0.5rem;
+        img {
+            width: 100%;
+            display: block;
+        }
+        .type-badge {
+            @apply absolute top-2 left-2 px-2 py-1 bg-black/50 text-white text-[10px] rounded;
+        }
+    }
+}
+
+.content__actions {
+    @apply absolute top-2.5 right-2.5 bg-white p-1 rounded-full text-black rotate-90 z-10;
+}
+
+.remove-control {
+    @apply absolute top-2 right-2 bg-white text-red-400 p-1 rounded-full flex items-center justify-center z-30 cursor-pointer shadow-md hover:bg-red-400 hover:text-white transition-colors;
+    width: 22px;
+    height: 22px;
+
+    svg {
+        @apply fill-current;
+    }
+}
+
+app-playlist-actions {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.subgrid-item {
+    @apply relative overflow-hidden rounded-md;
+    user-select: none;
+
+    .channel-indicator {
+        @apply absolute bottom-0 left-0 right-0 text-white flex items-center justify-between text-[11px] font-bold px-3 py-2;
+        background-color: var(--block-color, orange);
+        text-transform: capitalize;
+    }
+}
+
+.block-label {
+    position: absolute;
+    top: 8px;
+    left: -7px;
+    background-color: var(--block-color, orange);
+    color: white;
+    padding: 5px 1.5rem;
+    font-size: 11px;
+    border-radius: 8px 8px 8px 0;
+    z-index: 5;
+
+    &::before {
+        position: absolute;
+        content: '';
+        width: 7px;
+        height: 7px;
+        background-color: inherit;
+        border-radius: 50%;
+        top: 80%;
+        left: 0;
+    }
+}
+
+// CDK Drag Preview — the element being dragged
+.cdk-drag-preview {
+    height: auto !important;
+    &.subgrid {
+        overflow: hidden !important;
+        display: grid !important;
+        grid-template-columns: repeat(var(--total-span, 1), 1fr) !important;
+        gap: 0.7rem !important;
+        @apply bg-gray-100;
+        padding: 0.6rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        opacity: 0.95;
+        z-index: 1000;
+        border: 2px solid var(--block-color, orange);
+        pointer-events: none;
+        will-change: transform, top, left;
+        transition: none !important;
+
+        .blur-md {
+            filter: none !important;
+        }
+
+        .subgrid-item {
+            min-width: 180px; // match your minmax value
+
+            .thumbnail-item--grid {
+                aspect-ratio: 40 / 31.5 !important;
+                width: 100% !important;
+                object-fit: cover !important;
+            }
+        }
+    }
+
+    &.item {
+        background: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        opacity: 0.95;
+        z-index: 1000;
+        min-width: 190px;
+        overflow: visible !important;
+        pointer-events: none;
+        will-change: transform, top, left;
+        transition: none !important;
+
+        .thumbnail-item--grid {
+            aspect-ratio: 40 / 30.5 !important;
+            width: 100% !important;
+        }
+    }
+}
+
+// CDK Drag Placeholder — the ghost left behind in the original position
+.cdk-drag-placeholder {
+    opacity: 0.4;
+}
+
+// Responsive override for thumbnail items
+:host ::ng-deep {
+    .thumbnail-container--lg,
+    .thumbnail-container--md {
+        @apply max-w-none w-full !important;
+        .thumbnail-img-box {
+            @apply w-full !important;
+        }
+    }
+
+    .item {
+        .thumbnail-item__info {
+            @apply p-2 !important;
+        }
+    }
+
+    .item {
+        .thumbnail-item--grid {
+            aspect-ratio: 40 / 35.5;
+            @apply object-contain;
+        }
+    }
+
+    .subgrid-item {
+        .thumbnail-item--grid {
+            aspect-ratio: 40 / 31.5;
+        }
+
+        &.subgrid-item__only-item {
+            .thumbnail-item--grid {
+                aspect-ratio: 40 / 35.5;
+            }
+        }
+        &.subgrid-item__last-item,
+        &.subgrid-item__first-item {
+            .thumbnail-item--grid {
+                aspect-ratio: 40 / 33.5;
+            }
+        }
+
+        &.subgrid-item__first-and-channel {
+            .thumbnail-item,
+            .thumbnail-container--md,
+            .thumbnail-item--grid,
+            .thumbnail-item--clickable,
+            .thumbnail-item__content {
+                @apply rounded-none !important;
+            }
+            .thumbnail-item--grid {
+                aspect-ratio: 40 / 32.5;
+            }
+        }
+    }
+}

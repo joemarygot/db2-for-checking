@@ -1,0 +1,31 @@
+:host {
+    @apply block h-full w-full;
+}
+
+.template-preview {
+    @apply relative h-full w-full overflow-hidden bg-information-300;
+
+    &__zone {
+        @apply absolute box-border flex items-center justify-center overflow-hidden border-2 border-solid border-information-300 text-sm font-semibold leading-5 text-white;
+
+        &[data-tone='0'] {
+            @apply bg-zone-deep;
+        }
+
+        &[data-tone='1'] {
+            @apply bg-select-background;
+        }
+
+        &[data-tone='2'] {
+            @apply bg-zone-swatch;
+        }
+
+        &[data-tone='3'] {
+            @apply bg-information-400;
+        }
+
+        &--single {
+            @apply border-0;
+        }
+    }
+}

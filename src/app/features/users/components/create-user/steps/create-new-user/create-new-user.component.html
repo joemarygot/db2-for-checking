@@ -1,0 +1,19 @@
+<div class="create-new-user">
+    @for (userRole of userRoles; track $index) {
+        <div
+            class="create-new-user__card"
+            (click)="onUserRoleSelected(userRole)"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="onUserRoleSelected(userRole)"
+            (keydown.space)="onUserRoleSelected(userRole)"
+            [attr.aria-label]="userRole.label">
+            <svg width="32" height="32" class="create-new-user__card--icon">
+                <use [attr.xlink:href]="'assets/icons/icons-sprite.svg#' + userRole.iconKey"></use>
+            </svg>
+
+            <h3 class="create-new-user__card--text">{{ userRole.label }}</h3>
+            <p class="create-new-user__card--description">{{ userRole.description }}</p>
+        </div>
+    }
+</div>

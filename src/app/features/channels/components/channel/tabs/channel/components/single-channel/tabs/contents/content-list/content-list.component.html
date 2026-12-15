@@ -1,0 +1,116 @@
+<div class="content-list" data-testid="content-list">
+    <div class="content-list__table" data-testid="content-list-table">
+        <div class="content-list__head" data-testid="content-list-head">
+            @if (!readOnly()) {
+                <div class="content-list__cell content-list__cell--check">
+                    <ntv-checkbox
+                        size="sm"
+                        [checked]="isAllChecked()"
+                        [indeterminate]="isPartiallyChecked()"
+                        (checkedChange)="allCheckedChange.emit($event)"
+                        data-testid="content-list-check-all" />
+                </div>
+            }
+            @for (column of columns; track column) {
+                <div class="content-list__cell content-list__head-cell">{{ column }}</div>
+            }
+            @if (!readOnly()) {
+                <div class="content-list__cell content-list__cell--actions content-list__head-cell">
+                    Actions
+                </div>
+            }
+        </div>
+
+        <div class="content-list__body" data-testid="content-list-body">
+            @for (item of items(); track item.id) {
+                <div
+                    class="content-list__row"
+                    [class.content-list__row--active]="activeId() === item.id"
+                    (click)="rowClick.emit(item)"
+                    data-testid="content-list-row">
+                    @if (!readOnly()) {
+                        <div
+                            class="content-list__cell content-list__cell--check"
+                            (click)="$event.stopPropagation()">
+                            <ntv-checkbox
+                                size="sm"
+                                [checked]="isChecked(item)"
+                                (checkedChange)="rowCheckedChange.emit({ item, checked: $event })"
+                                data-testid="content-list-row-check" />
+                        </div>
+                    }
+
+                    <div class="content-list__cell">
+                        <div class="content-list__thumbnail">
+                            <img
+                                class="content-list__thumbnail-image"
+                                [src]="item.thumbnailUrl"
+                                [alt]="item.title" />
+                        </div>
+                    </div>
+
+                    <div class="content-list__cell">
+                        <span class="content-list__name" [title]="item.title">{{
+                            item.title
+                        }}</span>
+                    </div>
+
+                    <div class="content-list__cell">
+                        <ntv-tag
+                            [label]="isVideo(item) ? 'VIDEO' : 'IMAGE'"
+                            [variant]="isVideo(item) ? 'video' : 'image'"
+                            size="xs"
+                            borderRadius="full" />
+                    </div>
+
+                    @for (column of valueColumns; track column) {
+                        <div class="content-list__cell content-list__value">
+                            {{ getValue(item, column) }}
+                        </div>
+                    }
+
+                    @if (!readOnly()) {
+                        <div
+                            class="content-list__cell content-list__cell--actions"
+                            (click)="$event.stopPropagation()">
+                            @for (action of actions; track action.key) {
+                                <button
+                                    type="button"
+                                    class="content-list__action"
+                                    [class]="'content-list__action--' + action.key"
+                                    (click)="onActionClick(action.key, item)"
+                                    [attr.aria-label]="action.label"
+                                    [attr.data-testid]="'content-list-' + action.key">
+                                    <svg width="14" height="14">
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons[action.icon]
+                                            "></use>
+                                    </svg>
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (items().length > 0) {
+        <div class="content-list__footer" data-testid="content-list-footer">
+            <span class="content-list__count" data-testid="content-list-count">
+                Showing {{ items().length }} of {{ totalCount() || items().length }} contents
+            </span>
+            @if (hasMore()) {
+                <button
+                    type="button"
+                    class="content-list__show-more"
+                    [disabled]="isLoadingMore()"
+                    (click)="showMore.emit()"
+                    data-testid="content-list-show-more">
+                    {{ isLoadingMore() ? 'Loading...' : 'Show More' }}
+                </button>
+            }
+        </div>
+    }
+</div>

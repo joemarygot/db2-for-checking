@@ -1,0 +1,184 @@
+<div class="set-installation" data-testid="set-installation-step">
+    <section class="set-installation__card set-installation__licenses" data-testid="set-installation-licenses">
+        <div class="set-installation__head" data-testid="set-installation-licenses-head">
+            <div class="set-installation__head-title" data-testid="set-installation-licenses-title">
+                <h2 class="set-installation__h3">Licenses</h2>
+                <span class="set-installation__meta">
+                    {{ scheduledCount() }} of {{ rows().length }} Scheduled
+                </span>
+            </div>
+            <div class="set-installation__poprel" data-testid="set-installation-bulk">
+                <ntv-button
+                    variant="secondary"
+                    size="lg"
+                    rounded="md"
+                    [disabled]="!checkedCount()"
+                    (buttonClick)="togglePopover(bulkPopover)"
+                    data-testid="set-installation-bulk-btn">
+                    <span class="set-installation__btn-label">
+                        {{ 'Set Date' + (checkedCount() ? ' (' + checkedCount() + ')' : '') }}
+                        <svg width="14" height="14">
+                            <use [attr.href]="spritePath + '#' + icons['calendar']" />
+                        </svg>
+                    </span>
+                </ntv-button>
+                @if (openPopover() === bulkPopover) {
+                    <div class="set-installation__pop" data-testid="set-installation-bulk-pop">
+                        <app-date-calendar (picked)="onBulkDatePicked($event)" />
+                    </div>
+                }
+            </div>
+        </div>
+        <p class="set-installation__meta set-installation__hint">
+            Tick the licenses to schedule, then pick a day on the calendar or use Set Date.
+        </p>
+        <div class="set-installation__lics" data-testid="set-installation-license-list">
+            <div class="set-installation__all" data-testid="set-installation-select-all">
+                <ntv-checkbox
+                    size="sm"
+                    label="Select all"
+                    [checked]="allChecked()"
+                    [indeterminate]="someChecked()"
+                    (checkedChange)="toggleAll()"
+                    data-testid="set-installation-select-all-checkbox" />
+            </div>
+            @for (row of rows(); track row.licenseId) {
+                <div
+                    class="set-installation__lic"
+                    [class.set-installation__lic--on]="row.checked"
+                    [attr.data-testid]="'license-row-' + row.licenseId">
+                    <ntv-checkbox
+                        class="set-installation__pick"
+                        size="sm"
+                        [label]="row.licenseName"
+                        [checked]="row.checked"
+                        (checkedChange)="toggleRow(row)" />
+                    <div class="set-installation__poprel">
+                        <button
+                            type="button"
+                            class="set-installation__date"
+                            [class.set-installation__date--set]="!!row.dateLabel"
+                            (click)="togglePopover(row.licenseId)"
+                            [attr.data-testid]="'license-date-' + row.licenseId">
+                            <span>{{ row.dateLabel || 'Set installation date' }}</span>
+                            <svg width="12" height="12">
+                                <use [attr.href]="spritePath + '#' + icons['calendar']" />
+                            </svg>
+                        </button>
+                        @if (openPopover() === row.licenseId) {
+                            <div class="set-installation__pop">
+                                <app-date-calendar
+                                    [value]="row.selectedDate"
+                                    (picked)="onRowDatePicked(row, $event)" />
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+        @if (showAlert()) {
+            <div class="set-installation__alert" data-testid="set-installation-alert">
+                <svg width="14" height="14">
+                    <use [attr.href]="spritePath + '#' + icons['toastCircleExclamation']" />
+                </svg>
+                Set a date for every license.
+            </div>
+        }
+    </section>
+
+    <section class="set-installation__card set-installation__calendar" data-testid="set-installation-calendar">
+        <div class="set-installation__head" data-testid="set-installation-calendar-head">
+            <div class="set-installation__nav-group" data-testid="set-installation-nav">
+                <div class="set-installation__nav-row">
+                    <button
+                        type="button"
+                        class="set-installation__nav set-installation__nav--prev"
+                        (click)="prevMonth()"
+                        data-testid="set-installation-prev">
+                        <svg width="12" height="12">
+                            <use [attr.href]="spritePath + '#' + icons['chevronRight']" />
+                        </svg>
+                    </button>
+                    <h2 class="set-installation__month" data-testid="set-installation-month">
+                        {{ monthName() }}
+                    </h2>
+                    <button
+                        type="button"
+                        class="set-installation__nav"
+                        (click)="nextMonth()"
+                        data-testid="set-installation-next">
+                        <svg width="12" height="12">
+                            <use [attr.href]="spritePath + '#' + icons['chevronRight']" />
+                        </svg>
+                    </button>
+                </div>
+                <button
+                    type="button"
+                    class="set-installation__today"
+                    (click)="goToday()"
+                    data-testid="set-installation-today">
+                    Today
+                </button>
+            </div>
+            <div class="set-installation__legend" data-testid="set-installation-legend">
+                @for (item of legend(); track item.key) {
+                    <span [class]="'set-installation__status set-installation__status--' + item.key">
+                        <i></i>
+                        {{ item.label }}
+                    </span>
+                }
+            </div>
+        </div>
+        <div class="set-installation__grid" data-testid="set-installation-grid">
+            <div class="set-installation__dows">
+                @for (day of weekdays; track day) {
+                    <span>{{ day }}</span>
+                }
+            </div>
+            <div class="set-installation__days">
+                @for (cell of cells(); track cell.key) {
+                    <button
+                        type="button"
+                        class="set-installation__day"
+                        [class.set-installation__day--other]="cell.other"
+                        [class.set-installation__day--today]="cell.today"
+                        [class.set-installation__day--on]="cell.on"
+                        [class.set-installation__day--past]="cell.past"
+                        [disabled]="cell.past"
+                        [attr.aria-label]="cell.label"
+                        (click)="onCellClick(cell)"
+                        [attr.data-testid]="'install-day-' + cell.key">
+                        <span class="set-installation__day-num">{{ cell.day }}</span>
+                        @for (tag of cell.tags; track tag.key) {
+                            <span
+                                [class]="
+                                    'set-installation__tag set-installation__status--' + tag.status
+                                ">
+                                <span class="set-installation__tag-name">{{ tag.name }}</span>
+                                <span class="set-installation__tag-n">
+                                    <svg width="10" height="10">
+                                        <use [attr.href]="spritePath + '#' + icons['idCard']" />
+                                    </svg>
+                                    {{ tag.count }}
+                                </span>
+                            </span>
+                        }
+                        @if (cell.more) {
+                            <span class="set-installation__more">{{ cell.more }}</span>
+                        }
+                    </button>
+                }
+            </div>
+        </div>
+    </section>
+</div>
+
+@if (removedPastDatesCount() > 0) {
+    <ntv-toast
+        variant="warning"
+        [message]="
+            removedPastDatesCount() + ' past installation date(s) were removed. Please reschedule.'
+        "
+        (closed)="removedPastDatesCount.set(0)"
+        data-testid="set-installation-past-dates-toast" />
+}

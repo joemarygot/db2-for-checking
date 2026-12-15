@@ -1,0 +1,220 @@
+@use '../host-step-shared' as shared;
+
+:host {
+    @apply block h-full min-h-0 overflow-y-auto;
+
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.accent.main') transparent;
+}
+
+.host-form {
+    @apply flex h-full w-full flex-col;
+
+    @include shared.step-input-vars;
+
+    &__layout {
+        @apply grid h-full grid-cols-1 items-stretch gap-5 lg:grid-cols-2;
+    }
+
+    &__panel {
+        @apply flex min-h-0 min-w-0 flex-col gap-5 rounded-xl border border-solid border-theme-container-border bg-theme-bg-surface p-6;
+    }
+
+    &__panel-body {
+        @apply flex flex-col gap-4;
+    }
+
+    &__heading {
+        @apply flex shrink-0 flex-wrap items-center justify-between gap-3;
+    }
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+
+    &__required-note {
+        @apply text-xs leading-5 text-theme-fg-secondary;
+    }
+
+    &__required-star {
+        @apply ml-px text-danger-main;
+    }
+
+    &__grid {
+        @apply grid grid-cols-1 gap-4 sm:grid-cols-2;
+    }
+
+    &__field {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-5 text-theme-fg-secondary;
+    }
+
+    &__license-row {
+        @apply flex items-center gap-3;
+    }
+
+    &__license-main {
+        @apply flex min-w-0 flex-1 flex-col gap-1;
+
+        .license-select {
+            @apply w-full;
+        }
+    }
+
+    &__generate {
+        @apply shrink-0;
+
+        @include shared.step-gradient-button;
+
+        ::ng-deep .btn {
+            @apply whitespace-nowrap text-sm font-semibold;
+        }
+    }
+
+    &__error {
+        @apply text-[10px] text-danger-main;
+    }
+}
+
+.license-select {
+    @apply relative;
+
+    &__trigger {
+        @apply flex h-10 w-full items-center justify-between gap-2 rounded border border-solid border-theme-fg-secondary bg-theme-bg-surface px-3 py-2 text-sm text-theme-fg-primary;
+        @apply hover:border-theme-accent-action focus:border-theme-accent-action focus:outline-none;
+
+        &--error {
+            @apply border-danger-main hover:border-danger-main focus:border-danger-main;
+        }
+    }
+
+    &__trigger-text {
+        @apply truncate text-left text-theme-fg-disabled;
+
+        &--filled {
+            @apply text-theme-fg-primary;
+        }
+    }
+
+    &__chevron {
+        @apply shrink-0 fill-current text-theme-fg-secondary;
+    }
+
+    &__panel {
+        @apply absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded border border-solid border-theme-container-border bg-theme-bg-surface p-2 shadow-lg;
+    }
+
+    &__panel-header {
+        @apply flex justify-end px-1 pb-1;
+    }
+
+    &__close {
+        @apply flex h-6 w-6 items-center justify-center rounded text-theme-fg-secondary transition-colors hover:text-theme-fg-primary;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__empty {
+        @apply px-2 py-3 text-center text-sm text-theme-fg-secondary;
+    }
+
+    &__loader {
+        @apply flex items-center justify-center gap-2 py-3 text-sm text-theme-fg-secondary;
+    }
+
+    &__spinner {
+        @apply h-4 w-4 animate-spin rounded-full border-2 border-solid border-theme-container-border border-t-accent-main;
+    }
+
+    &__row {
+        @apply flex items-center justify-between gap-2 rounded px-2 py-2 transition-colors;
+        @apply hover:bg-theme-bg-app;
+
+        &--selected {
+            @apply bg-theme-bg-app;
+
+            .license-select__label {
+                @apply font-semibold text-theme-accent-action;
+            }
+        }
+    }
+
+    &__option {
+        @apply flex min-w-0 flex-1 cursor-pointer items-center gap-3;
+    }
+
+    &__checkbox {
+        @apply h-4 w-4 shrink-0 cursor-pointer appearance-none rounded border border-solid border-theme-fg-secondary bg-theme-bg-surface transition-colors;
+
+        &:checked {
+            @apply border-accent-main bg-accent-main;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5l3 3 6-6' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 100% 100%;
+        }
+    }
+
+    &__label {
+        @apply truncate text-sm text-theme-fg-primary transition-colors;
+    }
+
+    &__delete {
+        @apply flex h-7 w-7 shrink-0 items-center justify-center rounded text-danger-main transition-colors hover:bg-theme-bg-app;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+}
+
+.generate-modal {
+    @apply flex flex-col gap-5 p-5;
+
+    @include shared.step-input-vars;
+
+    &__header {
+        @apply flex items-center justify-between;
+    }
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+
+    &__close {
+        @apply flex h-6 w-6 shrink-0 items-center justify-center text-theme-accent-action;
+
+        svg {
+            @apply fill-current;
+        }
+    }
+
+    &__body {
+        @apply flex flex-col gap-3;
+    }
+
+    &__field {
+        @apply flex flex-col gap-1;
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-6 text-theme-fg-secondary;
+    }
+
+    &__footer {
+        @apply flex justify-end gap-3;
+
+        .btn-gradient {
+            @include shared.step-gradient-button;
+        }
+    }
+
+    &__cancel {
+        @include shared.step-neutral-button;
+    }
+}

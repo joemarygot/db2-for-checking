@@ -1,0 +1,158 @@
+@use '../wizard-stepper/wizard-stepper.mixin' as stepper;
+
+:host {
+    @apply block;
+}
+
+.overlay--minimized {
+    @apply hidden;
+}
+
+:host ::ng-deep .overlay--background .uploader__footer {
+    .btn__spinner {
+        @apply hidden;
+    }
+
+    .btn__content--loading {
+        @apply opacity-100;
+    }
+
+    button:not(:disabled) {
+        @apply pointer-events-auto cursor-pointer opacity-100;
+    }
+}
+
+.uploader__close-confirm {
+    @apply relative z-[10000];
+}
+
+:host ::ng-deep {
+    .uploader {
+        @apply gap-5 p-5;
+    }
+
+    .uploader__header {
+        @apply p-0 border-b-0 !important;
+    }
+
+    .uploader__header-text {
+        @apply gap-1 !important;
+    }
+
+    .uploader__title {
+        @apply text-xl font-bold leading-6 !important;
+    }
+
+    .uploader__subtitle {
+        @apply text-xs font-normal leading-4 !important;
+    }
+
+    .uploader__body {
+        @apply gap-5 p-0 !important;
+    }
+
+    .uploader__banners:not(:has(*)) {
+        @apply hidden !important;
+    }
+
+    .uploader__footer {
+        @apply p-0 border-t-0 !important;
+    }
+
+    .uploader__success {
+        @apply hidden !important;
+    }
+
+    .uploader__minimize-btn > span {
+        @apply flex h-full w-full items-center justify-center;
+    }
+
+    .uploader__minimize-btn svg {
+        @apply block h-full w-full;
+    }
+
+    .uploader__minimize-btn:disabled {
+        @apply cursor-not-allowed opacity-40;
+    }
+
+    .uploader__video-opt-toggle {
+        @apply relative z-[2] cursor-pointer !pointer-events-auto;
+    }
+
+    .uploader__video-opt-row,
+    .uploader__video-opt-list,
+    .uploader__video-optimization {
+        @apply pointer-events-auto;
+    }
+
+    .uploader__checking-overlay,
+    .uploader__duplicate-check-overlay {
+        @apply pointer-events-none !important;
+    }
+
+    .uploader__footer .btn--primary.btn--disabled,
+    .uploader__footer .btn--primary:disabled {
+        @apply text-white !important;
+    }
+
+    .uploader__card-select-check svg,
+    .uploader__card-select-check > span > svg,
+    .uploader__list-select-check svg,
+    .uploader__list-select-check > span > svg {
+        @apply text-white !important;
+    }
+
+    .uploader__card--uploaded,
+    .uploader__list-row--uploaded {
+        @apply border-accent-main !important;
+    }
+
+    .uploader__list-row--uploaded {
+        @apply bg-accent-main/10 !important;
+    }
+
+    .uploader__card-done-badge,
+    .uploader__list-done-badge {
+        @apply bg-accent-main border-accent-main !important;
+    }
+
+    .uploader--folder-required .uploader__footer .btn--primary {
+        @apply pointer-events-none cursor-not-allowed opacity-50 !bg-gray-200 !text-primary-400;
+    }
+}
+
+:host ::ng-deep .uploader__footer {
+    .uploader__status {
+        @apply flex items-center gap-2 mr-auto text-xs text-primary-500;
+    }
+
+    .uploader__status-spinner {
+        @apply w-4 h-4;
+    }
+
+    .uploader__status--idle .uploader__status-spinner {
+        @apply hidden;
+    }
+}
+
+:host ::ng-deep {
+    .wizard-stepper {
+        @include stepper.wizard-stepper;
+    }
+
+    .uploader__wizard {
+        @apply w-full;
+    }
+}
+
+:host-context(.dark) {
+    ::ng-deep {
+        .uploader--folder-required .uploader__footer .btn--primary {
+            @apply bg-theme-bg-disabled text-theme-fg-disabled #{!important};
+        }
+
+        .uploader__footer .uploader__status {
+            @apply text-theme-fg-secondary;
+        }
+    }
+}

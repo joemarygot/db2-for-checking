@@ -1,0 +1,176 @@
+:host {
+    @apply fixed bottom-6 right-6 z-[900] w-[344px] max-w-[calc(100vw-32px)];
+}
+
+.upload-toast {
+    @apply flex flex-col gap-2.5 rounded-xl border border-gray-200 bg-white py-3 pl-3.5 pr-2.5 shadow-main;
+
+    &--clickable {
+        @apply cursor-pointer;
+
+        &:hover .upload-toast__title {
+            @apply underline underline-offset-2;
+        }
+    }
+
+    &__top {
+        @apply flex items-start gap-2.5;
+    }
+
+    &__icon {
+        @apply relative mt-px grid size-[30px] flex-none place-items-center rounded-full;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &--idle {
+            @apply bg-gray-100 text-slate-500;
+        }
+
+        &--busy {
+            @apply text-accent-main;
+        }
+
+        &--ok {
+            @apply bg-success-50 text-success-500;
+        }
+
+        &--warn {
+            @apply bg-warning-50 text-warning-500;
+        }
+
+        &--err {
+            @apply bg-danger-50 text-danger-500;
+        }
+    }
+
+    &__ring {
+        @apply absolute inset-0 size-[30px] -rotate-90;
+
+        circle {
+            @apply fill-none;
+            stroke-width: 3;
+        }
+
+        &--spin {
+            @apply animate-spin;
+        }
+    }
+
+    &__ring-track {
+        @apply stroke-accent-30;
+    }
+
+    &__ring-fill {
+        @apply stroke-accent-main transition-[stroke-dashoffset] duration-150;
+        stroke-linecap: round;
+    }
+
+    &__main {
+        @apply -mx-1 -my-0.5 flex min-w-0 flex-1 flex-col gap-0.5 px-1 py-0.5 text-left;
+    }
+
+    &__title {
+        @apply text-sm font-extrabold leading-tight text-primary-main;
+    }
+
+    &__detail {
+        @apply line-clamp-2 text-xs leading-snug text-slate-500;
+    }
+
+    &__tools {
+        @apply -mt-1 flex gap-0.5;
+    }
+
+    &__tool {
+        @apply grid size-[30px] cursor-pointer place-items-center rounded-md border-0 bg-transparent text-primary-main;
+
+        svg {
+            @apply fill-current;
+        }
+
+        &:hover {
+            @apply bg-gray-100;
+        }
+    }
+
+    &__progress {
+        @apply flex items-center gap-2.5 pr-1;
+    }
+
+    &__bar {
+        @apply h-1.5 flex-1 overflow-hidden rounded-full bg-accent-30;
+
+        &--indeterminate .upload-toast__bar-fill {
+            @apply w-[35%] animate-pulse;
+        }
+    }
+
+    &__bar-fill {
+        @apply block h-full rounded-full bg-accent-main transition-[width] duration-150;
+    }
+
+    &__percent {
+        @apply min-w-[34px] text-right text-xs font-bold tabular-nums text-primary-main;
+    }
+
+    &__actions {
+        @apply flex justify-end pr-1;
+    }
+
+    &__action {
+        @apply h-[30px] cursor-pointer rounded-md border border-gray-300 bg-white px-3 text-xs font-bold text-primary-main;
+
+        &:hover {
+            @apply bg-gray-100;
+        }
+    }
+}
+
+:host-context(.dark) .upload-toast {
+    @apply border-theme-container-border bg-theme-bg-surface;
+
+    &__icon--idle {
+        @apply bg-theme-bg-active text-theme-fg-secondary;
+    }
+
+    &__icon--ok {
+        @apply bg-success-400/15 text-success-400;
+    }
+
+    &__icon--warn {
+        @apply bg-warning-400/15 text-warning-400;
+    }
+
+    &__icon--err {
+        @apply bg-danger-400/15 text-danger-400;
+    }
+
+    &__ring-track {
+        @apply stroke-theme-container-border;
+    }
+
+    &__title,
+    &__tool,
+    &__percent {
+        @apply text-theme-fg-primary;
+    }
+
+    &__detail {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__tool:hover,
+    &__action:hover {
+        @apply bg-theme-bg-active;
+    }
+
+    &__bar {
+        @apply bg-theme-bg-active;
+    }
+
+    &__action {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-primary;
+    }
+}

@@ -1,0 +1,370 @@
+<div class="assign-playlist" data-testid="assign-playlist">
+    <section class="assign-playlist__card" data-testid="assign-playlist-zones">
+        <div class="assign-playlist__heading">
+            <h2 class="assign-playlist__title">{{ templateName() || 'Assign Playlist' }}</h2>
+            @if (zoneCount()) {
+                <span class="assign-playlist__meta" data-testid="assign-playlist-count">
+                    {{ assignedCount() }} of {{ zoneCount() }} zones assigned
+                </span>
+            }
+        </div>
+
+        @if (zoneCount()) {
+            <div class="assign-playlist__screen" data-testid="assign-playlist-preview">
+                @if (hasBackground()) {
+                    <div class="assign-playlist__bg-row">
+                        <button
+                            type="button"
+                            class="assign-playlist__bg-chip"
+                            [attr.aria-pressed]="isBackgroundSelected()"
+                            (click)="onZoneSelected(backgroundZoneName)"
+                            data-testid="assign-playlist-bg-chip">
+                            Background
+                        </button>
+                        <button
+                            type="button"
+                            class="assign-playlist__bg-plus"
+                            (click)="onZoneSelected(backgroundZoneName)"
+                            data-testid="assign-playlist-bg-plus">
+                            <svg width="10" height="10">
+                                <use [attr.href]="spritePath + '#' + icons['plus']" />
+                            </svg>
+                        </button>
+                    </div>
+                }
+                <div class="canvas" data-testid="assign-playlist-canvas">
+                    <button
+                        type="button"
+                        class="canvas__bg"
+                        [class.canvas__bg--selected]="isBackgroundSelected()"
+                        [class.canvas__bg--assigned]="background()?.assigned"
+                        [class.canvas__bg--clickable]="hasBackground()"
+                        (click)="hasBackground() && onZoneSelected(backgroundZoneName)"
+                        data-testid="assign-playlist-bg">
+                        @if (background()?.image; as image) {
+                            <img [src]="image" alt="" />
+                        }
+                    </button>
+                    <div class="canvas__zones">
+                        @for (zone of canvasZones(); track zone.name) {
+                            <div
+                                class="canvas__cell"
+                                [style.left.%]="zone.left"
+                                [style.top.%]="zone.top"
+                                [style.width.%]="zone.width"
+                                [style.height.%]="zone.height">
+                                <button
+                                    type="button"
+                                    class="zone"
+                                    [class.zone--selected]="zone.selected"
+                                    [class.zone--assigned]="zone.assigned"
+                                    (click)="onZoneSelected(zone.name)"
+                                    [attr.data-testid]="'zone-' + zone.name">
+                                    @if (zone.image) {
+                                        <img class="zone__image" [src]="zone.image" alt="" />
+                                    }
+                                    <span class="zone__plus">
+                                        <svg width="10" height="10">
+                                            <use [attr.href]="spritePath + '#' + icons['plus']" />
+                                        </svg>
+                                    </span>
+                                    <span class="zone__label">{{ zone.name }}</span>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="assign-playlist__pick" data-testid="assign-playlist-pick">
+                <span class="assign-playlist__pick-label">
+                    Select Playlist for the {{ zoneLabel() }}
+                </span>
+                <div class="assign-playlist__pick-row">
+                    <div class="assign-playlist__picker">
+                        <app-async-autocomplete
+                            [fetcher]="fetchPlaylists"
+                            [resolveOption]="resolvePlaylist"
+                            [pinnedOptions]="createdPlaylistOptions()"
+                            [pageSize]="playlistPageSize"
+                            [config]="playlistConfig"
+                            [showLabel]="false"
+                            [ngModel]="selectedAssignment()?.playlistId ?? ''"
+                            (selectionChange)="onPlaylistSelected($event)"
+                            data-testid="assign-playlist-picker" />
+                    </div>
+                    <ntv-button
+                        variant="primary"
+                        size="xl"
+                        rounded="md"
+                        (buttonClick)="openCreatePlaylistModal()"
+                        data-testid="create-new-playlist-btn">
+                        <span class="assign-playlist__btn-label">Generate Playlist</span>
+                    </ntv-button>
+                </div>
+            </div>
+        } @else {
+            <p class="assign-playlist__empty" data-testid="assign-playlist-empty">
+                Choose a template first — its zones will appear here.
+            </p>
+        }
+    </section>
+
+    <section class="assign-playlist__card" data-testid="assign-playlist-contents-card">
+        <div class="assign-playlist__heading">
+            <h2 class="assign-playlist__title">Playlist Contents</h2>
+        </div>
+
+        @if (displayPlaylist(); as playlist) {
+            @if (contentsLoading()) {
+                <div
+                    class="assign-playlist__contents-loading"
+                    data-testid="assign-playlist-contents-loading">
+                    <span class="assign-playlist__contents-spinner"></span>
+                    <p class="assign-playlist__contents-loading-text">Loading contents…</p>
+                </div>
+            } @else if (playlist.contents.length) {
+                <div class="assign-playlist__contents-header">
+                    <p class="assign-playlist__contents-title">
+                        <b [title]="playlist.name">{{ playlist.name }}</b>
+                        <span>({{ playlist.contents.length }})</span>
+                    </p>
+                    <div class="assign-playlist__contents-actions">
+                        <ntv-button
+                            variant="primary"
+                            size="lg"
+                            rounded="md"
+                            [disabled]="!isNewPlaylist()"
+                            (buttonClick)="openAddContentModal()"
+                            data-testid="add-content-btn">
+                            <span class="assign-playlist__btn-content">
+                                <svg class="assign-playlist__btn-icon" width="14" height="14">
+                                    <use [attr.href]="spritePath + '#' + icons['plus']"></use>
+                                </svg>
+                                <span class="assign-playlist__btn-label">Add Content</span>
+                            </span>
+                        </ntv-button>
+                        <button
+                            type="button"
+                            class="assign-playlist__upload-btn"
+                            [disabled]="!isNewPlaylist()"
+                            (click)="openUploader()"
+                            data-testid="upload-content-btn">
+                            Upload Content
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    class="assign-playlist__contents-grid"
+                    #contentsGrid
+                    data-testid="assign-playlist-contents">
+                    @for (entry of gridEntries(); track entry.key) {
+                        @if (entry.kind === 'block') {
+                            <app-block-card
+                                [items]="entry.items"
+                                [name]="entry.content.title"
+                                [color]="entry.content.scheduleColor ?? 'gray'"
+                                [part]="entry.part"
+                                [columns]="entry.columns"
+                                [totalItems]="entry.content.blockItemCount ?? 0"
+                                [totalDuration]="entry.content.duration ?? 0"
+                                [height]="'120px'"
+                                [showMenu]="false"
+                                [selectable]="false"
+                                [showDetails]="entry.part === 'whole' || entry.part === 'start'"
+                                [active]="hoveredBlockId() === entry.content.id"
+                                (hoverChange)="onBlockHover(entry.content.id, $event)"
+                                [attr.data-testid]="'content-' + entry.key" />
+                        } @else {
+                            <div
+                                class="content-tile"
+                                [class.content-tile--pending]="entry.content.pending"
+                                [attr.data-schedule]="entry.content.scheduleColor ?? 'gray'"
+                                [attr.data-testid]="'content-' + entry.content.id">
+                                <span class="content-tile__image">
+                                    @if (entry.item.thumbnail || entry.item.src) {
+                                        <img
+                                            [src]="entry.item.thumbnail || entry.item.src"
+                                            alt=""
+                                            draggable="false" />
+                                    }
+                                    <span
+                                        class="content-tile__pill"
+                                        [class.content-tile__pill--video]="
+                                            entry.item.type === 'video'
+                                        ">
+                                        {{ entry.item.type === 'video' ? 'VIDEO' : 'IMAGE' }}
+                                    </span>
+                                    @if (entry.content.pending) {
+                                        <span
+                                            class="content-tile__flag"
+                                            data-tooltip="Pending upload"
+                                            data-testid="assign-playlist-content-card-pending">
+                                            <svg width="12" height="12">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['infoCircle']
+                                                    "></use>
+                                            </svg>
+                                        </span>
+                                    }
+                                    @if (isNewPlaylist()) {
+                                        <button
+                                            type="button"
+                                            class="content-tile__remove"
+                                            data-tooltip="Remove"
+                                            (click)="removeContent(entry.content)"
+                                            [attr.data-testid]="
+                                                'remove-content-' + entry.content.id
+                                            ">
+                                            <svg width="8" height="8">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['close']
+                                                    "></use>
+                                            </svg>
+                                        </button>
+                                    }
+                                </span>
+                                <span class="content-tile__caption">
+                                    <span class="content-tile__name" [title]="entry.content.title">
+                                        {{ entry.content.title }}
+                                    </span>
+                                    @if (!entry.content.pending && !entry.content.isChannel) {
+                                        <button
+                                            type="button"
+                                            class="content-tile__view"
+                                            (click)="openMediaDetails(entry.content)"
+                                            data-testid="assign-playlist-thumb">
+                                            <svg width="12" height="12">
+                                                <use
+                                                    [attr.href]="spritePath + '#' + icons['eye']"></use>
+                                            </svg>
+                                        </button>
+                                    }
+                                </span>
+                            </div>
+                        }
+                    }
+                </div>
+
+                @if (hasMoreContents()) {
+                    <div
+                        class="assign-playlist__contents-pagination"
+                        data-testid="assign-playlist-contents-pagination">
+                        <button
+                            type="button"
+                            class="assign-playlist__contents-more-btn"
+                            [disabled]="loadingMoreContents()"
+                            (click)="loadMoreContents()"
+                            data-testid="assign-playlist-show-more-btn">
+                            @if (loadingMoreContents()) {
+                                <span>Loading...</span>
+                            } @else {
+                                <span>Show More</span>
+                                <svg
+                                    class="assign-playlist__contents-more-icon"
+                                    width="9"
+                                    height="9">
+                                    <use
+                                        [attr.href]="spritePath + '#' + icons['chevronRight']"></use>
+                                </svg>
+                            }
+                        </button>
+                    </div>
+                }
+            } @else {
+                <div
+                    class="assign-playlist__contents-empty"
+                    data-testid="assign-playlist-contents-empty">
+                    <p>
+                        No content in <strong>{{ playlist.name }}</strong>
+                        yet. Add some from the Media Library or upload new files.
+                    </p>
+                    <div class="assign-playlist__contents-empty-actions">
+                        <button
+                            type="button"
+                            class="assign-playlist__empty-upload"
+                            [disabled]="!isNewPlaylist()"
+                            (click)="openUploader()"
+                            data-testid="upload-content-btn">
+                            Upload Content
+                            <svg width="14" height="14">
+                                <use [attr.href]="spritePath + '#' + icons['upload']"></use>
+                            </svg>
+                        </button>
+                        <ntv-button
+                            variant="primary"
+                            size="xl"
+                            rounded="md"
+                            [disabled]="!isNewPlaylist()"
+                            (buttonClick)="openAddContentModal()"
+                            data-testid="add-content-btn">
+                            <span class="assign-playlist__btn-content">
+                                <span class="assign-playlist__btn-label">Add Content</span>
+                                <svg class="assign-playlist__btn-icon" width="14" height="14">
+                                    <use [attr.href]="spritePath + '#' + icons['plus']"></use>
+                                </svg>
+                            </span>
+                        </ntv-button>
+                    </div>
+                </div>
+            }
+        } @else {
+            <div class="assign-playlist__contents-empty" data-testid="assign-playlist-no-playlist">
+                <p>Select a zone and assign a playlist to see its content here</p>
+            </div>
+        }
+    </section>
+</div>
+
+@if (revealErrors() && zoneCount() && assignedCount() < zoneCount()) {
+    <div class="assign-playlist__alert" data-testid="assign-playlist-alert">
+        <svg width="14" height="14">
+            <use [attr.href]="spritePath + '#' + icons['warning']" />
+        </svg>
+        Assign a playlist to every zone to continue ({{ assignedCount() }} of
+        {{ zoneCount() }} assigned).
+    </div>
+}
+
+@if (showCreatePlaylistModal()) {
+    <app-create-playlist-modal
+        [isVisible]="showCreatePlaylistModal()"
+        (modalClose)="onCreatePlaylistModalClose()"
+        (create)="onCreatePlaylist($event)" />
+}
+
+@if (showAddContentModal()) {
+    <app-add-content
+        [showAddContentModal]="showAddContentModal()"
+        [dealerId]="dealerId()"
+        [showSettingsStep]="false"
+        [selfSubmit]="false"
+        selectStepLabel="Select Assets"
+        selectAssetsSearchPlaceholder="Search Assets"
+        selectAssetsSubtitle="Select assets you wish to add to your playlist"
+        confirmLabel="Add"
+        (mediaContentsSelected)="onContentsAdded($event)"
+        (modalClose)="onAddContentModalClose()" />
+}
+
+@if (showMediaDetailsModal()) {
+    <app-media-details-modal
+        [isVisible]="showMediaDetailsModal()"
+        [item]="selectedMediaItem()"
+        [contents]="mediaItems()"
+        (navigate)="onMediaNavigate($event)"
+        (modalClose)="onMediaModalClose()" />
+}
+
+@if (showUploader() && isBrowser) {
+    <app-uploader
+        [(showUploader)]="showUploader"
+        [dealerId]="dealerId()"
+        [deferUpload]="true"
+        [suggestNameSource]="'media-library'"
+        [reservedNames]="reservedUploadNames()"
+        (filesDeferred)="onFilesDeferred($event)" />
+}

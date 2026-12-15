@@ -1,0 +1,291 @@
+<div class="showcase-overlay" (click)="closeShowcase()" data-testid="showcase-overlay">
+    <div class="showcase-modal" (click)="$event.stopPropagation()" data-testid="showcase-modal">
+        <!-- Showcase Header -->
+        <div class="showcase-header" data-testid="showcase-header">
+            <div class="showcase-header__left" data-testid="showcase-header-left">
+                <div class="showcase-logo" data-testid="showcase-logo">
+                    <img src="/logo.DA6AXe-5.avif" alt="NTV360 Logo" class="showcase-logo__img" />
+                </div>
+                <!-- <nav class="showcase-nav">
+                    <span class="showcase-nav__item showcase-nav__item--active">Channel</span>
+                    <span class="showcase-nav__item">My Library</span>
+                </nav> -->
+            </div>
+            <div class="showcase-header__right" data-testid="showcase-header-right">
+                <span class="showcase-badge">Preview Mode</span>
+                <button
+                    class="showcase-close-btn"
+                    (click)="closeShowcase()"
+                    data-testid="showcase-close-btn">
+                    <svg width="20" height="20">
+                        <use [attr.href]="spritePath + '#' + icons['close']"></use>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Showcase Body -->
+        <div class="showcase-body" data-testid="showcase-body">
+            <!-- Hero Banner — shows channels marked as Hero -->
+            @if (heroCollection()) {
+                <div class="showcase-hero-banner" data-testid="showcase-hero-banner">
+                    <!-- Dynamic Content Display (Video or Image) from any channel in the collection -->
+                    @if (visibleHeroContents().length > 0) {
+                        @let activeContent = visibleHeroContents()[currentHeroContentIndex()];
+                        @if (activeContent.type.includes('video')) {
+                            <video
+                                [src]="activeContent.url"
+                                class="showcase-hero-banner__bg"
+                                autoplay
+                                muted
+                                playsinline
+                                (loadedmetadata)="enforceMutedPlayback($event)"
+                                (play)="enforceMutedPlayback($event)"
+                                (ended)="nextHeroContent()"
+                                (error)="nextHeroContent()"></video>
+                        } @else {
+                            <img
+                                [src]="activeContent.url || activeContent.thumbnailUrl"
+                                class="showcase-hero-banner__bg" />
+                        }
+                    } @else if (heroContents().length === 0) {
+                        <!-- Awaiting hero contents from parent -->
+                        <div
+                            class="showcase-hero-banner__skeleton"
+                            data-testid="showcase-hero-banner-skeleton">
+                            <div
+                                class="showcase-hero-banner__loading-overlay"
+                                data-testid="showcase-hero-banner-loading-overlay">
+                                <span class="showcase-spinner"></span>
+                                <span>Loading Hero Content...</span>
+                            </div>
+                        </div>
+                    } @else {
+                        <!-- Loaded but no visible items (all hidden) -->
+                        <div
+                            class="showcase-hero-banner__skeleton"
+                            data-testid="showcase-hero-banner-no-visible">
+                            <div
+                                class="showcase-hero-banner__loading-overlay"
+                                data-testid="showcase-hero-banner-no-visible-overlay">
+                                <span>No visible hero content to preview.</span>
+                            </div>
+                        </div>
+                    }
+
+                    <div
+                        class="showcase-hero-banner__overlay"
+                        data-testid="showcase-hero-banner-overlay"></div>
+
+                    <div
+                        class="showcase-hero-banner__content"
+                        data-testid="showcase-hero-banner-content">
+                        <div
+                            class="showcase-hero-banner__text-wrap"
+                            data-testid="showcase-hero-banner-text-wrap">
+                            <h1 class="showcase-hero-banner__title">
+                                <span class="showcase-hero-banner__title-text">{{
+                                    heroCollection()?.collectionName | uppercase
+                                }}</span>
+                                <span class="showcase-hero-banner__accent">HERO COLLECTION</span>
+                            </h1>
+                            <p class="showcase-hero-banner__subtitle">
+                                A curated collection of premium channels. Experience a seamless loop
+                                of all contents within this category.
+                            </p>
+                        </div>
+                        <div
+                            class="showcase-hero-banner__dots"
+                            data-testid="showcase-hero-banner-dots"
+                            role="tablist"
+                            aria-label="Hero content slides">
+                            @if (visibleHeroContents().length > 0) {
+                                @for (
+                                    content of visibleHeroContents();
+                                    track content.id;
+                                    let i = $index
+                                ) {
+                                    @if (i < 12) {
+                                        <button
+                                            type="button"
+                                            class="showcase-hero-banner__dot"
+                                            role="tab"
+                                            [attr.aria-selected]="i === currentHeroContentIndex()"
+                                            [attr.aria-label]="'Slide ' + (i + 1)"
+                                            [class.showcase-hero-banner__dot--active]="
+                                                i === currentHeroContentIndex()
+                                            "
+                                            (click)="setHeroContent(i)"></button>
+                                    }
+                                }
+                            } @else {
+                                <span
+                                    class="showcase-hero-banner__dot showcase-hero-banner__dot--active"
+                                    role="tab"
+                                    aria-selected="true"></span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            } @else {
+                <!-- Fallback gradient hero -->
+                <div class="showcase-hero" data-testid="showcase-hero">
+                    <div class="showcase-hero__content" data-testid="showcase-hero-content">
+                        <h1 class="showcase-hero__title">YOUR FRONT ROW SEAT TO FRESH CONTENT</h1>
+                        <p class="showcase-hero__subtitle">
+                            From creative drops to behind-the-scenes stories — dive into videos,
+                            ideas, and moments that matter.
+                        </p>
+                    </div>
+                </div>
+            }
+
+            <!-- Collections in new order -->
+            @for (group of reorderedList(); track group.collectionId) {
+                <div class="showcase-section" data-testid="showcase-section">
+                    <div class="showcase-section__header" data-testid="showcase-section-header">
+                        <h2 class="showcase-section__title">{{ group.collectionName }}</h2>
+                        <!-- <span class="showcase-section__position">Position {{ group.position }}</span> -->
+                    </div>
+                    <div
+                        class="showcase-section__row-wrapper group"
+                        data-testid="showcase-section-row-wrapper">
+                        @if (group.channels.length > 5) {
+                            <button
+                                class="showcase-nav-btn showcase-nav-btn--left"
+                                (click)="scrollShowcaseRow(group.collectionId, 'left')"
+                                data-testid="showcase-nav-btn">
+                                <svg class="icon-svg">
+                                    <use
+                                        [attr.href]="
+                                            spritePath + '#' + icons['chevronRight']
+                                        "></use>
+                                </svg>
+                            </button>
+                            <button
+                                class="showcase-nav-btn showcase-nav-btn--right"
+                                (click)="scrollShowcaseRow(group.collectionId, 'right')"
+                                data-testid="showcase-nav-btn">
+                                <svg class="icon-svg">
+                                    <use
+                                        [attr.href]="
+                                            spritePath + '#' + icons['chevronRight']
+                                        "></use>
+                                </svg>
+                            </button>
+                        }
+                        <div
+                            class="showcase-section__row"
+                            [id]="'showcase-row-' + group.collectionId"
+                            data-testid="showcase-section-row">
+                            @if (group.channels.length > 0) {
+                                @for (channel of group.channels; track channel.id) {
+                                    <div class="showcase-card" data-testid="showcase-card">
+                                        <div
+                                            class="showcase-card__img-wrap"
+                                            data-testid="showcase-card-img-wrap">
+                                            <img
+                                                [src]="channel.thumbnailUrl"
+                                                [alt]="channel.channelName"
+                                                class="showcase-card__img" />
+                                        </div>
+                                        <span class="showcase-card__name">{{
+                                            channel.channelName
+                                        }}</span>
+                                    </div>
+                                }
+                                @if (group.hasNextPage) {
+                                    <button
+                                        class="showcase-card showcase-card--view-more"
+                                        (click)="onLoadMoreChannels(group.collectionId)"
+                                        data-testid="showcase-row-load-more-btn">
+                                        <div
+                                            class="showcase-card__img-wrap"
+                                            data-testid="showcase-row-load-more-img-wrap">
+                                            <svg
+                                                class="showcase-card__view-more-icon icon-svg icon-svg--lg">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['chevronRight']
+                                                    "></use>
+                                            </svg>
+                                        </div>
+                                        <span class="showcase-card__name">View More</span>
+                                    </button>
+                                }
+                            } @else {
+                                <div
+                                    class="showcase-section__empty"
+                                    data-testid="showcase-section-empty">
+                                    No channels in this collection
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (
+                currentVisibleCount() > 0 &&
+                currentVisibleCount() < totalVisibleCount() &&
+                !isLoadingMore()
+            ) {
+                <div class="showcase-load-more" data-testid="showcase-load-more">
+                    <button
+                        class="showcase-load-more__btn"
+                        [disabled]="isLoadingMore()"
+                        (click)="onLoadMore()"
+                        data-testid="showcase-load-more-btn">
+                        @if (isLoadingMore()) {
+                            <span class="showcase-spinner"></span>
+                            Loading More...
+                        } @else {
+                            Load More Collections ({{ currentVisibleCount() }} of
+                            {{ totalVisibleCount() }})
+                        }
+                    </button>
+                </div>
+            }
+        </div>
+
+        <!-- Showcase Footer -->
+        <div class="showcase-footer" data-testid="showcase-footer">
+            @if (previewMode() === 'reorder') {
+                <button
+                    class="showcase-footer__btn showcase-footer__btn--back"
+                    (click)="closeShowcase()"
+                    data-testid="showcase-footer-btn">
+                    <svg class="icon-svg icon-svg--md">
+                        <use [attr.href]="spritePath + '#' + icons['arrowLeft']"></use>
+                    </svg>
+                    Back to Editing
+                </button>
+                <button
+                    class="showcase-footer__btn showcase-footer__btn--confirm"
+                    [disabled]="isReorderSaving()"
+                    (click)="confirmNewOrder()"
+                    data-testid="showcase-footer-btn">
+                    @if (isReorderSaving()) {
+                        <span class="showcase-spinner"></span>
+                        Saving...
+                    } @else {
+                        <svg class="icon-svg icon-svg--md">
+                            <use [attr.href]="spritePath + '#' + icons['check']"></use>
+                        </svg>
+                        Confirm New Order
+                    }
+                </button>
+            } @else {
+                <button
+                    class="showcase-footer__btn showcase-footer__btn--back"
+                    (click)="closeShowcase()"
+                    data-testid="showcase-footer-btn">
+                    <svg class="icon-svg icon-svg--md">
+                        <use [attr.href]="spritePath + '#' + icons['arrowLeft']"></use>
+                    </svg>
+                    Close
+                </button>
+            }
+        </div>
+    </div>
+</div>

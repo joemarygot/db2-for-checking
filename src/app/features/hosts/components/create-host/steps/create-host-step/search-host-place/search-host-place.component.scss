@@ -1,0 +1,168 @@
+@use '../host-step-shared' as shared;
+
+:host {
+    @apply block h-full min-h-0;
+}
+
+.search-host {
+    @apply flex h-full min-h-0 gap-5;
+
+    &__panel {
+        @apply flex min-h-0 w-[500px] shrink-0 flex-col gap-4 rounded-xl border border-solid border-theme-container-border bg-theme-bg-surface p-5;
+    }
+
+    &__title {
+        @apply m-0 shrink-0 text-xl font-bold leading-8 text-theme-fg-primary;
+    }
+
+    &__field {
+        @apply flex shrink-0 flex-col gap-1;
+    }
+
+    &__label {
+        @apply text-sm font-bold leading-6 text-theme-fg-secondary;
+    }
+
+    &__dealer {
+        @apply block w-full;
+
+        @include shared.step-input-vars;
+
+        ::ng-deep ntv-input:has(input:disabled) {
+            --input-text-color: var(--fg-secondary);
+
+            .input-controls {
+                @apply hidden;
+            }
+        }
+    }
+
+    &__search {
+        @apply relative flex items-center;
+    }
+
+    &__search-icon {
+        @apply pointer-events-none absolute left-3 text-theme-fg-secondary;
+    }
+
+    &__input {
+        @apply h-10 w-full rounded border border-solid border-theme-fg-secondary bg-theme-bg-surface py-2 pl-9 pr-3 text-sm leading-6 text-theme-fg-primary;
+        @apply placeholder:text-theme-fg-disabled hover:border-theme-accent-action focus:border-theme-accent-action focus:outline-none;
+    }
+
+    &__tray {
+        @apply flex min-h-0 flex-1 flex-col items-center gap-4 rounded-md border border-solid border-theme-container-border bg-theme-bg-app p-4;
+    }
+
+    &__results {
+        @apply flex min-h-0 w-full flex-1 flex-col overflow-y-auto rounded;
+    }
+
+    &__note {
+        @apply flex shrink-0 items-center gap-2 border-0 border-b border-solid border-theme-container-border px-3.5 py-2 text-[11px] leading-4 text-theme-fg-secondary;
+    }
+
+    &__spinner {
+        @apply h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-solid border-theme-container-border border-t-accent-main;
+    }
+
+    &__result {
+        @apply flex w-full shrink-0 items-start gap-2.5 border-0 border-b border-solid border-theme-container-border bg-theme-bg-surface px-3.5 py-3 text-left transition-colors;
+        @apply hover:bg-theme-bg-app;
+
+        &--selected {
+            @apply bg-theme-bg-filter-option;
+            box-shadow: inset 3px 0 0 0 var(--accent-action);
+        }
+    }
+
+    &__result-pin {
+        @apply mt-0.5 shrink-0 text-danger-main;
+    }
+
+    &__result-text {
+        @apply flex min-w-0 flex-col;
+    }
+
+    &__result-title {
+        @apply text-sm font-bold leading-5 text-theme-fg-primary;
+    }
+
+    &__result-address {
+        @apply text-xs leading-[18px] text-theme-fg-secondary;
+    }
+
+    &__empty {
+        @apply m-0 flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-xs leading-5 text-theme-fg-secondary;
+    }
+
+    &__placeholder {
+        @apply flex min-h-0 flex-1 flex-col items-center justify-center gap-1 text-center;
+    }
+
+    &__placeholder-icon {
+        @apply mb-2 h-8 w-8 fill-current text-theme-fg-primary;
+    }
+
+    &__placeholder-title {
+        @apply text-sm font-bold leading-6 text-theme-fg-primary;
+    }
+
+    &__placeholder-text {
+        @apply max-w-[22rem] text-xs leading-[18px] text-theme-fg-disabled;
+    }
+
+    &__manual {
+        @apply mx-auto block w-[352px] max-w-full shrink-0;
+    }
+
+    &__map {
+        @apply relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border border-solid border-theme-container-border bg-theme-bg-surface;
+    }
+
+    &__leaflet {
+        @apply h-full w-full;
+    }
+
+    &__map-card {
+        @apply absolute bottom-4 left-4 z-[500] flex max-w-[70%] flex-col rounded-md bg-theme-bg-surface px-3.5 py-2.5 shadow-md;
+    }
+
+    &__map-card-title {
+        @apply text-sm font-bold leading-5 text-theme-fg-primary;
+    }
+
+    &__map-card-address {
+        @apply text-xs leading-[18px] text-theme-fg-secondary;
+    }
+}
+
+:host ::ng-deep {
+    .search-host__field .input__header,
+    .search-host__field .async-autocomplete__label,
+    .search-host__field label {
+        @apply text-sm font-bold leading-6 text-theme-fg-secondary;
+    }
+
+    .search-host__pin-wrap {
+        background: none;
+        border: 0;
+    }
+
+    .search-host__pin {
+        @apply relative block h-6 w-6 -rotate-45 rounded-full rounded-br-none border-2 border-solid border-white bg-theme-accent-action shadow-md;
+
+        &::after {
+            content: '';
+            @apply absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white;
+        }
+
+        &--selected {
+            @apply h-8 w-8 bg-danger-main;
+        }
+    }
+
+    .leaflet-control-zoom a {
+        @apply text-primary-main;
+    }
+}

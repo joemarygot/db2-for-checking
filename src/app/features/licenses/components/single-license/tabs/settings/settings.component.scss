@@ -1,0 +1,160 @@
+:host ::ng-deep .card--default {
+    @apply rounded-[10px];
+}
+
+.settings {
+    @apply flex w-full items-start gap-6;
+
+    &__list {
+        @apply flex flex-1 flex-col gap-4;
+    }
+
+    &__additional {
+        @apply flex flex-1 flex-col gap-4;
+    }
+
+    &__item {
+        @apply flex items-center justify-between p-6;
+
+        &-info {
+            @apply flex max-w-[80%] flex-col gap-1;
+        }
+
+        &-title {
+            @apply text-primary-main text-sm font-bold;
+        }
+
+        &-description {
+            @apply text-primary-main text-[10px] leading-relaxed;
+        }
+
+        &-action {
+            @apply flex items-center;
+        }
+    }
+
+    &__boot-delay {
+        @apply flex flex-col gap-2;
+
+        &-label {
+            @apply text-sm font-bold text-primary-main;
+        }
+    }
+
+    &__reboot {
+        &-time {
+            @apply flex flex-col gap-6 p-6;
+
+            h3 {
+                @apply text-primary-main text-sm font-bold;
+            }
+        }
+
+        &-list {
+            @apply grid grid-cols-1 gap-y-4 md:grid-flow-col md:grid-cols-3 md:grid-rows-2;
+        }
+
+        &-row {
+            @apply flex items-center gap-4 md:px-6 md:[&:nth-child(-n+2)]:pl-0 md:[&:nth-child(n+3)]:border-l md:[&:nth-child(n+3)]:border-gray-200 md:[&:nth-child(n+5)]:pr-0;
+        }
+
+        &-actions {
+            @apply flex justify-end;
+        }
+
+        &-label {
+            @apply text-sm font-bold text-[#1E293B];
+        }
+    }
+
+    &__save {
+        &-content {
+            @apply flex items-center gap-4;
+        }
+    }
+
+    &__background {
+        &-settings {
+            @apply flex flex-col gap-5 p-6;
+
+            h3 {
+                @apply text-primary-main text-sm font-bold;
+            }
+
+            p {
+                @apply text-[#64748B] text-[10px] leading-relaxed;
+                span {
+                    @apply font-bold text-primary-main;
+                }
+            }
+        }
+
+        &-preview {
+            @apply relative overflow-hidden rounded-lg;
+        }
+
+        &-black {
+            @apply w-full bg-black h-[400px];
+        }
+
+        &-action {
+            @apply absolute inset-0 flex items-center justify-center;
+        }
+    }
+
+    &__upload {
+        &-content {
+            @apply flex items-center gap-2;
+        }
+
+        &-text {
+            @apply whitespace-nowrap text-sm font-semibold;
+        }
+    }
+}
+
+:host-context(.dark) .settings {
+    &__item-title,
+    &__item-description,
+    &__boot-delay-label,
+    &__reboot-label,
+    &__reboot-time h3,
+    &__background-settings h3,
+    &__background-settings p span {
+        @apply text-theme-fg-primary;
+    }
+
+    &__background-settings p {
+        @apply text-theme-fg-secondary;
+    }
+
+    &__reboot-row {
+        @media (min-width: 768px) {
+            &:nth-child(n + 3) {
+                border-left-color: var(--container-border);
+            }
+        }
+
+        ::ng-deep {
+            .timepicker--with-border {
+                border-color: var(--container-border);
+            }
+
+            ntv-button .btn {
+                background-color: color-mix(
+                    in srgb,
+                    var(--accent-action) 12%,
+                    transparent
+                ) !important;
+            }
+
+            ntv-button .btn span {
+                color: var(--accent-action) !important;
+            }
+        }
+    }
+}
+
+:host-context(.dark) ::ng-deep ntv-toggle-button {
+    --toggle-active-color: var(--accent-action);
+}

@@ -1,0 +1,21 @@
+<ntv-button
+    [variant]="variant()"
+    [size]="btnSize()"
+    [type]="btnType()"
+    [disabled]="disabled()"
+    [loading]="loading()"
+    [customColor]="customColor()"
+    [color]="customColor() && 'custom'"
+    [fontSize]="fontSize()"
+    (click)="onClick($event)">
+    <div class="btn" [class]="btnGap()">
+        <span class="btn__text" [style.font-weight]="fontWeight()">{{ label() }}</span>
+        @if (iconKey()) {
+            <span>
+                <svg [attr.width]="iconSize().width" [attr.height]="iconSize().height">
+                    <use [attr.xlink:href]="'assets/icons/icons-sprite.svg#' + iconKey()"></use>
+                </svg>
+            </span>
+        }
+    </div>
+</ntv-button>

@@ -1,0 +1,52 @@
+.vendor-form {
+    @apply flex flex-col gap-5 p-5 max-h-[80vh] overflow-hidden text-primary-main;
+    &__body {
+        @apply -mr-2 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pr-2;
+    }
+
+    &__heading {
+        @apply flex shrink-0 flex-col gap-1;
+    }
+
+    &__title {
+        @apply m-0 text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-base font-bold leading-6;
+    }
+
+    &__rows-hint {
+        @apply m-0 text-sm font-normal leading-5 text-primary-600;
+    }
+
+    &__hint {
+        @apply m-0 text-primary-600 text-xs font-normal leading-4;
+    }
+
+    &__rows {
+        @apply flex flex-col gap-2 pt-3 border-0 border-t border-solid border-primary-200;
+    }
+
+    &__row {
+        @apply grid items-center gap-2;
+        grid-template-columns: 1fr 1fr 40px;
+    }
+
+    &__row-button {
+        @apply w-10 h-10 p-0 text-lg font-bold border-0 rounded cursor-pointer bg-accent-main/[.12] text-accent-main;
+    }
+
+    &__actions {
+        @apply flex shrink-0 justify-end gap-3;
+    }
+}
+
+:host-context(.dark) .vendor-form {
+    @apply text-theme-fg-primary;
+
+    &__hint,
+    &__rows-hint {
+        @apply text-theme-fg-secondary;
+    }
+}

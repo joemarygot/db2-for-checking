@@ -1,0 +1,533 @@
+<div class="collection-preview" [formGroup]="collectionForm" data-testid="collection-preview">
+    <div
+        class="collection-preview-body"
+        (click)="onBodyClick($event)"
+        data-testid="collection-preview-body">
+        <div class="collection-preview__layout" data-testid="collection-preview-layout">
+            <section
+                class="collection-preview__group collection-preview__group--channels"
+                data-testid="collection-preview-channels-group">
+                <div class="collection-preview-head" data-testid="collection-preview-head">
+                    <div
+                        class="collection-preview-head__title-row"
+                        data-testid="collection-preview-head-title-row">
+                        <div
+                            class="collection-preview-head__text"
+                            data-testid="collection-preview-head-text">
+                            <div
+                                class="collection-preview-head__name-row"
+                                data-testid="collection-preview-name-row">
+                                <h2
+                                    class="collection-preview-head__title"
+                                    [title]="collectionName()"
+                                    data-testid="collection-preview-title">
+                                    {{ collectionName() || 'Untitled Collection' }}
+                                </h2>
+                                <button
+                                    type="button"
+                                    class="collection-preview-head__edit"
+                                    title="Edit collection name"
+                                    (click)="editName.emit()"
+                                    data-testid="collection-preview-edit-name">
+                                    <svg>
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['pencilSquare']
+                                            "></use>
+                                    </svg>
+                                </button>
+                                <span
+                                    class="collection-preview-head__count"
+                                    data-testid="collection-preview-selected-count"
+                                    >{{ items().length }}
+                                    {{ items().length === 1 ? 'channel' : 'channels' }}
+                                    selected</span
+                                >
+                            </div>
+                            <p class="collection-preview-head__subtitle">
+                                Review the channels you've selected and reorder them before
+                                finalizing your channel.
+                            </p>
+                        </div>
+
+                        @if (items().length > 1) {
+                            <div
+                                class="collection-preview-head__actions"
+                                data-testid="collection-preview-reorder-actions">
+                                @if (isDraggable()) {
+                                    <ntv-button
+                                        variant="secondary"
+                                        size="xl"
+                                        data-testid="collection-preview-cancel-reorder"
+                                        (buttonClick)="cancelReorder()">
+                                        Cancel
+                                    </ntv-button>
+                                    <ntv-button
+                                        variant="primary"
+                                        size="xl"
+                                        [disabled]="!hasOrderChanged()"
+                                        data-testid="collection-preview-save-order"
+                                        (buttonClick)="saveOrder()">
+                                        Save Order
+                                    </ntv-button>
+                                } @else {
+                                    <ntv-button
+                                        variant="secondary"
+                                        size="xl"
+                                        data-testid="collection-preview-reorder"
+                                        (buttonClick)="toggleReorder()">
+                                        Reorder Channels
+                                    </ntv-button>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="collection-preview__grid" data-testid="collection-preview-grid">
+                    @if (isInitialLoading()) {
+                        <div
+                            class="skeleton-grid"
+                            [style.gridTemplateColumns]="
+                                'repeat(' + previewColumns + ', minmax(0, 1fr))'
+                            "
+                            [style.gap]="galleryGap"
+                            data-testid="skeleton-grid">
+                            @for (i of skeletonPlaceholders(); track i) {
+                                <div class="skeleton-card" data-testid="skeleton-card">
+                                    <ntv-skeleton
+                                        variant="image"
+                                        width="100%"
+                                        height="110px"
+                                        borderRadius="6px" />
+                                    <div
+                                        class="skeleton-card__body"
+                                        data-testid="skeleton-card-body">
+                                        <ntv-skeleton variant="text" width="60%" height="14px" />
+                                        <ntv-skeleton variant="text" width="30%" height="12px" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    } @else if (items().length > 0) {
+                        <app-channel-gallery
+                            itemLabel="channels"
+                            [items]="items()"
+                            [useThumbnailGallery]="true"
+                            [responsiveLayout]="true"
+                            [previewMode]="'none'"
+                            [handleDeleteInternally]="false"
+                            [selectedIds]="activeIds()"
+                            [selectable]="true"
+                            [multiSelect]="false"
+                            [draggable]="true"
+                            [dragLocked]="!isDraggable()"
+                            [showActionButtons]="false"
+                            [showEditButton]="false"
+                            [showDeleteButton]="false"
+                            [showDuration]="false"
+                            [showTotalMins]="true"
+                            [showTotalContents]="true"
+                            [showFooter]="false"
+                            [columns]="previewColumns"
+                            [config]="{
+                                clickable: true,
+                                showLabels: true,
+                                showMetadata: true,
+                                showThumbnailTag: false,
+                                layout: 'grid',
+                                gap: galleryGap,
+                                showThumbnailInfoTag: true,
+                            }"
+                            (itemClick)="onTileClick($event)"
+                            (selectionChange)="onTileSelected($event)"
+                            (itemsReorder)="onItemsReorder($event)" />
+                    } @else {
+                        <div
+                            class="collection-preview__empty-state empty-state"
+                            data-testid="collection-preview-empty-state">
+                            <p>No channels selected. Please go back and select channels.</p>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            @if (isInitialLoading()) {
+                <aside
+                    class="collection-preview__group collection-preview__panel"
+                    data-testid="collection-preview-panel">
+                    <div class="skeleton-details" data-testid="skeleton-details">
+                        <div class="skeleton-details__image" data-testid="skeleton-details-image">
+                            <ntv-skeleton
+                                variant="image"
+                                width="100%"
+                                height="220px"
+                                borderRadius="6px" />
+                        </div>
+
+                        <div class="content-details" data-testid="content-details">
+                            <div
+                                class="content-details__header"
+                                data-testid="content-details-header">
+                                <div
+                                    class="content-details__identity"
+                                    data-testid="content-details-identity">
+                                    <ntv-skeleton
+                                        variant="image"
+                                        width="24px"
+                                        height="24px"
+                                        borderRadius="6px" />
+                                    <ntv-skeleton variant="title" width="140px" height="24px" />
+                                </div>
+                                <div
+                                    class="content-details__genre-row"
+                                    data-testid="content-details-genre-row">
+                                    <ntv-skeleton
+                                        variant="text"
+                                        width="60px"
+                                        height="20px"
+                                        borderRadius="6px" />
+                                    <ntv-skeleton
+                                        variant="text"
+                                        width="80px"
+                                        height="20px"
+                                        borderRadius="6px" />
+                                </div>
+                            </div>
+
+                            <div class="skeleton-group" data-testid="skeleton-group">
+                                <ntv-skeleton variant="text" width="100%" height="12px" />
+                                <ntv-skeleton variant="text" width="80%" height="12px" />
+                            </div>
+
+                            <div
+                                class="content-details__meta-grid"
+                                data-testid="content-details-meta-grid">
+                                @for (i of [1, 2, 3, 4]; track i) {
+                                    <div
+                                        class="content-details__meta-item"
+                                        data-testid="content-details-meta-item">
+                                        <ntv-skeleton
+                                            variant="text"
+                                            width="40%"
+                                            height="10px"
+                                            class="mb-1" />
+                                        <ntv-skeleton variant="text" width="70%" height="14px" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            } @else if (items().length > 0) {
+                <aside
+                    class="collection-preview__group collection-preview__panel"
+                    data-testid="collection-preview-panel">
+                    <div class="collection-preview__media" data-testid="collection-preview-media">
+                        @if (currentStep(); as step) {
+                            @if (step.kind === 'video') {
+                                <video
+                                    autoplay
+                                    muted
+                                    playsinline
+                                    [src]="step.url"
+                                    (canplay)="onStepReady()"
+                                    (ended)="onStepEnded()"
+                                    (error)="onStepError(step)"
+                                    data-testid="collection-preview-video"></video>
+                            } @else {
+                                <img
+                                    [src]="step.url"
+                                    [alt]="activeMedia().name"
+                                    (error)="onStepError(step)"
+                                    data-testid="collection-preview-img" />
+                            }
+                            @if (isStepBuffering()) {
+                                <div
+                                    class="collection-preview__buffering"
+                                    data-testid="collection-preview-buffering">
+                                    <span></span>
+                                </div>
+                            }
+                        } @else if (activeMedia().src) {
+                            <img
+                                [src]="activeMedia().src"
+                                [alt]="activeMedia().name"
+                                data-testid="collection-preview-img" />
+                        }
+                    </div>
+
+                    <div class="content-details" data-testid="content-details">
+                        <div class="content-details__header" data-testid="content-details-header">
+                            <div
+                                class="content-details__identity"
+                                data-testid="content-details-identity">
+                                <span
+                                    class="content-details__icon"
+                                    data-testid="content-details-icon">
+                                    <svg>
+                                        <use
+                                            [attr.href]="spritePath + '#' + icons['channel']"></use>
+                                    </svg>
+                                </span>
+                                @if (!isLoadingDetails()) {
+                                    <div
+                                        class="content-details__channel-name-wrap"
+                                        (mouseenter)="onChannelNameHover(channelNameEl)"
+                                        (mouseleave)="onChannelNameLeave()">
+                                        <h3
+                                            #channelNameEl
+                                            class="content-details__channel-name"
+                                            data-testid="content-details-channel-name">
+                                            {{ selectedChannelName() }}
+                                        </h3>
+                                        @if (isChannelNameTooltipVisible()) {
+                                            <span
+                                                class="content-details__channel-name-tooltip"
+                                                role="tooltip"
+                                                data-testid="content-details-channel-name-tooltip">
+                                                {{ selectedChannelName() }}
+                                            </span>
+                                        }
+                                    </div>
+                                    @if (channelLink()) {
+                                        <a
+                                            class="content-details__link"
+                                            [href]="channelLink()"
+                                            target="_blank"
+                                            rel="noopener"
+                                            data-channel-link
+                                            data-testid="content-details-link">
+                                            <svg>
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#' + icons['externalLink']
+                                                    "></use>
+                                            </svg>
+                                        </a>
+                                    }
+                                } @else {
+                                    <ntv-skeleton variant="title" height="24px" width="160px" />
+                                }
+                            </div>
+
+                            <div
+                                class="content-details__genre-row"
+                                #genreRow
+                                data-testid="content-details-genre-row">
+                                @if (isLoadingDetails()) {
+                                    <div
+                                        class="content-details__genre-tags"
+                                        data-testid="content-details-genre-tags">
+                                        <ntv-skeleton
+                                            variant="text"
+                                            height="20px"
+                                            width="60px"
+                                            borderRadius="6px" />
+                                        <ntv-skeleton
+                                            variant="text"
+                                            height="20px"
+                                            width="80px"
+                                            borderRadius="6px" />
+                                    </div>
+                                } @else if (genreObjects().length > 0) {
+                                    <div
+                                        class="content-details__genre-tags"
+                                        data-testid="content-details-genre-tags">
+                                        @for (
+                                            genre of genreRowDisplay().visible;
+                                            track genre.genreId
+                                        ) {
+                                            <ntv-tag
+                                                class="genre-tag"
+                                                size="md"
+                                                borderRadius="md"
+                                                variant="custom"
+                                                [backgroundColor]="genre.bgColor"
+                                                [textColor]="genre.textColor"
+                                                [style.--genre-tag-color]="genre.textColor"
+                                                [label]="genre.genreName" />
+                                        }
+                                    </div>
+                                    @if (genreRowDisplay().overflow.length > 0) {
+                                        <div
+                                            #genreOverflow
+                                            class="content-details__genre-overflow-wrapper"
+                                            data-testid="content-details-genre-overflow-wrapper">
+                                            <button
+                                                type="button"
+                                                class="channel-preview__genre-more"
+                                                (click)="genrePopoverOpen.set(!genrePopoverOpen())"
+                                                data-testid="content-details-genre-overflow-trigger">
+                                                +{{ genreRowDisplay().overflow.length }} More
+                                                <svg class="channel-preview__genre-more-icon">
+                                                    <use
+                                                        [attr.href]="
+                                                            spritePath + '#' + icons['chevronRight']
+                                                        "></use>
+                                                </svg>
+                                            </button>
+                                            @if (genrePopoverOpen()) {
+                                                <div
+                                                    class="content-details__genre-popover"
+                                                    data-testid="content-details-genre-popover">
+                                                    <div
+                                                        class="content-details__genre-popover-header"
+                                                        data-testid="content-details-genre-popover-header">
+                                                        <span
+                                                            class="content-details__genre-popover-title">
+                                                            All genres
+                                                        </span>
+                                                        <button
+                                                            type="button"
+                                                            class="content-details__genre-popover-close"
+                                                            (click)="closeGenrePopover()"
+                                                            data-testid="content-details-genre-popover-close">
+                                                            <svg>
+                                                                <use
+                                                                    [attr.href]="
+                                                                        spritePath +
+                                                                        '#' +
+                                                                        icons['close']
+                                                                    "></use>
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                    <div
+                                                        class="content-details__genre-popover-body"
+                                                        data-testid="content-details-genre-popover-body">
+                                                        @for (
+                                                            genre of genreRowDisplay().overflow;
+                                                            track genre.genreId
+                                                        ) {
+                                                            <ntv-tag
+                                                                class="genre-tag"
+                                                                size="md"
+                                                                borderRadius="md"
+                                                                variant="custom"
+                                                                [backgroundColor]="genre.bgColor"
+                                                                [textColor]="genre.textColor"
+                                                                [style.--genre-tag-color]="
+                                                                    genre.textColor
+                                                                "
+                                                                [label]="genre.genreName" />
+                                                        }
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+
+                        <div
+                            class="content-details__description-wrapper"
+                            data-testid="content-details-description-wrapper">
+                            @if (!isLoadingDetails()) {
+                                <p class="content-details__description">
+                                    {{
+                                        fetchedChannelDetails()?.description ||
+                                            $any(getEffectiveSelectedItem())?.metadata?.[
+                                                'description'
+                                            ] ||
+                                            'No description available.'
+                                    }}
+                                </p>
+                            } @else {
+                                <div class="skeleton-group" data-testid="skeleton-group">
+                                    <ntv-skeleton variant="text" height="20px" width="100%" />
+                                </div>
+                            }
+                        </div>
+
+                        <div
+                            class="content-details__meta-grid"
+                            data-testid="content-details-meta-grid">
+                            <div
+                                class="content-details__meta-item"
+                                data-testid="content-details-meta-item">
+                                <span class="content-details__meta-label">
+                                    <svg>
+                                        <use [attr.href]="spritePath + '#' + icons['user']"></use>
+                                    </svg>
+                                    Created by
+                                </span>
+                                @if (!isLoadingDetails() && !isLoadingCreatorName()) {
+                                    <span class="content-details__meta-value">
+                                        {{ channelCreatedByName() || '—' }}
+                                    </span>
+                                } @else {
+                                    <ntv-skeleton variant="text" height="16px" width="100px" />
+                                }
+                            </div>
+
+                            <div
+                                class="content-details__meta-item"
+                                data-testid="content-details-meta-item">
+                                <span class="content-details__meta-label">
+                                    <svg>
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['calendar']
+                                            "></use>
+                                    </svg>
+                                    Date created
+                                </span>
+                                @if (!isLoadingDetails()) {
+                                    <span class="content-details__meta-value">
+                                        {{
+                                            (fetchedChannelDetails()?.createdAt
+                                                | date: 'mediumDate') || '—'
+                                        }}
+                                    </span>
+                                } @else {
+                                    <ntv-skeleton variant="text" height="16px" width="80px" />
+                                }
+                            </div>
+
+                            <div
+                                class="content-details__meta-item"
+                                data-testid="content-details-meta-item">
+                                <span class="content-details__meta-label">
+                                    <svg>
+                                        <use [attr.href]="spritePath + '#' + icons['clock']"></use>
+                                    </svg>
+                                    Channel Duration
+                                </span>
+                                @if (!isLoadingDetails()) {
+                                    <span class="content-details__meta-value">
+                                        {{ formatDuration(getFetchedChannelDuration()) }}
+                                    </span>
+                                } @else {
+                                    <ntv-skeleton variant="text" height="16px" width="70px" />
+                                }
+                            </div>
+
+                            <div
+                                class="content-details__meta-item"
+                                data-testid="content-details-meta-item">
+                                <span class="content-details__meta-label">
+                                    <svg>
+                                        <use
+                                            [attr.href]="
+                                                spritePath + '#' + icons['fileSize']
+                                            "></use>
+                                    </svg>
+                                    Channel Size
+                                </span>
+                                @if (!isLoadingDetails()) {
+                                    <span class="content-details__meta-value">
+                                        {{ getChannelSizeBytes() | fileSize }}
+                                    </span>
+                                } @else {
+                                    <ntv-skeleton variant="text" height="16px" width="70px" />
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            }
+        </div>
+    </div>
+</div>

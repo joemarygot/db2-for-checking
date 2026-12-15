@@ -1,0 +1,21 @@
+<app-table-toolbar
+    [placeholder]="'Search Name or Email Address'"
+    [buttons]="controlButtons"
+    (actionClick)="onToolbarAction($event)"
+    (searchValueChange)="onSearchValueChange($event)">
+    <div leftActions class="table-toolbar__left-actions">
+        <app-filter-dropdown
+            type="grouped"
+            itemHeight="md"
+            [minWidth]="200"
+            [maxHeight]="300"
+            panelClass="popover--flat-type users-filter"
+            [groupedOptions]="filterDropdownOptions()"
+            (groupedOptionsChanged)="onFilterByOptionSelected($event)" />
+
+        <app-report-date-range-picker
+            [start]="dateRange()?.start ?? null"
+            [end]="dateRange()?.end ?? null"
+            (dates)="onDatesChange($event)" />
+    </div>
+</app-table-toolbar>

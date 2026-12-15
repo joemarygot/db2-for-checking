@@ -1,0 +1,82 @@
+<div
+    class="create-dialog"
+    data-testid="create-template-dialog"
+    (mousedown)="onBackdrop($event)"
+    (wheel)="onBackdropWheel($event)">
+    <div
+        #dialog
+        class="create-dialog__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-dialog-title"
+        tabindex="-1">
+        <div class="create-dialog__head">
+            <div class="create-dialog__titles">
+                <h3 id="create-dialog-title">{{ labels.title }}</h3>
+                <p class="create-dialog__hint">{{ labels.hint }}</p>
+            </div>
+            <button
+                type="button"
+                class="create-dialog__close"
+                [attr.aria-label]="labels.close"
+                (click)="closed.emit()">
+                <svg width="18" height="18">
+                    <use [attr.href]="spritePath + '#' + icons.close" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="create-dialog__body">
+            <div class="create-dialog__grid" data-testid="create-template-dialog-grid">
+                <button
+                    type="button"
+                    class="create-dialog__tile"
+                    [class.create-dialog__tile--on]="selectedId() === null"
+                    [title]="labels.blank"
+                    data-testid="create-template-dialog-blank"
+                    (click)="selectedId.set(null)"
+                    (dblclick)="onQuickCreate(null)">
+                    <div class="create-dialog__thumb">
+                        <div class="create-dialog__fit" [style.width]="fitWidth(blank)">
+                            <app-template-screen [template]="blank" mode="none" />
+                        </div>
+                    </div>
+                    <span>{{ labels.blank }}</span>
+                </button>
+                @for (template of templates(); track template.id) {
+                    <button
+                        type="button"
+                        class="create-dialog__tile"
+                        [class.create-dialog__tile--on]="selectedId() === template.id"
+                        [title]="template.name"
+                        data-testid="create-template-dialog-tile"
+                        (click)="selectedId.set(template.id)"
+                        (dblclick)="onQuickCreate(template.id)">
+                        <div class="create-dialog__thumb">
+                            <div class="create-dialog__fit" [style.width]="fitWidth(template)">
+                                <app-template-screen [template]="template" mode="none" />
+                            </div>
+                        </div>
+                        <span>{{ template.name }}</span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="create-dialog__foot">
+            <button type="button" class="create-dialog__btn" (click)="closed.emit()">
+                {{ labels.cancel }}
+            </button>
+            <button
+                type="button"
+                class="create-dialog__btn create-dialog__btn--primary"
+                data-testid="create-template-dialog-create"
+                (click)="create.emit(selectedId())">
+                <svg width="16" height="16">
+                    <use [attr.href]="spritePath + '#' + icons.plus" />
+                </svg>
+                {{ labels.create }}
+            </button>
+        </div>
+    </div>
+</div>

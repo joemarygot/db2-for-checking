@@ -1,0 +1,83 @@
+:host {
+    @apply flex h-full w-full flex-1 flex-col;
+}
+
+.create-territory {
+    @apply relative -m-5 flex min-h-0 flex-1 flex-col;
+
+    &__hint {
+        @apply pointer-events-none absolute bottom-5 left-1/2 z-[1000] -translate-x-1/2 whitespace-nowrap rounded-md bg-white px-4 py-2 text-xs text-primary-main shadow-md;
+    }
+
+    ::ng-deep .custom-control {
+        @apply gap-3 rounded-lg p-3 shadow-md;
+
+        button {
+            @apply flex h-10 w-10 items-center justify-center rounded-md bg-gray-100 p-0 text-primary-main;
+
+            svg {
+                @apply h-3.5 w-3.5 text-current;
+            }
+
+            &[data-delete-btn--disabled='true'] {
+                @apply bg-gray-100 text-gray-300;
+            }
+
+            &[data-delete-btn--disabled='false'] {
+                @apply bg-gray-100 text-primary-main;
+            }
+
+            &:active,
+            &.map-control--active {
+                @apply bg-accent-main text-white;
+            }
+        }
+    }
+
+    ::ng-deep .custom-control--divider {
+        @apply mx-auto h-px w-6 bg-gray-200;
+    }
+
+    ::ng-deep .search-map-container {
+        @apply m-[10px] w-80 bg-transparent p-0 shadow-none;
+
+        .search-map-title {
+            @apply hidden;
+        }
+
+        .search-input-wrapper .search-icon.right-icon {
+            @apply left-3 right-auto text-primary-main;
+        }
+
+        .search-input-wrapper .search-input {
+            @apply h-10 rounded-md border-gray-300 bg-white pl-9 pr-3 text-sm text-primary-main shadow-sm;
+
+            &:focus {
+                @apply border-primary-main shadow-sm;
+            }
+        }
+    }
+}
+
+:host-context(.dark) .create-territory {
+    &__hint {
+        @apply bg-theme-bg-surface text-theme-fg-primary;
+    }
+
+    ::ng-deep .custom-control button {
+        @apply bg-theme-bg-active text-theme-fg-primary;
+
+        &[data-delete-btn--disabled='true'] {
+            @apply bg-theme-bg-disabled text-theme-fg-disabled;
+        }
+
+        &:active,
+        &.map-control--active {
+            @apply bg-theme-accent-action text-theme-bg-app;
+        }
+    }
+
+    ::ng-deep .search-map-container .search-input-wrapper .search-input {
+        @apply border-theme-container-border bg-theme-bg-surface text-theme-fg-primary;
+    }
+}

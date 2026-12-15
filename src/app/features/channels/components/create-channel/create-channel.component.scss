@@ -1,0 +1,353 @@
+@use '../../../_dark-shared' as dark;
+@use './channel-card' as card;
+
+$create-channel-stacked: '(orientation: portrait), (max-aspect-ratio: 1/1), (max-width: 1023px)';
+$create-channel-split: '(min-width: 1024px) and (orientation: landscape) and (min-aspect-ratio: 1/1)';
+
+.create-channel {
+    @apply mx-auto flex min-h-0 w-full min-w-0  flex-col gap-5 overflow-x-hidden;
+
+    &--viewport-fill {
+        @apply flex-1 h-full;
+    }
+
+    &-step__content {
+        @apply flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden;
+    }
+
+    &-steps {
+        @apply min-w-0 shrink-0 overflow-x-hidden;
+
+        .channel-card {
+            @apply overflow-x-auto;
+            -webkit-overflow-scrolling: touch;
+
+            ::ng-deep ntv-stepper,
+            ::ng-deep .ntv-stepper {
+                min-width: min(100%, 520px);
+            }
+
+            ::ng-deep {
+                .step__number {
+                    @apply mr-2 h-9 w-9 border-0 text-xs font-bold leading-5 text-white;
+                }
+
+                .step--completed.step--completed .step__number {
+                    background-color: theme('colors.accent.main') !important;
+                    border-color: theme('colors.accent.main') !important;
+                    color: theme('colors.white') !important;
+                }
+
+                .step--active.step--active .step__number {
+                    background-image: linear-gradient(
+                        98.27deg,
+                        #ff6b00 0%,
+                        #e8342a 55%,
+                        #c41e5c 100%
+                    ) !important;
+                    border-color: transparent !important;
+                    color: theme('colors.white') !important;
+                }
+
+                .step--inactive.step--inactive .step__number {
+                    background-color: theme('colors.gray.200') !important;
+                    border-color: transparent !important;
+                    color: #5b6478 !important;
+                }
+
+                .step--active.step--active .step__label,
+                .step--completed.step--completed .step__label,
+                .step--inactive.step--inactive .step__label {
+                    color: theme('colors.primary.main') !important;
+                    @apply text-sm font-medium leading-5;
+                }
+
+                .step__connector::after {
+                    @apply ml-2 mr-0 h-px;
+                }
+
+                .step__connector--completed::after {
+                    @apply bg-accent-main;
+                    background-image: none;
+                }
+            }
+        }
+    }
+
+    .step-content-main {
+        @apply min-h-0 flex-1 overflow-hidden;
+
+        .hidden {
+            display: none !important;
+        }
+
+        > div {
+            @apply h-full min-h-0 w-full min-w-0;
+        }
+
+        app-select-content,
+        app-channel-information,
+        app-channel-preview {
+            @apply block h-full min-h-0;
+        }
+
+        &__preview-step {
+            @apply overflow-hidden;
+
+            app-channel-preview {
+                @apply block h-full overflow-hidden;
+            }
+        }
+    }
+
+    .step-content {
+        @apply flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden;
+    }
+
+    .create-channel-btn {
+        @apply w-full flex shrink-0 flex-row flex-wrap items-center justify-end gap-4;
+
+        @media #{$create-channel-split} {
+            @apply border-t-0;
+        }
+
+        ::ng-deep ntv-button {
+            @apply w-auto;
+        }
+
+        &__label {
+            @apply flex items-center gap-5;
+        }
+
+        &__chevron {
+            @apply h-3 w-3 shrink-0 fill-current;
+
+            &--back {
+                @apply rotate-180;
+            }
+        }
+    }
+
+    &-head {
+        @apply flex shrink-0 flex-row items-start justify-between gap-3 text-primary-main;
+
+        @media #{$create-channel-split} {
+            @apply gap-4;
+        }
+
+        &__text {
+            @apply flex min-w-0 flex-1 flex-col;
+        }
+
+        &__actions {
+            @apply ml-auto flex shrink-0 justify-end;
+        }
+
+        &__actions ::ng-deep ntv-button {
+            @apply w-auto;
+        }
+
+        p {
+            @apply text-xl font-bold leading-7;
+        }
+
+        span {
+            @apply text-xs font-medium leading-4 text-primary-600;
+        }
+    }
+
+    .channel-card {
+        @apply shrink-0 bg-white;
+        @include card.card-style;
+        @apply rounded-[10px] border;
+    }
+}
+
+.success-overlay {
+    @apply fixed inset-0 z-[1000] flex items-center justify-center bg-black/40 backdrop-blur-sm transition-all duration-300;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.success-modal {
+    @apply mx-4 flex w-full max-w-sm flex-col items-center rounded-2xl border border-gray-100 bg-white p-10 text-center shadow-2xl;
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &__icon {
+        @apply mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-accent-50 text-accent-500;
+
+        ::ng-deep svg {
+            @apply h-10 w-10;
+        }
+    }
+
+    &__title {
+        @apply mb-2 text-2xl font-bold text-gray-900;
+    }
+
+    &__message {
+        @apply mb-8 leading-relaxed text-gray-500;
+    }
+
+    &__button {
+        @apply w-full;
+
+        ::ng-deep button {
+            @apply w-full justify-center;
+        }
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.submitting-modal {
+    .submitting-spinner {
+        @apply mb-6 h-12 w-12 rounded-full border-accent-main/10;
+        border-width: 4px;
+        border-left-color: theme('colors.accent.main');
+        animation: spin 1s linear infinite;
+    }
+
+    &__icon {
+        @apply mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-50 text-red-500;
+
+        ::ng-deep svg {
+            @apply h-10 w-10;
+        }
+    }
+
+    &__progress {
+        @apply mt-2 flex w-full items-center gap-2;
+    }
+
+    &__progress-track {
+        @apply h-1.5 w-full flex-1 overflow-hidden rounded-full bg-gray-100;
+    }
+
+    &__progress-fill {
+        @apply h-full rounded-full bg-accent-500 transition-all duration-300;
+    }
+
+    &__progress-value {
+        @apply shrink-0 text-xs font-semibold tabular-nums text-gray-500;
+    }
+
+    &__cancel {
+        @apply mt-4 cursor-pointer rounded-md border border-gray-200 bg-transparent px-3 py-1 text-xs font-medium text-gray-600;
+        @apply hover:border-red-200 hover:bg-red-50 hover:text-red-600;
+    }
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+:host-context(.dark) {
+    .success-modal {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &__icon {
+            @apply bg-theme-bg-active text-theme-accent-action;
+        }
+
+        &__title {
+            @apply text-theme-fg-primary;
+        }
+
+        &__message {
+            @apply text-theme-fg-secondary;
+        }
+    }
+
+    .submitting-modal {
+        &__icon {
+            @apply bg-theme-bg-active text-danger-400;
+        }
+
+        &__progress-track {
+            @apply bg-theme-bg-disabled;
+        }
+
+        &__progress-fill {
+            @apply bg-theme-accent-action;
+        }
+
+        &__progress-value {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__cancel {
+            @apply border-theme-container-border text-theme-fg-secondary;
+        }
+    }
+}
+
+@include dark.dark-shared;
+
+:host-context(.dark) {
+    .create-channel-head p {
+        @apply text-theme-fg-primary;
+    }
+
+    .create-channel-head span {
+        @apply text-theme-fg-secondary;
+    }
+
+    .create-channel .channel-card {
+        @apply border-theme-container-border bg-theme-bg-surface;
+    }
+
+    .create-channel-steps .channel-card ::ng-deep {
+        .step--active.step--active .step__number {
+            background-image: none !important;
+            background-color: var(--accent-action) !important;
+        }
+
+        .step--inactive.step--inactive .step__number {
+            @apply bg-theme-bg-active text-theme-fg-secondary !important;
+        }
+
+        .step--active.step--active .step__label,
+        .step--completed.step--completed .step__label,
+        .step--inactive.step--inactive .step__label {
+            @apply text-theme-fg-primary !important;
+        }
+
+        .step--inactive.step--inactive .step__label {
+            @apply text-theme-fg-secondary !important;
+        }
+
+        .step__connector::after {
+            @apply bg-theme-container-border;
+            background-image: none;
+        }
+
+        .step__connector--completed::after {
+            background-color: var(--accent-action);
+        }
+    }}

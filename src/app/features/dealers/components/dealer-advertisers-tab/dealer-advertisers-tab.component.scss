@@ -1,0 +1,23 @@
+.dealer-advertisers-tab {
+    @apply w-full max-w-full min-w-0;
+
+    &__table {
+        @apply mt-4 w-full max-w-full min-w-0;
+    }
+
+    &__name {
+        @apply inline-flex items-center gap-2 max-w-full;
+    }
+
+    &__label {
+        @apply truncate;
+    }
+
+    &__dot {
+        @apply inline-block h-2 w-2 shrink-0 rounded-full bg-tag-foreground-inactive;
+
+        &--active {
+            @apply bg-default-primary;
+        }
+    }
+}

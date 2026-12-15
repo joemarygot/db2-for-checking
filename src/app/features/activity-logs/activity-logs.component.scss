@@ -1,0 +1,164 @@
+@use '../dark-shared' as dark;
+
+.activity-logs {
+    @apply flex flex-col gap-5;
+
+    &__stats {
+        @apply grid grid-cols-1 gap-5 lg:grid-cols-3;
+    }
+
+    &__table {
+        @apply flex flex-col gap-5;
+    }
+
+    &__timeframe {
+        @apply w-[200px];
+    }
+
+    &__body {
+        @apply relative mt-0;
+    }
+
+    &__loading-header {
+        @apply mb-5 flex h-8 items-center;
+    }
+
+    &__loading-title {
+        @apply m-0 text-sm font-bold leading-8 text-primary-main;
+    }
+
+    &__refresh {
+        @apply absolute right-5 top-5 z-10 block w-8;
+    }
+
+    &__tag {
+        @apply inline-flex h-5 items-center justify-center rounded-md px-2 text-[10px] font-semibold leading-3;
+
+        &--super-admin {
+            @apply bg-hot_pink-main text-white;
+        }
+
+        &--dealer-admin {
+            @apply bg-warning-main text-white;
+        }
+
+        &--dealer {
+            @apply bg-information-main text-white;
+        }
+
+        &--information {
+            @apply bg-information-main/[.12] text-information-main;
+        }
+
+        &--success {
+            @apply bg-success-main/[.12] text-success-main;
+        }
+
+        &--warning {
+            @apply bg-warning-main/[.12] text-warning-main;
+        }
+
+        &--danger {
+            @apply bg-danger-550/[.12] text-danger-550;
+        }
+
+        &--alert {
+            @apply bg-info_alert-main/[.12] text-info_alert-main;
+        }
+
+        &--default {
+            @apply bg-gray-200 text-primary-main;
+        }
+    }
+
+    &__details {
+        @apply grid grid-cols-1 gap-6 px-5 pb-5 pt-6 md:grid-cols-3;
+    }
+
+    &__section {
+        @apply flex flex-col gap-1;
+    }
+
+    &__section-title {
+        @apply m-0 text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__field {
+        @apply grid grid-cols-[180px_1fr] gap-2;
+    }
+
+    &__label {
+        @apply text-xs leading-5 text-primary-600;
+    }
+
+    &__value {
+        @apply text-xs font-semibold leading-5 text-primary-main;
+    }
+}
+
+:host ::ng-deep .activity-logs__refresh .btn {
+    @apply h-8 w-8 p-0;
+}
+
+:host ::ng-deep .activity-logs__body .column-settings {
+    @apply invisible;
+}
+:host-context(.dark) {
+    .activity-logs {
+        &__loading-title,
+        &__section-title,
+        &__value {
+            @apply text-theme-fg-primary;
+        }
+
+        &__label {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__tag {
+            &--default {
+                @apply bg-theme-bg-active text-theme-fg-secondary;
+            }
+
+            &--information {
+                @apply bg-information-main/[.14] text-information-400;
+            }
+
+            &--danger {
+                @apply bg-danger-main/[.14] text-danger-400;
+            }
+        }
+    }
+}
+
+:host-context(.dark) .activity-logs__tag {
+    &--super-admin {
+        @apply bg-hot_pink-400/[.16] text-hot_pink-400;
+    }
+
+    &--dealer-admin {
+        @apply bg-warning-main/[.14] text-warning-main;
+    }
+
+    &--dealer {
+        @apply bg-information-main/[.14] text-information-400;
+    }
+
+    &--success {
+        @apply text-success-main;
+    }
+
+    &--warning {
+        @apply text-warning-main;
+    }
+
+    &--alert {
+        @apply text-info_alert-400;
+    }
+}
+
+@include dark.dark-shared;
+
+:host ::ng-deep app-pagination-info .pagination-info {
+    @apply mt-0;
+}

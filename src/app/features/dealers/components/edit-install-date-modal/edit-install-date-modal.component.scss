@@ -1,0 +1,154 @@
+.edit-install-date-modal {
+    @apply flex flex-col gap-5 p-5;
+
+    &__header {
+        @apply flex items-start justify-between gap-4;
+    }
+
+    &__title {
+        @apply text-xl font-bold text-primary-main;
+    }
+
+        &__field {
+        @apply relative flex flex-col gap-2;
+
+        ::ng-deep .date__picker--trigger {
+            @apply h-10 min-h-[40px] py-0;
+        }
+
+        ::ng-deep ntv-date-picker,
+        ::ng-deep .date__picker {
+            @apply block w-full;
+        }
+    }
+
+    &__error {
+        @apply text-sm text-red-main;
+    }
+
+    &__actions {
+        @apply flex items-center justify-end gap-3;
+
+        ::ng-deep ntv-button button {
+            @apply min-w-[110px];
+        }
+    }
+}
+
+.edit-install-date-modal--compact {
+    @apply gap-5 p-5;
+
+    .edit-install-date-modal__header {
+        @apply h-8;
+    }
+
+    .edit-install-date-modal__title {
+        @apply text-base leading-6;
+    }
+
+    .edit-install-date-modal__close {
+        @apply h-6 text-primary-main;
+
+        svg {
+            @apply w-3.5 h-3.5;
+        }
+
+        &:hover {
+            @apply text-primary-main opacity-70;
+        }
+    }
+
+    .edit-install-date-modal__field ::ng-deep .date__picker--trigger {
+        @apply rounded border px-3.5 font-normal border-[#E5E7EB] text-primary-600 #{!important};
+    }
+
+    .edit-install-date-modal__field ::ng-deep .date__picker--trigger-icon svg {
+        @apply w-3.5 h-3.5;
+    }
+
+    .edit-install-date-modal__field:has(.edit-install-date-modal__value)
+        ::ng-deep
+        .date__picker--trigger-text {
+        @apply invisible;
+    }
+
+    .edit-install-date-modal__value {
+        @apply absolute left-[15px] top-5 -translate-y-1/2 pointer-events-none text-sm leading-5 text-primary-600;
+    }
+
+    .edit-install-date-modal__actions {
+        @apply gap-2.5;
+
+        ::ng-deep ntv-button button {
+            @apply min-w-0 h-9 font-semibold;
+        }
+
+        ::ng-deep ntv-button.edit-install-date-modal__cancel button {
+            @apply w-[102px];
+        }
+
+        ::ng-deep ntv-button.edit-install-date-modal__save button {
+            @apply w-[115px];
+        }
+    }
+}
+
+:host ::ng-deep ntv-modal.edit-install-date-modal-shell .modal__content {
+    padding: 0 !important;
+}
+
+:host ::ng-deep ntv-modal.edit-install-date-modal-shell .modal__body,
+:host ::ng-deep ntv-modal.edit-install-date-modal-shell section.modal__body {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+:host-context(.dark) {
+    .edit-install-date-modal {
+        &__title {
+            @apply text-theme-fg-primary;
+        }
+
+        &__error {
+            @apply text-red-400;
+        }
+
+        &__field ::ng-deep .date__picker--trigger,
+        &--compact &__field ::ng-deep .date__picker--trigger {
+            background-color: theme('colors.dark.bg.secondary-button') !important;
+            border: 1px solid var(--fg-secondary) !important;
+            color: var(--fg-secondary) !important;
+
+            svg {
+                color: var(--fg-secondary) !important;
+            }
+
+            &:hover {
+                border-color: var(--accent-action) !important;
+                color: var(--accent-action) !important;
+            }
+        }
+
+        &__actions ::ng-deep ntv-button.edit-install-date-modal__cancel button:not(:disabled) {
+            background-color: theme('colors.dark.bg.secondary-button') !important;
+            background-image: none !important;
+            border: 1px solid var(--fg-secondary) !important;
+            color: var(--fg-secondary) !important;
+
+            &:hover {
+                border-color: var(--accent-action) !important;
+                color: var(--accent-action) !important;
+            }
+        }
+
+        &--compact {
+            .edit-install-date-modal__close {
+                @apply text-theme-accent-action;
+            }
+
+            .edit-install-date-modal__value {
+                @apply text-theme-fg-secondary;
+            }
+        }
+    }
+}

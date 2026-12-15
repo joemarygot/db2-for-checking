@@ -1,0 +1,348 @@
+@if (isRoleReady()) {
+    @if (isDealerScoped()) {
+        <app-dealer-overview />
+    } @else {
+        <div class="dashboard layout-spacing" data-testid="dashboard">
+            <div class="dashboard__header" data-testid="dashboard-header">
+                <div class="dashboard__intro">
+                    <h1 class="dashboard__title">{{ welcomeGreeting() }}</h1>
+                    <p class="dashboard__subtitle">
+                        This is your N-Compass Dashboard. Have a take a look!
+                    </p>
+                </div>
+                <p class="dashboard__date" data-testid="dashboard-date">
+                    {{ today | date: 'EEEE, MMMM dd, yyyy' }}
+                </p>
+            </div>
+
+            <div class="dashboard__grid" data-testid="dashboard-grid">
+                <div class="dashboard__kpis" data-testid="dashboard-kpis">
+                    @if (isOverviewLoading()) {
+                        @for (i of [1, 2, 3, 4]; track $index) {
+                            <ntv-skeleton width="100%" height="140px" borderRadius="10px" />
+                        }
+                    } @else {
+                        @for (card of kpiCards(); track card.datasetKey) {
+                            <button
+                                type="button"
+                                class="dash-card kpi"
+                                [class.kpi--selected]="card.isSelected"
+                                [attr.aria-pressed]="card.isSelected"
+                                [attr.data-testid]="'dashboard-kpi-' + card.datasetKey"
+                                (click)="onStatClick(card.datasetKey)">
+                                <span class="kpi__head">
+                                    <span [class]="'dash-tile dash-tile--' + card.tone">
+                                        <svg class="dash-tile__icon">
+                                            <use [attr.href]="spritePath + '#' + card.icon"></use>
+                                        </svg>
+                                    </span>
+                                    <span class="kpi__text">
+                                        <span class="kpi__title">{{ card.title }}</span>
+                                        <span class="kpi__description">{{ card.description }}</span>
+                                    </span>
+                                    <span class="kpi__total">{{ card.total }}</span>
+                                </span>
+                                <span class="kpi__weeks">
+                                    <span class="kpi__week">
+                                        Last Week
+                                        <b class="kpi__value">{{ card.lastWeek }}</b>
+                                    </span>
+                                    <span class="kpi__week">
+                                        This Week
+                                        <b
+                                            class="kpi__chip"
+                                            [class.kpi__chip--up]="card.isRising"
+                                            [class.kpi__chip--down]="!card.isRising">
+                                            {{ card.thisWeekDelta }}
+                                        </b>
+                                    </span>
+                                </span>
+                            </button>
+                        }
+                    }
+                </div>
+
+                <app-admin-growth-chart
+                    class="dashboard__chart"
+                    [title]="chartTitle()"
+                    [description]="chartDescription()"
+                    [data]="chartData()"
+                    [chartType]="selectedChartType() ?? 'line'"
+                    [selectedMonth]="selectedMonth()"
+                    [selectedYear]="chartYear()"
+                    [yearOptions]="yearOptions()"
+                    [isLoading]="isChartLoading()"
+                    (filterChange)="onGraphFilterChange($event)"
+                    (chartTypeChange)="selectedChartType.set($event)" />
+
+                <section class="dash-card dashboard__recent" data-testid="activity">
+                    <div class="dash-card__header">
+                        <div class="dash-card__heading">
+                            <h2 class="dash-card__title">Recent Activity</h2>
+                            <p class="dash-card__description">Latest network actions</p>
+                        </div>
+                        <button
+                            type="button"
+                            class="dashboard__see-more"
+                            data-testid="activity-see-more"
+                            (click)="onViewActivityLogs()">
+                            See More
+                        </button>
+                    </div>
+
+                    <div class="activity-list" data-testid="activity-list">
+                        @if (isActivityLoading()) {
+                            @for (i of [1, 2, 3, 4]; track i) {
+                                <ntv-skeleton width="100%" height="60px" borderRadius="8px" />
+                            }
+                        } @else {
+                            @for (item of recentActivity(); track item.id) {
+                                <div class="activity-list__item" data-testid="activity-list-item">
+                                    <span
+                                        [class]="
+                                            'dash-tile dash-tile--small dash-tile--' + item.tone
+                                        ">
+                                        <svg class="dash-tile__icon">
+                                            <use [attr.href]="spritePath + '#' + item.icon"></use>
+                                        </svg>
+                                    </span>
+                                    <span class="activity-list__text">
+                                        <span>{{ item.text }}</span>
+                                        <small class="activity-list__meta">{{ item.meta }}</small>
+                                    </span>
+                                </div>
+                            } @empty {
+                                <p class="dash-card__description">No recent activity</p>
+                            }
+                        }
+                    </div>
+                </section>
+
+                <div class="dashboard__bottom" data-testid="dashboard-player-stats">
+                    <section class="dash-card dash-card--pi" data-testid="dashboard-pi">
+                        <div class="dash-card__heading">
+                            <h2 class="dash-card__title">Raspberry Pi Versions</h2>
+                            <p class="dash-card__description">Players by Raspberry Pi model</p>
+                        </div>
+                        @if (isLicensesLoading()) {
+                            <ntv-skeleton width="100%" height="160px" borderRadius="8px" />
+                        } @else if (piSegments().length === 0) {
+                            <app-empty
+                                title="No Raspberry Pi Data Available"
+                                animationWidth="8rem"
+                                animationHeight="8rem" />
+                        } @else {
+                            <div class="pi" data-testid="dashboard-pi-gauge">
+                                <div class="pi__gauge">
+                                    <svg class="pi__svg" viewBox="0 0 200 200">
+                                        <path class="pi__track" [attr.d]="piTrack" />
+                                        @for (segment of piSegments(); track segment.label) {
+                                            <path
+                                                class="pi__segment"
+                                                [class.pi__segment--active]="
+                                                    activePiIndex() === $index
+                                                "
+                                                [class.pi__segment--muted]="
+                                                    activePiSegment() && activePiIndex() !== $index
+                                                "
+                                                [attr.d]="segment.arc"
+                                                [attr.stroke]="segment.color"
+                                                (mouseenter)="activePiIndex.set($index)"
+                                                (mouseleave)="activePiIndex.set(null)" />
+                                        }
+                                    </svg>
+                                    <span class="pi__center" data-testid="dashboard-pi-center">
+                                        @if (activePiSegment(); as active) {
+                                            <b class="pi__value">{{ active.percent }}</b>
+                                            <span class="pi__caption"
+                                                >{{ active.total }} players</span
+                                            >
+                                        } @else {
+                                            <b class="pi__value">{{
+                                                piTotal().toLocaleString()
+                                            }}</b>
+                                            <span class="pi__caption">Players</span>
+                                        }
+                                    </span>
+                                </div>
+                                <div class="pi__tiles" data-testid="dashboard-pi-tiles">
+                                    @for (segment of piSegments(); track segment.label) {
+                                        <div
+                                            class="pi__tile"
+                                            tabindex="0"
+                                            data-testid="dashboard-pi-tile"
+                                            [class.pi__tile--active]="activePiIndex() === $index"
+                                            [class.pi__tile--muted]="
+                                                activePiSegment() && activePiIndex() !== $index
+                                            "
+                                            [style.--pi-color]="segment.color"
+                                            [title]="
+                                                segment.label +
+                                                ': ' +
+                                                segment.total +
+                                                ' players (' +
+                                                segment.percent +
+                                                ')'
+                                            "
+                                            (mouseenter)="activePiIndex.set($index)"
+                                            (mouseleave)="activePiIndex.set(null)"
+                                            (focus)="activePiIndex.set($index)"
+                                            (blur)="activePiIndex.set(null)">
+                                            <span class="pi__label">
+                                                <i class="pi__swatch"></i>
+                                                <span class="pi__name">{{ segment.label }}</span>
+                                            </span>
+                                            <b class="pi__count">{{ segment.total }}</b>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </section>
+
+                    <section class="dash-card" data-testid="dashboard-installations">
+                        <div class="dash-card__header">
+                            <div class="dash-card__heading">
+                                <h2 class="dash-card__title">Total Installations</h2>
+                                <p class="dash-card__description">
+                                    Past, current and upcoming months
+                                </p>
+                            </div>
+                            <span class="dash-card__total">{{ installations().total }}</span>
+                        </div>
+                        <div class="timeline">
+                            @for (month of installations().months; track month.period) {
+                                <div
+                                    [class]="'timeline__month timeline__month--' + month.phase"
+                                    data-testid="dashboard-installations-month">
+                                    <div class="timeline__plot">
+                                        <b class="timeline__value">{{ month.value }}</b>
+                                        <i class="timeline__bar" [style.height]="month.height"></i>
+                                        <div class="timeline__tip">
+                                            <span class="timeline__tip-title">Installations</span>
+                                            <span class="timeline__tip-period">{{
+                                                month.period
+                                            }}</span>
+                                            <span class="timeline__tip-row">
+                                                <i class="timeline__tip-dot"></i>
+                                                {{ month.status }}
+                                                <b>{{ month.value }}</b>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <span class="timeline__label">{{ month.label }}</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="timeline__key">
+                            <span class="timeline__key-item timeline__key-item--past">Past</span>
+                            <span class="timeline__key-item timeline__key-item--now"
+                                >This Month</span
+                            >
+                            <span class="timeline__key-item timeline__key-item--next"
+                                >Upcoming</span
+                            >
+                        </div>
+                    </section>
+
+                    <section class="dash-card" data-testid="dashboard-users">
+                        <div class="dash-card__header">
+                            <div class="dash-card__heading">
+                                <h2 class="dash-card__title">Users by Role</h2>
+                                <p class="dash-card__description">User accounts on the network</p>
+                            </div>
+                            <span class="dash-card__total">{{ usersByRole().total }}</span>
+                        </div>
+                        <div class="roles">
+                            @for (role of usersByRole().roles; track role.label) {
+                                <div class="roles__row" data-testid="dashboard-users-role">
+                                    <span class="roles__name">{{ role.label }}</span>
+                                    <span class="roles__track">
+                                        <i class="roles__bar" [style.width]="role.width"></i>
+                                        <span class="roles__tip">
+                                            <span class="roles__tip-title">Users</span>
+                                            <span class="roles__tip-role">{{ role.label }}</span>
+                                            <span class="roles__tip-row">
+                                                <i class="roles__tip-dot"></i>
+                                                {{ role.share }} of users
+                                                <b>{{ role.value }}</b>
+                                            </span>
+                                        </span>
+                                    </span>
+                                    <b class="roles__value">{{ role.value }}</b>
+                                </div>
+                            }
+                            <div class="roles__axis-row" data-testid="dashboard-users-axis">
+                                <div class="roles__axis">
+                                    @for (tick of usersByRole().ticks; track tick.label) {
+                                        <span class="roles__tick" [style.left]="tick.offset">{{
+                                            tick.label
+                                        }}</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="dash-card dashboard__top" data-testid="top-dealers-card">
+                    <div class="dash-card__heading">
+                        <h3 class="dash-card__title top-dealers__title">Top Dealers</h3>
+                        <p class="dash-card__description">Dealers with the most active licenses</p>
+                    </div>
+
+                    @if (isTopDealersLoading()) {
+                        <ul class="top-dealers__list">
+                            @for (i of [1, 2, 3, 4, 5]; track i) {
+                                <li class="top-dealers__item">
+                                    <ntv-skeleton width="100%" height="20px" />
+                                </li>
+                            }
+                        </ul>
+                    } @else if (topDealers().length === 0) {
+                        <p class="dash-card__description" data-testid="top-dealers-empty">
+                            No dealers with active licenses
+                        </p>
+                    } @else {
+                        <ul class="top-dealers__list" data-testid="top-dealers-list">
+                            @for (dealer of topDealers(); track $index) {
+                                <li class="top-dealers__item" data-testid="top-dealers-item">
+                                    <span class="top-dealers__item-name" [title]="dealer.name">
+                                        <span class="top-dealers__item-rank">{{
+                                            $index + 1
+                                        }}</span>&ngsp;
+                                        <span class="top-dealers__item-label">{{
+                                            dealer.name
+                                        }}</span>
+                                    </span>
+                                    <span class="top-dealers__item-info">
+                                        <span class="top-dealers__item-percentage"
+                                            >{{
+                                                (dealer.share * 100).toLocaleString(undefined, {
+                                                    maximumFractionDigits: 2,
+                                                })
+                                            }}%</span
+                                        >
+                                        <button
+                                            type="button"
+                                            class="top-dealers__item-button"
+                                            data-testid="top-dealers-item-button"
+                                            [disabled]="!dealer.dealerId"
+                                            (click)="onTopDealerClick(dealer.dealerId)">
+                                            <svg class="top-dealers__item-icon">
+                                                <use
+                                                    [attr.href]="
+                                                        spritePath + '#arrow-up-right-solid'
+                                                    "></use>
+                                            </svg>
+                                        </button>
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </section>
+            </div>
+        </div>
+    }
+}

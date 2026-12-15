@@ -1,0 +1,298 @@
+:host ::ng-deep .all-folders-modal-host .modal__content {
+    @apply overflow-visible rounded-[10px] border-0 bg-transparent p-0 shadow-none [-ms-overflow-style:none] [scrollbar-width:none];
+    width: 1142px !important;
+    max-width: calc(100vw - 2rem) !important;
+    transform: none !important;
+    will-change: auto !important;
+
+    &::-webkit-scrollbar {
+        @apply hidden;
+    }
+}
+
+.all-folders {
+    @apply box-border flex h-[539px] w-full flex-col gap-4 rounded-[10px] border border-solid border-gray-200 bg-white p-5;
+
+    &__header {
+        @apply flex items-start justify-between;
+    }
+
+    &__title-text {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-primary-main text-xl font-bold leading-6;
+    }
+
+    &__subtitle {
+        @apply text-xs font-normal leading-4 text-primary-600;
+    }
+    &__toolbar {
+        @apply flex w-full items-center justify-between;
+    }
+
+    &__toolbar ::ng-deep ntv-button .btn {
+        @apply box-border h-8 min-h-8 #{!important};
+    }
+
+    &__searchbar {
+        @apply block w-[514px] shrink-0;
+
+        ::ng-deep .searchbar,
+        ::ng-deep ntv-searchbar {
+            @apply w-full;
+        }
+    }
+
+    &__body {
+        @apply min-h-0 w-full flex-1 overflow-y-auto rounded-[10px] bg-primary-30 p-3;
+    }
+
+    &__empty {
+        @apply flex h-full w-full items-center justify-center text-sm text-slate-400;
+    }
+
+    &__grid {
+        @apply grid grid-cols-4 gap-2.5;
+    }
+
+    &__card {
+        @apply relative flex h-[60px] w-full items-center gap-5 rounded-[10px] border-2 border-gray-200 bg-white px-[18px] text-left hover:bg-[#f5f5f5];
+
+        &:focus,
+        &:focus-visible,
+        &:active {
+            @apply shadow-none outline-none #{!important};
+        }
+
+        &--skeleton {
+            @apply cursor-default hover:bg-white;
+        }
+    }
+
+    &__card-icon {
+        @apply shrink-0 text-[#5b6478];
+    }
+
+    &__card-name {
+        @apply flex-1 truncate text-xs font-semibold leading-4 text-primary-main;
+    }
+
+    &__card-menu {
+        @apply shrink-0 text-primary-main;
+    }
+
+    &__card-actions {
+        @apply relative shrink-0;
+    }
+
+    &__popover {
+        @apply absolute right-0 top-10 z-20 flex w-[187px] flex-col gap-2.5 rounded-[10px] border border-gray-200 bg-white p-5 shadow-lg;
+    }
+
+    &__popover-item {
+        @apply flex w-full items-center gap-2.5 px-2.5 py-[5px] text-left text-xs font-normal leading-4 text-primary-main;
+
+        svg {
+            @apply shrink-0 text-accent-main;
+        }
+
+        &--danger {
+            @apply text-[#e73535];
+
+            svg {
+                @apply text-[#e73535];
+            }
+        }
+    }
+
+    &__pagination {
+        @apply flex h-8 w-full items-center justify-between;
+    }
+
+    &__pagination-text {
+        @apply text-xs font-semibold leading-4 text-primary-main;
+    }
+
+    &__pagination-more {
+        @apply text-xs font-semibold leading-4 text-accent-main disabled:opacity-50;
+
+        &--navy {
+            @apply text-primary-main;
+        }
+    }
+
+    &__breadcrumb {
+        @apply flex h-6 items-center gap-2.5;
+    }
+
+    &__breadcrumb-icon,
+    &__breadcrumb-arrow {
+        @apply size-3.5 shrink-0 text-primary-main;
+    }
+
+    &__breadcrumb-link {
+        @apply cursor-pointer text-sm font-bold leading-5 text-primary-main;
+    }
+
+    &__breadcrumb-current {
+        @apply text-sm font-bold leading-6 text-accent-main;
+    }
+
+    &__contents {
+        @apply flex min-h-0 w-full flex-1 flex-col gap-4 rounded-[10px] bg-primary-30 p-3;
+    }
+
+    &__contents-header {
+        @apply flex h-8 shrink-0 items-center justify-between gap-4;
+    }
+
+    &__contents-heading {
+        @apply flex items-center gap-1 whitespace-nowrap text-sm font-semibold leading-5 text-primary-main;
+    }
+
+    &__contents-count {
+        @apply font-medium text-primary-600;
+    }
+
+    &__contents-scroll {
+        @apply min-h-0 flex-1 overflow-y-auto pr-3;
+    }
+
+    &__contents-grid {
+        @apply grid grid-cols-7 gap-2;
+    }
+
+    &__content-card {
+        @apply flex h-[124px] flex-col overflow-hidden rounded-[10px] border border-gray-200 bg-white;
+    }
+
+    &__content-details {
+        @apply flex shrink-0 items-center gap-2.5 bg-white p-2.5;
+    }
+
+    &__thumbnail {
+        @apply block;
+
+        ::ng-deep .thumbnail-item--grid {
+            @apply aspect-auto h-[104px];
+        }
+    }
+
+    &__skeleton-block {
+        @apply block w-full shrink-0;
+    }
+
+    &__skeleton-fill {
+        @apply block min-w-0 flex-1;
+    }
+
+    &__skeleton-count {
+        @apply inline-block align-middle;
+    }
+}
+
+.all-folders__body,
+.all-folders__contents-scroll {
+    &::-webkit-scrollbar-thumb {
+        @apply bg-primary-300;
+
+        &:hover {
+            @apply bg-primary-400;
+        }
+    }
+}
+
+.icon--hoverable {
+    @apply cursor-pointer transition-colors hover:text-accent-main;
+}
+
+:host-context(.dark) {
+    ::ng-deep .all-folders-modal-host .modal__content {
+        @apply bg-transparent;
+    }
+
+    .all-folders {
+        @apply border-theme-container-border bg-theme-bg-surface;
+
+        &__title,
+        &__card-name,
+        &__card-menu,
+        &__pagination-text,
+        &__pagination-more--navy,
+        &__breadcrumb-icon,
+        &__breadcrumb-arrow,
+        &__breadcrumb-link,
+        &__contents-heading,
+        &__popover-item {
+            @apply text-theme-fg-primary;
+        }
+
+        &__subtitle,
+        &__contents-count,
+        &__empty {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__close,
+        &__pagination-more,
+        &__breadcrumb-current,
+        &__popover-item svg {
+            @apply text-theme-accent-action;
+        }
+
+        &__pagination-more--navy {
+            @apply text-theme-fg-primary;
+        }
+
+        &__body,
+        &__contents {
+            @apply bg-theme-bg-app;
+        }
+
+        &__card {
+            @apply border-theme-container-border bg-theme-bg-surface hover:bg-theme-bg-active;
+
+            &--skeleton {
+                @apply hover:bg-theme-bg-surface;
+            }
+        }
+
+        &__card-icon {
+            @apply text-theme-fg-secondary;
+        }
+
+        &__popover {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        &__popover-item--danger,
+        &__popover-item--danger svg {
+            @apply text-danger-400;
+        }
+
+        &__content-card {
+            @apply border-theme-container-border bg-theme-bg-surface;
+        }
+
+        &__content-details {
+            @apply bg-theme-bg-surface;
+        }
+    }
+
+    .all-folders__body,
+    .all-folders__contents-scroll {
+        &::-webkit-scrollbar-thumb {
+            @apply bg-primary-600 #{!important};
+
+            &:hover {
+                @apply bg-primary-500 #{!important};
+            }
+        }
+    }
+
+    .icon--hoverable:hover {
+        @apply text-theme-accent-action;
+    }
+}

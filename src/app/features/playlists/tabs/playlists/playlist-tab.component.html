@@ -1,0 +1,118 @@
+<div class="playlist-tab" data-testid="playlists-playlist-tab-div">
+    <div class="playlist-tab__toolbar" data-testid="playlists-playlist-tab-toolbar-div">
+        <app-table-toolbar
+            [buttons]="toolbarButtons()"
+            placeholder="Search by Playlist Name or Dealer Name"
+            [initialSearchValue]="initialSearchValue"
+            (export)="onExport()"
+            (searchValueChange)="onSearchValueChange($event)">
+            <app-filter-dropdown
+                leftActions
+                itemHeight="md"
+                [useLabelAsValue]="false"
+                [dropdownOptions]="assignmentFilterOptions"
+                (optionSelected)="onAssignmentFilterChange($event)" />
+        </app-table-toolbar>
+    </div>
+    <div
+        class="playlist-tab__table main-table-container main-table-container--no-margin"
+        data-testid="playlists-playlist-tab-table-div">
+        <app-table
+            tableTitle="Playlist Data"
+            [tableHeight]="tableHeight()"
+            tableHeaderHeight="md"
+            newColumnSortOrder="desc"
+            [columns]="tableColumns"
+            [filterEnabled]="true"
+            [showItemCount]="true"
+            [sortArrows]="true"
+            [stickySortOrder]="true"
+            [totalDataLength]="pagination().totalCount"
+            [loading]="isLoadingPlaylists()"
+            [loadingOverlay]="(isPaginating() || isFiltering()) && !isLoadingPlaylists()"
+            [data]="filteredPlaylistData()"
+            [maxVisibleActions]="1"
+            (actionClick)="onTableAction($event)"
+            (showMoreRequested)="onShowMoreRequested()"
+            (tableStateChange)="onTableStateChange($event)"
+            (cellClick)="onCellClick($event)"></app-table>
+    </div>
+</div>
+
+<!-- Cloning Progress Modal -->
+<app-saving-modal
+    [isVisible]="isCloningPlaylist()"
+    title="Cloning Playlist"
+    message="Please wait while the playlist and its content are being duplicated."
+    data-testid="playlist-tab-cloning-modal" />
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteConfirmationModal()) {
+    <app-confirmation-modal
+        type="warning"
+        title="Delete Playlist"
+        message="Are you sure you want to delete this playlist?"
+        confirmText="Delete"
+        cancelText="Cancel"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [isVisible]="showDeleteConfirmationModal()"
+        [isLoading]="isDeletingPlaylist()"
+        (confirm)="onConfirmDelete()"
+        (cancel)="onCancelDelete()"
+        (modalClose)="onCancelDelete()" />
+}
+
+<!-- Push Updates Confirmation Modal -->
+@if (showPushUpdatesModal()) {
+    <app-confirmation-modal
+        size="small"
+        type="warning"
+        confirmText="Push Updates"
+        cancelText="Cancel"
+        title="Push Updates to All Licenses"
+        [showCancelButton]="true"
+        [primaryConfirm]="true"
+        [message]="pushUpdatesMessage()"
+        [isVisible]="showPushUpdatesModal()"
+        [isLoading]="isPushingUpdates() || pushLicenseCount() === null"
+        (confirm)="onConfirmPushUpdates()"
+        (cancel)="onCancelPushUpdates()"
+        (modalClose)="onCancelPushUpdates()" />
+}
+
+<!-- Create Playlist Modal -->
+@if (showCreatePlaylistModal()) {
+    <app-create-playlist-modal
+        [isVisible]="showCreatePlaylistModal()"
+        [isCreating]="isCreatingPlaylist()"
+        (modalClose)="onCreatePlaylistModalClose()"
+        (create)="onCreatePlaylistConfirm($event)" />
+}
+
+<!-- Playlist Edit Info Modal -->
+@if (showEditPlaylistModal()) {
+    <app-playlist-edit-info-modal
+        [isVisible]="showEditPlaylistModal()"
+        [playlistName]="selectedPlaylistToEdit()?.playlistName ?? ''"
+        [description]="selectedPlaylistToEdit()?.description ?? ''"
+        [isSaving]="isSavingPlaylistInfo()"
+        (save)="onSavePlaylistInfo($event)"
+        (cancel)="onCancelEditPlaylist()"
+        (modalClose)="onCancelEditPlaylist()" />
+}
+
+<!-- Result Confirmation Modal -->
+@if (showResultModal()) {
+    @if (showResultModal()) {
+        <app-confirmation-modal
+            confirmText="Close"
+            [isVisible]="showResultModal()"
+            [type]="modalConfig().type"
+            [title]="modalConfig().title"
+            [message]="modalConfig().message"
+            [primaryConfirm]="true"
+            (confirm)="onResultModalClose()"
+            (modalClose)="onResultModalClose()" />
+    }
+}

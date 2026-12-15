@@ -1,0 +1,152 @@
+.manage-templates {
+    @apply flex flex-col gap-3 p-5;
+
+    &__header {
+        @apply flex items-start gap-3;
+    }
+
+    &__back {
+        @apply flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-primary-main transition-colors hover:text-accent-main;
+    }
+
+    &__heading {
+        @apply flex-1;
+
+        h2 {
+            @apply m-0 text-lg font-bold text-primary-main;
+        }
+
+        p {
+            @apply m-0 mt-1 text-xs text-slate-400;
+        }
+    }
+
+    &__toolbar {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    &__search {
+        @apply w-60;
+    }
+
+    &__chips {
+        @apply flex items-center gap-2;
+    }
+
+    &__chip {
+        @apply cursor-pointer rounded-full border border-solid border-primary-200 bg-transparent px-4 py-1 text-xs font-semibold text-primary-600;
+
+        &--active {
+            @apply border-accent-main text-accent-main;
+        }
+    }
+
+    &__table-wrap {
+        @apply min-w-0;
+    }
+
+    &__name {
+        @apply flex items-center gap-2 text-xs font-bold;
+    }
+
+    &__rename {
+        @apply w-full rounded border border-solid border-gray-300 px-2 py-1 text-xs text-primary-main outline-none focus:border-accent-main;
+    }
+
+    &__badge {
+        @apply rounded bg-primary-main px-1.5 py-0.5 text-[9px] font-bold text-white;
+    }
+
+    &__creator {
+        @apply block text-[10px] text-slate-400;
+    }
+
+    &__row-actions {
+        @apply flex items-center justify-start gap-3;
+    }
+
+    &__icon-btn {
+        @apply cursor-pointer border-0 bg-transparent p-0 text-primary-main transition-colors hover:text-accent-main;
+
+        &--default {
+            @apply text-accent-main;
+        }
+
+        &--danger {
+            @apply text-accent-main;
+        }
+    }
+
+    &__empty {
+        @apply py-8 text-center text-slate-400;
+    }
+
+    &__footer {
+        @apply flex items-center justify-between gap-4;
+    }
+
+    &__note {
+        @apply m-0 text-[11px] text-slate-400;
+    }
+
+    &__bulk {
+        @apply flex items-center gap-3 text-xs font-semibold text-primary-main;
+    }
+
+    &__bulk-delete {
+        @apply flex cursor-pointer items-center gap-1 rounded border border-solid border-accent-main bg-white px-3 py-1.5 text-xs font-semibold text-accent-main;
+    }
+
+    &__actions {
+        @apply flex items-center gap-3;
+    }
+}
+
+:host-context(.dark) {
+    .manage-templates__heading h2,
+    .manage-templates__bulk,
+    .manage-templates__rename,
+    .manage-templates__back:hover,
+    .manage-templates__close:hover {
+        @apply text-theme-fg-primary;
+    }
+
+    .manage-templates__back,
+    .manage-templates__close,
+    .manage-templates__heading p,
+    .manage-templates__chip,
+    .manage-templates__creator,
+    .manage-templates__empty,
+    .manage-templates__note {
+        @apply text-theme-fg-secondary;
+    }
+
+    .manage-templates__toolbar {
+        @apply border-theme-container-border;
+    }
+
+    .manage-templates__chip--active {
+        @apply border-theme-accent-action text-theme-accent-action;
+    }
+
+    .manage-templates__rename {
+        @apply border-theme-container-border bg-theme-bg-active focus:border-theme-accent-action;
+    }
+
+    .manage-templates__badge {
+        @apply bg-theme-accent-action text-white;
+    }
+
+    .manage-templates__icon-btn {
+        @apply text-theme-fg-primary hover:text-theme-accent-action;
+    }
+
+    .manage-templates__icon-btn--default,
+    .manage-templates__icon-btn--danger {
+        @apply text-theme-accent-action;
+    }
+
+    .manage-templates__bulk-delete {
+        @apply border-theme-accent-action bg-transparent text-theme-accent-action;
+    }
+}

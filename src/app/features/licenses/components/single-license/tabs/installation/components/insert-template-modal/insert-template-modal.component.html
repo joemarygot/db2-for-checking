@@ -1,0 +1,132 @@
+<ntv-modal
+    [isVisible]="isVisible()"
+    (modalClose)="onCancel()"
+    [showHeader]="false"
+    [showFooter]="false"
+    size="large">
+    <app-modal-close (closed)="onCancel()" />
+    <div class="insert-template" data-testid="insert-template">
+        <div class="insert-template__header" data-testid="insert-template-header">
+            <div class="insert-template__heading">
+                <h2>Template Preview</h2>
+                <p>Add a saved set of sections and tasks to this license.</p>
+            </div>
+        </div>
+
+        <div class="insert-template__body" data-testid="insert-template-body">
+            <div class="insert-template__list-pane" data-testid="insert-template-list-pane">
+                <app-searchbar
+                    placeholder="Search templates"
+                    [debounceTime]="0"
+                    [minCharacters]="0"
+                    (searchValueChange)="searchTerm.set($event)"
+                    data-testid="insert-template-search" />
+                <ul class="insert-template__list" data-testid="insert-template-list">
+                    @for (template of filteredTemplates(); track template.templateId) {
+                        <li>
+                            <button
+                                type="button"
+                                class="insert-template__item"
+                                [class.insert-template__item--active]="
+                                    template.templateId === selectedId()
+                                "
+                                data-testid="insert-template-item"
+                                (click)="selectedId.set(template.templateId)">
+                                <span class="insert-template__item-text">
+                                    <span class="insert-template__item-name">
+                                        {{ template.name }}
+                                        @if (template.isDefault) {
+                                            <span class="insert-template__badge">Default</span>
+                                        }
+                                    </span>
+                                    <span class="insert-template__item-meta">
+                                        {{ summaryOf(template) }}
+                                    </span>
+                                </span>
+                                @if (template.templateId === selectedId()) {
+                                    <svg width="14" height="14" viewBox="0 0 24 24">
+                                        <path
+                                            d="M5 12.5l4.5 4.5L19 7.5"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="3"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                    </svg>
+                                }
+                            </button>
+                        </li>
+                    } @empty {
+                        <li class="insert-template__empty" data-testid="insert-template-empty">
+                            No templates found.
+                        </li>
+                    }
+                </ul>
+                <button
+                    type="button"
+                    class="insert-template__manage"
+                    data-testid="insert-template-manage"
+                    (click)="manage.emit()">
+                    <svg width="12" height="12">
+                        <use [attr.href]="spritePath + '#' + icons.folder"></use>
+                    </svg>
+                    <span>Manage templates</span>
+                    <span class="insert-template__manage-count">
+                        {{ templates().length }} templates
+                    </span>
+                </button>
+            </div>
+
+            <div class="insert-template__preview" data-testid="insert-template-preview">
+                @if (selectedTemplate(); as template) {
+                    <p class="insert-template__preview-title">Preview · {{ template.name }}</p>
+                    @for (section of template.sections; track section.title) {
+                        <div class="insert-template__section" data-testid="insert-template-section">
+                            <div class="insert-template__section-head">
+                                <h3>{{ section.title }}</h3>
+                                <span>
+                                    {{ section.tasks.length }}
+                                    {{ section.tasks.length === 1 ? 'task' : 'tasks' }}
+                                </span>
+                            </div>
+                            @for (task of section.tasks; track $index) {
+                                <div class="insert-template__task">
+                                    <span class="insert-template__task-box"></span>
+                                    <span>{{ task }}</span>
+                                </div>
+                            } @empty {
+                                <p class="insert-template__no-tasks">No tasks</p>
+                            }
+                        </div>
+                    }
+                } @else {
+                    <p class="insert-template__empty">Pick a template to preview it.</p>
+                }
+            </div>
+        </div>
+
+        <div class="insert-template__footer" data-testid="insert-template-footer">
+            <app-checkbox-card
+                label="Replace the current checklist"
+                data-testid="insert-template-replace"
+                [(checked)]="replaceCurrent" />
+            <div class="insert-template__actions">
+                <ntv-button
+                    [config]="modalButtons.cancel"
+                    size="xl"
+                    data-testid="insert-template-cancel"
+                    (buttonClick)="onCancel()">
+                    Cancel
+                </ntv-button>
+                <ntv-button
+                    [config]="modalButtons.confirm"
+                    size="xl"
+                    [disabled]="!selectedTemplate()"
+                    data-testid="insert-template-confirm"
+                    (buttonClick)="onInsert()">
+                    {{ insertLabel() }}
+                </ntv-button>
+            </div>
+        </div>
+    </div>
+</ntv-modal>

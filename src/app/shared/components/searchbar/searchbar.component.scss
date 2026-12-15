@@ -1,0 +1,15 @@
+/*
+ * Resting border comes from the pantry, not from here: `ntv-searchbar` renders its `ntv-input`
+ * with `variant="default"`, and that variant's `--input-variant-color` (#586176) doubles as the
+ * fallback for `.input__wrapper`'s border colour — so the field draws a slate outline at rest.
+ *
+ * Cleared through `--input-border-color`, the override the pantry reads first. It stays a
+ * variable rather than a flat `border-color` so pages that want the outline back can set the
+ * same var at a higher specificity (single-dealer does, matching its date picker).
+ *
+ * Hover and focus are left alone — the pantry writes their colours inline and they carry the
+ * design system's interaction language rather than resting chrome.
+ */
+:host ::ng-deep ntv-input {
+    --input-border-color: var(--fg-secondary);
+}

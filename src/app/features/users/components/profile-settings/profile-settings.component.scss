@@ -1,0 +1,244 @@
+.profile-settings {
+    @apply flex flex-col gap-4;
+
+    &__header {
+        @apply flex flex-col gap-1;
+    }
+
+    &__title {
+        @apply text-2xl font-bold text-primary-main;
+    }
+
+    &__subtitle {
+        @apply text-sm text-gray-500;
+    }
+
+    &__tabs {
+        @apply -mx-5 px-5 border-b border-gray-100;
+
+        ::ng-deep .ntv-tabs {
+            @apply border-none !important;
+
+            .ntv-tabs__tab {
+                @apply pb-4 mb-[-1px];
+
+                &--active {
+                    @apply border-b-2 border-primary-main text-primary-main !important;
+                }
+            }
+        }
+    }
+
+    &__form {
+        @apply flex flex-col gap-6;
+    }
+
+    .content-card {
+        @apply p-4;
+    }
+
+    .card-header {
+        @apply flex items-start gap-4 mb-6;
+
+        &__left {
+            @apply flex items-start gap-4;
+        }
+
+        &__icon {
+            @apply w-10 h-10 flex items-center justify-center rounded-full bg-accent-50 text-accent-main;
+        }
+
+        .card-title {
+            @apply text-lg font-bold text-primary-main;
+        }
+
+        .card-subtitle {
+            @apply text-sm text-gray-400;
+        }
+    }
+
+    .user-form-grid {
+        @apply grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4;
+
+        &--readonly {
+            ::ng-deep ntv-input {
+                .ntv-input__container {
+                    @apply bg-gray-100 border-gray-200;
+                }
+
+                .ntv-input__field {
+                    @apply text-gray-600 opacity-100;
+                    -webkit-text-fill-color: rgb(75 85 99);
+
+                    &:disabled {
+                        @apply text-gray-600 opacity-100;
+                        -webkit-text-fill-color: rgb(75 85 99);
+                    }
+                }
+
+                .input__header > label {
+                    @apply text-gray-500;
+                }
+            }
+        }
+    }
+
+    .flex-between {
+        @apply flex items-center justify-between;
+    }
+
+    .profile-actions {
+        @apply flex items-center gap-2;
+    }
+
+    &__cooldown-timer {
+        @apply text-sm font-semibold text-gray-400 min-w-[3ch];
+    }
+
+    .profile-field {
+        @apply flex flex-col gap-1;
+
+        &__error {
+            @apply text-xs text-danger-main;
+        }
+
+        &__counter {
+            @apply self-end text-xs text-slate-400;
+        }
+    }
+
+    .password-actions {
+        @apply flex items-end justify-end;
+
+        &__group {
+            @apply flex items-center gap-2;
+        }
+    }
+
+    .password-requirements {
+        @apply mt-6 p-4 rounded-xl bg-information-30 border border-information-100;
+
+        .requirements-header {
+            @apply flex items-center gap-2 mb-3 text-information-main;
+        }
+
+        .requirements-title {
+            @apply font-bold text-sm;
+        }
+
+        .requirements-list {
+            @apply flex flex-col gap-1 pl-6 list-disc;
+
+            li {
+                @apply text-xs text-information-700;
+            }
+        }
+    }
+
+    &__email {
+        @apply flex items-center justify-between bg-gray-100 rounded-xl p-3 mt-6;
+
+        .email__description {
+            &--title {
+                @apply text-base;
+            }
+            &--subtitle {
+                @apply text-xs text-custom-media-label;
+            }
+        }
+    }
+}
+
+.activity {
+    &__toolbar {
+        @apply mb-5;
+    }
+}
+
+
+:host-context(.dark) {
+    .profile-settings__title {
+        @apply text-theme-fg-primary;
+    }
+
+    .profile-settings__subtitle {
+        @apply text-theme-fg-secondary;
+    }
+
+    .profile-settings__tabs {
+        border-bottom-color: var(--container-border);
+
+        ::ng-deep .ntv-tabs .ntv-tabs__tab--active {
+            border-bottom-color: theme('colors.accent.main') !important;
+            @apply text-theme-fg-primary !important;
+        }
+    }
+
+    .card-header {
+        &__icon {
+            @apply bg-theme-accent-action-transparent text-theme-accent-action;
+
+            svg {
+                @apply fill-theme-accent-action;
+            }
+        }
+
+        .card-title {
+            @apply text-theme-fg-primary;
+        }
+
+        .card-subtitle {
+            @apply text-theme-fg-secondary;
+        }
+    }
+
+
+    .user-form-grid--readonly ::ng-deep ntv-input {
+        .ntv-input__container {
+            background-color: var(--bg-active) !important;
+            border-color: var(--container-border) !important;
+        }
+
+        .ntv-input__field,
+        .ntv-input__field:disabled {
+            color: theme('colors.primary.100');
+            -webkit-text-fill-color: theme('colors.primary.100');
+        }
+
+        .ntv-input__field::placeholder {
+            color: var(--fg-secondary);
+        }
+
+        .input__header > label {
+            @apply text-theme-fg-secondary;
+        }
+    }
+
+    .profile-settings__cooldown-timer {
+        @apply text-theme-fg-secondary;
+    }
+
+    .password-requirements {
+        background-color: var(--bg-active);
+        border-color: var(--container-border);
+
+        .requirements-list li {
+            @apply text-primary-200;
+        }
+    }
+
+    .profile-settings__email {
+        background-color: var(--bg-active);
+
+        .email__description--subtitle {
+            @apply text-theme-fg-secondary;
+        }
+    }
+}
+
+:host-context(.dark) ::ng-deep {
+
+    .toggle__button--checked {
+        --toggle-active-color: var(--accent-action) !important;
+    }
+}

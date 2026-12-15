@@ -1,0 +1,34 @@
+<section class="activity" data-testid="single-user-activity">
+    <div class="activity__header" data-testid="single-user-activity-header">
+        <div>
+            <h2 class="activity__title">Activity</h2>
+            <p class="activity__subtitle">What this user did recently in NTV360</p>
+        </div>
+        <ntv-button
+            class="activity__refresh"
+            variant="secondary"
+            size="xs"
+            title="Refresh"
+            [noFocusRing]="true"
+            [disabled]="isFetchingUserActivities()"
+            (buttonClick)="onRefresh()"
+            data-testid="single-user-activity-refresh">
+            <svg width="14" height="14">
+                <use [attr.href]="spritePath + '#' + icons['refresh']"></use>
+            </svg>
+        </ntv-button>
+    </div>
+    <app-table
+        tableTitle=""
+        [columns]="tableColumns"
+        [data]="userActivities()"
+        [totalDataLength]="userActivities().length"
+        [loading]="isFetchingUserActivities()"
+        [showColumnSettings]="true"
+        [showItemCount]="false"
+        tableHeight="auto">
+        <ng-template ntvTableCell="createdAt" let-row="row">
+            {{ row.createdAt | date: 'MM/dd/yy hh:mm a' }}
+        </ng-template>
+    </app-table>
+</section>
