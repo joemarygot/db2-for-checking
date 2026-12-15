@@ -32,6 +32,9 @@ import { AppSwitcherService } from '@core/services/app-switcher/app-switcher.ser
 /** Shared Imports */
 import { SVG_ICONS } from '@shared/constants';
 
+/** Local Imports */
+import { APP_SWITCHER_GLYPH_CELLS, AppSwitcherGlyphCell } from './app-switcher.constants';
+
 /**
  * Header icon that opens a panel for jumping to any other NTV360 app.
  *
@@ -79,6 +82,9 @@ export class AppSwitcherComponent implements OnInit {
 
     /** Header icon that opens the panel. */
     public triggerRef = viewChild<ElementRef<HTMLButtonElement>>('triggerRef');
+
+    /** Squares of the header icon. */
+    public glyphCells: AppSwitcherGlyphCell[] = APP_SWITCHER_GLYPH_CELLS;
 
     /** Reference to icon constants. */
     public icons = SVG_ICONS;
@@ -200,8 +206,9 @@ export class AppSwitcherComponent implements OnInit {
      * @returns Up to two capital letters.
      */
     public initialsOf(app: ApiRegistryApp): string {
-        return app.name
-            .split(' ')
+        const words = app.name.split(' ');
+        const meaningful = words.filter((word) => !/^(ntv360|x|&)$/i.test(word));
+        return (meaningful.length ? meaningful : words)
             .slice(0, 2)
             .map((word) => word.charAt(0))
             .join('')

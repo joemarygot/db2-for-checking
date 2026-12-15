@@ -18,7 +18,7 @@
 | Dealer Admin | Same panel; the registry filters the list |
 | Dealer       | Same panel; the registry filters the list |
 
-The component does no permission logic. The registry API must return only the apps the user can open. The mock returns the same 16 apps to every role.
+The component does no permission logic. The registry API must return only the apps the user can open. The mock returns the same 25 apps to every role.
 
 ## Calls
 
@@ -75,6 +75,7 @@ Mock handlers: `src/app/core/mocks/app-switcher.mock.ts`
 ## Behaviour
 
 - Opens from the 9-dot icon in the header; closes on Esc, outside click or after picking an app.
+- The icon is drawn in the component, not taken from the sprite, so it looks the same in every app: nine outlined squares with a crimson-to-orange gradient and a filled centre square. On hover the squares pop outward from the centre; while the panel is open the icon turns 45°. Both motions are off when the user asks for reduced motion.
 - Search filters by app name and category; `/` focuses the search box.
 - Favorites first, then categories in the order the API gives, each with an app count.
 - Edit pins and unpins apps and saves through the API; a failed save puts the pin back.
@@ -86,17 +87,20 @@ Mock handlers: `src/app/core/mocks/app-switcher.mock.ts`
 
 ## Differences from the design
 
-- Five apps show a logo (Dashboard V1, Dashboard V2, Knowledge Base, Prospect Analyzer, Proposal Builder), from `public/assets/app-switcher/`. Every other app shows two-letter initials tinted by category, because the shared icon set does not exist yet.
+- Five apps show a logo (Dashboard V1, Dashboard V2, Knowledge Base, Prospect Analyzer, Proposal Builder), from `public/assets/app-switcher/`. Every other app shows two-letter initials tinted by category, because the shared icon set does not exist yet. Initials skip the words "NTV360" and "x", so "NTV360 SEO Checkup" shows "SC".
 - `logo`, `logoFill` and `logoOnDark` are **Proposed** fields on each app in `GET /api/apps`; the API must return them, or the pantry must bundle the logos.
+- Dashboard V2 sits on a white tile, as in the latest design image. Its logo has white parts, so it may need a dark tile if the final artwork differs.
+- Tiles show no "Beta" label, as in the design image. `status: 'beta'` is still returned by the API but is not shown.
 - The mock-up's `theme` setting is not built. The panel follows the host's light and dark mode through the app's theme tokens.
 - "Open all tools" does nothing; where it goes before the hub exists is an open question.
 - The account strip says "Signed in"; the "one account, all apps" text is only a tooltip.
 
 ## Dummy data only
 
-- All 16 apps, categories, statuses and addresses (`https://<id>.example.test`).
+- All 25 apps, the five categories (DMS, Screens, Internal, Flyers, Public), statuses and addresses (`https://<id>.example.test`).
 - Pinned apps live in memory and reset on reload.
 - Picking another app navigates to its made-up address, which does not exist.
+- Exceptions: Prospect Analyzer opens `http://localhost:7002`, Dashboard V1 opens `http://localhost:7003`, Proposal Builder opens `http://localhost:7004` and GBP Tool opens `http://localhost:7005`. All four are local placeholder apps kept outside this repo, and work only when they are running on the same computer.
 
 ## Not built and not tested
 
@@ -109,7 +113,7 @@ Mock handlers: `src/app/core/mocks/app-switcher.mock.ts`
 ## Questions for developers
 
 - Do all apps share one login today?
-- Which of the 16 apps are not Angular, and which Angular versions do they use?
+- Which of the 25 apps are not Angular, and which Angular versions do they use?
 - Should users see apps they cannot open greyed out, or not at all?
 - Same tab or new tab when switching?
 - Where should "Open all tools" go until the hub exists?

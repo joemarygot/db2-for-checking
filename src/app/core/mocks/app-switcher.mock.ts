@@ -17,6 +17,7 @@ const CATEGORY_SEED: ApiAppCategory[] = [
     { id: 'screens', name: 'Screens', order: 2 },
     { id: 'internal', name: 'Internal', order: 3 },
     { id: 'flyers', name: 'Flyers', order: 4 },
+    { id: 'public', name: 'Public', order: 5 },
 ];
 
 /** Seed apps as `[id, name, category, icon, status]`. */
@@ -34,9 +35,18 @@ const APP_SEED: Array<[string, string, string, string, ApiRegistryApp['status']]
     ['kb', 'Knowledge Base', 'internal', 'book', 'live'],
     ['graphics', 'NTV360 Graphics', 'internal', 'image', 'live'],
     ['office', 'NTV360 Office', 'internal', 'building', 'live'],
+    ['hr', 'HR Tool', 'internal', 'users', 'live'],
+    ['template-library', 'NTV360 Template Library', 'internal', 'layout', 'live'],
+    ['seo-checkup', 'NTV360 SEO Checkup', 'internal', 'search', 'live'],
+    ['case-studies', 'Case Studies Dashboard', 'internal', 'chart', 'live'],
+    ['wp-donation', 'WordPress Donation Sites', 'internal', 'globe', 'live'],
+    ['weatherbug-gbp', 'Weatherbug x GBP Screensavers', 'internal', 'cloud', 'live'],
     ['order-monitor', 'Order Monitoring', 'flyers', 'list', 'live'],
     ['flyers-polotno', 'Flyers Polotno', 'flyers', 'image', 'beta'],
     ['catalog', 'Product Catalog', 'flyers', 'grid', 'live'],
+    ['main-site', 'NTV360 Main Site', 'public', 'globe', 'live'],
+    ['franchise', 'NTV360 Franchise', 'public', 'building', 'live'],
+    ['nctvworkph', 'NTV360 NCTVWORKph', 'public', 'briefcase', 'live'],
 ];
 
 /** Pinned apps of a user who has not chosen any. */
@@ -50,7 +60,15 @@ const APP_LOGOS: Record<string, Pick<ApiRegistryApp, 'logo' | 'logoFill' | 'logo
     proposal: { logo: 'assets/app-switcher/proposal-builder.png' },
     dash1: { logo: 'assets/app-switcher/n-compass.svg' },
     kb: { logo: 'assets/app-switcher/n-compass.svg' },
-    dash2: { logo: 'assets/app-switcher/ntv-logo.svg', logoOnDark: true },
+    dash2: { logo: 'assets/app-switcher/ntv-logo.svg' },
+};
+
+/** Addresses of apps that have a local placeholder; every other app gets a made-up address. */
+const APP_URLS: Record<string, string> = {
+    prospect: 'http://localhost:7002',
+    dash1: 'http://localhost:7003',
+    proposal: 'http://localhost:7004',
+    gbp: 'http://localhost:7005',
 };
 
 /** Apps built from the seed, ordered inside each category. */
@@ -60,7 +78,7 @@ const APPS: ApiRegistryApp[] = APP_SEED.map(([id, name, category, icon, status],
     category,
     icon,
     ...APP_LOGOS[id],
-    url: `https://${id}.example.test`,
+    url: APP_URLS[id] ?? `https://${id}.example.test`,
     order: index + 1,
     status,
 }));

@@ -7,8 +7,30 @@
         (click)="toggle()"
         aria-label="Switch app"
         data-testid="app-switcher-trigger">
-        <svg width="14" height="14">
-            <use [attr.href]="spritePath + '#' + icons['gridViewGlyph']"></use>
+        <svg class="app-switcher__glyph" width="16" height="16" viewBox="0 0 12 12" fill="none">
+            <defs>
+                <linearGradient
+                    id="app-switcher-glyph-gradient"
+                    x1="0"
+                    y1="0"
+                    x2="12"
+                    y2="12"
+                    gradientUnits="userSpaceOnUse">
+                    <stop class="app-switcher__glyph-start" offset="0" />
+                    <stop class="app-switcher__glyph-end" offset="1" />
+                </linearGradient>
+            </defs>
+            @for (cell of glyphCells; track $index) {
+                <rect
+                    class="app-switcher__cell"
+                    [class.app-switcher__cell--hub]="cell.ring === 0"
+                    [attr.x]="cell.x"
+                    [attr.y]="cell.y"
+                    width="2.1"
+                    height="2.1"
+                    rx="0.55"
+                    [style.--ring]="cell.ring" />
+            }
         </svg>
     </button>
 
@@ -16,6 +38,7 @@
         <div
             class="app-switcher__backdrop"
             [class.app-switcher__backdrop--palette]="variant() === 'palette'"
+            (click)="close()"
             data-testid="app-switcher-backdrop"></div>
         <div
             #panelRef
@@ -39,7 +62,7 @@
             </div>
 
             <div class="app-switcher__search">
-                <svg width="14" height="14">
+                <svg width="16" height="16">
                     <use [attr.href]="spritePath + '#' + icons['search']"></use>
                 </svg>
                 <input
@@ -172,8 +195,6 @@
             <span class="app-switcher__tile-name">{{ app.name }}</span>
             @if (app.id === currentAppId()) {
                 <span class="app-switcher__here">You're here</span>
-            } @else if (app.status === 'beta') {
-                <span class="app-switcher__beta">Beta</span>
             }
         </span>
         @if (isEditing()) {
