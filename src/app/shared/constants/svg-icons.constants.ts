@@ -6,6 +6,7 @@ export const SVG_ICONS = {
     channel: 'channel',
     directory: 'directory',
     search: 'search',
+    star: 'star',
     chevron: 'chevron',
     chevronDown: 'chevron-down',
     chevronLeft: 'chevron-left',

@@ -14,8 +14,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
+import { AppSwitcherUser } from '@core/services/app-switcher/app-switcher.interfaces';
 import { AuthService } from '@core/services/auth/auth.service';
 import { ImpersonationStore } from '@core/services/impersonation/impersonation.store';
+import { AppSwitcherComponent } from '@shared/components/app-switcher/app-switcher.component';
 import { SVG_ICONS } from '@shared/constants';
 import { CopyDirective } from '@shared/directives/copy/copy.directive';
 import {
@@ -54,7 +56,7 @@ interface ProfileMenuItem {
 @Component({
     selector: 'app-navbar',
     standalone: true,
-    imports: [CopyDirective, RouterModule],
+    imports: [AppSwitcherComponent, CopyDirective, RouterModule],
     templateUrl: './navbar.component.html',
     styleUrl: './navbar.component.scss',
 })
@@ -207,6 +209,13 @@ export class NavbarComponent implements OnInit {
      * Role label shown alongside the user's name.
      */
     public userRoleName = computed(() => this.currentUser()?.data?.roleName ?? '');
+
+    /** Account details passed to the app switcher. */
+    public switcherUser = computed<AppSwitcherUser>(() => ({
+        name: this.userFullName(),
+        role: this.userRoleName(),
+        initials: this.userInitials(),
+    }));
 
     /** Current search query bound to the navbar searchbar. */
     public searchTerm = signal('');

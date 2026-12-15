@@ -1,4 +1,5 @@
 /** Local Imports */
+import { APP_SWITCHER_MOCK_ROUTES } from './app-switcher.mock';
 import { ADMIN_TOOLS_MOCK_ROUTES } from './admin-tools.mock';
 import { ADVERTISER_SCRAPE_MOCK_ROUTES } from './advertiser-scrape.mock';
 import { CHECKLIST_TEMPLATES_MOCK_ROUTES } from './checklist-templates.mock';
@@ -23,6 +24,7 @@ import { WIDGETS_MOCK_ROUTES } from './widgets.mock';
 
 /** Every mock route, in match order. Domain route arrays are spread in here. */
 export const MOCK_ROUTES: MockRoute[] = [
+    ...APP_SWITCHER_MOCK_ROUTES,
     ...ADMIN_TOOLS_MOCK_ROUTES,
     ...PROGRAMMATIC_MOCK_ROUTES,
     ...TAGS_MOCK_ROUTES,

@@ -113,6 +113,11 @@
                 }
             </button>
 
+            <app-switcher
+                currentAppId="dash2"
+                [user]="switcherUser()"
+                data-testid="navbar-app-switcher" />
+
             <button
                 type="button"
                 class="navbar__icon-btn navbar__bell"
@@ -228,6 +233,10 @@
         </div>
 
         <div class="flex nav:hidden items-center gap-2">
+            <app-switcher
+                currentAppId="dash2"
+                [user]="switcherUser()"
+                data-testid="navbar-app-switcher-mobile" />
             <button
                 type="button"
                 class="navbar__icon-btn navbar__mobile-toggle"

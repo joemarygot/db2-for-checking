@@ -10,6 +10,7 @@
  * `@shared/components/modals/add-content/add-content.component`.
  */
 
+export * from './app-switcher/app-switcher.component';
 export * from './accordion/accordion.component';
 export * from './ai-image-modal/ai-image-modal.component';
 export * from './alert-card';
