@@ -180,16 +180,10 @@
         data-app-tile
         [attr.data-testid]="'app-switcher-tile-' + app.id">
         <span
-            class="app-switcher__badge"
-            [class.app-switcher__badge--logo]="app.logo"
+            class="app-switcher__badge app-switcher__badge--logo"
             [class.app-switcher__badge--logo-fill]="app.logoFill"
-            [class.app-switcher__badge--logo-dark]="app.logoOnDark"
-            [ngClass]="app.logo ? '' : 'app-switcher__badge--' + app.category">
-            @if (app.logo) {
-                <img class="app-switcher__logo" [src]="app.logo" [alt]="app.name" />
-            } @else {
-                {{ initialsOf(app) }}
-            }
+            [class.app-switcher__badge--logo-dark]="app.logoOnDark">
+            <img class="app-switcher__logo" [src]="app.logo || defaultLogo" [alt]="app.name" />
         </span>
         <span class="app-switcher__tile-text">
             <span class="app-switcher__tile-name">{{ app.name }}</span>

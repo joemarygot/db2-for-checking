@@ -18,7 +18,7 @@
 | Dealer Admin | Same panel; the registry filters the list |
 | Dealer       | Same panel; the registry filters the list |
 
-The component does no permission logic. The registry API must return only the apps the user can open. The mock returns the same 25 apps to every role.
+The component does no permission logic. The registry API must return only the apps the user can open. The mock returns the same 26 apps to every role.
 
 ## Calls
 
@@ -87,7 +87,7 @@ Mock handlers: `src/app/core/mocks/app-switcher.mock.ts`
 
 ## Differences from the design
 
-- Five apps show a logo (Dashboard V1, Dashboard V2, Knowledge Base, Prospect Analyzer, Proposal Builder), from `public/assets/app-switcher/`. Every other app shows two-letter initials tinted by category, because the shared icon set does not exist yet. Initials skip the words "NTV360" and "x", so "NTV360 SEO Checkup" shows "SC".
+- Seven apps show their own logo (Dashboard V1, Dashboard V2, GBP Tool, Knowledge Base, Prospect Analyzer, Proposal Builder, Pulse HQ), from `public/assets/app-switcher/`. Every other app shows the NTV360 logo (`ntv-logo.svg`, set as `APP_SWITCHER_DEFAULT_LOGO` in `app-switcher.constants.ts`) until it has a logo of its own.
 - `logo`, `logoFill` and `logoOnDark` are **Proposed** fields on each app in `GET /api/apps`; the API must return them, or the pantry must bundle the logos.
 - Dashboard V2 sits on a white tile, as in the latest design image. Its logo has white parts, so it may need a dark tile if the final artwork differs.
 - Tiles show no "Beta" label, as in the design image. `status: 'beta'` is still returned by the API but is not shown.
@@ -97,10 +97,10 @@ Mock handlers: `src/app/core/mocks/app-switcher.mock.ts`
 
 ## Dummy data only
 
-- All 25 apps, the five categories (DMS, Screens, Internal, Flyers, Public), statuses and addresses (`https://<id>.example.test`).
+- All 26 apps, the five categories (DMS, Screens, Internal, Flyers, Public), statuses, and a made-up address (`https://<id>.example.test`) for any app without a local placeholder.
 - Pinned apps live in memory and reset on reload.
 - Picking another app navigates to its made-up address, which does not exist.
-- Exceptions: Prospect Analyzer opens `http://localhost:7002`, Dashboard V1 opens `http://localhost:7003`, Proposal Builder opens `http://localhost:7004` and GBP Tool opens `http://localhost:7005`. All four are local placeholder apps kept outside this repo, and work only when they are running on the same computer.
+- Exceptions: Prospect Analyzer opens `http://localhost:7002`, Dashboard V1 opens `http://localhost:7003`, Proposal Builder opens `http://localhost:7004`, GBP Tool opens `http://localhost:7005`, NTV360 Main Site opens `http://localhost:7006`, NTV360 Franchise opens `http://localhost:7007`, NTV360 NCTVWORKph opens `http://localhost:7008`, HR Tool opens `http://localhost:7009`, NTV360 Template Library opens `http://localhost:7010`, Franchise Template opens `http://localhost:7011`, NTV360 SEO Checkup opens `http://localhost:7012` and Case Studies Dashboard opens `http://localhost:7013`. The other thirteen apps (Pulse HQ, Programmatic, LMP Tool, AWS Cost Explorer, Corporate Report, Knowledge Base, NTV360 Graphics, NTV360 Office, WordPress Donation Sites, Weatherbug x GBP Screensavers, Order Monitoring, Flyers Polotno and Product Catalog) open `http://localhost:7014` to `http://localhost:7026` in that order; each is a text-only page with the app name and a plain-JavaScript copy of the switcher, all served by one small local server. Only Dashboard V2, the app this repo builds, keeps its made-up address. All of these placeholders are kept outside this repo, and work only when they are running on the same computer. The Main Site, Franchise and NCTVWORKph ones are static copies of the public sites' home pages, with a plain-JavaScript copy of the switcher.
 
 ## Not built and not tested
 
@@ -113,7 +113,7 @@ Mock handlers: `src/app/core/mocks/app-switcher.mock.ts`
 ## Questions for developers
 
 - Do all apps share one login today?
-- Which of the 25 apps are not Angular, and which Angular versions do they use?
+- Which of the 26 apps are not Angular, and which Angular versions do they use?
 - Should users see apps they cannot open greyed out, or not at all?
 - Same tab or new tab when switching?
 - Where should "Open all tools" go until the hub exists?

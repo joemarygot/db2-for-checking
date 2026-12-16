@@ -1,5 +1,5 @@
 /** Angular Imports */
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import {
     Component,
     DestroyRef,
@@ -33,7 +33,11 @@ import { AppSwitcherService } from '@core/services/app-switcher/app-switcher.ser
 import { SVG_ICONS } from '@shared/constants';
 
 /** Local Imports */
-import { APP_SWITCHER_GLYPH_CELLS, AppSwitcherGlyphCell } from './app-switcher.constants';
+import {
+    APP_SWITCHER_DEFAULT_LOGO,
+    APP_SWITCHER_GLYPH_CELLS,
+    AppSwitcherGlyphCell,
+} from './app-switcher.constants';
 
 /**
  * Header icon that opens a panel for jumping to any other NTV360 app.
@@ -44,7 +48,7 @@ import { APP_SWITCHER_GLYPH_CELLS, AppSwitcherGlyphCell } from './app-switcher.c
 @Component({
     selector: 'app-switcher',
     standalone: true,
-    imports: [FormsModule, NgClass, NgTemplateOutlet],
+    imports: [FormsModule, NgTemplateOutlet],
     templateUrl: './app-switcher.component.html',
     styleUrl: './app-switcher.component.scss',
 })
@@ -73,6 +77,9 @@ export class AppSwitcherComponent implements OnInit {
 
     /** Emitted with the pinned app ids after they change. */
     public favoritesChanged = output<string[]>();
+
+    /** Logo shown on tiles of apps that have none of their own. */
+    public defaultLogo = APP_SWITCHER_DEFAULT_LOGO;
 
     /** Search box inside the panel. */
     public searchRef = viewChild<ElementRef<HTMLInputElement>>('searchRef');
@@ -197,22 +204,6 @@ export class AppSwitcherComponent implements OnInit {
             app.name.toLowerCase().includes(term) ||
             (category?.name.toLowerCase().includes(term) ?? false)
         );
-    }
-
-    /**
-     * Builds the avatar letters of an app tile.
-     *
-     * @param app - App to describe.
-     * @returns Up to two capital letters.
-     */
-    public initialsOf(app: ApiRegistryApp): string {
-        const words = app.name.split(' ');
-        const meaningful = words.filter((word) => !/^(ntv360|x|&)$/i.test(word));
-        return (meaningful.length ? meaningful : words)
-            .slice(0, 2)
-            .map((word) => word.charAt(0))
-            .join('')
-            .toUpperCase();
     }
 
     /**

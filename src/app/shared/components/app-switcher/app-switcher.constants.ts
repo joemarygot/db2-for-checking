@@ -1,3 +1,6 @@
+/** Logo shown on tiles of apps that have none of their own. */
+export const APP_SWITCHER_DEFAULT_LOGO = 'assets/app-switcher/ntv-logo.svg';
+
 /** One square of the switcher icon's 3×3 grid. */
 export interface AppSwitcherGlyphCell {
     /** Left edge on the 12×12 grid. */

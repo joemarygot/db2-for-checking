@@ -213,26 +213,6 @@
 
     &__badge {
         @apply flex items-center justify-center w-10 h-10 rounded-xl text-sm font-bold shrink-0 bg-primary-50 text-primary-700;
-
-        &--dms {
-            @apply bg-information-50 text-information-600;
-        }
-
-        &--screens {
-            @apply bg-accent-50 text-accent-400;
-        }
-
-        &--internal {
-            @apply bg-purple-50 text-purple-600;
-        }
-
-        &--flyers {
-            @apply bg-hot_pink-50 text-hot_pink-600;
-        }
-
-        &--public {
-            @apply bg-success-50 text-success-700;
-        }
     }
 
     &__badge--logo {
