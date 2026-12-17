@@ -25,75 +25,13 @@ export interface NavbarMenuItem {
     subItems?: NavbarSubItem[];
 }
 
-/**
- * Array of navbar menu items
- * @returns Array of navbar menu items
- */
+/** Navbar menu items; the demo build shows the Dashboard only. */
 export const NAVBAR_MENU_ITEMS: NavbarMenuItem[] = [
     {
         label: 'Dashboard',
         iconKey: 'dashboard',
         active: false,
         route: '/dashboard',
-    },
-    {
-        label: 'Network',
-        iconKey: 'networkWired',
-        active: false,
-        hasDropdown: true,
-        subItems: [
-            { label: 'Dealers', route: '/dealers' },
-            { label: 'Hosts', route: '/hosts' },
-            { label: 'Advertisers', route: '/advertisers' },
-            { label: 'Licenses', route: '/licenses' },
-            { label: 'Locator', route: '/locator' },
-            { label: 'Users', route: '/users' },
-        ],
-    },
-    {
-        label: 'Content',
-        iconKey: 'clapperboardPlay',
-        active: false,
-        hasDropdown: true,
-        subItems: [
-            { label: 'Media Library', route: '/media-library' },
-            { label: 'Widgets', route: '/widgets' },
-            { label: 'Playlists', route: '/playlists' },
-        ],
-    },
-    {
-        label: 'Channel',
-        iconKey: 'channel',
-        active: false,
-        hasDropdown: true,
-        subItems: [
-            { label: 'Channel Manager', route: '/channels' },
-            { label: 'Channel Library', route: '/channel-library' },
-        ],
-    },
-    {
-        label: 'Display',
-        iconKey: 'screens',
-        active: false,
-        hasDropdown: true,
-        subItems: [
-            { label: 'Screens', route: '/screens' },
-            { label: 'Templates', route: '/templates' },
-            { label: 'Installations', route: '/installations' },
-            { label: 'Reports', route: '/reports' },
-            { label: 'Tags', route: '/tags' },
-        ],
-    },
-    {
-        label: 'System',
-        iconKey: 'gear',
-        active: false,
-        hasDropdown: true,
-        subItems: [
-            { label: 'Tools', route: '/tools' },
-            { label: 'Programmatic', route: '/programmatic' },
-            { label: 'Activity Logs', route: '/activity-logs' },
-        ],
     },
 ];
 
