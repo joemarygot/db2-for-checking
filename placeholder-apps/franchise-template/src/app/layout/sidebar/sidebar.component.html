@@ -1,0 +1,40 @@
+<aside class="sidebar" [class.sidebar--collapsed]="isCollapsed()" data-testid="sidebar">
+    <div class="sidebar__brand" data-testid="sidebar-brand">
+        <img class="sidebar__logo" src="ntv-logo.png" alt="NTV360" />
+        <div>
+            <p class="sidebar__who">{{ userName() }}</p>
+            <p class="sidebar__role">Admin</p>
+        </div>
+    </div>
+
+    <nav class="sidebar__nav" data-testid="sidebar-nav">
+        @for (section of sections(); track section.title) {
+            <div class="sidebar__section">
+                <span class="sidebar__label">{{ section.title }}</span>
+                @for (item of section.items; track item.id) {
+                    <button
+                        type="button"
+                        class="sidebar__item"
+                        [class.sidebar__item--active]="item.id === activeId()"
+                        (click)="selectItem.emit(item.id)"
+                        data-testid="sidebar-item">
+                        <app-icon [name]="item.icon" [size]="16" />
+                        <span class="sidebar__item-text">{{ item.label }}</span>
+                        @if (item.badge) {
+                            <span class="sidebar__badge">{{ item.badge }}</span>
+                        }
+                    </button>
+                }
+            </div>
+        }
+    </nav>
+
+    <button type="button" class="sidebar__user" data-testid="sidebar-user">
+        <span class="sidebar__avatar">{{ initials() }}</span>
+        <span class="sidebar__identity">
+            <span class="sidebar__name">{{ userName() }}</span>
+            <span class="sidebar__email">{{ email() }}</span>
+        </span>
+        <app-icon name="chevronsUpDown" [size]="15" />
+    </button>
+</aside>

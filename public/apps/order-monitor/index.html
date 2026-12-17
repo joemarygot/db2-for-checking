@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <base href="/apps/_placeholder/" />
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Order Monitoring · NTV360</title>
+        <link rel="icon" href="assets/app-switcher/ntv-logo.svg" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+        <link rel="stylesheet" href="styles.css" />
+        <link rel="stylesheet" href="app-switcher.css" />
+    </head>
+    <body>
+        <header class="bar" data-testid="bar">
+            <div class="bar__brand">
+                <img class="bar__logo" src="assets/app-switcher/ntv-logo.svg" alt="NTV360" />
+                <span class="bar__name">Order Monitoring</span>
+            </div>
+            <div data-app-switcher data-current-app="order-monitor" data-testid="bar-app-switcher"></div>
+        </header>
+        <main class="page" data-testid="placeholder">
+            <p class="page__eyebrow">Placeholder</p>
+            <h1 class="page__title" data-testid="placeholder-title">Order Monitoring</h1>
+            <p class="page__text">
+                This app is not built in the preview yet. Use the app switcher at the top right to open
+                another app.
+            </p>
+        </main>
+        <script src="app-switcher.js"></script>
+    </body>
+</html>

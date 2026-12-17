@@ -1,0 +1,203 @@
+<section class="dash" data-testid="dashboard">
+    <header class="dash__header" data-testid="dashboard-header">
+        <span class="dash__eyebrow" data-testid="dashboard-eyebrow">
+            <span class="dash__eyebrow-dot"></span>
+            Dashboard
+        </span>
+        <h1 class="dash__title" data-testid="dashboard-title">Welcome back , {{ firstName() }}</h1>
+        <p class="dash__subtitle" data-testid="dashboard-subtitle">
+            Templates, franchisees and their businesses at a glance.
+        </p>
+    </header>
+
+    <div class="dash__grid" data-testid="dashboard-grid">
+        <article class="card dash__franchisees" data-testid="dashboard-franchisees">
+            <div class="card__head">
+                <span class="card__icon"><app-icon name="trophy" [size]="15" /></span>
+                <h2 class="card__title">Top Franchisees</h2>
+                <button type="button" class="card__link" data-testid="dashboard-franchisees-view-all">
+                    View all
+                    <app-icon name="arrowRight" [size]="12" />
+                </button>
+            </div>
+
+            <div class="stats stats--3" data-testid="dashboard-franchisees-stats">
+                @for (stat of franchiseeStats; track stat.label) {
+                    <div [class]="'stat stat--' + stat.tone" data-testid="dashboard-franchisees-stat">
+                        <span class="stat__value">{{ stat.value }}</span>
+                        <span class="stat__label">{{ stat.label }}</span>
+                    </div>
+                }
+            </div>
+
+            <div class="chart" data-testid="dashboard-franchisees-chart">
+                @for (bar of franchiseeBars; track bar.name; let first = $first) {
+                    <div class="chart__row" data-testid="dashboard-franchisees-bar">
+                        <span class="chart__name">{{ bar.name }}</span>
+                        <div class="chart__track">
+                            <div
+                                class="chart__bar"
+                                [class.chart__bar--top]="first"
+                                [style.width.%]="barWidth(bar.count)"></div>
+                            <span class="chart__value">{{ bar.count }} ({{ bar.share.toFixed(1) }}%)</span>
+                        </div>
+                    </div>
+                }
+                <div class="chart__axis" data-testid="dashboard-franchisees-axis">
+                    <span></span>
+                    <div class="chart__ticks">
+                        @for (tick of chartTicks; track tick) {
+                            <span class="chart__tick">{{ tick }}</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="card dash__businesses" data-testid="dashboard-businesses">
+            <div class="card__head">
+                <span class="card__icon"><app-icon name="building" [size]="15" /></span>
+                <h2 class="card__title">Businesses</h2>
+                <button type="button" class="card__link" data-testid="dashboard-businesses-view-all">
+                    View all
+                    <app-icon name="arrowRight" [size]="12" />
+                </button>
+            </div>
+
+            <div class="stats stats--2" data-testid="dashboard-businesses-stats">
+                @for (stat of businessStats; track stat.label) {
+                    <div [class]="'stat stat--' + stat.tone" data-testid="dashboard-businesses-stat">
+                        <span class="stat__label">
+                            {{ stat.label }}
+                            @if (stat.hasInfo) {
+                                <app-icon name="info" [size]="12" />
+                            }
+                        </span>
+                        <span class="stat__value">{{ stat.value }}</span>
+                    </div>
+                }
+            </div>
+
+            <span class="card__caption" data-testid="dashboard-latest-caption">Latest businesses</span>
+            <ul class="latest" data-testid="dashboard-latest">
+                @for (business of latestBusinesses; track business.name) {
+                    <li class="latest__row" data-testid="dashboard-latest-row">
+                        <div class="latest__text">
+                            <span class="latest__name">{{ business.name }}</span>
+                            <span class="latest__meta">
+                                {{ business.franchisee }} · added {{ business.addedOn }}
+                            </span>
+                        </div>
+                        @if (business.status === 'healthy') {
+                            <span class="chip chip--green" data-testid="dashboard-latest-status">
+                                <app-icon name="check" [size]="12" />
+                                Healthy
+                            </span>
+                        } @else {
+                            <span class="chip chip--muted" data-testid="dashboard-latest-status">
+                                <app-icon name="plug" [size]="12" />
+                                Not connected
+                            </span>
+                        }
+                    </li>
+                }
+            </ul>
+        </article>
+
+        <div class="dash__side" data-testid="dashboard-side">
+            <article class="card" data-testid="dashboard-google">
+                <div class="card__head">
+                    <span class="card__icon card__icon--plain">
+                        <svg class="google" width="18" height="18" viewBox="0 0 48 48">
+                            <path class="google__blue" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.6h7.1c4.2-3.8 6.6-9.5 6.6-16.3z" />
+                            <path class="google__green" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.6c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z" />
+                            <path class="google__yellow" d="M11.8 28.2c-.4-1.3-.7-2.7-.7-4.2s.3-2.9.7-4.2v-5.7H4.5C3 17.1 2 20.4 2 24s1 6.9 2.5 9.9z" />
+                            <path class="google__red" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z" />
+                        </svg>
+                    </span>
+                    <h2 class="card__title">Google Connection health</h2>
+                    <span class="chip chip--green" data-testid="dashboard-google-status">
+                        <app-icon name="check" [size]="12" />
+                        Connected
+                    </span>
+                </div>
+
+                <p class="health__summary" data-testid="dashboard-google-summary">
+                    <span class="health__count">{{ connectedCount }}</span> businesses connected
+                </p>
+                <div class="health__track">
+                    <div class="health__fill" [style.width.%]="connectedPercent"></div>
+                </div>
+
+                <ul class="health__rows" data-testid="dashboard-google-rows">
+                    @for (row of healthRows; track row.label) {
+                        <li [class]="'health__row health__row--' + row.tone" data-testid="dashboard-google-row">
+                            <span>{{ row.label }}</span>
+                            <span class="health__row-count">{{ row.count }}</span>
+                        </li>
+                    }
+                </ul>
+                <span class="health__sync" data-testid="dashboard-google-sync">
+                    <app-icon name="clock" [size]="12" />
+                    Never synced
+                </span>
+            </article>
+
+            <article class="card" data-testid="dashboard-services">
+                <div class="card__head">
+                    <span class="card__icon"><app-icon name="activity" [size]="15" /></span>
+                    <div class="card__heading">
+                        <h2 class="card__title">Services</h2>
+                        <span class="card__sub">Backends this dashboard depends on</span>
+                    </div>
+                    <button
+                        type="button"
+                        class="card__refresh"
+                        [class.card__refresh--spin]="isRefreshing()"
+                        (click)="refreshServices()"
+                        data-testid="dashboard-services-refresh">
+                        <app-icon name="refresh" [size]="14" />
+                    </button>
+                </div>
+
+                <ul class="services" data-testid="dashboard-services-list">
+                    @for (service of services; track service.name) {
+                        <li class="services__row" data-testid="dashboard-service">
+                            <span class="services__icon"><app-icon name="database" [size]="15" /></span>
+                            <div class="services__text">
+                                <span class="services__name">{{ service.name }}</span>
+                                <span class="services__desc">{{ service.description }}</span>
+                                <span class="services__meta">
+                                    {{ service.latencyMs }} ms · Checked {{ service.checkedAt }}
+                                </span>
+                            </div>
+                            <span class="chip chip--green">
+                                <span class="chip__dot"></span>
+                                Operational
+                            </span>
+                        </li>
+                    }
+                </ul>
+            </article>
+        </div>
+
+        <article class="card dash__templates" data-testid="dashboard-templates">
+            <div class="card__head">
+                <span class="card__icon"><app-icon name="file" [size]="15" /></span>
+                <h2 class="card__title">Templates</h2>
+                <button type="button" class="card__link" data-testid="dashboard-templates-view-all">
+                    View all
+                    <app-icon name="arrowRight" [size]="12" />
+                </button>
+            </div>
+            <div class="stats stats--2" data-testid="dashboard-templates-stats">
+                @for (stat of templateStats; track stat.label) {
+                    <div [class]="'stat stat--' + stat.tone" data-testid="dashboard-templates-stat">
+                        <span class="stat__label">{{ stat.label }}</span>
+                        <span class="stat__value">{{ stat.value }}</span>
+                    </div>
+                }
+            </div>
+        </article>
+    </div>
+</section>

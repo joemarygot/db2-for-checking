@@ -1,0 +1,83 @@
+:host {
+    @apply block;
+}
+
+.sidebar {
+    @apply flex flex-col h-full w-64 border-r border-hr-line bg-hr-sidebar transition-[width] duration-200;
+
+    &--collapsed {
+        @apply w-[72px];
+    }
+
+    &__brand {
+        @apply flex flex-col gap-2 px-5 pt-6 pb-5 border-b border-hr-line;
+    }
+
+    &--collapsed &__brand {
+        @apply px-3 items-center;
+    }
+
+    &__logo {
+        @apply h-7 w-auto self-start object-contain;
+    }
+
+    &--collapsed &__logo {
+        @apply self-center w-10 object-left object-cover;
+    }
+
+    &__product {
+        @apply font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-hr-muted;
+    }
+
+    &__nav {
+        @apply flex flex-col gap-1 flex-1 px-3 py-5 overflow-y-auto;
+    }
+
+    &__label {
+        @apply px-3 pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-hr-faint;
+    }
+
+    &__item {
+        @apply flex items-center gap-3 w-full px-3 py-2.5 rounded-md border-0 bg-transparent text-left text-sm text-hr-muted cursor-pointer transition-colors hover:bg-hr-sidebar-active hover:text-hr-text;
+
+        &--active {
+            @apply bg-hr-sidebar-active text-hr-text font-medium;
+
+            app-icon {
+                @apply text-hr-orange;
+            }
+        }
+    }
+
+    &--collapsed &__item {
+        @apply justify-center;
+    }
+
+    &__bottom {
+        @apply flex flex-col gap-3 px-3 pb-4 pt-3 border-t border-hr-line;
+    }
+
+    &__item-text {
+        @apply flex-1;
+    }
+
+    &__status {
+        @apply flex items-center gap-2 px-3 py-2 text-sm text-hr-green;
+    }
+
+    &--collapsed &__status {
+        @apply justify-center;
+    }
+
+    &__status-dot {
+        @apply h-2 w-2 rounded-full bg-hr-green shadow-[0_0_0_3px_theme(colors.hr.green/20%)];
+    }
+
+    &__footer {
+        @apply flex items-center justify-between px-3 font-mono text-[10px] uppercase tracking-wider text-hr-faint;
+    }
+
+    &__version {
+        @apply px-1.5 py-0.5 rounded border border-hr-line bg-hr-cell normal-case text-hr-muted;
+    }
+}

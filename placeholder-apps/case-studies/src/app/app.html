@@ -1,0 +1,64 @@
+<div class="shell" data-testid="shell">
+    <aside class="side" data-testid="sidebar">
+        <div class="side__brand" data-testid="sidebar-brand">
+            <img class="side__logo" src="ntv-logo.png" alt="NTV360" />
+            <span class="side__product">Case Studies</span>
+        </div>
+        <button type="button" class="side__new" data-testid="sidebar-new">
+            <app-icon name="plus" [size]="15" />
+            New case study
+        </button>
+        <nav class="side__nav" data-testid="sidebar-nav">
+            @for (section of sections; track section.title) {
+                <span class="side__label">{{ section.title }}</span>
+                @for (item of section.items; track item.id) {
+                    <button
+                        type="button"
+                        class="side__item"
+                        [class.side__item--active]="item.id === activeId()"
+                        (click)="onSelect(item.id)"
+                        data-testid="sidebar-item">
+                        <app-icon [name]="item.icon" [size]="17" />
+                        <span class="side__item-text">{{ item.label }}</span>
+                        @if (item.id === activeId()) {
+                            <span class="side__dot"></span>
+                        }
+                    </button>
+                }
+            }
+        </nav>
+        <div class="side__user" data-testid="sidebar-user">
+            <span class="side__avatar">{{ user.initials }}</span>
+            <span class="side__identity">
+                <span class="side__name">{{ user.name }}</span>
+                <span class="side__role">{{ user.role }}</span>
+            </span>
+            <button type="button" class="side__logout" data-testid="sidebar-logout">
+                <app-icon name="logOut" [size]="16" />
+            </button>
+        </div>
+    </aside>
+
+    <div class="shell__main">
+        <header class="top" data-testid="topbar">
+            <span class="top__note" data-testid="topbar-note">
+                <app-icon name="sparkle" [size]="13" />
+                Made-up data. Nothing is saved.
+            </span>
+            <div class="top__right">
+                <app-switcher currentAppId="case-studies" [user]="user" data-testid="topbar-app-switcher" />
+                <button type="button" class="top__theme" data-testid="topbar-theme">
+                    <app-icon name="sun" [size]="17" />
+                </button>
+            </div>
+        </header>
+        <main class="shell__content" data-testid="shell-content">
+            @if (activeId() === 'dashboard') {
+                <app-dashboard />
+            } @else {
+                <h1 class="shell__placeholder-title">{{ activeLabel() }}</h1>
+                <p class="shell__placeholder-text">This page is a placeholder in the Case Studies preview.</p>
+            }
+        </main>
+    </div>
+</div>

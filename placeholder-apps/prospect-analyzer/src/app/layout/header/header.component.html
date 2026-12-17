@@ -1,0 +1,39 @@
+<header class="header" data-testid="header">
+    <a class="header__brand" href="./" data-testid="header-brand">
+        <img class="header__mark" src="logo-mark.svg" alt="" />
+        <span class="header__wordmark">
+            <span class="header__word">PROSPECT</span>
+            <span class="header__sub">ANALYZER</span>
+        </span>
+    </a>
+
+    <div class="header__right">
+        <div class="header__usage" data-testid="header-usage">
+            <span class="header__usage-item">
+                <app-icon class="header__coin" name="coin" [size]="14" />
+                <strong>{{ credits }}</strong> Analyze Credits
+            </span>
+            <span class="header__usage-item">
+                <app-icon name="briefcase" [size]="14" />
+                <strong>{{ businessesFound }} / {{ businessesLimit }}</strong> Businesses Found
+            </span>
+        </div>
+
+        <button type="button" class="header__icon-btn" data-testid="header-screens">
+            <app-icon name="monitor" [size]="18" />
+        </button>
+
+        <app-switcher currentAppId="prospect" [user]="user" data-testid="header-app-switcher" />
+
+        <button type="button" class="header__icon-btn header__bell" data-testid="header-bell">
+            <app-icon name="bell" [size]="18" />
+            <span class="header__dot"></span>
+        </button>
+
+        <button type="button" class="header__user" data-testid="header-user">
+            <span class="header__avatar">{{ user.initials }}</span>
+            <span class="header__name">{{ user.name }}</span>
+            <app-icon name="chevronDown" [size]="14" />
+        </button>
+    </div>
+</header>

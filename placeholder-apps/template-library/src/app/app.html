@@ -1,0 +1,23 @@
+<div class="shell" data-testid="shell">
+    <header class="topbar" data-testid="topbar">
+        <div class="topbar__inner">
+            <a class="topbar__brand" href="./" data-testid="topbar-brand">
+                <img class="topbar__logo" src="ntv-logo.png" alt="NTV360" />
+                <span class="topbar__product">Template Library</span>
+            </a>
+            <div class="topbar__right">
+                <app-switcher currentAppId="template-library" [user]="user" data-testid="topbar-app-switcher" />
+                <button type="button" class="topbar__add" data-testid="topbar-add-template">
+                    <app-icon name="plus" [size]="16" />
+                    Add template
+                </button>
+                <button type="button" class="topbar__logout" data-testid="topbar-logout">
+                    <app-icon name="logOut" [size]="18" />
+                </button>
+            </div>
+        </div>
+    </header>
+    <main class="shell__content" data-testid="shell-content">
+        <app-library />
+    </main>
+</div>

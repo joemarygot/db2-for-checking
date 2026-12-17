@@ -1,0 +1,231 @@
+.dash {
+    @apply flex flex-col gap-6;
+
+    &__head {
+        @apply flex flex-wrap items-end justify-between gap-4;
+    }
+
+    &__head-left {
+        @apply flex flex-col gap-2;
+    }
+
+    &__eyebrow {
+        @apply flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-hr-orange;
+    }
+
+    &__eyebrow-mark {
+        @apply h-2 w-2 bg-hr-orange;
+    }
+
+    &__title {
+        @apply text-[34px] font-semibold leading-none tracking-tight text-hr-text;
+    }
+
+    &__intro {
+        @apply text-sm text-hr-muted;
+    }
+
+    &__cta {
+        @apply flex items-center gap-2 rounded-md bg-hr-red px-4 py-2.5 text-sm font-medium text-hr-text transition-colors hover:bg-hr-red-dark;
+    }
+
+    &__grid {
+        @apply grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)];
+    }
+
+    &__side {
+        @apply flex flex-col gap-5;
+    }
+}
+
+.dot {
+    @apply inline-block h-2 w-2 rounded-[2px];
+
+    &--upcoming {
+        @apply bg-hr-orange;
+    }
+
+    &--played {
+        @apply bg-hr-green;
+    }
+
+    &--failed {
+        @apply border border-hr-red bg-transparent;
+    }
+
+    &--paused {
+        @apply bg-hr-paused;
+    }
+}
+
+.cal {
+    @apply rounded-xl border border-hr-line bg-hr-card p-5;
+
+    &__bar {
+        @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+    }
+
+    &__heading {
+        @apply flex items-center gap-3;
+    }
+
+    &__icon {
+        @apply flex h-8 w-8 items-center justify-center rounded-md border border-hr-line text-hr-orange;
+    }
+
+    &__month {
+        @apply text-lg font-semibold text-hr-text;
+    }
+
+    &__legend {
+        @apply flex flex-wrap items-center gap-4 text-xs text-hr-muted;
+    }
+
+    &__legend-item {
+        @apply flex items-center gap-1.5;
+    }
+
+    &__nav {
+        @apply flex items-center gap-2;
+    }
+
+    &__today {
+        @apply rounded-md border border-hr-line px-3 py-1.5 text-xs font-medium text-hr-text hover:bg-hr-sidebar-active;
+    }
+
+    &__arrow {
+        @apply flex h-8 w-8 items-center justify-center rounded-md border border-hr-line text-hr-muted hover:bg-hr-sidebar-active hover:text-hr-text;
+    }
+
+    &__weekdays {
+        @apply mb-2 grid grid-cols-7 gap-1.5;
+    }
+
+    &__weekday {
+        @apply px-2 font-mono text-[11px] uppercase tracking-wider text-hr-faint;
+    }
+
+    &__grid {
+        @apply grid grid-cols-7 gap-1.5;
+    }
+
+    &__cell {
+        @apply flex h-[84px] flex-col justify-between rounded-md border border-hr-line bg-hr-cell p-2;
+
+        &--out {
+            @apply bg-hr-cell-out opacity-50;
+        }
+
+        &--today {
+            @apply border-hr-today bg-hr-sidebar-active;
+
+            .cal__day {
+                @apply font-semibold text-hr-orange;
+            }
+        }
+    }
+
+    &__day {
+        @apply font-mono text-xs text-hr-muted;
+    }
+
+    &__runs {
+        @apply flex gap-1;
+    }
+}
+
+.card {
+    @apply rounded-xl border border-hr-line bg-hr-card p-5;
+
+    &__row {
+        @apply flex items-start gap-3;
+    }
+
+    &__icon {
+        @apply flex h-9 w-9 items-center justify-center rounded-md border border-hr-line text-hr-orange;
+    }
+
+    &__text {
+        @apply min-w-0 flex-1;
+    }
+
+    &__label {
+        @apply font-mono text-[11px] uppercase tracking-[0.18em] text-hr-faint;
+    }
+
+    &__name {
+        @apply mt-1 text-base font-semibold text-hr-text;
+    }
+
+    &__mono {
+        @apply font-mono text-xs text-hr-muted;
+    }
+
+    &__title {
+        @apply mb-4 mt-1 text-base font-semibold text-hr-text;
+    }
+}
+
+.pill {
+    @apply flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium;
+
+    &--green {
+        @apply bg-hr-green/10 text-hr-green;
+    }
+
+    &__dot {
+        @apply h-1.5 w-1.5 rounded-full bg-current;
+    }
+}
+
+.today {
+    @apply flex flex-col gap-3;
+
+    &__row {
+        @apply flex items-start gap-3 rounded-md border border-hr-line border-l-[3px] bg-hr-cell p-3;
+
+        &--upcoming {
+            @apply border-l-hr-orange;
+        }
+
+        &--played {
+            @apply border-l-hr-green;
+        }
+    }
+
+    &__play {
+        @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-hr-line text-hr-text hover:bg-hr-sidebar-active;
+    }
+
+    &__text {
+        @apply min-w-0 flex-1;
+    }
+
+    &__time {
+        @apply font-mono text-xs text-hr-muted;
+    }
+
+    &__name {
+        @apply mt-0.5 text-sm font-medium text-hr-text;
+    }
+
+    &__detail {
+        @apply mt-0.5 text-xs text-hr-faint;
+    }
+
+    &__empty {
+        @apply text-sm text-hr-muted;
+    }
+}
+
+.tag {
+    @apply rounded px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider;
+
+    &--upcoming {
+        @apply bg-hr-orange-soft text-hr-orange;
+    }
+
+    &--played {
+        @apply bg-hr-green/10 text-hr-green;
+    }
+}

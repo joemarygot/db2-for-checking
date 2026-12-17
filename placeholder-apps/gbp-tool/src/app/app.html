@@ -1,0 +1,25 @@
+<div class="shell" data-testid="shell">
+    <app-sidebar
+        class="shell__sidebar"
+        [items]="navItems"
+        [activeId]="activeId()"
+        [isCollapsed]="isSidebarCollapsed()"
+        [version]="version"
+        (selectItem)="onSelect($event)" />
+
+    <div class="shell__main">
+        <app-topbar [user]="user" [email]="email" (toggleSidebar)="toggleSidebar()" />
+        <main class="shell__content" data-testid="shell-content">
+            @if (activeId() === 'dashboard') {
+                <app-dashboard [firstName]="firstName" />
+            } @else {
+                <div class="shell__placeholder" data-testid="shell-placeholder">
+                    <h1 class="shell__placeholder-title">{{ activeLabel() }}</h1>
+                    <p class="shell__placeholder-text">
+                        This page is a placeholder in the GBP Management Tool preview.
+                    </p>
+                </div>
+            }
+        </main>
+    </div>
+</div>

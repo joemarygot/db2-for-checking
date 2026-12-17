@@ -1,0 +1,21 @@
+<header class="topbar" data-testid="topbar">
+    <button
+        type="button"
+        class="topbar__toggle"
+        (click)="toggleSidebar.emit()"
+        data-testid="topbar-sidebar-toggle">
+        <app-icon name="panelLeft" [size]="17" />
+    </button>
+
+    <div class="topbar__right">
+        <app-switcher currentAppId="gbp" [user]="user()" data-testid="topbar-app-switcher" />
+        <button type="button" class="topbar__user" data-testid="topbar-user">
+            <span class="topbar__avatar">{{ user().initials }}</span>
+            <span class="topbar__identity">
+                <span class="topbar__name">{{ user().name }}</span>
+                <span class="topbar__email">{{ email() }}</span>
+            </span>
+            <app-icon name="chevronDown" [size]="14" />
+        </button>
+    </div>
+</header>

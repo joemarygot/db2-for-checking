@@ -1,0 +1,79 @@
+<section class="businesses" data-testid="businesses">
+    <div class="businesses__head">
+        <div>
+            <h1 class="businesses__title">Businesses</h1>
+            <p class="businesses__subtitle">
+                Find a business to open its profile, or search Google to add a new one.
+            </p>
+        </div>
+        <button type="button" class="businesses__primary" data-testid="businesses-search-new">
+            <app-icon name="plus" [size]="15" [stroke]="2.5" />
+            Search for new business
+        </button>
+    </div>
+
+    <button type="button" class="businesses__filters" data-testid="businesses-filters">
+        <app-icon name="filter" [size]="14" />
+        Filters
+    </button>
+
+    <div class="overview" data-testid="businesses-overview">
+        <div class="overview__bar">
+            <h2 class="overview__title">
+                Businesses Overview
+                <span class="overview__count">{{ total }}</span>
+            </h2>
+            <label class="overview__search">
+                <app-icon name="search" [size]="14" />
+                <input
+                    type="text"
+                    class="overview__search-input"
+                    placeholder="Search businesses by name or location"
+                    [value]="searchTerm()"
+                    (input)="onSearch($event)"
+                    data-testid="businesses-search" />
+            </label>
+        </div>
+
+        <div class="overview__scroll">
+            <table class="overview__table">
+                <thead>
+                    <tr>
+                        <th class="overview__head overview__head--name">Business</th>
+                        <th class="overview__head">Location</th>
+                        <th class="overview__head overview__head--by">Created by</th>
+                        <th class="overview__head overview__head--count">Proposals</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (row of rows(); track row.id) {
+                        <tr class="overview__row" [attr.data-testid]="'businesses-row-' + row.id">
+                            <td class="overview__cell">
+                                <span class="overview__who">
+                                    <span class="overview__avatar">{{ initialsOf(row.name) }}</span>
+                                    <span class="overview__name">{{ row.name }}</span>
+                                </span>
+                            </td>
+                            <td class="overview__cell overview__cell--muted">{{ row.location }}</td>
+                            <td class="overview__cell">
+                                <span class="overview__who">
+                                    <span class="overview__avatar overview__avatar--sm">{{
+                                        initialsOf(row.createdBy)
+                                    }}</span>
+                                    <span class="overview__cell--muted">{{ row.createdBy }}</span>
+                                </span>
+                            </td>
+                            <td class="overview__cell">{{ row.proposals }}</td>
+                        </tr>
+                    } @empty {
+                        <tr>
+                            <td class="overview__empty" colspan="4">
+                                No businesses match "{{ searchTerm() }}"
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

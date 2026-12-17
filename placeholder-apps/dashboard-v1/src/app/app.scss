@@ -1,0 +1,39 @@
+:host {
+    @apply block;
+}
+
+.shell {
+    @apply flex h-screen overflow-hidden bg-v1-page;
+
+    &__sidebar {
+        @apply shrink-0 h-full;
+    }
+
+    &__main {
+        @apply flex flex-col flex-1 min-w-0;
+    }
+
+    &__content {
+        @apply flex-1 overflow-y-auto px-[30px] pt-4 pb-10;
+    }
+
+    &__placeholder {
+        @apply flex flex-col items-start pt-6;
+    }
+
+    &__placeholder-title {
+        @apply m-0 text-[26px] font-medium text-v1-green;
+    }
+
+    &__placeholder-text {
+        @apply mt-2 text-sm text-v1-muted;
+    }
+
+    &__version {
+        @apply fixed right-4 bottom-3 z-30 px-3 py-1.5 rounded border border-v1-green bg-v1-green-soft text-[11px] text-v1-ink;
+
+        strong {
+            @apply font-semibold;
+        }
+    }
+}

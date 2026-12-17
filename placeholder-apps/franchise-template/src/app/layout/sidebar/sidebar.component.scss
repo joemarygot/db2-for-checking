@@ -1,0 +1,75 @@
+:host {
+    @apply block;
+}
+
+.sidebar {
+    @apply flex h-full w-[272px] flex-col bg-ft-sidebar transition-[width,opacity] duration-200;
+
+    &--collapsed {
+        @apply w-0 overflow-hidden opacity-0;
+    }
+
+    &__brand {
+        @apply flex items-center gap-3 px-6 pb-6 pt-6;
+    }
+
+    &__logo {
+        @apply h-4 w-auto;
+    }
+
+    &__who {
+        @apply text-sm font-semibold text-ft-text;
+    }
+
+    &__role {
+        @apply font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ft-muted;
+    }
+
+    &__nav {
+        @apply flex-1 overflow-y-auto px-4;
+    }
+
+    &__section {
+        @apply flex flex-col gap-0.5 border-b border-ft-line py-3 last:border-b-0;
+    }
+
+    &__label {
+        @apply px-2 pb-2 pt-1 text-xs font-semibold text-ft-muted;
+    }
+
+    &__item {
+        @apply flex w-full items-center gap-2.5 rounded px-2 py-1.5 text-left text-sm font-medium text-ft-text transition-colors hover:bg-ft-active;
+
+        &--active {
+            @apply bg-ft-active font-semibold;
+        }
+    }
+
+    &__item-text {
+        @apply flex-1;
+    }
+
+    &__badge {
+        @apply flex h-5 min-w-[22px] items-center justify-center rounded-full bg-ft-red px-1.5 text-[10px] font-bold text-ft-text;
+    }
+
+    &__user {
+        @apply m-3 flex items-center gap-3 rounded px-3 py-2.5 text-left text-ft-muted hover:bg-ft-active;
+    }
+
+    &__avatar {
+        @apply flex h-8 w-8 items-center justify-center rounded-full bg-ft-raised text-xs font-semibold text-ft-text;
+    }
+
+    &__identity {
+        @apply flex min-w-0 flex-1 flex-col;
+    }
+
+    &__name {
+        @apply text-sm font-semibold text-ft-text;
+    }
+
+    &__email {
+        @apply truncate text-xs text-ft-muted;
+    }
+}

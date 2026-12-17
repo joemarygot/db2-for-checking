@@ -1,0 +1,138 @@
+<div class="dash" data-testid="dashboard">
+    <h1 class="dash__title" data-testid="dashboard-title">Dashboard</h1>
+    <p class="dash__intro">What's live on websites, what's still in progress, and what needs attention.</p>
+
+    <div class="dash__top">
+        <section class="feature" data-testid="featured">
+            <div class="feature__art">
+                <span class="feature__wordmark">{{ featured.wordmark }}</span>
+                <span class="feature__tagline">{{ featured.tagline }}</span>
+            </div>
+            <div class="feature__shade"></div>
+            <div class="feature__chips">
+                <span class="chip">Latest published</span>
+                <span class="feature__chips-right">
+                    <span class="chip"><app-icon name="globe" [size]="13" />Live on websites</span>
+                    <span class="chip">{{ featured.industry }}</span>
+                    <span class="chip"><app-icon name="clock" [size]="13" />{{ featured.publishedAgo }}</span>
+                </span>
+            </div>
+            <div class="feature__body">
+                <p class="feature__client">
+                    <span class="feature__logo">{{ featured.wordmark[0] }}</span>
+                    {{ featured.client }} · {{ featured.agency }}
+                </p>
+                <h2 class="feature__title" data-testid="featured-title">{{ featured.title }}</h2>
+                <p class="feature__summary">{{ featured.summary }}</p>
+                <div class="feature__buttons">
+                    <button type="button" class="feature__edit" data-testid="featured-edit">
+                        <app-icon name="pencil" [size]="15" />
+                        Edit case study
+                    </button>
+                    <button type="button" class="feature__preview" data-testid="featured-preview">
+                        <app-icon name="eye" [size]="15" />
+                        Preview
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="content" data-testid="content-status">
+            <h2 class="content__title">Content status</h2>
+            <p class="content__note">{{ total }} case studies in the dashboard</p>
+            <div class="content__live">
+                <p><span class="content__big">{{ live }}</span> of {{ total }} live</p>
+                <span class="content__percent">{{ livePercent }}%</span>
+            </div>
+            <span class="content__track"><span class="content__fill" [style.width.%]="livePercent"></span></span>
+            <ul class="content__rows">
+                @for (row of statusRows; track row.label) {
+                    <li class="content__row" data-testid="content-status-row">
+                        <span class="content__icon"><app-icon [name]="row.icon" [size]="16" /></span>
+                        <span class="content__text">
+                            <span class="content__label">{{ row.label }}</span>
+                            <span class="content__sub">{{ row.note }}</span>
+                        </span>
+                        <span class="content__count">{{ row.count }}</span>
+                        <app-icon name="chevronRight" [size]="14" />
+                    </li>
+                }
+            </ul>
+            <button type="button" class="content__new" data-testid="content-new">
+                <app-icon name="plus" [size]="15" />
+                New case study
+            </button>
+        </section>
+    </div>
+
+    <div class="dash__bottom">
+        <section class="panel drafts" data-testid="drafts">
+            <div class="panel__head">
+                <div>
+                    <h2 class="panel__title">Continue editing</h2>
+                    <p class="panel__note">{{ drafts.length }} drafts in progress</p>
+                </div>
+                <span class="picker">
+                    <select (change)="onDraftClient($event)" data-testid="drafts-client">
+                        <option value="">All clients</option>
+                        @for (c of draftClients; track c) {
+                            <option [value]="c">{{ c }}</option>
+                        }
+                    </select>
+                    <app-icon name="chevronDown" [size]="14" />
+                </span>
+            </div>
+            <ul class="drafts__list">
+                @for (d of shownDrafts(); track d.id) {
+                    <li class="drafts__item" data-testid="drafts-item">
+                        <div class="drafts__thumb"></div>
+                        <div class="drafts__text">
+                            <p class="drafts__name">{{ d.title }}</p>
+                            <p class="drafts__meta">{{ d.client }} · Step {{ d.stepsDone }} of 5 · {{ d.updatedAgo }}</p>
+                            <span class="drafts__track"><span class="drafts__fill" [style.width.%]="d.stepsDone * 20"></span></span>
+                        </div>
+                        <app-icon name="chevronRight" [size]="14" />
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section class="panel" data-testid="quick-actions">
+            <h2 class="panel__title">Quick actions</h2>
+            <ul class="actions">
+                @for (a of quickActions; track a.title) {
+                    <li class="actions__item" data-testid="quick-action">
+                        <span class="actions__icon"><app-icon [name]="a.icon" [size]="16" /></span>
+                        <span class="actions__text">
+                            <span class="actions__name">{{ a.title }}</span>
+                            <span class="actions__note">{{ a.note }}</span>
+                        </span>
+                        <app-icon name="chevronRight" [size]="14" />
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section class="panel" data-testid="recent-activity">
+            <div class="panel__head">
+                <div>
+                    <h2 class="panel__title">Recent activity</h2>
+                    <p class="panel__note">Everyone's changes</p>
+                </div>
+                <button type="button" class="panel__link" data-testid="recent-activity-all">View all</button>
+            </div>
+            <ul class="feed">
+                @for (item of activity; track $index) {
+                    <li class="feed__item" data-testid="activity-item">
+                        <span class="feed__avatar">{{ item.initials }}</span>
+                        <div>
+                            <p class="feed__line"><strong>{{ item.who }}</strong> {{ item.verb }}</p>
+                            <p class="feed__target">{{ item.target }}</p>
+                            <p class="feed__when">{{ item.when }}</p>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+    </div>
+</div>

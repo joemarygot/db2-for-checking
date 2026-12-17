@@ -1,0 +1,149 @@
+<div class="dash" data-testid="dashboard">
+    <header class="dash__head" data-testid="dashboard-head">
+        <div>
+            <p class="dash__eyebrow">§ Operations · Overview</p>
+            <h1 class="dash__title" data-testid="dashboard-title">Dashboard</h1>
+        </div>
+        <div class="dash__head-right">
+            <div class="ranges" data-testid="dashboard-ranges">
+                @for (r of ranges; track r.id) {
+                    <button
+                        type="button"
+                        class="ranges__item"
+                        [class.ranges__item--active]="range() === r.id"
+                        data-testid="dashboard-range"
+                        (click)="pickRange(r.id)">
+                        {{ r.label }}
+                    </button>
+                }
+            </div>
+            <span class="sync" data-testid="dashboard-sync"><span class="sync__dot"></span>Live · Sync OK</span>
+        </div>
+    </header>
+
+    <div class="stats" data-testid="dashboard-stats">
+        @for (tile of statTiles; track tile.id) {
+            <div [class]="'stat stat--' + tile.tone" data-testid="stat-tile">
+                <div class="stat__top">
+                    <span class="stat__label">{{ tile.label }}</span>
+                    <app-icon [name]="tile.icon" [size]="16" />
+                </div>
+                <p class="stat__value" data-testid="stat-value">{{ pad(stats()[tile.id] ?? 0) }}</p>
+                <p class="stat__note">
+                    <app-icon name="arrowUpRight" [size]="11" />
+                    @if (tile.note) {
+                        {{ tile.note }} ·
+                    }
+                    {{ rangeCaption() }}
+                </p>
+            </div>
+        }
+    </div>
+
+    <div class="queues" data-testid="dashboard-queues">
+        @for (tile of queueTiles; track tile.id) {
+            <div class="queue" data-testid="queue-tile">
+                <div class="queue__top">
+                    <span class="queue__label">{{ tile.label }}</span>
+                    <app-icon class="queue__icon" [name]="tile.icon" [size]="16" />
+                </div>
+                <p class="queue__value">{{ pad(stats()[tile.id] ?? 0) }}</p>
+                <p class="queue__note">{{ tile.note }} · {{ rangeCaption() }}</p>
+            </div>
+        }
+    </div>
+
+    <section class="tickets" data-testid="tickets">
+        <div class="tickets__head">
+            <h2 class="tickets__title">
+                All Tickets <span class="tickets__records">{{ tickets().length }} records</span>
+            </h2>
+            <p class="tickets__intro">Manage client tickets, track progress, and update statuses.</p>
+        </div>
+
+        <div class="tickets__tabs" data-testid="tickets-tabs">
+            @for (tab of tabs(); track tab.id) {
+                <button
+                    type="button"
+                    class="tickets__tab"
+                    [class.tickets__tab--active]="tabId() === tab.id"
+                    data-testid="tickets-tab"
+                    (click)="pickTab(tab.id)">
+                    {{ tab.label }}
+                    <span class="tickets__tab-count">{{ tab.count }}</span>
+                </button>
+            }
+            <button type="button" class="tickets__tune" data-testid="tickets-tune">
+                <app-icon name="sliders" [size]="15" />
+            </button>
+        </div>
+
+        <div class="tickets__tools">
+            <label class="tickets__search" data-testid="tickets-search">
+                <app-icon name="search" [size]="16" />
+                <input
+                    type="text"
+                    placeholder="Search clients, templates… (# for tags)"
+                    [value]="search()"
+                    (input)="onSearch($event)" />
+            </label>
+            <div class="tickets__buttons">
+                <button type="button" class="tickets__button" data-testid="tickets-columns">
+                    <app-icon name="columns" [size]="15" />
+                    Columns (6/8)
+                </button>
+                <button type="button" class="tickets__button" data-testid="tickets-filters">
+                    <app-icon name="filter" [size]="15" />
+                    Filters
+                </button>
+            </div>
+        </div>
+
+        <div class="tlist" data-testid="tickets-table">
+            <div class="tlist__row tlist__row--head">
+                <span>Client</span>
+                <span>Type</span>
+                <span>Status</span>
+                <span>Template</span>
+                <span>Developer</span>
+                <span>Last update</span>
+                <span></span>
+            </div>
+            @for (t of rows(); track t.id) {
+                <div class="tlist__row" data-testid="tickets-row">
+                    <div>
+                        <p class="tlist__client">{{ t.client }}</p>
+                        <p class="tlist__contact">{{ t.contact }}</p>
+                    </div>
+                    <span><span class="type">{{ t.type }}</span></span>
+                    <span>
+                        <span [class]="'status status--' + t.status">
+                            <span class="status__dot"></span>
+                            {{ statusLabel(t.status) }}
+                        </span>
+                    </span>
+                    <span class="tlist__muted">{{ t.template }}</span>
+                    <span>
+                        <span class="select">
+                            <select [value]="t.developer" (change)="onDeveloper(t.id, $event)" data-testid="tickets-developer">
+                                <option value="">Unassigned</option>
+                                @for (d of developers; track d) {
+                                    <option [value]="d" [selected]="d === t.developer">{{ d }}</option>
+                                }
+                            </select>
+                            <app-icon name="chevronDown" [size]="14" />
+                        </span>
+                    </span>
+                    <span class="tlist__muted">{{ t.lastUpdate }}</span>
+                    <span class="tlist__actions">
+                        <button type="button"><app-icon name="globe" [size]="16" /></button>
+                        <button type="button"><app-icon name="externalLink" [size]="16" /></button>
+                        <button type="button"><app-icon name="more" [size]="16" /></button>
+                    </span>
+                </div>
+            } @empty {
+                <p class="tlist__empty" data-testid="tickets-empty">No tickets match.</p>
+            }
+        </div>
+    </section>
+</div>

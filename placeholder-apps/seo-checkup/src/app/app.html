@@ -1,0 +1,36 @@
+<div class="shell" data-testid="shell">
+    <header class="bar" data-testid="topbar">
+        <a class="bar__brand" href="./" data-testid="topbar-brand">
+            <img class="bar__logo" src="ntv-logo.png" alt="NTV360" />
+            <span class="bar__product">SEO Checkup</span>
+        </a>
+        <nav class="bar__nav" data-testid="topbar-nav">
+            @for (tab of tabs; track tab.id) {
+                <button
+                    type="button"
+                    class="bar__tab"
+                    [class.bar__tab--active]="activeTab() === tab.id"
+                    data-testid="topbar-tab"
+                    (click)="onTab(tab.id)">
+                    {{ tab.label }}
+                </button>
+            }
+            <span class="bar__divider"></span>
+            <button type="button" class="bar__tab" data-testid="topbar-sign-out">Sign out</button>
+            <app-switcher currentAppId="seo-checkup" [user]="user" data-testid="topbar-app-switcher" />
+            <button type="button" class="bar__theme" data-testid="topbar-theme">
+                <app-icon name="sun" [size]="17" />
+            </button>
+        </nav>
+    </header>
+    <div class="shell__body">
+        @if (activeTab() === 'websites') {
+            <app-websites />
+        } @else {
+            <div class="shell__placeholder" data-testid="shell-placeholder">
+                <h1 class="shell__placeholder-title">Team</h1>
+                <p class="shell__placeholder-text">This page is a placeholder in the SEO Checkup preview.</p>
+            </div>
+        }
+    </div>
+</div>

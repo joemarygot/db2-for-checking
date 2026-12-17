@@ -1,0 +1,198 @@
+<div class="app-switcher" data-testid="app-switcher">
+    <button
+        #triggerRef
+        type="button"
+        class="app-switcher__trigger"
+        [class.app-switcher__trigger--open]="isOpen()"
+        (click)="toggle()"
+        aria-label="Switch app"
+        data-testid="app-switcher-trigger">
+        <svg class="app-switcher__glyph" width="16" height="16" viewBox="0 0 12 12" fill="none">
+            <defs>
+                <linearGradient
+                    id="app-switcher-glyph-gradient"
+                    x1="0"
+                    y1="0"
+                    x2="12"
+                    y2="12"
+                    gradientUnits="userSpaceOnUse">
+                    <stop class="app-switcher__glyph-start" offset="0" />
+                    <stop class="app-switcher__glyph-end" offset="1" />
+                </linearGradient>
+            </defs>
+            @for (cell of glyphCells; track $index) {
+                <rect
+                    class="app-switcher__cell"
+                    [class.app-switcher__cell--hub]="cell.ring === 0"
+                    [attr.x]="cell.x"
+                    [attr.y]="cell.y"
+                    width="2.1"
+                    height="2.1"
+                    rx="0.55"
+                    [style.--ring]="cell.ring" />
+            }
+        </svg>
+    </button>
+
+    @if (isOpen()) {
+        <div
+            class="app-switcher__backdrop"
+            [class.app-switcher__backdrop--palette]="variant() === 'palette'"
+            (click)="close()"
+            data-testid="app-switcher-backdrop"></div>
+        <div
+            #panelRef
+            class="app-switcher__panel"
+            [class.app-switcher__panel--list]="variant() === 'list'"
+            [class.app-switcher__panel--palette]="variant() === 'palette'"
+            data-testid="app-switcher-panel">
+            <div class="app-switcher__account" data-testid="app-switcher-account">
+                <div class="app-switcher__avatar">{{ user().initials }}</div>
+                <div class="app-switcher__identity">
+                    <span class="app-switcher__name">{{ user().name }}</span>
+                    <span class="app-switcher__role">{{ user().role }}</span>
+                </div>
+                <div class="app-switcher__signed">
+                    <span class="app-switcher__signed-pill">
+                        <span class="app-switcher__signed-dot"></span>
+                        <span>Signed in</span>
+                    </span>
+                    <span class="app-switcher__signed-note">One account, all apps</span>
+                </div>
+            </div>
+
+            <div class="app-switcher__search">
+                <app-icon name="search" [size]="16" />
+                <input
+                    #searchRef
+                    type="text"
+                    class="app-switcher__search-input"
+                    placeholder="Search apps"
+                    [ngModel]="searchTerm()"
+                    (ngModelChange)="onSearch($event)"
+                    data-testid="app-switcher-search" />
+                <kbd class="app-switcher__kbd">/</kbd>
+            </div>
+
+            @if (isOffline()) {
+                <div class="app-switcher__notice" data-testid="app-switcher-offline">
+                    Showing the saved app list. The registry is unreachable.
+                </div>
+            }
+
+            <div class="app-switcher__body">
+                @if (isLoading()) {
+                    <div class="app-switcher__empty">Loading apps…</div>
+                } @else if (hasNoResults()) {
+                    <div class="app-switcher__empty" data-testid="app-switcher-empty">
+                        No apps match "{{ searchTerm() }}"
+                    </div>
+                } @else {
+                    @if (favoriteApps().length) {
+                        <section class="app-switcher__section" data-testid="app-switcher-favorites">
+                            <header class="app-switcher__section-head">
+                                <h4 class="app-switcher__section-title">
+                                    Your favorites
+                                    <span class="app-switcher__count">{{
+                                        favoriteApps().length
+                                    }}</span>
+                                </h4>
+                                <button
+                                    type="button"
+                                    class="app-switcher__edit"
+                                    [class.app-switcher__edit--active]="isEditing()"
+                                    (click)="toggleEdit()"
+                                    data-testid="app-switcher-edit">
+                                    {{ isEditing() ? 'Done' : 'Edit' }}
+                                </button>
+                            </header>
+                            <div class="app-switcher__tiles">
+                                @for (app of favoriteApps(); track app.id) {
+                                    <ng-container
+                                        [ngTemplateOutlet]="tile"
+                                        [ngTemplateOutletContext]="{ $implicit: app }" />
+                                }
+                            </div>
+                        </section>
+                    }
+
+                    @for (group of groups(); track group.id) {
+                        <section
+                            class="app-switcher__section"
+                            [attr.data-testid]="'app-switcher-group-' + group.id">
+                            <header class="app-switcher__section-head">
+                                <h4 class="app-switcher__section-title">
+                                    {{ group.name }}
+                                    <span class="app-switcher__count">{{ group.apps.length }}</span>
+                                </h4>
+                                @if (!favoriteApps().length && $first) {
+                                    <button
+                                        type="button"
+                                        class="app-switcher__edit"
+                                        [class.app-switcher__edit--active]="isEditing()"
+                                        (click)="toggleEdit()">
+                                        {{ isEditing() ? 'Done' : 'Edit' }}
+                                    </button>
+                                }
+                            </header>
+                            <div class="app-switcher__tiles">
+                                @for (app of group.apps; track app.id) {
+                                    <ng-container
+                                        [ngTemplateOutlet]="tile"
+                                        [ngTemplateOutletContext]="{ $implicit: app }" />
+                                }
+                            </div>
+                        </section>
+                    }
+                }
+            </div>
+
+            <footer class="app-switcher__footer">
+                <span data-testid="app-switcher-total">{{ totalApps() }} apps</span>
+                <a
+                    class="app-switcher__all"
+                    href="javascript:void(0)"
+                    data-testid="app-switcher-all"
+                    >Open all tools
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                        <path
+                            d="M2 8L8 2M8 2H3.5M8 2V6.5"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </a>
+            </footer>
+        </div>
+    }
+</div>
+
+<ng-template #tile let-app>
+    <button
+        type="button"
+        class="app-switcher__tile"
+        [class.app-switcher__tile--current]="app.id === currentAppId()"
+        [class.app-switcher__tile--editing]="isEditing()"
+        (click)="onTileClick(app)"
+        data-app-tile
+        [attr.data-testid]="'app-switcher-tile-' + app.id">
+        <span
+            class="app-switcher__badge app-switcher__badge--logo"
+            [class.app-switcher__badge--logo-fill]="app.logoFill"
+            [class.app-switcher__badge--logo-dark]="app.logoOnDark">
+            <img class="app-switcher__logo" [src]="app.logo || defaultLogo" [alt]="app.name" />
+        </span>
+        <span class="app-switcher__tile-text">
+            <span class="app-switcher__tile-name">{{ app.name }}</span>
+            @if (app.id === currentAppId()) {
+                <span class="app-switcher__here">You're here</span>
+            }
+        </span>
+        @if (isEditing()) {
+            <span class="app-switcher__pin" [class.app-switcher__pin--on]="isFavorite(app)">
+                <app-icon name="star" [size]="11" />
+            </span>
+        }
+    </button>
+</ng-template>

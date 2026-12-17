@@ -64,33 +64,9 @@ const APP_LOGOS: Record<string, Pick<ApiRegistryApp, 'logo' | 'logoFill' | 'logo
     dash2: { logo: 'assets/app-switcher/ntv-logo.svg' },
 };
 
-/** Addresses of the local placeholder apps; an app missing here gets a made-up address. */
+/** Addresses of apps that do not open on their `/apps/<id>/` placeholder page. */
 const APP_URLS: Record<string, string> = {
-    prospect: 'http://localhost:7002',
-    dash1: 'http://localhost:7003',
-    proposal: 'http://localhost:7004',
-    gbp: 'http://localhost:7005',
-    'main-site': 'http://localhost:7006',
-    franchise: 'http://localhost:7007',
-    nctvworkph: 'http://localhost:7008',
-    hr: 'http://localhost:7009',
-    'template-library': 'http://localhost:7010',
-    'franchise-template': 'http://localhost:7011',
-    'seo-checkup': 'http://localhost:7012',
-    'case-studies': 'http://localhost:7013',
-    pulse: 'http://localhost:7014',
-    programmatic: 'http://localhost:7015',
-    lmp: 'http://localhost:7016',
-    'aws-cost': 'http://localhost:7017',
-    'corp-report': 'http://localhost:7018',
-    kb: 'http://localhost:7019',
-    graphics: 'http://localhost:7020',
-    office: 'http://localhost:7021',
-    'wp-donation': 'http://localhost:7022',
-    'weatherbug-gbp': 'http://localhost:7023',
-    'order-monitor': 'http://localhost:7024',
-    'flyers-polotno': 'http://localhost:7025',
-    catalog: 'http://localhost:7026',
+    dash2: '/dashboard',
 };
 
 /** Apps built from the seed, ordered inside each category. */
@@ -100,7 +76,7 @@ const APPS: ApiRegistryApp[] = APP_SEED.map(([id, name, category, icon, status],
     category,
     icon,
     ...APP_LOGOS[id],
-    url: APP_URLS[id] ?? `https://${id}.example.test`,
+    url: APP_URLS[id] ?? `/apps/${id}/`,
     order: index + 1,
     status,
 }));

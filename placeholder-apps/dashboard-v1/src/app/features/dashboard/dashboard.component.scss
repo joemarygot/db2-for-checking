@@ -1,0 +1,157 @@
+:host {
+    @apply block;
+}
+
+.dashboard {
+    @apply flex flex-col;
+
+    &__head {
+        @apply flex items-start justify-between pb-5 border-b border-v1-line;
+    }
+
+    &__title {
+        @apply m-0 mt-2 text-[26px] font-medium leading-8 text-v1-green;
+    }
+
+    &__date {
+        @apply text-[13px] text-v1-ink;
+    }
+
+    &__welcome {
+        @apply flex items-center gap-4 mt-6 mb-6;
+    }
+
+    &__welcome-icon {
+        @apply flex items-center justify-center shrink-0 w-10 h-10 rounded-full bg-v1-sidebar text-white;
+    }
+
+    &__welcome-title {
+        @apply m-0 text-xl font-normal text-v1-green;
+    }
+
+    &__welcome-text {
+        @apply mt-1 mb-0 text-xs text-v1-ink;
+    }
+
+    &__news {
+        @apply flex items-center gap-3 self-start ml-auto p-0 border-none bg-transparent text-xs font-bold text-v1-news cursor-pointer;
+
+        app-icon {
+            @apply text-v1-ink;
+        }
+    }
+
+    &__row {
+        @apply grid grid-cols-1 gap-[30px] mb-6;
+
+        &--four {
+            @apply md:grid-cols-2 xl:grid-cols-4;
+        }
+
+        &--three {
+            @apply lg:grid-cols-3;
+        }
+    }
+}
+
+.card {
+    @apply flex flex-col px-6 pt-6 pb-6 bg-white shadow-[0_1px_3px_rgb(0_0_0_/_0.12)];
+
+    &__head {
+        @apply flex items-center gap-3.5 pb-4 border-b border-v1-line text-[15px] font-medium text-v1-ink;
+    }
+
+    &__head-icon {
+        @apply text-v1-green;
+    }
+
+    &--stat &__head {
+        @apply mb-6;
+    }
+}
+
+.entity {
+    &__tiles {
+        @apply grid grid-cols-2 gap-2 mt-2;
+    }
+
+    &__tile {
+        @apply flex flex-col items-center justify-center h-[74px] bg-v1-tile text-v1-tile-text;
+
+        &--primary {
+            @apply bg-v1-green text-white;
+        }
+    }
+
+    &__tile-value {
+        @apply text-[26px] font-medium leading-8;
+    }
+
+    &__tile-label {
+        @apply text-xs;
+    }
+
+    &__total {
+        @apply flex flex-col items-center mt-6;
+    }
+
+    &__total-value {
+        @apply text-[26px] font-medium leading-8 text-v1-green;
+    }
+
+    &__total-label {
+        @apply text-xs text-v1-ink;
+    }
+
+    &__alert {
+        @apply mt-3 text-xs font-semibold text-v1-alert;
+    }
+
+    &__trend {
+        @apply flex items-center justify-between mt-auto pt-6 text-xs text-v1-ink;
+    }
+
+    &__trend-item {
+        @apply flex items-center gap-1.5;
+
+        strong {
+            @apply text-base font-normal;
+        }
+
+        &--this {
+            @apply text-v1-green;
+        }
+    }
+}
+
+.stat {
+    &__figures {
+        @apply flex items-start justify-around gap-4;
+    }
+
+    &__figure {
+        @apply flex flex-col items-center;
+    }
+
+    &__value {
+        @apply text-[26px] font-normal leading-8 text-v1-green;
+    }
+
+    &__label {
+        @apply flex items-center gap-1.5 mt-1 text-xs text-v1-ink;
+    }
+
+    &__icon {
+        &--green {
+            @apply text-v1-green;
+        }
+
+        &--red {
+            @apply text-v1-alert;
+        }
+
+        &--grey {
+            @apply text-v1-muted;
+        }
+    }
+}

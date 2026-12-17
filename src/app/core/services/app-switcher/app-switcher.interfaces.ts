@@ -21,7 +21,7 @@ export interface ApiRegistryApp {
     category: string;
     /** Name from the shared icon set. */
     icon: string;
-    /** Address of the app's logo; the tile shows initials when absent. Proposed field. */
+    /** Address of the app's logo; the tile shows the NTV360 logo when absent. Proposed field. */
     logo?: string;
     /** Whether the logo is a full-bleed square that fills the tile. Proposed field. */
     logoFill?: boolean;

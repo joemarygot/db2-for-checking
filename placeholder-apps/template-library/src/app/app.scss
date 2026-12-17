@@ -1,0 +1,43 @@
+:host {
+    @apply block;
+}
+
+.shell {
+    @apply min-h-screen bg-tl-page;
+    background-image:
+        linear-gradient(theme('colors.tl.grid') 1px, transparent 1px),
+        linear-gradient(90deg, theme('colors.tl.grid') 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+.topbar {
+    @apply sticky top-0 z-20 border-b border-tl-line bg-tl-card;
+
+    &__inner {
+        @apply mx-auto flex h-14 max-w-[1232px] items-center justify-between px-6;
+    }
+
+    &__brand {
+        @apply flex items-center gap-3 no-underline;
+    }
+
+    &__logo {
+        @apply h-6 w-auto;
+    }
+
+    &__product {
+        @apply font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-tl-ink;
+    }
+
+    &__right {
+        @apply flex items-center gap-4;
+    }
+
+    &__add {
+        @apply flex items-center gap-2 bg-tl-red px-3.5 py-2 text-sm font-semibold text-tl-card transition-colors hover:bg-tl-red-dark;
+    }
+
+    &__logout {
+        @apply flex h-8 w-8 items-center justify-center text-tl-muted hover:text-tl-ink;
+    }
+}

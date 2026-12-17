@@ -1,0 +1,24 @@
+:host {
+    @apply block;
+}
+
+.topbar {
+    @apply flex items-center justify-between h-16 pl-7 pr-2 bg-pb-page border-b border-pb-line;
+
+    &__left,
+    &__right {
+        @apply flex items-center gap-4;
+    }
+
+    &__toggle {
+        @apply flex items-center justify-center w-8 h-8 p-0 rounded-md border-none bg-transparent text-pb-muted cursor-pointer hover:bg-pb-sidebar-active hover:text-pb-text;
+    }
+
+    &__title {
+        @apply text-[13.5px] font-bold text-pb-text;
+    }
+
+    &__role {
+        @apply flex items-center gap-1.5 h-8 px-3 rounded-full border border-pb-line bg-pb-chip text-[12px] font-semibold text-pb-text;
+    }
+}

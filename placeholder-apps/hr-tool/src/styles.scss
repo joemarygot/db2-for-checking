@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+    @apply m-0 bg-hr-page font-sans text-hr-text antialiased;
+}
+
+button,
+input {
+    @apply font-sans;
+}

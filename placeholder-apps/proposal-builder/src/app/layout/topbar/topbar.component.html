@@ -1,0 +1,20 @@
+<header class="topbar" data-testid="topbar">
+    <div class="topbar__left">
+        <button
+            type="button"
+            class="topbar__toggle"
+            (click)="toggleSidebar.emit()"
+            data-testid="topbar-sidebar-toggle">
+            <app-icon name="panelLeft" [size]="17" />
+        </button>
+        <span class="topbar__title" data-testid="topbar-title">{{ pageLabel() }}</span>
+    </div>
+
+    <div class="topbar__right">
+        <app-switcher currentAppId="proposal" [user]="user()" data-testid="topbar-app-switcher" />
+        <span class="topbar__role" data-testid="topbar-role">
+            <app-icon name="shield" [size]="13" />
+            {{ user().role }}
+        </span>
+    </div>
+</header>

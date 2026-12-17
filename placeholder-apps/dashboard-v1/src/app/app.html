@@ -1,0 +1,29 @@
+<div class="shell" data-testid="shell">
+    <app-sidebar
+        class="shell__sidebar"
+        [items]="navItems"
+        [activeId]="activeId()"
+        [isCollapsed]="isSidebarCollapsed()"
+        (selectItem)="onSelect($event)"
+        (toggleCollapse)="toggleSidebar()" />
+
+    <div class="shell__main">
+        <app-topbar [pageLabel]="activeLabel()" />
+        <main class="shell__content" data-testid="shell-content">
+            @if (activeId() === 'dashboard') {
+                <app-dashboard />
+            } @else {
+                <div class="shell__placeholder" data-testid="shell-placeholder">
+                    <h1 class="shell__placeholder-title">{{ activeLabel() }}</h1>
+                    <p class="shell__placeholder-text">
+                        This page is a placeholder in the Dashboard V1 preview.
+                    </p>
+                </div>
+            }
+        </main>
+    </div>
+
+    <span class="shell__version" data-testid="shell-version">
+        <strong>UI:</strong> {{ version.ui }} | <strong>API:</strong> {{ version.api }}
+    </span>
+</div>

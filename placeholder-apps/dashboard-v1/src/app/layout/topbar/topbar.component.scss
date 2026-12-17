@@ -1,0 +1,35 @@
+:host {
+    @apply block;
+}
+
+.topbar {
+    @apply flex items-center justify-between h-[70px] pl-8 pr-5 bg-white border-b border-v1-line;
+
+    &__crumb {
+        @apply flex items-center gap-1.5 text-xs font-semibold text-v1-green;
+    }
+
+    &__right {
+        @apply flex items-center gap-5;
+    }
+
+    &__user {
+        @apply flex items-center gap-3 p-0 border-none bg-transparent text-v1-ink cursor-pointer;
+    }
+
+    &__avatar {
+        @apply flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 text-slate-600;
+    }
+
+    &__identity {
+        @apply flex flex-col items-start leading-tight;
+    }
+
+    &__name {
+        @apply text-[13px] font-semibold;
+    }
+
+    &__role {
+        @apply text-[11px] font-medium;
+    }
+}

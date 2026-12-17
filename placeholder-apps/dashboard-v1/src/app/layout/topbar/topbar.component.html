@@ -1,0 +1,21 @@
+<header class="topbar" data-testid="topbar">
+    <span class="topbar__crumb" data-testid="topbar-breadcrumb">
+        <app-icon name="home" [size]="13" [stroke]="2.5" />
+        {{ pageLabel() }}
+    </span>
+
+    <div class="topbar__right">
+        <app-switcher currentAppId="dash1" [user]="user" data-testid="topbar-app-switcher" />
+
+        <button type="button" class="topbar__user" data-testid="topbar-user">
+            <span class="topbar__avatar">
+                <app-icon name="user" [size]="14" />
+            </span>
+            <span class="topbar__identity">
+                <span class="topbar__name">{{ user.name }}</span>
+                <span class="topbar__role">{{ user.role }}</span>
+            </span>
+            <app-icon name="chevronDown" [size]="12" [stroke]="3" />
+        </button>
+    </div>
+</header>

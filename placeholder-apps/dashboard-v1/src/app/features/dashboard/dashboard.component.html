@@ -1,0 +1,95 @@
+<section class="dashboard" data-testid="dashboard">
+    <div class="dashboard__head">
+        <h1 class="dashboard__title">Dashboard</h1>
+        <span class="dashboard__date" data-testid="dashboard-date">{{
+            today | date: 'MMMM d, y, EEEE'
+        }}</span>
+    </div>
+
+    <div class="dashboard__welcome" data-testid="dashboard-welcome">
+        <span class="dashboard__welcome-icon">
+            <app-icon name="userCog" [size]="20" />
+        </span>
+        <div>
+            <h2 class="dashboard__welcome-title">Welcome back, Admin {{ firstName }}!</h2>
+            <p class="dashboard__welcome-text">This is your N-Compass Dashboard. Look around!</p>
+        </div>
+        <button type="button" class="dashboard__news" data-testid="dashboard-whats-new">
+            <app-icon name="megaphone" [size]="20" />
+            WHAT'S NEW
+        </button>
+    </div>
+
+    <div class="dashboard__row dashboard__row--four" data-testid="dashboard-entities">
+        @for (card of entityCards; track card.title) {
+            <article class="card" [attr.data-testid]="'dashboard-entity-' + $index">
+                <header class="card__head">
+                    <app-icon class="card__head-icon" [name]="card.icon" [size]="16" />
+                    {{ card.title }}
+                </header>
+                <div class="entity__tiles">
+                    <div class="entity__tile entity__tile--primary">
+                        <span class="entity__tile-value">{{ card.primaryValue }}</span>
+                        <span class="entity__tile-label">{{ card.primaryLabel }}</span>
+                    </div>
+                    <div class="entity__tile">
+                        <span class="entity__tile-value">{{ card.secondaryValue }}</span>
+                        <span class="entity__tile-label">{{ card.secondaryLabel }}</span>
+                    </div>
+                </div>
+                <div class="entity__total">
+                    <span class="entity__total-value">{{ card.total }}</span>
+                    <span class="entity__total-label">{{ card.totalLabel }}</span>
+                    @if (card.alert) {
+                        <span class="entity__alert">{{ card.alert }}</span>
+                    }
+                </div>
+                <footer class="entity__trend">
+                    <span class="entity__trend-item entity__trend-item--this">
+                        <app-icon name="arrowUp" [size]="15" [stroke]="2.5" />
+                        <strong>{{ card.newThisWeek }}</strong> New this week
+                    </span>
+                    <span class="entity__trend-item">
+                        <app-icon name="arrowUp" [size]="15" [stroke]="2.5" />
+                        <strong>{{ card.newLastWeek }}</strong> New last week
+                    </span>
+                </footer>
+            </article>
+        }
+    </div>
+
+    <div class="dashboard__row dashboard__row--three" data-testid="dashboard-stats">
+        @for (card of statCards; track card.title) {
+            <ng-container [ngTemplateOutlet]="statCard" [ngTemplateOutletContext]="{ $implicit: card }" />
+        }
+    </div>
+
+    <div class="dashboard__row dashboard__row--four" data-testid="dashboard-summaries">
+        @for (card of summaryCards; track card.title) {
+            <ng-container [ngTemplateOutlet]="statCard" [ngTemplateOutletContext]="{ $implicit: card }" />
+        }
+    </div>
+</section>
+
+<ng-template #statCard let-card>
+    <article class="card card--stat">
+        <header class="card__head">
+            <app-icon class="card__head-icon" [name]="card.icon" [size]="16" />
+            {{ card.title }}
+        </header>
+        <div class="stat__figures">
+            @for (figure of card.figures; track figure.label) {
+                <div class="stat__figure">
+                    <span class="stat__value">{{ figure.value }}</span>
+                    <span class="stat__label">
+                        <app-icon
+                            [class]="'stat__icon stat__icon--' + (figure.tone ?? 'green')"
+                            [name]="figure.icon"
+                            [size]="14" />
+                        {{ figure.label }}
+                    </span>
+                </div>
+            }
+        </div>
+    </article>
+</ng-template>

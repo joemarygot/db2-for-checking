@@ -1,0 +1,261 @@
+.dash {
+    @apply flex flex-col;
+
+    &__head {
+        @apply flex flex-wrap items-end justify-between gap-4 pb-11;
+    }
+
+    &__eyebrow {
+        @apply font-mono text-[11px] uppercase tracking-[0.18em] text-ft-muted;
+    }
+
+    &__title {
+        @apply mt-2 text-[30px] font-bold tracking-tight text-ft-text;
+    }
+
+    &__head-right {
+        @apply flex items-center gap-2;
+    }
+}
+
+.ranges {
+    @apply flex border border-ft-line;
+
+    &__item {
+        @apply border-l border-ft-line px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-ft-muted first:border-l-0 hover:text-ft-text;
+
+        &--active {
+            @apply bg-ft-red font-semibold text-ft-text;
+        }
+    }
+}
+
+.sync {
+    @apply flex items-center gap-2 border border-ft-line px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-ft-muted;
+
+    &__dot {
+        @apply h-2 w-2 rounded-full bg-ft-green;
+    }
+}
+
+.stats {
+    @apply grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4;
+}
+
+.stat {
+    @apply flex flex-col p-5 text-ft-text;
+
+    &--navy {
+        @apply bg-ft-navy;
+    }
+
+    &--magenta {
+        @apply bg-ft-magenta;
+    }
+
+    &--red {
+        @apply bg-ft-red;
+    }
+
+    &--orange {
+        @apply bg-ft-orange;
+    }
+
+    &__top {
+        @apply flex items-start justify-between opacity-90;
+    }
+
+    &__label {
+        @apply font-mono text-[11px] font-semibold uppercase tracking-[0.2em];
+    }
+
+    &__value {
+        @apply mt-4 font-mono text-[56px] font-bold leading-none;
+    }
+
+    &__note {
+        @apply mt-4 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] opacity-90;
+    }
+}
+
+.queues {
+    @apply grid grid-cols-1 border border-t-0 border-ft-line bg-ft-panel md:grid-cols-3;
+}
+
+.queue {
+    @apply border-ft-line p-5 md:border-l md:first:border-l-0;
+
+    &__top {
+        @apply flex items-start justify-between;
+    }
+
+    &__label {
+        @apply font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-ft-text;
+    }
+
+    &__icon {
+        @apply text-ft-blue;
+    }
+
+    &:last-child &__icon {
+        @apply text-ft-red;
+    }
+
+    &:nth-child(2) &__icon {
+        @apply text-ft-amber;
+    }
+
+    &__value {
+        @apply mt-3 font-mono text-[30px] font-semibold leading-none text-ft-text;
+    }
+
+    &__note {
+        @apply mt-3 text-xs text-ft-muted;
+    }
+}
+
+.tickets {
+    @apply mt-6 border border-ft-line bg-ft-panel;
+
+    &__head {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-ft-line px-5 py-6;
+    }
+
+    &__title {
+        @apply text-base font-semibold text-ft-text;
+    }
+
+    &__records {
+        @apply ml-2 font-mono text-[11px] font-normal uppercase tracking-wider text-ft-muted;
+    }
+
+    &__intro {
+        @apply text-xs text-ft-muted;
+    }
+
+    &__tabs {
+        @apply mx-5 mt-6 flex flex-wrap items-center gap-1 border-b border-ft-line;
+    }
+
+    &__tab {
+        @apply -mb-px flex items-center gap-2 border-b-2 border-transparent px-4 py-3 text-sm text-ft-muted hover:text-ft-text;
+
+        &--active {
+            @apply border-ft-text font-semibold text-ft-text;
+        }
+    }
+
+    &__tab-count {
+        @apply bg-ft-raised px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ft-text;
+    }
+
+    &__tune {
+        @apply ml-auto p-2 text-ft-muted hover:text-ft-text;
+    }
+
+    &__tools {
+        @apply mx-5 mt-4 flex flex-wrap items-center justify-between gap-3;
+    }
+
+    &__search {
+        @apply flex w-full max-w-[384px] items-center gap-2.5 border border-ft-line bg-ft-page px-3 py-2.5 text-ft-muted focus-within:border-ft-muted;
+
+        input {
+            @apply w-full border-0 bg-transparent text-sm text-ft-text outline-none placeholder:text-ft-muted;
+        }
+    }
+
+    &__buttons {
+        @apply flex gap-2;
+    }
+
+    &__button {
+        @apply flex items-center gap-2 border border-ft-line bg-ft-page px-3 py-2.5 text-sm font-semibold text-ft-text hover:bg-ft-raised;
+    }
+}
+
+.tlist {
+    @apply mx-5 mb-5 mt-4 overflow-x-auto;
+
+    &__row {
+        @apply grid min-w-[960px] grid-cols-[2fr_1fr_1.3fr_2fr_1.6fr_1.6fr_96px] items-center gap-3 border-b border-ft-line px-4 py-3.5 text-sm text-ft-text;
+
+        &--head {
+            @apply bg-ft-raised py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ft-muted;
+        }
+    }
+
+    &__client {
+        @apply font-semibold;
+    }
+
+    &__contact {
+        @apply text-xs text-ft-muted;
+    }
+
+    &__muted {
+        @apply text-ft-muted;
+    }
+
+    &__actions {
+        @apply flex items-center gap-4 text-ft-text;
+
+        button {
+            @apply opacity-80 hover:opacity-100;
+        }
+    }
+
+    &__empty {
+        @apply px-4 py-8 text-center text-sm text-ft-muted;
+    }
+}
+
+.type {
+    @apply border border-ft-orange px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ft-orange;
+}
+
+.status {
+    @apply inline-flex items-center gap-1.5 border px-1.5 py-0.5 text-[11px] font-medium;
+
+    &__dot {
+        @apply h-1.5 w-1.5 rounded-full bg-current;
+    }
+
+    &--deploying,
+    &--live {
+        @apply border-ft-green bg-ft-green/10 text-ft-green;
+    }
+
+    &--in-progress {
+        @apply border-ft-blue bg-ft-blue/10 text-ft-blue;
+    }
+
+    &--client-review {
+        @apply border-ft-purple bg-ft-purple/10 text-ft-purple;
+    }
+
+    &--needs-info,
+    &--new {
+        @apply border-ft-amber bg-ft-amber/10 text-ft-amber;
+    }
+
+    &--invited {
+        @apply border-ft-muted bg-ft-muted/10 text-ft-muted;
+    }
+}
+
+.select {
+    @apply relative flex items-center bg-ft-raised text-ft-text;
+
+    select {
+        @apply w-full cursor-pointer appearance-none border-0 bg-transparent py-2 pl-3 pr-8 text-sm text-ft-text outline-none;
+
+        option {
+            @apply bg-ft-panel;
+        }
+    }
+
+    app-icon {
+        @apply pointer-events-none absolute right-3 text-ft-muted;
+    }
+}

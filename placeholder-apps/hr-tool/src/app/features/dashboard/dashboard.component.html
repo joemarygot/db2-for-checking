@@ -1,0 +1,113 @@
+<div class="dash" data-testid="dashboard">
+    <header class="dash__head" data-testid="dashboard-head">
+        <div class="dash__head-left">
+            <p class="dash__eyebrow" data-testid="dashboard-eyebrow">
+                <span class="dash__eyebrow-mark"></span>
+                Dashboard
+            </p>
+            <h1 class="dash__title" data-testid="dashboard-title">What's for today</h1>
+        </div>
+        <p class="dash__intro" data-testid="dashboard-intro">
+            Device status and scheduled announcements. Times in {{ timeZone }}.
+        </p>
+        <button type="button" class="dash__cta" data-testid="dashboard-schedule-button">
+            <app-icon name="calendarPlus" [size]="16" />
+            Schedule announcement
+        </button>
+    </header>
+
+    <div class="dash__grid">
+        <section class="cal" data-testid="calendar">
+            <div class="cal__bar" data-testid="calendar-bar">
+                <div class="cal__heading">
+                    <span class="cal__icon"><app-icon name="calendar" [size]="16" /></span>
+                    <h2 class="cal__month" data-testid="calendar-month">{{ monthLabel() }}</h2>
+                </div>
+                <ul class="cal__legend" data-testid="calendar-legend">
+                    @for (item of legend; track item.status) {
+                        <li class="cal__legend-item">
+                            <span class="dot" [class]="'dot dot--' + item.status"></span>
+                            {{ item.label }}
+                        </li>
+                    }
+                </ul>
+                <div class="cal__nav" data-testid="calendar-nav">
+                    <button type="button" class="cal__today" data-testid="calendar-today" (click)="goToday()">
+                        Today
+                    </button>
+                    <button type="button" class="cal__arrow" data-testid="calendar-prev" (click)="moveMonth(-1)">
+                        <app-icon name="chevronLeft" [size]="16" />
+                    </button>
+                    <button type="button" class="cal__arrow" data-testid="calendar-next" (click)="moveMonth(1)">
+                        <app-icon name="chevronRight" [size]="16" />
+                    </button>
+                </div>
+            </div>
+
+            <div class="cal__weekdays" data-testid="calendar-weekdays">
+                @for (label of weekdays; track label) {
+                    <span class="cal__weekday">{{ label }}</span>
+                }
+            </div>
+            <div class="cal__grid" data-testid="calendar-grid">
+                @for (cell of days(); track cell.date.getTime()) {
+                    <div
+                        class="cal__cell"
+                        [class.cal__cell--out]="!cell.isInMonth"
+                        [class.cal__cell--today]="cell.isToday"
+                        data-testid="calendar-cell">
+                        <span class="cal__day">{{ cell.day }}</span>
+                        <span class="cal__runs">
+                            @for (run of cell.runs; track $index) {
+                                <span [class]="'dot dot--' + run"></span>
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <div class="dash__side">
+            <section class="card" data-testid="announcer-card">
+                <div class="card__row">
+                    <span class="card__icon"><app-icon name="broadcast" [size]="18" /></span>
+                    <div class="card__text">
+                        <p class="card__label">Announcer</p>
+                        <p class="card__name" data-testid="announcer-name">{{ announcer.name }}</p>
+                        <p class="card__mono" data-testid="announcer-device">{{ announcer.deviceId }}</p>
+                    </div>
+                    @if (announcer.isConnected) {
+                        <span class="pill pill--green" data-testid="announcer-status">
+                            <span class="pill__dot"></span>
+                            Connected
+                        </span>
+                    }
+                </div>
+            </section>
+
+            <section class="card" data-testid="today-card">
+                <p class="card__label">Today</p>
+                <h2 class="card__title" data-testid="today-title">{{ todayLabel }}</h2>
+                @if (todayRows.length) {
+                    <ul class="today" data-testid="today-list">
+                        @for (row of todayRows; track row.title) {
+                            <li class="today__row" [class]="'today__row today__row--' + row.status" data-testid="today-row">
+                                <button type="button" class="today__play" data-testid="today-play">
+                                    <app-icon name="play" [size]="12" />
+                                </button>
+                                <div class="today__text">
+                                    <p class="today__time">{{ row.timeRange }}</p>
+                                    <p class="today__name">{{ row.title }}</p>
+                                    <p class="today__detail">{{ row.detail }}</p>
+                                </div>
+                                <span [class]="'tag tag--' + row.status">{{ statusLabel(row.status) }}</span>
+                            </li>
+                        }
+                    </ul>
+                } @else {
+                    <p class="today__empty" data-testid="today-empty">Nothing scheduled today.</p>
+                }
+            </section>
+        </div>
+    </div>
+</div>

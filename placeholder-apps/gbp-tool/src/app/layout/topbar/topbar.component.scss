@@ -1,0 +1,35 @@
+:host {
+    @apply block;
+}
+
+.topbar {
+    @apply flex items-center justify-between h-16 px-6 border-b border-gbp-line bg-gbp-sidebar;
+
+    &__toggle {
+        @apply flex items-center justify-center w-9 h-9 rounded-md border border-gbp-line bg-transparent text-gbp-muted cursor-pointer transition-colors hover:text-white hover:bg-gbp-sidebar-active;
+    }
+
+    &__right {
+        @apply flex items-center gap-4;
+    }
+
+    &__user {
+        @apply flex items-center gap-3 px-2 py-1.5 rounded-md border-0 bg-transparent text-gbp-muted cursor-pointer text-left transition-colors hover:bg-gbp-sidebar-active;
+    }
+
+    &__avatar {
+        @apply flex items-center justify-center w-9 h-9 rounded border border-gbp-orange bg-gbp-orange-soft font-mono text-xs font-semibold text-gbp-orange;
+    }
+
+    &__identity {
+        @apply flex flex-col;
+    }
+
+    &__name {
+        @apply text-sm font-medium text-white;
+    }
+
+    &__email {
+        @apply text-xs text-gbp-faint;
+    }
+}

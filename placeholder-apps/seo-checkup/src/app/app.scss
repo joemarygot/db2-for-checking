@@ -1,0 +1,59 @@
+:host {
+    @apply block;
+}
+
+.shell {
+    @apply flex h-screen flex-col overflow-hidden bg-seo-page;
+
+    &__body {
+        @apply min-h-0 flex-1;
+    }
+
+    &__placeholder {
+        @apply px-10 pt-10;
+    }
+
+    &__placeholder-title {
+        @apply text-[26px] font-bold;
+    }
+
+    &__placeholder-text {
+        @apply mt-2 text-sm text-seo-muted;
+    }
+}
+
+.bar {
+    @apply flex h-14 shrink-0 items-center justify-between border-b border-seo-line bg-seo-bar px-8;
+
+    &__brand {
+        @apply flex items-center gap-4 no-underline;
+    }
+
+    &__logo {
+        @apply h-8 w-auto;
+    }
+
+    &__product {
+        @apply border-l border-seo-line pl-4 text-[15px] font-semibold text-seo-text;
+    }
+
+    &__nav {
+        @apply flex h-full items-center gap-6;
+    }
+
+    &__tab {
+        @apply flex h-full items-center border-b-2 border-transparent text-sm text-seo-muted hover:text-seo-text;
+
+        &--active {
+            @apply border-seo-orange font-semibold text-seo-text;
+        }
+    }
+
+    &__divider {
+        @apply h-5 w-px bg-seo-line;
+    }
+
+    &__theme {
+        @apply flex h-10 w-10 items-center justify-center rounded-md border border-seo-line text-seo-text hover:bg-seo-card;
+    }
+}

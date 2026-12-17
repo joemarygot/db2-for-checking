@@ -1,0 +1,35 @@
+:host {
+    @apply block;
+}
+
+.shell {
+    @apply flex h-screen overflow-hidden bg-ft-page;
+
+    &__sidebar {
+        @apply h-full shrink-0;
+    }
+
+    &__main {
+        @apply flex min-w-0 flex-1 flex-col;
+    }
+
+    &__content {
+        @apply flex-1 overflow-y-auto px-6 pb-10 pt-7;
+    }
+
+    &__placeholder-title {
+        @apply text-[26px] font-bold text-ft-text;
+    }
+
+    &__placeholder-text {
+        @apply mt-2 text-sm text-ft-muted;
+    }
+
+    &__chat {
+        @apply fixed bottom-4 right-4 flex h-14 w-14 items-center justify-center bg-ft-red text-ft-text shadow-xl;
+    }
+
+    &__chat-badge {
+        @apply absolute -right-1.5 -top-1.5 rounded-full bg-ft-red px-1.5 text-[10px] font-bold leading-5 ring-2 ring-ft-page;
+    }
+}

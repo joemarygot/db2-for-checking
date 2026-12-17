@@ -1,0 +1,31 @@
+:host {
+    @apply block;
+}
+
+.shell {
+    @apply flex h-screen overflow-hidden bg-pb-page;
+
+    &__sidebar {
+        @apply shrink-0 h-full;
+    }
+
+    &__main {
+        @apply flex flex-col flex-1 min-w-0;
+    }
+
+    &__content {
+        @apply flex-1 overflow-y-auto px-[30px] pt-5 pb-10;
+    }
+
+    &__placeholder {
+        @apply flex flex-col items-start pt-2;
+    }
+
+    &__placeholder-title {
+        @apply m-0 text-[26px] font-bold text-white;
+    }
+
+    &__placeholder-text {
+        @apply mt-2 text-sm text-pb-muted;
+    }
+}

@@ -1,0 +1,293 @@
+:host {
+    @apply block;
+}
+
+.dash {
+    @apply flex flex-col gap-6;
+
+    &__header {
+        @apply flex flex-col gap-1.5;
+    }
+
+    &__eyebrow {
+        @apply flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-gbp-orange;
+    }
+
+    &__eyebrow-dot {
+        @apply w-1.5 h-1.5 bg-gbp-orange;
+    }
+
+    &__title {
+        @apply m-0 text-[28px] font-semibold text-white;
+    }
+
+    &__subtitle {
+        @apply m-0 text-sm text-gbp-muted;
+    }
+
+    &__grid {
+        @apply grid gap-5 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 items-start;
+    }
+
+    &__side {
+        @apply flex flex-col gap-5 xl:row-span-2;
+    }
+
+    &__templates {
+        @apply lg:col-span-2;
+    }
+}
+
+.card {
+    @apply flex flex-col gap-4 p-5 rounded-lg border border-gbp-line bg-gbp-card;
+
+    &__head {
+        @apply flex items-center gap-3;
+    }
+
+    &__icon {
+        @apply flex items-center justify-center w-8 h-8 shrink-0 rounded border border-gbp-orange text-gbp-orange bg-gbp-orange-soft;
+
+        &--plain {
+            @apply border-gbp-line bg-gbp-box;
+        }
+    }
+
+    &__heading {
+        @apply flex flex-col flex-1 min-w-0;
+    }
+
+    &__title {
+        @apply m-0 flex-1 text-[15px] font-semibold text-white;
+    }
+
+    &__heading &__title {
+        @apply flex-none;
+    }
+
+    &__sub {
+        @apply text-xs text-gbp-muted;
+    }
+
+    &__link {
+        @apply flex items-center gap-1 p-0 border-0 bg-transparent cursor-pointer font-mono text-[11px] font-semibold uppercase tracking-wider text-gbp-muted transition-colors hover:text-gbp-orange;
+    }
+
+    &__caption {
+        @apply font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-gbp-faint;
+    }
+
+    &__refresh {
+        @apply flex items-center justify-center w-8 h-8 rounded border border-gbp-line bg-gbp-box text-gbp-muted cursor-pointer transition-colors hover:text-white;
+
+        &--spin app-icon {
+            @apply animate-spin;
+        }
+    }
+}
+
+.stats {
+    @apply grid gap-3;
+
+    &--2 {
+        @apply grid-cols-2;
+    }
+
+    &--3 {
+        @apply grid-cols-3;
+    }
+}
+
+.stat {
+    @apply flex flex-col gap-1.5 px-4 py-3 rounded border border-gbp-line border-l-2 bg-gbp-box;
+
+    &__value {
+        @apply text-2xl font-semibold text-white leading-none;
+    }
+
+    &__label {
+        @apply flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-gbp-muted;
+    }
+
+    &--orange {
+        @apply border-l-gbp-orange;
+
+        .stat__value {
+            @apply text-gbp-orange;
+        }
+    }
+
+    &--green {
+        @apply border-l-gbp-green;
+    }
+}
+
+.chart {
+    @apply flex flex-col gap-2.5 pt-1;
+
+    &__row,
+    &__axis {
+        @apply grid items-center gap-3;
+        grid-template-columns: 120px 1fr;
+    }
+
+    &__name {
+        @apply text-xs text-gbp-muted truncate text-right;
+    }
+
+    &__track {
+        @apply relative flex items-center h-5;
+    }
+
+    &__bar {
+        @apply h-full min-w-[3px] rounded-sm bg-gbp-bar;
+
+        &--top {
+            @apply bg-gbp-orange;
+        }
+    }
+
+    &__value {
+        @apply ml-2 font-mono text-[10px] text-gbp-muted whitespace-nowrap;
+    }
+
+    &__axis {
+        @apply pt-2 border-t border-gbp-line;
+    }
+
+    &__ticks {
+        @apply flex justify-between;
+    }
+
+    &__tick {
+        @apply font-mono text-[10px] text-gbp-faint;
+    }
+}
+
+.latest {
+    @apply m-0 p-0 list-none flex flex-col;
+
+    &__row {
+        @apply flex items-center justify-between gap-3 py-2.5 border-b border-gbp-line last:border-b-0;
+    }
+
+    &__text {
+        @apply flex flex-col min-w-0;
+    }
+
+    &__name {
+        @apply text-sm font-medium text-white truncate;
+    }
+
+    &__meta {
+        @apply text-xs text-gbp-faint truncate;
+    }
+}
+
+.chip {
+    @apply inline-flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded border font-mono text-[10px] font-semibold uppercase tracking-wider;
+
+    &--green {
+        @apply border-gbp-green text-gbp-green bg-gbp-green-soft;
+    }
+
+    &--muted {
+        @apply border-gbp-line text-gbp-muted bg-gbp-box;
+    }
+
+    &__dot {
+        @apply w-1.5 h-1.5 rounded-full bg-gbp-green;
+    }
+}
+
+.google {
+    &__blue {
+        @apply fill-google-blue;
+    }
+
+    &__green {
+        @apply fill-google-green;
+    }
+
+    &__yellow {
+        @apply fill-google-yellow;
+    }
+
+    &__red {
+        @apply fill-google-red;
+    }
+}
+
+.health {
+    &__summary {
+        @apply m-0 text-sm text-gbp-muted;
+    }
+
+    &__count {
+        @apply text-2xl font-semibold text-white mr-1;
+    }
+
+    &__track {
+        @apply h-1.5 rounded-full bg-gbp-box overflow-hidden;
+    }
+
+    &__fill {
+        @apply h-full rounded-full bg-gbp-green;
+    }
+
+    &__rows {
+        @apply m-0 p-0 list-none flex flex-col gap-2;
+    }
+
+    &__row {
+        @apply flex items-center justify-between px-3 py-2 rounded border border-gbp-line border-l-2 bg-gbp-box text-[13px] text-gbp-muted;
+
+        &--green {
+            @apply border-l-gbp-green;
+        }
+
+        &--orange {
+            @apply border-l-gbp-orange;
+        }
+
+        &--red {
+            @apply border-l-gbp-red;
+        }
+    }
+
+    &__row-count {
+        @apply font-mono font-semibold text-white;
+    }
+
+    &__sync {
+        @apply flex items-center gap-1.5 font-mono text-[11px] text-gbp-faint;
+    }
+}
+
+.services {
+    @apply m-0 p-0 list-none flex flex-col gap-3;
+
+    &__row {
+        @apply flex items-start gap-3 p-3 rounded border border-gbp-line bg-gbp-box;
+    }
+
+    &__icon {
+        @apply flex items-center justify-center w-8 h-8 shrink-0 rounded bg-gbp-card text-gbp-muted;
+    }
+
+    &__text {
+        @apply flex flex-col flex-1 min-w-0;
+    }
+
+    &__name {
+        @apply text-sm font-medium text-white;
+    }
+
+    &__desc {
+        @apply text-xs text-gbp-muted;
+    }
+
+    &__meta {
+        @apply mt-1 font-mono text-[10px] text-gbp-faint;
+    }
+}

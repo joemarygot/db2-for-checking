@@ -1,0 +1,15 @@
+export const APPS = [
+    { id: 'pulse', name: 'Pulse HQ' },
+    { id: 'programmatic', name: 'Programmatic' },
+    { id: 'lmp', name: 'LMP Tool' },
+    { id: 'aws-cost', name: 'AWS Cost Explorer' },
+    { id: 'corp-report', name: 'Corporate Report' },
+    { id: 'kb', name: 'Knowledge Base' },
+    { id: 'graphics', name: 'NTV360 Graphics' },
+    { id: 'office', name: 'NTV360 Office' },
+    { id: 'wp-donation', name: 'WordPress Donation Sites' },
+    { id: 'weatherbug-gbp', name: 'Weatherbug x GBP Screensavers' },
+    { id: 'order-monitor', name: 'Order Monitoring' },
+    { id: 'flyers-polotno', name: 'Flyers Polotno' },
+    { id: 'catalog', name: 'Product Catalog' },
+];

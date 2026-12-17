@@ -1,0 +1,43 @@
+<aside class="sidebar" [class.sidebar--collapsed]="isCollapsed()" data-testid="sidebar">
+    <div class="sidebar__brand">
+        <span class="sidebar__logo" data-testid="sidebar-logo">
+            <img class="sidebar__logo-mark" src="logo-mark.png" alt="" />
+            <span class="sidebar__wordmark">Proposal<span class="sidebar__wordmark-accent">Builder</span></span>
+        </span>
+        <button type="button" class="sidebar__theme" data-testid="sidebar-theme">
+            <app-icon name="sun" [size]="16" />
+        </button>
+    </div>
+
+    <span class="sidebar__heading">Menu</span>
+    <nav class="sidebar__nav">
+        @for (item of items(); track item.id) {
+            <button
+                type="button"
+                class="sidebar__link"
+                [class.sidebar__link--active]="activeId() === item.id"
+                (click)="selectItem.emit(item.id)"
+                [attr.title]="isCollapsed() ? item.label : null"
+                [attr.data-testid]="'sidebar-link-' + item.id">
+                <app-icon [name]="item.icon" [size]="16" />
+                <span class="sidebar__label">{{ item.label }}</span>
+            </button>
+        }
+    </nav>
+
+    <button type="button" class="sidebar__link sidebar__help" data-testid="sidebar-help">
+        <span class="sidebar__help-icon">
+            <app-icon name="helpCircle" [size]="14" />
+        </span>
+        <span class="sidebar__label">Help &amp; tutorials</span>
+    </button>
+
+    <button type="button" class="sidebar__user" data-testid="sidebar-user">
+        <span class="sidebar__avatar">{{ user().initials }}</span>
+        <span class="sidebar__identity">
+            <span class="sidebar__name">{{ user().name }}</span>
+            <span class="sidebar__role">{{ user().role }}</span>
+        </span>
+        <app-icon class="sidebar__user-chevron" name="chevronsUpDown" [size]="14" />
+    </button>
+</aside>

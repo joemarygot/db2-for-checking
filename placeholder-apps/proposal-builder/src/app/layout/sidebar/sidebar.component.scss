@@ -1,0 +1,106 @@
+:host {
+    @apply block h-full;
+}
+
+.sidebar {
+    @apply flex flex-col w-[254px] h-full bg-pb-sidebar border-r border-pb-line text-pb-text transition-[width] duration-200;
+
+    &--collapsed {
+        @apply w-[68px];
+    }
+
+    &__brand {
+        @apply flex items-center justify-between h-[76px] pl-2 pr-4;
+    }
+
+    &__logo {
+        @apply flex items-center gap-1 min-w-0;
+    }
+
+    &__logo-mark {
+        @apply w-9 h-9 object-contain invert hue-rotate-180;
+    }
+
+    &__wordmark {
+        @apply text-[20px] font-extrabold tracking-tight text-white whitespace-nowrap;
+    }
+
+    &__wordmark-accent {
+        @apply bg-gradient-to-r from-pb-red to-pb-orange bg-clip-text text-transparent;
+    }
+
+    &__theme {
+        @apply flex items-center justify-center w-8 h-8 p-0 rounded-md border-none bg-transparent text-pb-muted cursor-pointer hover:bg-pb-sidebar-active hover:text-pb-text;
+    }
+
+    &__heading {
+        @apply mt-4 mb-2 px-3.5 text-[11px] font-semibold text-pb-muted;
+    }
+
+    &__nav {
+        @apply flex flex-col gap-0.5 flex-1 px-1.5;
+    }
+
+    &__link {
+        @apply relative flex items-center gap-3 h-10 px-2.5 rounded-md border-none bg-transparent text-pb-text text-[13px] font-medium text-left cursor-pointer whitespace-nowrap hover:bg-pb-sidebar-active;
+
+        &--active {
+            @apply bg-pb-sidebar-active font-semibold;
+
+            app-icon {
+                @apply text-pb-red;
+            }
+
+            &::before {
+                @apply content-[''] absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r bg-pb-red;
+            }
+        }
+    }
+
+    &__help {
+        @apply mx-1.5 mb-3;
+    }
+
+    &__help-icon {
+        @apply flex items-center justify-center w-6 h-6 rounded-md bg-pb-chip text-pb-muted;
+    }
+
+    &__user {
+        @apply flex items-center gap-2.5 h-[54px] px-2 border-0 border-t border-solid border-pb-line bg-transparent text-pb-text text-left cursor-pointer hover:bg-pb-sidebar-active;
+    }
+
+    &__avatar {
+        @apply flex items-center justify-center shrink-0 w-8 h-8 rounded-full bg-pb-red text-white text-[11px] font-bold;
+    }
+
+    &__identity {
+        @apply flex flex-col flex-1 min-w-0 leading-tight;
+    }
+
+    &__name {
+        @apply text-[13px] font-semibold truncate;
+    }
+
+    &__role {
+        @apply text-[11px] text-pb-muted;
+    }
+
+    &__user-chevron {
+        @apply text-pb-muted;
+    }
+
+    &--collapsed &__wordmark,
+    &--collapsed &__theme,
+    &--collapsed &__heading,
+    &--collapsed &__label,
+    &--collapsed &__identity,
+    &--collapsed &__user-chevron {
+        @apply hidden;
+    }
+
+    &--collapsed &__brand,
+    &--collapsed &__link,
+    &--collapsed &__user {
+        @apply justify-center px-0;
+    }
+}

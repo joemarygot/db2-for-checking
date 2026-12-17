@@ -1,0 +1,111 @@
+:host {
+    @apply block;
+}
+
+.businesses {
+    @apply flex flex-col items-start;
+
+    &__head {
+        @apply flex items-start justify-between gap-4 w-full pb-4 border-b border-pb-line;
+    }
+
+    &__title {
+        @apply m-0 text-[26px] font-bold leading-9 text-white;
+    }
+
+    &__subtitle {
+        @apply mt-1 mb-0 text-[13.5px] text-pb-text;
+    }
+
+    &__primary {
+        @apply flex items-center gap-2 h-10 px-4 mt-3 rounded-md border-none bg-gradient-to-r from-pb-red to-pb-orange text-white text-[13.5px] font-bold cursor-pointer shadow-lg hover:brightness-110;
+    }
+
+    &__filters {
+        @apply flex items-center gap-2 h-[42px] px-4 mt-4 rounded-md border border-pb-line bg-pb-panel text-[13.5px] font-semibold text-pb-text cursor-pointer hover:bg-pb-row-hover;
+    }
+}
+
+.overview {
+    @apply w-full mt-4 rounded-lg border border-pb-line bg-pb-panel overflow-hidden;
+
+    &__bar {
+        @apply flex items-center justify-between gap-4 px-5 py-3.5 border-b border-pb-line;
+    }
+
+    &__title {
+        @apply flex items-center gap-2.5 m-0 text-[15.5px] font-bold text-white;
+    }
+
+    &__count {
+        @apply px-2 py-0.5 rounded-md border border-pb-line bg-pb-chip text-[12px] font-bold;
+    }
+
+    &__search {
+        @apply flex items-center gap-2.5 w-[360px] h-10 px-3.5 rounded-md border border-pb-line bg-pb-page text-pb-muted focus-within:border-pb-muted;
+    }
+
+    &__search-input {
+        @apply flex-1 min-w-0 border-none outline-none bg-transparent text-[13.5px] text-pb-text placeholder:text-pb-muted;
+    }
+
+    &__scroll {
+        @apply overflow-x-auto;
+    }
+
+    &__table {
+        @apply w-full border-collapse text-[12px] text-pb-text;
+    }
+
+    &__head {
+        @apply h-10 px-5 bg-pb-panel-head text-left text-[12px] font-semibold text-pb-text border-b border-pb-line;
+
+        &--name {
+            @apply w-[38%];
+        }
+
+        &--by {
+            @apply w-[15%];
+        }
+
+        &--count {
+            @apply w-[7%];
+        }
+    }
+
+    &__row {
+        @apply h-[53px] bg-pb-row transition-colors duration-150 hover:bg-pb-row-hover;
+    }
+
+    &__cell {
+        @apply px-5 border-b border-pb-line;
+
+        &--muted {
+            @apply text-pb-text/80;
+        }
+    }
+
+    &__who {
+        @apply flex items-center gap-2.5;
+    }
+
+    &__avatar {
+        @apply flex items-center justify-center shrink-0 w-7 h-7 rounded-full bg-pb-avatar-bg text-pb-red text-[11px] font-bold ring-1 ring-pb-red/30 transition-transform duration-150;
+
+        &--sm {
+            @apply w-6 h-6 text-[9px];
+        }
+    }
+
+    &__row:hover &__avatar {
+        @apply scale-125 bg-transparent ring-pb-red;
+    }
+
+    &__name {
+        @apply font-bold text-white;
+    }
+
+    &__empty {
+        @apply py-12 text-center text-sm text-pb-muted;
+    }
+}

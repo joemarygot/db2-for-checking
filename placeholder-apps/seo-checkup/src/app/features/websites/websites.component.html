@@ -1,0 +1,147 @@
+<div class="page" data-testid="websites">
+    <aside class="side" data-testid="websites-side">
+        <div class="side__head">
+            <span class="side__title">Websites</span>
+            <span class="side__count">{{ websites.length }}</span>
+        </div>
+        <label class="search side__search" data-testid="websites-side-search">
+            <app-icon name="search" [size]="15" />
+            <input type="text" placeholder="Search websites" [value]="sideSearch()" (input)="onSideSearch($event)" />
+        </label>
+        <ul class="side__list" data-testid="websites-side-list">
+            @for (w of sideList(); track w.id) {
+                <li class="side__item" data-testid="websites-side-item">
+                    <div class="side__row">
+                        <span [class]="'fw fw--' + w.framework">{{ frameworkLabel(w.framework)[0] }}</span>
+                        <span class="side__name">{{ w.name }}</span>
+                        @if (w.overall !== null) {
+                            <span [class]="'score score--' + band(w.overall)">{{ w.overall.toFixed(1) }}</span>
+                        } @else {
+                            <span class="side__none">—</span>
+                        }
+                    </div>
+                    <p class="side__url">{{ w.url }}</p>
+                </li>
+            }
+        </ul>
+    </aside>
+
+    <main class="main" data-testid="websites-main">
+        <div class="hero" data-testid="websites-hero">
+            <div>
+                <h1 class="hero__title">See what needs attention on your websites.</h1>
+                <p class="hero__text">
+                    Open a website to see what could be improved, the pages involved, and the steps to do it.
+                    Scores help you track changes between audits.
+                </p>
+            </div>
+            <button type="button" class="hero__add" data-testid="websites-add">Add website</button>
+        </div>
+
+        @if (showSteps()) {
+            <section class="steps" data-testid="websites-steps">
+                <div class="steps__head">
+                    <h2 class="steps__title">How this works</h2>
+                    <button type="button" class="steps__hide" data-testid="websites-steps-hide" (click)="hideSteps()">
+                        <app-icon name="close" [size]="14" />
+                        Hide
+                    </button>
+                </div>
+                <ol class="steps__list">
+                    @for (step of steps; track step.title; let i = $index) {
+                        <li class="steps__item">
+                            <span class="steps__num">{{ i + 1 }}</span>
+                            <div>
+                                <p class="steps__name">{{ step.title }}</p>
+                                <p class="steps__text">{{ step.text }}</p>
+                            </div>
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
+
+        <div class="tiles" data-testid="websites-summary">
+            @for (tile of summary; track tile.label; let first = $first) {
+                <div class="tile" [class.tile--first]="first" data-testid="websites-summary-tile">
+                    <p class="tile__label">{{ tile.label }}</p>
+                    <p class="tile__value">{{ tile.value }}</p>
+                    <p class="tile__note">{{ tile.note }}</p>
+                </div>
+            }
+        </div>
+
+        <section class="list" data-testid="websites-table-section">
+            <div class="list__head">
+                <h2 class="list__title">Your websites</h2>
+                <span class="list__total">{{ websites.length }} in total</span>
+            </div>
+            <div class="list__tools">
+                <label class="search list__search" data-testid="websites-table-search">
+                    <app-icon name="search" [size]="15" />
+                    <input type="text" placeholder="Search websites" [value]="tableSearch()" (input)="onTableSearch($event)" />
+                </label>
+                <div class="legend" data-testid="websites-legend">
+                    <span>Scores out of 100:</span>
+                    <span class="legend__item"><i class="legend__dot legend__dot--good"></i>90 and up</span>
+                    <span class="legend__item"><i class="legend__dot legend__dot--fair"></i>50 to 89</span>
+                    <span class="legend__item"><i class="legend__dot legend__dot--poor"></i>Under 50</span>
+                </div>
+            </div>
+
+            <div class="scores" data-testid="websites-table">
+                <div class="scores__row scores__row--head">
+                    <span>Website</span>
+                    <span>Overall</span>
+                    <span class="scores__underline">Search</span>
+                    <span class="scores__underline">Answers</span>
+                    <span class="scores__underline">AI mentions</span>
+                    <span class="scores__underline">Trust</span>
+                    <span class="scores__right">AI spend</span>
+                    <span class="scores__right">Last audit</span>
+                </div>
+                @for (w of tableRows(); track w.id) {
+                    <div class="scores__row" data-testid="websites-row">
+                        <div class="scores__site">
+                            <p class="scores__name">
+                                {{ w.name }}
+                                @if (w.isPreLaunch) {
+                                    <span class="scores__pill">Pre-launch</span>
+                                }
+                            </p>
+                            <p class="scores__url">{{ w.url }} · {{ w.urlCount }} URLs</p>
+                            <p class="scores__fw">
+                                <span [class]="'fw fw--' + w.framework">{{ frameworkLabel(w.framework)[0] }}</span>
+                                {{ frameworkLabel(w.framework) }}
+                            </p>
+                        </div>
+                        @if (w.overall !== null) {
+                            <div>
+                                <p [class]="'scores__overall score--' + band(w.overall)">{{ w.overall.toFixed(1) }}</p>
+                                <p class="scores__verdict">{{ verdict(w.overall) }}</p>
+                            </div>
+                            @for (value of [w.search, w.answers, w.aiMentions, w.trust]; track $index) {
+                                <div class="bar">
+                                    <span [class]="'bar__value score--' + (band(value) === 'good' ? 'plain' : band(value))">{{ value }}</span>
+                                    <span class="bar__track">
+                                        <span [class]="'bar__fill bar__fill--' + band(value)" [style.width.%]="value"></span>
+                                    </span>
+                                </div>
+                            }
+                            <span class="scores__right scores__spend">${{ w.aiSpend.toFixed(2) }}</span>
+                            <div class="scores__right">
+                                <p class="scores__date">{{ w.lastAudit }}</p>
+                                <p class="scores__pages">{{ w.pages }} pages</p>
+                            </div>
+                        } @else {
+                            <p class="scores__pending">Not audited yet</p>
+                            <span></span><span></span><span></span><span></span><span></span><span></span>
+                        }
+                    </div>
+                } @empty {
+                    <p class="scores__empty" data-testid="websites-empty">No websites match.</p>
+                }
+            </div>
+        </section>
+    </main>
+</div>

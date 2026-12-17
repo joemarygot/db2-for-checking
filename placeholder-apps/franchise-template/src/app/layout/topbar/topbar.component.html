@@ -1,0 +1,26 @@
+<header class="topbar" data-testid="topbar">
+    <div class="topbar__left">
+        <button type="button" class="topbar__icon" (click)="toggleSidebar.emit()" data-testid="topbar-sidebar-toggle">
+            <app-icon name="panelLeft" [size]="17" />
+        </button>
+        <span class="topbar__crumb">Admin · Console</span>
+    </div>
+
+    <div class="topbar__right">
+        <app-switcher currentAppId="franchise-template" [user]="user()" data-testid="topbar-app-switcher" />
+        <button type="button" class="topbar__icon topbar__icon--badge" data-testid="topbar-notifications">
+            <app-icon name="bell" [size]="17" />
+            <span class="topbar__badge">99+</span>
+        </button>
+        <button type="button" class="topbar__icon" data-testid="topbar-history">
+            <app-icon name="history" [size]="17" />
+        </button>
+        <button type="button" class="topbar__icon topbar__icon--badge" data-testid="topbar-learn">
+            <app-icon name="graduationCap" [size]="17" />
+            <span class="topbar__dot"></span>
+        </button>
+        <button type="button" class="topbar__icon" data-testid="topbar-theme">
+            <app-icon name="moon" [size]="17" />
+        </button>
+    </div>
+</header>

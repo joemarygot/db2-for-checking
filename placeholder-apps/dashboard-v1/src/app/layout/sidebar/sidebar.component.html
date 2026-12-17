@@ -1,0 +1,37 @@
+<aside class="sidebar" [class.sidebar--collapsed]="isCollapsed()" data-testid="sidebar">
+    <div class="sidebar__brand">
+        <span class="sidebar__logo" data-testid="sidebar-logo">
+            @if (isCollapsed()) {
+                <img class="sidebar__logo-mark" src="logo-mark.svg" alt="n·compass" />
+            } @else {
+                n·c<img class="sidebar__logo-mark" src="logo-mark.svg" alt="o" />mpass
+                <sup class="sidebar__logo-tv">tv</sup>
+            }
+        </span>
+        <button
+            type="button"
+            class="sidebar__collapse"
+            (click)="toggleCollapse.emit()"
+            data-testid="sidebar-collapse">
+            <app-icon name="chevronLeft" [size]="14" [stroke]="3" />
+        </button>
+    </div>
+
+    <nav class="sidebar__nav">
+        @for (item of items(); track item.id) {
+            <button
+                type="button"
+                class="sidebar__link"
+                [class.sidebar__link--active]="activeId() === item.id"
+                (click)="selectItem.emit(item.id)"
+                [attr.title]="isCollapsed() ? item.label : null"
+                [attr.data-testid]="'sidebar-link-' + item.id">
+                <app-icon [name]="item.icon" [size]="15" />
+                <span class="sidebar__label">{{ item.label }}</span>
+                @if (item.badge) {
+                    <span class="sidebar__badge">{{ item.badge }}</span>
+                }
+            </button>
+        }
+    </nav>
+</aside>

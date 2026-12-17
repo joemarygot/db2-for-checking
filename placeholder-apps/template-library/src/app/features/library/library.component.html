@@ -1,0 +1,83 @@
+<div class="library" data-testid="library">
+    <div class="library__head" data-testid="library-head">
+        <div>
+            <p class="library__eyebrow">Service templates</p>
+            <h1 class="library__title" data-testid="library-title">
+                Library <span class="library__count">/ {{ total() }}</span>
+            </h1>
+        </div>
+        <label class="library__search" data-testid="library-search">
+            <app-icon name="search" [size]="16" />
+            <input type="text" placeholder="Search name, trade, tag…" [value]="search()" (input)="onSearch($event)" />
+        </label>
+    </div>
+
+    <div class="library__filters" data-testid="library-filters">
+        <button
+            type="button"
+            class="chip"
+            [class.chip--active]="!trade()"
+            data-testid="library-filter-all"
+            (click)="pickTrade('')">
+            All
+        </button>
+        @for (item of trades; track item) {
+            <button
+                type="button"
+                class="chip"
+                [class.chip--active]="trade() === item"
+                data-testid="library-filter"
+                (click)="pickTrade(item)">
+                {{ item }}
+            </button>
+        }
+    </div>
+
+    @if (templates().length) {
+        <div class="library__grid" data-testid="library-grid">
+            @for (t of templates(); track t.id; let i = $index) {
+                <a class="tcard" href="#" (click)="$event.preventDefault()" data-testid="template-card">
+                    <div class="tcard__meta">
+                        <span>No. {{ number(i) }}</span>
+                        <span>{{ t.trade }}</span>
+                    </div>
+                    <div [class]="'thumb thumb--' + t.theme + ' thumb--' + t.layout" data-testid="template-thumb">
+                        <div class="thumb__nav">
+                            <span class="thumb__logo"></span>
+                            <span class="thumb__links"><i></i><i></i><i></i><i></i></span>
+                            <span class="thumb__cta"></span>
+                        </div>
+                        <div class="thumb__body">
+                            <div class="thumb__copy">
+                                <p class="thumb__headline">{{ t.headline }}</p>
+                                <span class="thumb__line"></span>
+                                <span class="thumb__line thumb__line--short"></span>
+                                <span class="thumb__button"></span>
+                            </div>
+                            <div class="thumb__media">
+                                @if (t.layout === 'promo') {
+                                    <div class="thumb__offer">
+                                        <span class="thumb__offer-big">$50</span>
+                                        <span class="thumb__offer-small">off</span>
+                                        <span class="thumb__line"></span>
+                                        <span class="thumb__button"></span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <h2 class="tcard__name">{{ t.name }}</h2>
+                    <p class="tcard__desc">{{ t.description }}</p>
+                    <div class="tcard__foot">
+                        @if (t.framework) {
+                            <span class="tcard__tag" data-testid="template-framework">{{ t.framework }}</span>
+                        }
+                        <app-icon class="tcard__arrow" name="arrowUpRight" [size]="16" />
+                    </div>
+                </a>
+            }
+        </div>
+    } @else {
+        <p class="library__empty" data-testid="library-empty">No templates match your search.</p>
+    }
+</div>

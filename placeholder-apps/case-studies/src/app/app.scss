@@ -1,0 +1,120 @@
+:host {
+    @apply block;
+}
+
+.shell {
+    @apply flex h-screen overflow-hidden bg-cs-page;
+
+    &__main {
+        @apply flex min-w-0 flex-1 flex-col;
+    }
+
+    &__content {
+        @apply flex-1 overflow-y-auto px-8 pb-12 pt-7;
+    }
+
+    &__placeholder-title {
+        @apply text-[30px] font-bold;
+    }
+
+    &__placeholder-text {
+        @apply mt-2 text-sm text-cs-muted;
+    }
+}
+
+.side {
+    @apply relative flex h-full w-[272px] shrink-0 flex-col bg-gradient-to-b from-cs-side via-cs-side to-cs-side-end;
+
+    &::after {
+        content: '';
+        @apply absolute inset-y-0 right-0 w-[3px] bg-gradient-to-b from-cs-orange to-cs-crimson;
+    }
+
+    &__brand {
+        @apply flex items-center gap-4 px-6 pb-6 pt-6;
+    }
+
+    &__logo {
+        @apply h-8 w-auto;
+    }
+
+    &__product {
+        @apply whitespace-nowrap text-sm font-semibold;
+    }
+
+    &__new {
+        @apply mx-4 flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-cs-crimson to-cs-red py-2.5 text-sm font-semibold shadow-lg shadow-cs-crimson/30;
+    }
+
+    &__nav {
+        @apply mt-6 flex flex-1 flex-col gap-0.5 overflow-y-auto px-3;
+    }
+
+    &__label {
+        @apply px-3 pb-1.5 pt-4 text-xs font-medium text-cs-muted first:pt-0;
+    }
+
+    &__item {
+        @apply flex items-center gap-3 rounded-md px-3 py-2.5 text-left text-[15px] font-medium text-cs-text/90 hover:bg-cs-white/5;
+
+        &--active {
+            @apply bg-cs-white/10 font-semibold text-cs-text;
+
+            app-icon {
+                @apply text-cs-orange;
+            }
+        }
+    }
+
+    &__item-text {
+        @apply flex-1;
+    }
+
+    &__dot {
+        @apply h-1.5 w-1.5 rounded-full bg-cs-orange;
+    }
+
+    &__user {
+        @apply m-3 flex items-center gap-3 rounded-lg border border-cs-white/10 bg-cs-white/10 px-3 py-3;
+    }
+
+    &__avatar {
+        @apply flex h-9 w-9 items-center justify-center rounded-full bg-cs-orange text-xs font-bold;
+    }
+
+    &__identity {
+        @apply flex flex-1 flex-col;
+    }
+
+    &__name {
+        @apply text-sm font-bold uppercase;
+    }
+
+    &__role {
+        @apply text-xs text-cs-muted;
+    }
+
+    &__logout {
+        @apply p-1 text-cs-muted hover:text-cs-text;
+    }
+}
+
+.top {
+    @apply flex h-16 shrink-0 items-center justify-between border-b border-cs-line px-8;
+
+    &__note {
+        @apply flex items-center gap-2 rounded-full border border-dashed border-cs-amber/50 px-3.5 py-1.5 text-xs font-medium;
+
+        app-icon {
+            @apply text-cs-amber;
+        }
+    }
+
+    &__right {
+        @apply flex items-center gap-3;
+    }
+
+    &__theme {
+        @apply flex h-10 w-10 items-center justify-center rounded-md border border-cs-line hover:bg-cs-card;
+    }
+}

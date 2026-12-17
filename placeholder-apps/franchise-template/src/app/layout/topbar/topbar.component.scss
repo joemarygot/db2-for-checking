@@ -1,0 +1,32 @@
+:host {
+    @apply block;
+}
+
+.topbar {
+    @apply flex h-[60px] items-center justify-between border-b border-ft-line px-6;
+
+    &__left,
+    &__right {
+        @apply flex items-center gap-3;
+    }
+
+    &__right {
+        @apply gap-2;
+    }
+
+    &__crumb {
+        @apply font-mono text-[11px] uppercase tracking-[0.2em] text-ft-muted;
+    }
+
+    &__icon {
+        @apply relative flex h-9 w-9 items-center justify-center text-ft-text opacity-90 hover:opacity-100;
+    }
+
+    &__badge {
+        @apply absolute -top-0.5 right-0 rounded-full bg-ft-red px-1 text-[9px] font-bold leading-[14px] text-ft-text;
+    }
+
+    &__dot {
+        @apply absolute right-1 top-1 h-2 w-2 bg-ft-orange;
+    }
+}

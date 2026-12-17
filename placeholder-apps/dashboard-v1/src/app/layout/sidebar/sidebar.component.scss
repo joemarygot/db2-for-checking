@@ -1,0 +1,66 @@
+:host {
+    @apply block h-full;
+}
+
+.sidebar {
+    @apply flex flex-col w-[200px] h-full bg-v1-sidebar text-white transition-[width] duration-200;
+
+    &--collapsed {
+        @apply w-[64px];
+    }
+
+    &__brand {
+        @apply relative flex items-center h-[58px] pl-5 pr-4 mb-1;
+    }
+
+    &__logo {
+        @apply flex items-center text-[21px] font-medium tracking-wide leading-none whitespace-nowrap;
+    }
+
+    &__logo-mark {
+        @apply w-[19px] h-[19px] mx-px;
+    }
+
+    &__logo-tv {
+        @apply ml-0.5 text-[7px] text-white/60;
+    }
+
+    &__collapse {
+        @apply absolute -right-[13px] top-4 z-10 flex items-center justify-center w-[26px] h-[26px] p-0 rounded-full border-none bg-v1-green text-white cursor-pointer hover:bg-v1-green-dark;
+    }
+
+    &--collapsed &__collapse {
+        @apply rotate-180;
+    }
+
+    &--collapsed &__brand {
+        @apply justify-center px-0;
+    }
+
+    &__nav {
+        @apply flex flex-col flex-1 overflow-y-auto pb-4;
+
+        scrollbar-width: none;
+    }
+
+    &__link {
+        @apply flex items-center gap-3 h-[43.5px] px-5 border-none bg-transparent text-white text-[13.5px] font-medium text-left cursor-pointer whitespace-nowrap hover:bg-v1-sidebar-hover;
+
+        &--active {
+            @apply bg-v1-green-dark/70 border-l-4 border-solid border-v1-green pl-4 hover:bg-v1-green-dark/70;
+        }
+    }
+
+    &--collapsed &__link {
+        @apply justify-center px-0;
+    }
+
+    &--collapsed &__label,
+    &--collapsed &__badge {
+        @apply hidden;
+    }
+
+    &__badge {
+        @apply px-1.5 rounded bg-v1-green text-[11px] font-semibold leading-4 text-white;
+    }
+}

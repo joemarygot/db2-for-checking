@@ -1,0 +1,32 @@
+<div class="shell" data-testid="shell">
+    <app-sidebar
+        class="shell__sidebar"
+        [sections]="sections"
+        [activeId]="activeId()"
+        [isCollapsed]="isSidebarCollapsed()"
+        [userName]="user.name"
+        [email]="email"
+        [initials]="user.initials"
+        (selectItem)="onSelect($event)" />
+
+    <div class="shell__main">
+        <app-topbar [user]="user" (toggleSidebar)="toggleSidebar()" />
+        <main class="shell__content" data-testid="shell-content">
+            @if (activeId() === 'dashboard') {
+                <app-dashboard />
+            } @else {
+                <div class="shell__placeholder" data-testid="shell-placeholder">
+                    <h1 class="shell__placeholder-title">{{ activeLabel() }}</h1>
+                    <p class="shell__placeholder-text">
+                        This page is a placeholder in the Franchise Template admin preview.
+                    </p>
+                </div>
+            }
+        </main>
+    </div>
+
+    <button type="button" class="shell__chat" data-testid="shell-chat">
+        <app-icon name="messageCircle" [size]="22" />
+        <span class="shell__chat-badge">48</span>
+    </button>
+</div>

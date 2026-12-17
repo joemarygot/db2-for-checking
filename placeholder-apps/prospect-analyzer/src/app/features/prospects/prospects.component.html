@@ -1,0 +1,264 @@
+<section class="prospects" data-testid="prospects">
+    <div class="prospects__welcome" data-testid="prospects-welcome">
+        <div>
+            <h1 class="prospects__title">Welcome, {{ userName }}!</h1>
+            <p class="prospects__subtitle">
+                Discover businesses near you and see how well they're doing online
+            </p>
+        </div>
+        <button type="button" class="prospects__primary" data-testid="prospects-search-business">
+            Search Business
+        </button>
+    </div>
+
+    <div class="prospects__stats" data-testid="prospects-stats">
+        @for (card of statCards; track card.title) {
+            <article
+                class="stat"
+                [class.stat--active]="card.isActive"
+                [attr.data-testid]="'prospects-stat-' + $index">
+                <div class="stat__head">
+                    <div>
+                        <h2 class="stat__title">{{ card.title }}</h2>
+                        <p class="stat__description">{{ card.description }}</p>
+                    </div>
+                    <span [class]="'stat__badge stat__badge--' + card.tone">
+                        <app-icon [name]="card.icon" [size]="14" />
+                    </span>
+                </div>
+                <span class="stat__value">{{ card.value }}</span>
+            </article>
+        }
+    </div>
+
+    <div class="board" data-testid="prospects-board">
+        <div class="board__bar">
+            <nav class="board__tabs" data-testid="prospects-tabs">
+                @for (tab of tabs; track tab.id) {
+                    <button
+                        type="button"
+                        class="board__tab"
+                        [class.board__tab--active]="activeTab() === tab.id"
+                        (click)="selectTab(tab.id)"
+                        [attr.data-testid]="'prospects-tab-' + tab.id">
+                        <app-icon [name]="tab.icon" [size]="13" />
+                        {{ tab.label }}
+                    </button>
+                }
+            </nav>
+
+            <div class="board__actions">
+                <label class="board__search">
+                    <input
+                        type="text"
+                        class="board__search-input"
+                        placeholder="Search Business Name, Dealer Alias, Address, and Category"
+                        [value]="searchTerm()"
+                        (input)="onSearch($event)"
+                        data-testid="prospects-search" />
+                    <app-icon name="search" [size]="14" />
+                </label>
+                <button type="button" class="board__export" data-testid="prospects-export">
+                    <app-icon name="download" [size]="12" />
+                    Export
+                    <app-icon name="chevronDown" [size]="12" />
+                </button>
+                <button type="button" class="board__outline" data-testid="prospects-import">
+                    <app-icon name="upload" [size]="12" />
+                    Import
+                </button>
+            </div>
+        </div>
+
+        <div class="board__tools">
+            <div class="board__tools-left">
+                <div class="board__sort" data-sort-menu>
+                    <button
+                        type="button"
+                        class="board__outline board__outline--sm"
+                        (click)="toggleSort()"
+                        data-testid="prospects-sort">
+                        Sort by
+                        <app-icon name="chevronDown" [size]="12" />
+                    </button>
+                    @if (isSortOpen()) {
+                        <ul class="board__menu" data-testid="prospects-sort-menu">
+                            @for (option of sortOptions; track option.id) {
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="board__menu-item"
+                                        [class.board__menu-item--active]="sortId() === option.id"
+                                        (click)="selectSort(option.id)">
+                                        {{ option.label }}
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+                <button
+                    type="button"
+                    class="board__outline board__outline--sm board__filter"
+                    data-testid="prospects-filter">
+                    <app-icon name="filter" [size]="12" />
+                    Filter
+                    <span class="board__filter-count">{{ activeFilterCount }}</span>
+                </button>
+            </div>
+
+            <div class="board__tools-right">
+                <app-icon class="board__info" name="info" [size]="14" />
+                <button
+                    type="button"
+                    class="board__bulk"
+                    [disabled]="!selectedIds().length"
+                    data-testid="prospects-bulk-analyze">
+                    <app-icon name="sparkles" [size]="13" />
+                    Bulk Analyze
+                    @if (selectedIds().length) {
+                        ({{ selectedIds().length }})
+                    }
+                </button>
+            </div>
+        </div>
+
+        <div class="board__heading">
+            <div>
+                <h2 class="board__title">Business Found</h2>
+                <p class="board__subtitle">
+                    Discover businesses with AI insights on GBP, Web, and Social.
+                </p>
+            </div>
+            <button type="button" class="board__gear" data-testid="prospects-columns">
+                <app-icon name="settings" [size]="14" />
+            </button>
+        </div>
+
+        @if (activeTab() === 'list') {
+            <div class="table" data-testid="prospects-table">
+                <table class="table__grid">
+                    <thead>
+                        <tr>
+                            <th class="table__check-cell">
+                                <input
+                                    type="checkbox"
+                                    class="table__check"
+                                    [checked]="isAllSelected()"
+                                    [indeterminate]="isSomeSelected()"
+                                    (change)="toggleAll()"
+                                    data-testid="prospects-select-all" />
+                            </th>
+                            @for (column of columns; track column) {
+                                <th class="table__head">{{ column }}</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of rows(); track row.id; let i = $index) {
+                            <tr
+                                class="table__row"
+                                [class.table__row--selected]="isSelected(row.id)"
+                                [attr.data-testid]="'prospects-row-' + row.id">
+                                <td class="table__check-cell">
+                                    <input
+                                        type="checkbox"
+                                        class="table__check"
+                                        [checked]="isSelected(row.id)"
+                                        (change)="toggleRow(row.id)" />
+                                </td>
+                                <td class="table__cell table__cell--index">{{ i + 1 }}</td>
+                                <td class="table__cell table__cell--name">
+                                    @if (row.tag) {
+                                        <span class="table__tag">{{ row.tag }}</span>
+                                    }
+                                    {{ row.name }}
+                                </td>
+                                <td class="table__cell">{{ row.address }}</td>
+                                <td class="table__cell">{{ row.rating }}</td>
+                                <td class="table__cell table__cell--category">{{ row.category }}</td>
+                                <td class="table__cell table__cell--score">{{ row.gbp }}</td>
+                                <td class="table__cell table__cell--score">
+                                    <ng-container
+                                        [ngTemplateOutlet]="score"
+                                        [ngTemplateOutletContext]="{
+                                            value: row.web,
+                                            delta: row.webDelta,
+                                        }" />
+                                </td>
+                                <td class="table__cell table__cell--score">
+                                    <ng-container
+                                        [ngTemplateOutlet]="score"
+                                        [ngTemplateOutletContext]="{
+                                            value: row.soc,
+                                            delta: row.socDelta,
+                                        }" />
+                                </td>
+                                <td class="table__cell table__cell--score">
+                                    <ng-container
+                                        [ngTemplateOutlet]="score"
+                                        [ngTemplateOutletContext]="{
+                                            value: row.total,
+                                            delta: row.totalDelta,
+                                        }" />
+                                </td>
+                                <td class="table__cell">
+                                    <span
+                                        class="table__status"
+                                        [class.table__status--contacted]="row.status === 'Contacted'"
+                                        [class.table__status--follow]="row.status === 'Follow-up'"
+                                        >{{ row.status }}</span
+                                    >
+                                </td>
+                                <td class="table__cell table__cell--date">
+                                    {{ row.searchedAt | date: 'MMM dd, y, h:mm a' }}
+                                </td>
+                                <td class="table__cell table__cell--date">
+                                    {{ row.analyzedAt | date: 'MMM dd, y, h:mm a' }}
+                                </td>
+                                <td class="table__cell table__cell--action">
+                                    <button
+                                        type="button"
+                                        class="table__analyze"
+                                        [attr.data-testid]="'prospects-analyze-' + row.id">
+                                        <app-icon name="sparkles" [size]="12" />
+                                    </button>
+                                    <button type="button" class="table__more">
+                                        <app-icon name="more" [size]="16" [stroke]="3" />
+                                    </button>
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr>
+                                <td class="table__empty" [attr.colspan]="columns.length + 1">
+                                    No businesses match "{{ searchTerm() }}"
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        } @else {
+            <div class="board__placeholder" data-testid="prospects-view-placeholder">
+                <app-icon [name]="activeTab()" [size]="28" />
+                <p>{{ activeTabLabel() }} view is a placeholder in this preview.</p>
+            </div>
+        }
+
+        <p class="board__count" data-testid="prospects-count">
+            Showing {{ rows().length }} of {{ statCards[0].value | number }} businesses
+        </p>
+    </div>
+</section>
+
+<ng-template #score let-value="value" let-delta="delta">
+    <span class="score">
+        <span class="score__value">{{ value }}</span>
+        @if (delta !== undefined) {
+            <span class="score__delta" [class.score__delta--down]="delta < 0">
+                {{ formatDelta(delta) }}
+                <app-icon [name]="delta < 0 ? 'trendDown' : 'trendUp'" [size]="10" />
+            </span>
+        }
+    </span>
+</ng-template>
